@@ -2147,6 +2147,153 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
       <h2>Three games. One cabinet.</h2>
       <p class="sub">The Frequency Arcade, The Playa Runner and The Quest for the Golden Violin. Every level plays one of his tracks. What you catch, jump and fly lands on its beat and sounds in its key.</p>
     </div>
+    <!-- lounge160:start -->
+<style id="lounge160-css">
+.lg160{margin:22px 0 26px;min-width:0;max-width:100%;overflow:hidden}
+.lg160 .lg-h{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0 0 12px}
+.lg160 .lg-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lg160 .lg-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px;border-radius:10px;background:linear-gradient(180deg,#141416,#08080a);border:1px solid rgba(255,255,255,.08);min-height:178px;overflow:hidden}
+.lg160 .lg-c::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent,#E4007C),transparent);opacity:.5}
+.lg160 .lg-c.lg-last{border-color:rgba(228,0,124,.55);box-shadow:0 0 0 1px rgba(228,0,124,.25),0 8px 30px -12px rgba(228,0,124,.55)}
+.lg160 .lg-c.lg-last::before{opacity:1}
+.lg160 .lg-n{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent,#E4007C)}
+.lg160 .lg-t{font-size:15px;line-height:1.25;color:#fff;font-weight:600}
+.lg160 .lg-l{font-size:13px;line-height:1.4;color:rgba(255,255,255,.7)}
+.lg160 .lg-s{margin-top:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;line-height:1.5;color:rgba(255,255,255,.55);min-height:2.9em}
+.lg160 .lg-s b{color:#DFC166;font-weight:600}
+.lg160 .lg-b{align-self:flex-start;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:none;border:1px solid var(--accent,#E4007C);padding:9px 12px;cursor:pointer;min-height:40px}
+.lg160 .lg-b:hover,.lg160 .lg-b:focus-visible{background:var(--accent,#E4007C)}
+.lg160 .lg-f{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.45)}
+.lg160 .lg-sec{color:#DFC166}
+.lg160 .lg-sec:empty{display:none}
+@media (max-width:900px){.lg160 .lg-list{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(200px,62%);max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}.lg160 .lg-c{scroll-snap-align:start}}
+.ac-deck.p160{grid-template-columns:auto auto auto auto 1fr}
+.p160b{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8);background:none;border:1px solid rgba(255,255,255,.25);padding:7px 10px;cursor:pointer;min-height:40px}
+.p160b[hidden]{display:none}
+.g4-mq .p160b,.g6-mq .p160b{margin-left:auto;margin-right:10px}
+</style>
+<div class="lg160" id="lg160" role="group" aria-labelledby="lg160h">
+  <p class="lg-h" id="lg160h">Pick a game.</p>
+  <ul class="lg-list">
+    <li class="lg-c" data-lg="1"><i class="lg-n">Game 01</i><b class="lg-t">The Frequency Arcade</b><span class="lg-l">Catch the frequencies.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="1">Play now</button></li>
+    <li class="lg-c" data-lg="2"><i class="lg-n">Game 02</i><b class="lg-t">The Playa Runner</b><span class="lg-l">Run the playa.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="2">Play now</button></li>
+    <li class="lg-c" data-lg="3"><i class="lg-n">Game 03</i><b class="lg-t">The Quest for the Golden Violin</b><span class="lg-l">Fly the violin.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="3">Play now</button></li>
+    <li class="lg-c" data-lg="4"><i class="lg-n">Game 04</i><b class="lg-t">Elves of Karoo</b><span class="lg-l">Sing back to the animals.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="4">Play now</button></li>
+    <li class="lg-c" data-lg="6"><i class="lg-n">Game 06</i><b class="lg-t">Canon in Gold</b><span class="lg-l">Play a canon in three voices.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="6">Play now</button></li>
+  </ul>
+  <p class="lg-f"><span class="lg-sec" data-lg-sec></span><span>Saved only in this browser. Nothing is sent.</span></p>
+</div>
+<script id="lounge160-js">
+/* Item 160 b and c (Martin, 29 Nov 2026: "go 160 a-c", "arcad lounge ist doch geil!", "c ja!").
+   b · The lounge: every visible game in one row, with the visitor's best and when it was last played.
+       It only reads what the games already keep in this browser (ss-meta, ss-elves, ss-canon) and keeps one
+       small record of its own (ss-lounge). Nothing is sent anywhere. The hidden games are counted, never named.
+   c · Pause everywhere: a Pause button for touch in the cabinet (games 01-03), in Elves of Karoo and in Canon in Gold,
+       and P or Esc on a keyboard in all five. It asks each game to pause the way the games already listen for:
+       the cabinet through its own key, games 04 and 06 through the page's "ss:audio" event.
+   Source: source/lounge160/ · written into the page by source/lounge160/apply.py */
+(function(){
+  var root=document.getElementById("lg160"); if(!root) return;
+  var KEY="ss-lounge", GAMES=[1,2,3,4,6], each=Array.prototype.forEach;
+  function T(s){ var L=window.ssLang,t=s; try{ if(L&&L.t) t=L.t(s); }catch(e){} return t||s; }
+  function rd(k){ try{ var v=localStorage.getItem(k); return v===null?null:JSON.parse(v); }catch(e){ return null; } }
+  function has(k){ try{ return localStorage.getItem(k)!==null; }catch(e){ return false; } }
+  function rec(){ var o=rd(KEY); if(!o||typeof o!=="object") o={}; o.t=o.t||{}; o.s=o.s||{}; return o; }
+  function put(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+  function best(g){ var o;
+    if(g<=3){ o=rd("ss-meta"); return (o&&o.best&&+o.best[g])||0; }
+    o=rd(g===4?"ss-elves":"ss-canon"); return (o&&+o.best)||0; }
+  function ago(t){ var a=new Date(), b=new Date(t); a.setHours(0,0,0,0); b.setHours(0,0,0,0);
+    var n=Math.round((a-b)/864e5); return n<=0?T("today"):n===1?T("yesterday"):T("{x} days ago").replace("{x}",n); }
+  function found(){ var o=rec(), n=0;
+    if(o.s.sweat||has("ss-sweatheart-best")||has("ss-sweatheart-beat")) n++;
+    if(o.s.phoenix||has("ss-phoenix-best")) n++;
+    if(o.s.noise||has("ss-noisefloor-best")||has("ss-noisefloor-unlock")||has("ss-noisefloor-mute")) n++;
+    return n; }
+  function draw(){
+    var o=rec(), lastG=0, lastT=0;
+    GAMES.forEach(function(g){ if((o.t[g]||0)>lastT){ lastT=o.t[g]; lastG=g; } });
+    each.call(root.querySelectorAll(".lg-c"),function(li){
+      var g=+li.getAttribute("data-lg"), s=li.querySelector("[data-lgs]"), b=best(g), t=o.t[g];
+      li.classList.toggle("lg-last",g===lastG);
+      s.textContent="";
+      if(!b&&!t){ s.appendChild(document.createTextNode(T("Not played yet"))); return; }
+      if(b){ s.appendChild(document.createTextNode(T("Your best")+" ")); var e=document.createElement("b"); e.textContent=fmt(b); s.appendChild(e); }
+      if(t){ if(b) s.appendChild(document.createElement("br")); s.appendChild(document.createTextNode(T("Last played")+" · "+ago(t))); }
+    });
+    var sec=root.querySelector("[data-lg-sec]"), n=found();
+    sec.textContent=n?T("Hidden games found: {x} of 3").replace("{x}",n):"";
+    each.call(document.querySelectorAll(".p160b"),function(b){ b.lastChild.nodeValue=" "+T("Pause"); });
+  }
+  function mark(g){ var o=rec(); o.t[g]=Date.now(); put(o); draw(); }
+  function secret(k){ var o=rec(); if(!o.s[k]){ o.s[k]=1; put(o); draw(); } }
+
+  // ---------- what the games already announce ----------
+  document.addEventListener("ss:arcade",function(ev){ var d=ev.detail||{}; if(d.type==="start"&&d.game) mark(+d.game); else if(d.type==="over") draw(); });
+  document.addEventListener("ss:audio",function(ev){ var d=ev.detail;
+    if(d==="game4") mark(4); else if(d==="game6") mark(6); else if(d==="phoenix") secret("phoenix"); });
+  window.addEventListener("storage",draw);
+  if(window.MutationObserver) new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+
+  // ---------- the play buttons ----------
+  function toEl(el){ try{ el.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){ el.scrollIntoView(); } }
+  each.call(root.querySelectorAll("[data-lg-go]"),function(btn){
+    btn.addEventListener("click",function(){
+      var g=+btn.getAttribute("data-lg-go");
+      if(g<=3){
+        var api=window.__ssArcade, st=null; try{ st=api&&api.state?api.state().st:null; }catch(e){}
+        if(api&&api.game&&st!=="play"&&st!=="paused") api.game(g);
+        else if(!api){ var gb=document.querySelector('.ac-game[data-game="'+g+'"]'); if(gb) gb.click(); }
+        var cab=document.querySelector("#nArcade .ac-cab"); if(cab) toEl(cab);
+        var sb=document.querySelector('#nArcade .ac-panel[data-s="attract"] .ac-btn[data-act="start"]'); if(sb) setTimeout(function(){ try{ sb.focus({preventScroll:true}); }catch(e){} },600);
+        return;
+      }
+      var id=g===4?"nElves":"nCanon", tries=0;
+      (function go(){ var el=document.getElementById(id);
+        if(el){ toEl(el); return; }
+        if(tries++===0){ var a=document.getElementById("nArcade"); if(a) toEl(a.querySelector(".ac-deck")||a); }
+        if(tries<40) setTimeout(go,150); })();
+    });
+  });
+
+  // ---------- c · pause, the same way in every game ----------
+  function pbtn(){ var b=document.createElement("button"); b.type="button"; b.className="p160b";
+    var i=document.createElement("span"); i.setAttribute("aria-hidden","true"); i.textContent="⏸"; b.appendChild(i);
+    b.appendChild(document.createTextNode(" "+T("Pause"))); return b; }
+  function cabState(){ try{ return window.__ssArcade.state().st; }catch(e){ return null; } }
+  function cabPause(){ if(cabState()!=="play") return;
+    try{ document.dispatchEvent(new KeyboardEvent("keydown",{key:"p",bubbles:true})); }catch(e){} }
+  var cabBtn=null;
+  function cabHook(){ var deck=document.querySelector("#nArcade .ac-deck"); if(!deck||cabBtn) return;   // the deck comes after this script
+    var snd=deck.querySelector(".ac-snd"); cabBtn=pbtn(); cabBtn.hidden=true; deck.classList.add("p160");
+    deck.insertBefore(cabBtn,snd||null); cabBtn.addEventListener("click",cabPause); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cabHook); else cabHook();
+  document.addEventListener("ss:arcade",function(){ setTimeout(function(){ if(cabBtn) cabBtn.hidden=cabState()!=="play"; },0); });
+  setInterval(function(){ if(cabBtn&&!document.hidden){ var h=cabState()!=="play"; if(cabBtn.hidden!==h) cabBtn.hidden=h; } },500);
+
+  var G=[{id:"nElves",p:"g4"},{id:"nCanon",p:"g6"}];
+  function running(x){ var ov=x.ov; if(!ov||!document.body.contains(ov)) return false; var cs=getComputedStyle(ov);
+    return ov.classList.contains("hide")||cs.display==="none"||cs.visibility==="hidden"; }
+  function gPause(){ try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"pause160"})); }catch(e){} }
+  function hook(){ var left=0;
+    G.forEach(function(x){ if(x.b) return; var sec=document.getElementById(x.id); if(!sec){ left++; return; }
+      var mq=sec.querySelector('[class$="-mq"]'); x.ov=sec.querySelector('[data-'+x.p+'="ov"]'); if(!mq||!x.ov){ left++; return; }
+      x.b=pbtn(); x.b.hidden=true; mq.insertBefore(x.b,mq.lastChild); x.b.addEventListener("click",function(){ if(running(x)) gPause(); }); });
+    return left; }
+  var hk=setInterval(function(){ if(!hook()) clearInterval(hk); },1500);
+  setInterval(function(){ if(document.hidden) return; G.forEach(function(x){ if(x.b){ var h=!running(x); if(x.b.hidden!==h) x.b.hidden=h; } }); },400);
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return; var tg=e.target, tn=tg&&tg.tagName;
+    if(tn==="INPUT"||tn==="TEXTAREA"||tn==="SELECT"||(tg&&tg.isContentEditable)) return;
+    var k=(e.key||"").toLowerCase(); if(k!=="p"&&k!=="escape") return;
+    G.forEach(function(x){ if(x.b&&running(x)) gPause(); });
+  });
+
+  draw();
+})();
+</script>
+<!-- lounge160:end -->
     <div class="ac-cab">
       <div class="ac-marquee">
         <b id="acMq">Seth Schwarz · The Frequency Arcade</b>
