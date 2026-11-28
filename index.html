@@ -2141,10 +2141,11 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     </div>
   </div></section>
 
-  <section class="arcade" id="nArcade" aria-label="The Seth Schwarz arcade lounge: three games"><div class="col">
+  <!-- arcade161:start --><style id="arcade161-css">.ac-board li.house{color:rgba(255,255,255,.42)}.ac-board li.house b{color:rgba(255,255,255,.5)}.ac-board li.house:first-child{color:rgba(255,211,107,.55)}.ac-house{margin:8px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.45)}</style><!-- arcade161:end -->
+  <section class="arcade" id="nArcade" aria-label="The Seth Schwarz arcade lounge: five games"><div class="col">
     <div class="ac-head">
       <div class="eyebrow">Arcade lounge</div>
-      <h2>Three games. One cabinet.</h2>
+      <h2>Five games. One lounge.</h2>
       <p class="sub">The Frequency Arcade, The Playa Runner and The Quest for the Golden Violin. Every level plays one of his tracks. What you catch, jump and fly lands on its beat and sounds in its key.</p>
     </div>
     <!-- lounge160:start -->
@@ -2344,7 +2345,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
                   <p class="ac-mass-i">Heavier bends the light harder and slows time at the horizon. Zone 4 pays up to three times.</p>
                 </div>
               </div>
-              <div class="ac-board-v" hidden><p class="ac-bh">High scores · this cabinet</p><ol class="ac-board"></ol></div>
+              <div class="ac-board-v" hidden><p class="ac-bh">High scores · this cabinet</p><ol class="ac-board"></ol><p class="ac-house">Grey: house scores the cabinet starts with.</p></div>
               <button type="button" class="ac-btn" data-act="start">Press start</button>
               <p class="ac-keys" id="acKeys">← → or A D to move · drag on a phone · P pauses</p>
             </div>
@@ -2373,7 +2374,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
               </div>
               <p class="ac-sticky" id="acSticky"></p>
               <p class="ac-ost" id="acOst" hidden>You played to <b id="acOstT"></b> <button type="button" class="ac-link" data-go="nMusic">Hear the originals ↑</button></p>
-              <div class="ac-board-over" hidden><p class="ac-bh">High scores · this cabinet</p><ol class="ac-board"></ol></div>
+              <div class="ac-board-over" hidden><p class="ac-bh">High scores · this cabinet</p><ol class="ac-board"></ol><p class="ac-house">Grey: house scores the cabinet starts with.</p></div>
               <div class="ac-test"><p id="acTest"></p><button type="button" class="ac-link" id="acTestCopy">Copy test log</button><span id="acTestOk"></span></div>
             </div>
           </div>
@@ -4228,9 +4229,10 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   function board(){ var b=null; try{ b=JSON.parse(localStorage.getItem(KEYS[game])||"null"); }catch(e){} if(!b||!b.length) b=SEEDS[game].map(function(r){ return {i:r[0],s:r[1]}; }); return b; }
   function saveBoard(b){ try{ localStorage.setItem(KEYS[game],JSON.stringify(b)); }catch(e){} }
   function qualifies(sc){ var b=board(); return sc>0&&(b.length<8||sc>b[b.length-1].s); }
+  function isH(r){ var s=SEEDS[game]||[]; for(var j=0;j<s.length;j++) if(s[j][0]===r.i&&s[j][1]===r.s) return true; return false; }   // item 161: the starting scores
   function drawBoards(hi){ var b=board(); Array.prototype.forEach.call(sec.querySelectorAll(".ac-bh"),function(h){ h.textContent="High scores · "+(game===3?"The Quest for the Golden Violin":game===2?"The Playa Runner":"The Frequency Arcade"); });
     Array.prototype.forEach.call(sec.querySelectorAll(".ac-board"),function(ol){
-      ol.innerHTML=b.slice(0,8).map(function(r,k){ return '<li'+(k===hi?' class="me"':'')+'><b>'+r.i.replace(/[^A-Z0-9 ]/g,"")+'</b><span>'+String(r.s).padStart(6,"0")+'</span></li>'; }).join(""); }); }
+      ol.innerHTML=b.slice(0,8).map(function(r,k){ return '<li'+((k===hi||isH(r))?' class="'+(k===hi?'me':'')+(isH(r)?' house':'')+'"':'')+'><b>'+r.i.replace(/[^A-Z0-9 ]/g,"")+'</b><span>'+String(r.s).padStart(6,"0")+'</span></li>'; }).join(""); }); }
   // ---------- sound: every level takes tempo, key, bass movement and brightness from one of his tracks ----------
   // The profiles in #arcadeTracks are measured from the 28-second excerpts in audio/: tempo, tonal centre, scale notes,
   // the bass note of each bar, the notes that sound over it, and brightness. No melody is copied: the game plays its
