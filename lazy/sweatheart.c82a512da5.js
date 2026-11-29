@@ -133,7 +133,14 @@ function vRoom(){if(VREV)return VREV;var n=Math.floor(AC.sampleRate*1.5),ir=AC.c
  var cv2=AC.createConvolver(),wet=AC.createGain();cv2.buffer=ir;wet.gain.value=.22;cv2.connect(wet);wet.connect(MG);VREV=cv2;return VREV}
 function violin(perfect,ev){if(!useAC)return;if(LV[S.li].xmas){bell(ev&&ev.fr||659.25,perfect);return}
  var t=AC.currentTime,sg=SONGS[song],fr=(ev&&ev.bar!=null&&sg)?sg.b[ev.bar%8][ev.bi%4]:SC[SEQ[S.ni++%SEQ.length]],dur=Math.min(.6,Math.max(.22,(S.spb||.5)*.9)),pk=perfect?.2:.16;
+ if(isReel()&&VS.b){if(perfect&&UPN[fr]){vsNote(t,UPN[fr],.08,pk*2.2);vsNote(t+.06,fr,dur,pk*3)}else vsNote(t,fr,dur,pk*3);return}
  if(perfect&&UPN[fr]){bowNote(t,UPN[fr],.07,pk*.7);bowNote(t+.06,fr,dur,pk)}else bowNote(t,fr,dur,pk)}
+// go 77 L A (Martin, 29 Nov 2026): with Dust Reel the violin is Seth's own, one held D cut from "Elysium (Instrumental)"
+// (Acker045, 4:21, 588.21 Hz; rights: Martin) and tuned to each note. Loaded only when a Dust Reel set starts; until it
+// has arrived, or if it cannot be loaded, the drawn violin plays as before.
+var VS={b:null,busy:0,hz:588.21};
+function vsLoad(){if(VS.b||VS.busy||!useAC||!AC||!window.fetch)return;VS.busy=1;fetch("audio/violin-elysium-d5.mp3").then(function(r){return r.arrayBuffer()}).then(function(a){AC.decodeAudioData(a,function(x){VS.b=x},function(){VS.busy=0})}).catch(function(){VS.busy=0})}
+function vsNote(t,fr,dur,v){var s=AC.createBufferSource(),g=AC.createGain();s.buffer=VS.b;s.playbackRate.value=fr/VS.hz;g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t+dur,.07);s.connect(g);g.connect(MG);s.start(t);s.stop(t+dur+.5)}
 function bowNote(t,fr,dur,pk){
  var o1=AC.createOscillator(),o2=AC.createOscillator(),vib=AC.createOscillator(),vd=AC.createGain();
  o1.type="sawtooth";o2.type="sawtooth";o1.frequency.value=fr;o2.frequency.value=fr*1.0025;
@@ -197,7 +204,7 @@ function say(txt,col){fx.push({txt:txt,col:col,t:performance.now()})}
 function isReel(){return !LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel}
 function rmo(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function storm(bp){if(!isReel()||bp<16)return false;var br=Math.floor(bp/4)%8;return br===5||br===6}
-function shakeUI(){var r=!!isReel(),sb=$("shgShake");if(sb)sb.hidden=!r;$("shgCtrl").classList.toggle("shg-3",r)}
+function shakeUI(){var r=!!isReel(),sb=$("shgShake");if(r)vsLoad();if(sb)sb.hidden=!r;$("shgCtrl").classList.toggle("shg-3",r)}
 function clap(t){if(!useAC)return;var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type="bandpass";f.frequency.value=1500;f.Q.value=.8;env(g,t,.003,.25,.12);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.13)}
 function shake(){if(S.mode!=="play"||!isReel())return;var b=$("shgShake");b.classList.add("shg-hit");setTimeout(function(){b.classList.remove("shg-hit")},90);
  var hb=S.spb/2,ph=(now()-S.T0)/hb,r=Math.round(ph);if(r%2!==0&&r!==S.lastSh&&Math.abs(ph-r)*hb<GOOD){S.lastSh=r;S.coins+=mult();S.love=Math.min(100,S.love+1);if(useAC)clap(AC.currentTime);sweat(1)}}
