@@ -178,9 +178,9 @@ function startSet(i){
   var l=LV[i],spb=60/l.bpm;
   if(l.xlv===1)S.bank=0;   // a Christmas run starts at level 1; level 2 adds to it
   S.li=i;S.ev=build(i);S.spb=spb;S.Tc=now()+.35;S.T0=S.Tc+4*spb;S.nextH=0;
-  S.tEnd=S.ev[S.ev.length-1].t+2*spb;S.heat=20;S.love=55;S.combo=0;S.pst=0;S.fin=0;S.coins=0;S.ni=0;
+  S.tEnd=S.ev[S.ev.length-1].t+2*spb;S.heat=20;S.love=55;S.combo=0;S.pst=0;S.fin=0;S.sun=0;S.sunDone=0;S.lastSh=-1;S.coins=0;S.ni=0;shakeUI();
   S.st={p:0,g:0,m:0,w:0,wm:0,a:0,o:0};S.lastOff=null;S.hats=0;MOON.taps=0;MOON.egg=0;MOON.got=0;parts=[];fx=[];S.mode="play";
-  $("shgOv").className="shg-off";$("shgMute").style.display="";$("shgHud").className="shg-on";$("shgCtrl").className="shg-on";
+  $("shgOv").className="shg-off";$("shgMute").style.display="";$("shgHud").className="shg-on";$("shgCtrl").className="shg-on"+(isReel()?" shg-3":"");
   var dk=$("shgDrink");dk.firstChild.nodeValue=l.xmas?"ICE":"DRINK";dk.classList.toggle("shg-ice",!!l.xmas);if(!(window.matchMedia&&matchMedia("(pointer:fine)").matches))$("shgKD").textContent=l.xmas?"on the ice flake":"on the blue drop";
   $("shgSetLbl").textContent=l.xmas?"Christmas level "+l.xlv+"/3 · "+l.slot:"Set "+(i+1)+"/8 · "+l.day+" "+l.slot;$("shgSetName").textContent=l.name;
   resize();
@@ -191,6 +191,16 @@ function beatPct(){var n=S.st.p+S.st.g+S.st.m;return n?Math.round(S.st.a/n*100):
 function beatLean(){var h=S.st.p+S.st.g;if(!h)return "";var ms=Math.round(S.st.o/h*1000);return Math.abs(ms)<8?"dead on the beat":"on average "+Math.abs(ms)+" ms "+(ms<0?"early":"late")}
 function mult(){return S.combo>=32?4:S.combo>=16?3:S.combo>=8?2:1}
 function say(txt,col){fx.push({txt:txt,col:col,t:performance.now()})}
+// go 77 H, I, J (Martin, 29 Nov 2026), only with Dust Reel: H a SHAKE button on the off-beat (+hearts, a clap),
+// I a dust storm in bars 6 and 7 of every 8 (hearts half hidden; a hit in the storm earns one more), J at the end of
+// the set the sky turns gold and one long violin note stays. Reduced motion: storm and sunrise do not move.
+function isReel(){return !LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel}
+function rmo(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function storm(bp){if(!isReel()||bp<16)return false;var br=Math.floor(bp/4)%8;return br===5||br===6}
+function shakeUI(){var r=!!isReel(),sb=$("shgShake");if(sb)sb.hidden=!r;$("shgCtrl").classList.toggle("shg-3",r)}
+function clap(t){if(!useAC)return;var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;f.type="bandpass";f.frequency.value=1500;f.Q.value=.8;env(g,t,.003,.25,.12);s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+.13)}
+function shake(){if(S.mode!=="play"||!isReel())return;var b=$("shgShake");b.classList.add("shg-hit");setTimeout(function(){b.classList.remove("shg-hit")},90);
+ var hb=S.spb/2,ph=(now()-S.T0)/hb,r=Math.round(ph);if(r%2!==0&&r!==S.lastSh&&Math.abs(ph-r)*hb<GOOD){S.lastSh=r;S.coins+=mult();S.love=Math.min(100,S.love+1);if(useAC)clap(AC.currentTime);sweat(1)}}
 function press(kind){
  if(S.mode!=="play")return;
  var b=$(kind==="n"?"shgPlay":"shgDrink");b.classList.add("shg-hit");setTimeout(function(){b.classList.remove("shg-hit")},90);
@@ -200,7 +210,7 @@ function press(kind){
  bestE.j=1;
  if(kind==="w"){S.heat=Math.max(0,S.heat-COOL);S.st.w++;glug();say(LV[S.li].xmas?"brrr":"aaah","#9fdcff");splash();return}
  var perfect=bd<PERF;S.combo++;S.bow=1;if(LV[S.li].xlv===3)S.hats++;S.lastOff=t-bestE.t;S.st.a+=1-Math.max(0,bd-.015)/(GOOD-.015);S.st.o+=t-bestE.t;
- var n=(perfect?3:1)*mult()*(LV[S.li].xmas?2:1);S.coins+=n;S.heat+=bestE.heat;S.love=Math.min(100,S.love+(perfect?4:2.5));
+ var n=(perfect?3:1)*mult()*(LV[S.li].xmas?2:1)+(storm(t/S.spb)?1:0);S.coins+=n;S.heat+=bestE.heat;S.love=Math.min(100,S.love+(perfect?4:2.5));
  if(perfect)S.st.p++;else S.st.g++;
  violin(perfect,bestE);sweat(Math.min(n,6));if(!LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel){if(perfect){S.pst=(S.pst||0)+1;fire(S.pst%10===0);if(S.pst%10===0&&++S.fin===3)fireKeeper()}else S.pst=0}
  say(perfect?"perfect  +"+n:"good  +"+n,perfect?"#ffe08a":"#ffd2de");
@@ -210,7 +220,7 @@ function fail(why){S.mode="fail";S.why=why;thud();
  show('<div class="shg-kick">'+(LV[S.li].xmas?'Christmas level '+LV[S.li].xlv+' of 3':'Set '+(S.li+1)+' of 8')+'</div><h2>'+(why==="heat"?"You overheated":"The dance floor emptied")+'</h2><p>'+
  (why==="heat"?(LV[S.li].xmas?"Too much love, not enough ice. Hit ICE when the flake reaches the ring.":"Too much love, not enough water. Hit DRINK when the blue drop reaches the ring."):"Too many missed notes. Hit PLAY when a heart reaches the ring.")+
  '</p><button class="shg-go" id="shgGo" type="button">Play the set again</button>',function(){startSet(S.li)})}
-function done(){S.mode="done";S.bank+=S.coins;var tot=S.st.p+S.st.g+S.st.m,acc=tot?Math.round((S.st.p+S.st.g)/tot*100):0,last=S.li===WEEK-1;
+function done(){S.mode="done";if(isReel()&&!S.sunDone){S.sunDone=1;S.sun=performance.now();if(useAC&&AC)try{bowNote(AC.currentTime+.05,587.33,2.6,.15)}catch(e){}setTimeout(function(){if(S.mode==="done"&&S.sunDone===1){S.sunDone=2;done()}},3200);return}S.bank+=S.coins;var tot=S.st.p+S.st.g+S.st.m,acc=tot?Math.round((S.st.p+S.st.g)/tot*100):0,last=S.li===WEEK-1;
  if(LV[S.li].xmas){xmasDone(acc);return}
  S.ga+=S.st.a;S.gn+=tot;var gb=S.gn?Math.round(S.ga/S.gn*100):0;
  if(last){var nb=S.bank>best;if(nb){best=S.bank;try{localStorage.setItem("ss-sweatheart-best",String(best))}catch(e){}}
@@ -346,6 +356,7 @@ function moonTap(ev){
 function scene(tms,bp){
  var l=LV[S.mode==="title"?4:S.li],k=SKY[l.sky],g=geo(),i,gr;
  gr=cx.createLinearGradient(0,0,0,g.hy);gr.addColorStop(0,k.g[0]);gr.addColorStop(.6,k.g[1]);gr.addColorStop(1,k.g[2]);cx.fillStyle=gr;cx.fillRect(0,0,W,g.hy+2);
+ if(S.sun&&S.mode!=="play"){var su=Math.min(1,(tms-S.sun)/(rmo()?1:3200)),sg=cx.createLinearGradient(0,0,0,g.hy);sg.addColorStop(0,"rgba(255,170,90,"+.35*su+")");sg.addColorStop(1,"rgba(255,215,120,"+.85*su+")");cx.fillStyle=sg;cx.fillRect(0,0,W,g.hy+2)}
  if(k.stars){moonSky(tms,g,!!k.snow);cx.fillStyle="#fff";for(i=0;i<stars.length;i++){var s=stars[i];cx.globalAlpha=(.35+.45*Math.abs(Math.sin(tms/900+s.p)))*(1-.7*MOON.tw);cx.fillRect(s.x*W,s.y*g.hy,s.s,s.s)}cx.globalAlpha=1;
   moonDraw(tms,g)}
  if(k.sun){var sr=Math.min(W,g.sh)*.24,sy=g.hy-(l.sky==="sunrise"?sr*.15:sr*.3);gr=cx.createRadialGradient(W*.5,sy,sr*.2,W*.5,sy,sr*2.3);gr.addColorStop(0,"rgba(255,240,196,.75)");gr.addColorStop(1,"rgba(255,240,196,0)");cx.fillStyle=gr;cx.fillRect(0,0,W,g.hy);
@@ -429,7 +440,7 @@ function frame(){
  }
  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
  scene(tms,bp);drawParts(tms);
- if(S.mode==="play")lane(t,bp);else{cx.fillStyle="#12071a";cx.fillRect(0,H-laneH(),W,laneH())}
+ if(S.mode==="play"){lane(t,bp);if(storm(bp)){var rm=rmo(),sa=rm?.42:.4+.12*Math.sin(tms/170),dx;cx.fillStyle="rgba(190,140,90,"+sa+")";cx.fillRect(0,0,W,H-6);if(!rm){cx.fillStyle="rgba(235,200,150,.35)";for(dx=0;dx<14;dx++)cx.fillRect(((dx*97+tms*.6)%(W+120))-60,(dx*53%H),90,2)}}}else{cx.fillStyle="#12071a";cx.fillRect(0,H-laneH(),W,laneH())}
  drawFx(tms);
  raf=requestAnimationFrame(frame);
 }
@@ -454,7 +465,7 @@ function close(){
 
 // ---------- input ----------
 function bind(el,kind){el.addEventListener("pointerdown",function(ev){ev.preventDefault();press(kind)})}
-bind($("shgPlay"),"n");bind($("shgDrink"),"w");cv.addEventListener("pointerdown",function(ev){ev.preventDefault();if(moonTap(ev))return;press("n")});
+bind($("shgPlay"),"n");bind($("shgDrink"),"w");$("shgShake").addEventListener("pointerdown",function(ev){ev.preventDefault();shake()});cv.addEventListener("pointerdown",function(ev){ev.preventDefault();if(moonTap(ev))return;press("n")});
 window.addEventListener("keydown",function(ev){
  if(!isOpen)return;var c=ev.code,used=true;
  var tg=ev.target;if(tg&&tg.tagName==="INPUT"&&c!=="Escape"&&c!=="Enter"&&c!=="NumpadEnter"){ev.stopPropagation();return}
@@ -463,6 +474,7 @@ window.addEventListener("keydown",function(ev){
  else if(c==="Enter"||c==="NumpadEnter"){var b=$("shgGo");if(b&&$("shgOv").className!=="shg-off")b.click();else used=false}
  else if(c==="Space"||c==="KeyJ"||c==="KeyF"||c==="ArrowRight"){if(S.mode==="play")press("n");else{var g=$("shgGo");if(g&&$("shgOv").className!=="shg-off")g.click()}}
  else if(c==="KeyD"||c==="KeyW"||c==="ArrowLeft"||c==="ShiftLeft")press("w");
+ else if(c==="KeyS"||c==="ArrowDown")shake();
  else used=false;
  if(used){ev.preventDefault()}
  ev.stopPropagation();   // while the game is open, the page behind it gets no keys
@@ -471,7 +483,7 @@ $("shgMute").addEventListener("click",function(){muted=!muted;this.textContent=m
 $("shgX").addEventListener("click",close);
 document.addEventListener("visibilitychange",function(){if(!AC||!isOpen)return;try{if(document.hidden)AC.suspend();else AC.resume()}catch(e){}});
 window.addEventListener("resize",resize);
-if(window.matchMedia&&matchMedia("(pointer:fine)").matches){$("shgKD").textContent="key D";$("shgKP").textContent="Space"}
+if(window.matchMedia&&matchMedia("(pointer:fine)").matches){$("shgKD").textContent="key D";$("shgKP").textContent="Space";$("shgKS").textContent="key S"}
 
 // ---------- the way in: the asterisk behind the night wordmark, #sweatheart, the console ----------
 function plant(){
