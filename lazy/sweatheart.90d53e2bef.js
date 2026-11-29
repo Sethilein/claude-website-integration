@@ -178,7 +178,7 @@ function startSet(i){
   var l=LV[i],spb=60/l.bpm;
   if(l.xlv===1)S.bank=0;   // a Christmas run starts at level 1; level 2 adds to it
   S.li=i;S.ev=build(i);S.spb=spb;S.Tc=now()+.35;S.T0=S.Tc+4*spb;S.nextH=0;
-  S.tEnd=S.ev[S.ev.length-1].t+2*spb;S.heat=20;S.love=55;S.combo=0;S.coins=0;S.ni=0;
+  S.tEnd=S.ev[S.ev.length-1].t+2*spb;S.heat=20;S.love=55;S.combo=0;S.pst=0;S.coins=0;S.ni=0;
   S.st={p:0,g:0,m:0,w:0,wm:0,a:0,o:0};S.lastOff=null;S.hats=0;MOON.taps=0;MOON.egg=0;MOON.got=0;parts=[];fx=[];S.mode="play";
   $("shgOv").className="shg-off";$("shgMute").style.display="";$("shgHud").className="shg-on";$("shgCtrl").className="shg-on";
   var dk=$("shgDrink");dk.firstChild.nodeValue=l.xmas?"ICE":"DRINK";dk.classList.toggle("shg-ice",!!l.xmas);if(!(window.matchMedia&&matchMedia("(pointer:fine)").matches))$("shgKD").textContent=l.xmas?"on the ice flake":"on the blue drop";
@@ -202,7 +202,7 @@ function press(kind){
  var perfect=bd<PERF;S.combo++;S.bow=1;if(LV[S.li].xlv===3)S.hats++;S.lastOff=t-bestE.t;S.st.a+=1-Math.max(0,bd-.015)/(GOOD-.015);S.st.o+=t-bestE.t;
  var n=(perfect?3:1)*mult()*(LV[S.li].xmas?2:1);S.coins+=n;S.heat+=bestE.heat;S.love=Math.min(100,S.love+(perfect?4:2.5));
  if(perfect)S.st.p++;else S.st.g++;
- violin(perfect,bestE);sweat(Math.min(n,6));if(perfect&&!LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel)fire();
+ violin(perfect,bestE);sweat(Math.min(n,6));if(!LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel){if(perfect){S.pst=(S.pst||0)+1;fire(S.pst%10===0)}else S.pst=0}
  say(perfect?"perfect  +"+n:"good  +"+n,perfect?"#ffe08a":"#ffd2de");
  if(S.heat>=100)fail("heat");
 }
@@ -284,7 +284,8 @@ function sweat(n){var g=geo(),i,d,k=visible();for(i=0;i<n;i++){d=dancers[(Math.r
  parts.push({x0:g.vx+(Math.random()*26-13)*g.s,y0:g.vy-150*g.s,x1:d.x*W,y1:dy(d,g)-34*g.s*d.h,t:performance.now()+i*45,dur:700+Math.random()*300,kx:Math.random()*30-15})}}
 // go 77 F (Martin, 29 Nov 2026): with Dust Reel a perfect note sends two columns of fire up beside the stage, as at the
 // St. Patrick's night of the burn camp where Seth played. Reduced motion: a short glow instead of the rising flames.
-function fire(){var g=geo(),k,rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;for(k=-1;k<=1;k+=2)parts.push({fire:1,rm:rm?1:0,x0:g.vx+k*95*g.s,y0:g.vy-10*g.s,h:(150+Math.random()*50)*g.s,t:performance.now(),dur:rm?380:760})}
+// go 77 G (29 Nov): every tenth perfect note in a row, the big double flame of a rock show's finale.
+function fire(big){var g=geo(),k,rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;for(k=-1;k<=1;k+=2)parts.push({fire:1,rm:rm?1:0,x0:g.vx+k*95*g.s,y0:g.vy-10*g.s,h:(big?360:150+Math.random()*50)*g.s,big:big?1:0,t:performance.now(),dur:rm?380:(big?1300:760)})}
 function splash(){var g=geo(),i;for(i=0;i<8;i++)parts.push({drop:1,ice:LV[S.li].xmas?1:0,x0:g.vx,y0:g.vy-150*g.s,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,t:performance.now(),dur:520})}
 
 // ---------- drawing ----------
@@ -395,7 +396,7 @@ function lane(t,bp){var lh=laneH(),y0=H-lh,cy=y0+lh/2,hx=Math.max(54,W*.18),lead
  if(t<0){var c=Math.ceil(-t/S.spb);cx.fillStyle="#fff3e2";cx.font="600 "+Math.round(Math.min(W,H)*.2)+"px "+FONT;cx.textAlign="center";cx.textBaseline="middle";cx.globalAlpha=.9;cx.fillText(c>4?"":String(c),W*.62,(H-lh)*.42);cx.globalAlpha=1}
 }
 function drawParts(tms){var i,p,u;for(i=parts.length-1;i>=0;i--){p=parts[i];u=(tms-p.t)/p.dur;if(u<0)continue;if(u>=1){parts.splice(i,1);continue}
- if(p.fire){var fh=p.h*(p.rm?.5:Math.sin(Math.min(1,u*1.6)*1.5708)),fa=1-u*u,fw=16*(fh/p.h+.3),gr=cx.createLinearGradient(p.x0,p.y0,p.x0,p.y0-fh);gr.addColorStop(0,"rgba(255,240,170,"+fa+")");gr.addColorStop(.35,"rgba(255,150,40,"+fa*.9+")");gr.addColorStop(1,"rgba(200,30,10,0)");cx.fillStyle=gr;cx.beginPath();cx.moveTo(p.x0-fw,p.y0);cx.quadraticCurveTo(p.x0-fw*.6,p.y0-fh*.55,p.x0+Math.sin(tms/90)*fw*.3,p.y0-fh);cx.quadraticCurveTo(p.x0+fw*.6,p.y0-fh*.55,p.x0+fw,p.y0);cx.closePath();cx.fill();continue}
+ if(p.fire){var fh=p.h*(p.rm?.5:Math.sin(Math.min(1,u*1.6)*1.5708)),fa=1-u*u,fw=16*(p.big?2.2:1)*(fh/p.h+.3),gr=cx.createLinearGradient(p.x0,p.y0,p.x0,p.y0-fh);gr.addColorStop(0,"rgba(255,240,170,"+fa+")");gr.addColorStop(.35,"rgba(255,150,40,"+fa*.9+")");gr.addColorStop(1,"rgba(200,30,10,0)");cx.fillStyle=gr;cx.beginPath();cx.moveTo(p.x0-fw,p.y0);cx.quadraticCurveTo(p.x0-fw*.6,p.y0-fh*.55,p.x0+Math.sin(tms/90)*fw*.3,p.y0-fh);cx.quadraticCurveTo(p.x0+fw*.6,p.y0-fh*.55,p.x0+fw,p.y0);cx.closePath();cx.fill();continue}
  if(p.drop){var px=p.x0+p.vx*u*.5,py=p.y0+p.vy*u*.5+220*u*u*.5;if(p.ice)flake(px,py,5,"#ffffff",1-u);else drop(px,py,4,"#9fdcff",1-u);continue}
  if(u<.22){var q=u/.22;drop(p.x0+p.kx*q,p.y0-14*q,4.5,"#9fdcff",1)}
  else{var v=(u-.22)/.78,sx=p.x0+p.kx,sy=p.y0-14,mx=(sx+p.x1)/2,my=Math.min(sy,p.y1)-90,w=1-v;
@@ -418,7 +419,7 @@ function frame(){
     var b=(h-8)>>1,rl=!LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel;if(h%2===0){kick(at);if(rl&&b%2===1)tom(at,.4)}else{if(rl)shaker(at);else hat(at);bass(at,LV[S.li].xmas?TUNE[LV[S.li].xlv].b[Math.floor(b/4)%16]:rl?SONGS[song].bassF[Math.floor(b/4)%8]:[110,87.31,130.81,98][Math.floor(b/4)%4],hb*.9)}}
    S.nextH++}
   for(i=0;i<S.ev.length;i++){e=S.ev[i];if(e.t>t-GOOD)break;if(e.j)continue;e.j=2;
-   if(e.k==="n"){S.combo=0;S.st.m++;S.love-=9;say("missed","#ff8a8a");if(S.love<=0){S.love=0;fail("love");break}}
+   if(e.k==="n"){S.combo=0;S.pst=0;S.st.m++;S.love-=9;say("missed","#ff8a8a");if(S.love<=0){S.love=0;fail("love");break}}
    else{S.st.wm++;say(LV[S.li].xmas?"ice!":"drink!","#9fdcff")}}
   if(S.mode==="play"&&t>S.tEnd)done();
   S.bow*=.86;
