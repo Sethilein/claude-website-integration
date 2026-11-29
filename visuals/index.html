@@ -267,9 +267,27 @@ function stopSources(){ cue.on=false; trk.on=false;
   if(liveStream){ liveStream.getTracks().forEach(function(t){t.stop();}); liveStream=null; }
   if(srcNode){ try{ srcNode.disconnect(); }catch(e){} srcNode=null; }
 }
+/* Phones: when the camera starts, iOS may switch its audio system to another sample rate, and an audio graph made before then plays too high and too fast (WebKit).
+   So the page tells Safari it only plays (Audio Session API), and if the rate changes anyway, the graph is rebuilt on a fresh element at the next tap. */
+var isWK=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\/|Chromium|Edg\/|Android/.test(navigator.userAgent), rw={pending:false,lastChk:0};
+function audioSessionFor(m){ try{ if(navigator.audioSession) navigator.audioSession.type=m==="live"?"play-and-record":"playback"; }catch(e){} }
+function rateCheck(){ if(!ac||!AC||(mode!=="file"&&mode!=="demo")) return; var r=0; try{ var p=new AC(); r=p.sampleRate; if(p.close) p.close(); }catch(e){ return; }
+  if(r&&Math.abs(r-ac.sampleRate)>1){ rw.pending=true; toast("Your phone switched its sound output. Tap once and the track sounds right again.",true,9000); } }
+function rewire(){ rw.pending=false; var oldAc=ac, el=audioEl, m=mode; if(m!=="file"&&m!=="demo") return;
+  ac=null; ensureAC();
+  if(m==="demo"){ if(demo){ try{ demo.stop(); }catch(e){} demo=null; } try{ oldAc.close(); }catch(e){} startDemo(); return; }
+  var t=el.currentTime, play=!el.paused, a=new Audio(); a.preload="auto"; a.crossOrigin="anonymous"; a.addEventListener("ended",function(){ journey.onEnd(); });
+  a._url=el._url; el._url=null; a.src=el.src; try{ el.pause(); }catch(e){}
+  a._node=ac.createMediaElementSource(a); audioEl=a; srcNode=a._node; srcNode.connect(analyser); analyser.connect(ac.destination);
+  try{ a.currentTime=t; }catch(e){} var seek=function(){ if(Math.abs(a.currentTime-t)>0.5) try{ a.currentTime=t; }catch(e){} }; a.addEventListener("loadedmetadata",seek,{once:true});
+  if(play){ var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){ rw.pending=true; }); }
+  try{ el.removeAttribute("src"); el.load(); }catch(e){} try{ oldAc.close(); }catch(e){}
+  toast("Sound reconnected",true); }
+try{ navigator.mediaDevices.addEventListener("devicechange",function(){ if(isWK) setTimeout(rateCheck,800); }); }catch(e){}   // headphones in or out, Bluetooth on or off
+addEventListener("pointerdown",function(){ if(rw.pending) rewire(); },true); addEventListener("keydown",function(){ if(rw.pending) rewire(); },true);
 var trackName="";
 function playFile(blob,name,isBaked){
-  ensureAC(); stopSources(); trackName=name||"Track"; cue.on=!!isBaked; cue.lastBeat=-99;
+  ensureAC(); stopSources(); audioSessionFor("file"); trackName=name||"Track"; cue.on=!!isBaked; cue.lastBeat=-99;
   mkAudio();
   if(audioEl._url) URL.revokeObjectURL(audioEl._url);
   audioEl._url=URL.createObjectURL(blob); audioEl.src=audioEl._url;
@@ -279,7 +297,7 @@ function playFile(blob,name,isBaked){
   return audioEl.play().then(function(){ begin(); }).catch(function(e){ msg("The browser could not play this file ("+(e&&e.name||"error")+"). WAV, MP3 and AIFF always work."); });
 }
 function startLive(){
-  ensureAC();
+  ensureAC(); audioSessionFor("live");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ msg("The microphone is not available in this window."); return; }
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(st){
     stopSources(); liveStream=st; srcNode=ac.createMediaStreamSource(st); srcNode.connect(analyser); try{ analyser.disconnect(); }catch(e){}
@@ -288,7 +306,7 @@ function startLive(){
 }
 /* demo: 124 BPM, A minor (Am F C G), kick, bass, pad, hats. Built only from oscillators. */
 function startDemo(){
-  ensureAC(); stopSources();
+  ensureAC(); stopSources(); audioSessionFor("demo");
   var c=ac, out=c.createGain(); out.gain.value=0.55; out.connect(analyser); analyser.connect(c.destination);
   var bpm=124, spb=60/bpm, t0=c.currentTime+0.1, next=t0, step=0, nodes=[], timer;
   var roots=[45,41,48,43]; // A2 F2 C3 G2
@@ -1232,7 +1250,7 @@ var lcam={on:false,face:"user",st:null,v:null,ready:false,amt:0,mir:true,nDev:0,
   cycle:function(){ if(!this.on) this.start("user"); else if(this.face==="user"&&this.nDev!==1) this.start("environment"); else this.stop(true); },
   start:function(face){ var self=this, md=navigator.mediaDevices;
     if(!md||!md.getUserMedia){ toast("The camera is not available in this browser window.",true,7000); return; }
-    this.kill(); this.face=face; this.on=true; this.sync();                 // the old camera must be closed before a phone opens the other one
+    this.kill(); this.face=face; this.on=true; this.sync(); audioSessionFor(mode);   // the old camera must be closed before a phone opens the other one
     md.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}}).then(function(st){
       if(!self.on||self.face!==face){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
       self.st=st; var v=self.v; if(!v){ v=self.v=document.createElement("video"); v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted",""); v.setAttribute("aria-hidden","true");
@@ -1242,12 +1260,13 @@ var lcam={on:false,face:"user",st:null,v:null,ready:false,amt:0,mir:true,nDev:0,
       self.ready=true; self.gN=0;
       if(md.enumerateDevices) md.enumerateDevices().then(function(ds){ self.nDev=ds.filter(function(d){ return d.kind==="videoinput"; }).length; }).catch(function(){});
       toast((face==="user"?"Live cam front":"Live cam rear")+(self.said?"":" · your picture stays on this device, nothing is uploaded")+" · LIVE CAM or W switches",false,5000); self.said=true; self.sync();
+      if(isWK){ setTimeout(rateCheck,600); setTimeout(rateCheck,2500); }
     }).catch(function(e){ var n=e&&e.name||""; if(self.face!==face) return; self.on=false; self.ready=false; self.sync();
       if(face==="environment"&&(n==="OverconstrainedError"||n==="NotFoundError")){ toast("No second camera found.",true); return; }
       toast(n==="NotAllowedError"||n==="SecurityError"||n==="NotSupportedError"?"Camera not allowed. Allow it for this site in your browser settings, then try again.":n==="NotFoundError"?"No camera found.":"The camera did not start ("+(n||"Fehler")+").",true,7000); });
   },
   kill:function(){ if(this.st) this.st.getTracks().forEach(function(t){ t.stop(); }); this.st=null; this.ready=false; if(this.v){ try{ this.v.pause(); }catch(e){} this.v.srcObject=null; } },
-  stop:function(say){ this.on=false; this.kill(); this.sync(); if(say) toast("Live cam off"); },
+  stop:function(say){ this.on=false; this.kill(); this.sync(); if(say) toast("Live cam off"); if(isWK) setTimeout(rateCheck,1200); },
   sync:function(){ var b=$("dLive"); if(b){ b.textContent=this.label(); b.setAttribute("aria-pressed",String(this.on)); } },
   upload:function(src){ var w=src.width, h=src.height; if(!w||!h) return; var both=this.up===0; if(this.up++%this.kB===0){ var t=T.lvA; T.lvA=T.lvB; T.lvB=t; }   // every few frames the current picture becomes the stale one
     gl.bindTexture(gl.TEXTURE_2D,T.lvA); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); T.lvA.w=w; T.lvA.h=h;
@@ -1629,7 +1648,7 @@ $("dTrip").addEventListener("click",function(){ if(dmt.want()&&dmt.stage()>=4) d
 (function(){ var el=document.documentElement; if(!(el.requestFullscreen||el.webkitRequestFullscreen)) $("dFs").hidden=true; })();
 $("dVj").addEventListener("click",function(){ var on=!document.body.classList.contains("vj"); document.body.classList.toggle("vj",on); this.setAttribute("aria-pressed",String(on)); });
 addEventListener("hashchange",function(){ var i=hashIdx(); if(i>=0&&i!==trk.i&&mode!=="none") playTrack(i); });
-window.__show={trk:trk,TRACKS:TRACKS,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
+window.__show={trk:trk,TRACKS:TRACKS,rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
 rafOn=true; requestAnimationFrame(rafLoop);
 })();
 </script>
