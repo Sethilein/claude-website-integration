@@ -257,6 +257,7 @@ function saveHidden(){ try{ localStorage.setItem("seth-hidden",JSON.stringify(Ob
 function normName(n){ return n.replace(/\s*\(\d+\)(?=\.[^.]+$)/,"").toLowerCase(); }
 
 /* ================================================================ audio engine */
+var PHONE=(function(){ try{ return matchMedia("(pointer:coarse)").matches; }catch(e){ return false; } })();   // phones and tablets: a lighter show, and the sound from a decoded buffer (below)
 var AC=window.AudioContext||window.webkitAudioContext, ac=null, analyser=null, srcNode=null, audioEl=null, demo=null, mode="none", liveStream=null;
 var FFT=8192, spec=null, mags=null, prevBass=null, prevHigh=null;
 function ensureAC(h){ if(!ac){ h=h||"playback"; try{ ac=new AC({latencyHint:h}); }catch(e){ ac=new AC(); } ac._hint=h; analyser=ac.createAnalyser(); analyser.fftSize=FFT; analyser.smoothingTimeConstant=0.55; analyser.minDecibels=-110; analyser.maxDecibels=-10; spec=new Float32Array(FFT/2); mags=new Float32Array(FFT/2); } if(ac.state==="suspended") ac.resume(); return ac; }
@@ -276,6 +277,7 @@ function rateCheck(){ if(!ac||!AC||(mode!=="file"&&mode!=="demo")) return; var r
 function rewire(){ rw.pending=false; var oldAc=ac, el=audioEl, m=mode; if(m!=="file"&&m!=="demo") return;
   ac=null; ensureAC();
   if(m==="demo"){ if(demo){ try{ demo.stop(); }catch(e){} demo=null; } try{ oldAc.close(); }catch(e){} startDemo(); return; }
+  if(el&&el.isBuf){ var tb=el.currentTime, pb=!el.paused; el.pause(); var npl=useBuf(el.buf,function(){}); npl.ls=el.ls; npl.currentTime=tb; if(pb) npl.play(); try{ oldAc.close(); }catch(e){} toast("Sound reconnected",true); return; }
   var t=el.currentTime, play=!el.paused, a=new Audio(); a.preload="auto"; a.crossOrigin="anonymous"; a.addEventListener("ended",function(){ journey.onEnd(); });
   a._url=el._url; el._url=null; a.src=el.src; try{ el.pause(); }catch(e){}
   a._node=ac.createMediaElementSource(a); audioEl=a; srcNode=a._node; srcNode.connect(analyser); analyser.connect(ac.destination);
@@ -302,13 +304,33 @@ function audioWatch(dt,now){
   if(aw.m0<0){ aw.warmT=Math.max(aw.warmT,now); aw.mS=audioEl.currentTime; }      // just started, resumed or jumped: the analysis window still holds the time before
   if(now-aw.warmT>0.6&&audioEl.readyState>=3&&audioEl.currentTime-aw.mS>0.5){ if(!aw.td||aw.td.length!==analyser.fftSize) aw.td=new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(aw.td);
     var n=aw.td.length, el=aw.tA>0?ac.currentTime-aw.tA:dt; aw.tA=ac.currentTime; var zr=zeroRun(aw.td,Math.max(0,n-Math.min(n,Math.ceil(Math.max(dt,el)*ac.sampleRate)+256)));
-    if(zr[0]>=96&&zr[1]>1e-4&&now-aw.last>0.05){ aw.last=now; aw.gl++; aw.glT.push(now); if(aw.log.length<40) aw.log.push([+now.toFixed(2),zr[0],+audioEl.currentTime.toFixed(2)]); }
+    if(zr[0]>=96&&zr[1]>1e-4&&now-aw.last>0.25){ aw.last=now; aw.gl++; aw.glT.push(now); if(aw.log.length<40) aw.log.push([+now.toFixed(2),zr[0],+audioEl.currentTime.toFixed(2)]); }
     while(aw.glT.length&&now-aw.glT[0]>20) aw.glT.shift();
     if(aw.glT.length>=3&&now-aw.relief>20){ aw.glT.length=0; relieve(now); } }
   aw.m0=1; }
+/* Phones (WebKit): the track is decoded once and Web Audio plays it itself. The bridge from the media element into Web Audio is where an iPhone under load lets the
+   sound waver; a decoded buffer never crosses it. BufPlayer speaks the few words of an audio element the show uses (currentTime, paused, play, pause, duration, ended). */
+function bufMode(){ return window.__bufMode!=null?!!window.__bufMode:(isWK&&PHONE); }
+function BufPlayer(buf){ this.buf=buf; this.duration=buf.duration; this.off=0; this.t0=0; this.s=null; this.paused=true; this.ended=false; this.readyState=4; this.seeking=false; this.ls={}; this.isBuf=true; this.ctx=ac; this.node=ac.createGain(); }
+BufPlayer.prototype={
+  get currentTime(){ return this.paused?this.off:Math.min(this.duration,this.off+Math.max(0,this.ctx.currentTime-this.t0)); },
+  set currentTime(t){ var on=!this.paused; if(on) this._halt(); this.off=Math.max(0,Math.min(this.duration,+t||0)); this.ended=false; if(on) this._go(); },
+  play:function(){ if(this.paused){ if(this.ended||this.off>=this.duration-0.01){ this.off=0; this.ended=false; } this._go(); } if(this.ctx.state==="suspended") try{ this.ctx.resume(); }catch(e){} return Promise.resolve(); },
+  pause:function(){ if(!this.paused){ this.off=this.currentTime; this._halt(); } },
+  _go:function(){ var self=this, s=this.ctx.createBufferSource(); s.buffer=this.buf; s.connect(this.node);
+    s.onended=function(){ if(self.s!==s) return; self.s=null; self.off=self.duration; self.paused=true; self.ended=true; (self.ls.ended||[]).forEach(function(f){ try{ f(); }catch(e){} }); };
+    this.t0=this.ctx.currentTime; s.start(0,this.off); this.s=s; this.paused=false; },
+  _halt:function(){ var s=this.s; this.s=null; if(s){ s.onended=null; try{ s.stop(); }catch(e){} try{ s.disconnect(); }catch(e){} } this.paused=true; },
+  addEventListener:function(n,f){ (this.ls[n]=this.ls[n]||[]).push(f); }, removeAttribute:function(){}, load:function(){ this._halt(); }
+};
+function decodeBlob(blob){ return (blob.arrayBuffer?blob.arrayBuffer():new Response(blob).arrayBuffer()).then(function(ab){ return new Promise(function(res,rej){ var p=ac.decodeAudioData(ab,res,rej); if(p&&p.then) p.then(res,rej); }); }); }
+function useBuf(buf,onEnd){ var pl=new BufPlayer(buf); pl.addEventListener("ended",onEnd); audioEl=pl; srcNode=pl.node; srcNode.connect(analyser); analyser.connect(ac.destination); mode="file"; return pl; }
 var trackName="";
 function playFile(blob,name,isBaked){
   ensureAC(); stopSources(); audioSessionFor("file"); trackName=name||"Track"; cue.on=!!isBaked; cue.lastBeat=-99;
+  if(bufMode()){ var tok=playFile.tok=(playFile.tok||0)+1; toast("Preparing the track …",false,2500);
+    return decodeBlob(blob).then(function(buf){ if(tok!==playFile.tok) return; return useBuf(buf,function(){ journey.onEnd(); }).play().then(function(){ begin(); }); })
+      .catch(function(){ if(tok!==playFile.tok) return; window.__bufMode=0; return playFile(blob,name,isBaked); }); }      // could not decode: the media element after all
   mkAudio();
   if(audioEl._url) URL.revokeObjectURL(audioEl._url);
   audioEl._url=URL.createObjectURL(blob); audioEl.src=audioEl._url;
@@ -360,7 +382,7 @@ var A={bands:[0,0,0,0,0,0],peaks:[1e-6,1e-6,1e-6,1e-6,1e-6,1e-6],level:0,kick:0,
 var AUDIO_BASE="../audio/", SITE_URL=location.protocol==="https:"&&/(^|\.)sethschwarz\.com$/.test(location.hostname)?location.origin+location.pathname:"https://sethschwarz.com/visuals/";
 var TRACKS=[{"id":"createuniverse","t":"Create The Universe","s":"","a":"Seth Schwarz & Solidmind feat. Lydgen & ARTEMIDES","lb":"All Day I Dream","y":"2024","f":"createuniverse.mp3","cue":{"bpm":122.96,"beat0":0.42,"bars":15,"midi":[31,26,26,26,33,33,33,32,31,26,26,26,26,33,33],"kick":"111111111111111","sec":[[0,6,"Sunrise"],[6,0,"Groove"],[10,8,"Platonic resonance"]],"cam":[[0,0,0]],"fig":[[0,6,6,1.6]],"dmt":[],"chroma":[0.912,0.09,0.554,0.021,0.28,0.236,0.124,0.531,0.048,1.0,0.218,0.09],"key":"D major","keyPc":2,"minor":false}},{"id":"elysium","t":"Elysium","s":"","a":"Seth Schwarz","lb":"Acker Records","y":"2014","f":"elysium.mp3","cue":{"bpm":123.22,"beat0":-0.382,"bars":15,"midi":[28,28,31,33,33,28,31,35,33,28,31,33,33,28,28],"kick":"001111001001111","sec":[[0,0,"Groove"],[6,6,"Ringed planet"],[11,0,"Groove"]],"cam":[[0,0,0]],"fig":[[6,11,3,2.5]],"dmt":[],"chroma":[1.0,0.132,0.434,0.018,0.184,0.278,0.087,0.212,0.036,0.105,0.073,0.099]}},{"id":"bartender","t":"The Bar Tender","s":"","a":"Seth Schwarz & Be Svendsen","lb":"All Day I Dream","y":"2015","f":"bartender.mp3","cue":{"bpm":120.25,"beat0":-1.427,"bars":15,"midi":[31,31,38,29,29,31,38,29,29,31,29,29,29,31,31],"kick":"000000011111111","sec":[[0,5,"Dune flight",1],[7,2,"Drop"]],"cam":[[0,0,0]],"fig":[[0,7,0,6]],"dmt":[],"chroma":[1.0,0.131,0.881,0.031,0.066,0.594,0.041,0.518,0.038,0.353,0.184,0.02],"key":"G minor","keyPc":7,"minor":true}},{"id":"nothinghappens","t":"Nothing Happens By Chance","s":"","a":"Cioz feat. Seth Schwarz","lb":"Einmusika Recordings","y":"2018","f":"nothinghappens.mp3","cue":{"bpm":122.94,"beat0":0.255,"bars":15,"midi":[34,34,32,32,32,33,34,32,34,34,32,32,49,33,33],"kick":"111111111111111","sec":[[0,6,"Black hole"],[5,8,"Hyperspace"]],"cam":[[0,0,0]],"fig":[[0,5,2,2.0]],"dmt":[[5,15]],"chroma":[1.0,0.149,0.486,0.029,0.122,0.386,0.068,0.251,0.079,0.264,0.222,0.027],"key":"B♭ minor","keyPc":10,"minor":true}},{"id":"flybar","t":"Fly Bar","s":"","a":"Dole & Kom feat. Seth Schwarz","lb":"3000 Grad","y":"2015","f":"flybar.mp3","cue":{"bpm":119.12,"beat0":0.45,"bars":14,"midi":[32,32,32,32,32,32,32,32,32,32,32,32,32,32],"kick":"11110000000000","sec":[[0,0,"Groove"],[4,5,"Ice world",4]],"cam":[[0,0,0]],"fig":[[5,14,5,4,5]],"dmt":[],"chroma":[1.0,0.091,0.256,0.009,0.09,0.479,0.096,0.274,0.098,0.135,0.106,0.016],"key":"F minor","keyPc":5,"minor":true}},{"id":"unreve","t":"Un Rêve Étrange","s":"Rodriguez Jr. Remix","a":"Hicky & Kalo, Seth Schwarz","lb":"Plaisirs Sonores","y":"2020","f":"unreve.mp3","cue":{"bpm":123.2,"beat0":-0.899,"bars":15,"midi":[35,35,35,35,35,35,35,35,35,35,35,35,35,35,35],"kick":"111110001111111","sec":[[0,1,"Break"],[3,6,"Eclipse"],[8,7,"Hypersphere"]],"cam":[[0,0,0]],"fig":[[3,8,4,2.5]],"dmt":[],"chroma":[1.0,0.028,0.23,0.002,0.019,0.094,0.04,0.05,0.007,0.044,0.102,0.064],"key":"B minor","keyPc":11,"minor":true}},{"id":"leapoffaith","t":"Leap of Faith","s":"Follow Your Heart","a":"Seth Schwarz as ARTEMIDES, with Lydgen","lb":"NASAJA","y":"2024","f":"leapoffaith.mp3","cue":{"bpm":122.96,"beat0":-1.159,"bars":15,"midi":[24,24,36,24,24,43,31,29,29,48,36,36,36,31,31],"kick":"111111111111111","sec":[[0,0,"Groove"],[3,5,"Canyon",3],[9,7,"Hypersphere"]],"cam":[[0,0,0]],"fig":[],"dmt":[],"chroma":[1.0,0.127,0.535,0.013,0.134,0.387,0.065,0.637,0.061,0.195,0.162,0.038],"key":"C major","keyPc":0,"minor":false}},{"id":"whoweare","t":"Who We Are","s":"","a":"ARTEMIDES with Lydgen","lb":"NASAJA","y":"2024","f":"whoweare.mp3","cue":{"bpm":122.95,"beat0":0.05,"bars":15,"midi":[34,34,36,36,31,31,31,31,34,34,36,36,32,31,31],"kick":"111111111111111","sec":[[0,0,"Groove"],[4,5,"Dune flight",1]],"cam":[[0,0,0]],"fig":[[5,15,1,6,5]],"dmt":[],"chroma":[1.0,0.082,0.531,0.011,0.126,0.294,0.053,0.403,0.042,0.328,0.184,0.025]}}];
 var CUE=TRACKS[0].cue;
-function mkAudio(){ if(audioEl) return; audioEl=new Audio(); audioEl.preload="auto"; audioEl.crossOrigin="anonymous"; audioEl.addEventListener("ended",function(){ if(trk.on) playTrack(trk.i+1); else journey.onEnd(); }); }
+function mkAudio(){ if(audioEl&&!audioEl.isBuf) return; audioEl=new Audio(); audioEl.preload="auto"; audioEl.crossOrigin="anonymous"; audioEl.addEventListener("ended",function(){ if(trk.on) playTrack(trk.i+1); else journey.onEnd(); }); }
 function wrapI(i){ var n=TRACKS.length; return ((i%n)+n)%n; }
 function hashIdx(){ var hs=(location.hash||"").replace("#","").toLowerCase(); for(var i=0;i<TRACKS.length;i++){ if(TRACKS[i].id===hs) return i; } return -1; }
 // the next excerpt is fetched ahead of time, so the change between tracks has no gap
@@ -370,7 +392,12 @@ function preload(i){ var tr=TRACKS[wrapI(i)]; if(blobs[tr.id]) return blobs[tr.i
 function npUpdate(){ var tr=TRACKS[trk.i]; $("npT").textContent=tr.t+(tr.s?" ("+tr.s+")":""); $("npA").textContent=tr.a+" · "+tr.lb+" "+tr.y+" · "+(trk.i+1)+"/"+TRACKS.length;
   var bs=$("tl").querySelectorAll("button"); for(var j=0;j<bs.length;j++) bs[j].classList.toggle("on",j===trk.i); try{ history.replaceState(null,"","#"+tr.id); }catch(e){} }
 function playTrack(i){ i=wrapI(i); var tr=TRACKS[i], cont=trk.on&&mode==="file", pre=blobs[tr.id];
-  ensureAC(); stopSources(); trk.i=i; trk.on=true; CUE=tr.cue; trackName=tr.t; cue.on=true; cue.lastBeat=-99; cue.bar=0; mkAudio();
+  ensureAC(); stopSources(); trk.i=i; trk.on=true; CUE=tr.cue; trackName=tr.t; cue.on=true; cue.lastBeat=-99; cue.bar=0;
+  if(bufMode()){ var tok=trk.tok=(trk.tok||0)+1; npUpdate();                 // phones: decode the excerpt and let Web Audio play it (see BufPlayer)
+    return preload(i).then(function(u){ return fetch(u); }).then(function(r){ return r.blob(); }).then(decodeBlob).then(function(buf){ if(tok!==trk.tok||trk.i!==i||!trk.on) return;
+      var pl=useBuf(buf,function(){ if(trk.on) playTrack(trk.i+1); else journey.onEnd(); }); preload(i+1); return pl.play().then(function(){ if(cont) nextBegin(); else begin(); }); })
+      .catch(function(){ if(tok!==trk.tok||trk.i!==i||!trk.on) return; window.__bufMode=0; playTrack(i); }); }
+  mkAudio();
   if(audioEl._url){ URL.revokeObjectURL(audioEl._url); audioEl._url=null; }
   audioEl.src=pre&&pre.url?pre.url:AUDIO_BASE+tr.f;
   if(!audioEl._node){ audioEl._node=ac.createMediaElementSource(audioEl); }
@@ -766,7 +793,7 @@ var gl=stage.getContext("webgl2",{antialias:false,alpha:false,premultipliedAlpha
 if(!gl){ msg("This browser has no WebGL2. Please use Chrome, Edge or Safari 16 or newer."); }
 var floatOK=gl&&!!gl.getExtension("EXT_color_buffer_float"); if(gl) gl.getExtension("OES_texture_float_linear");
 var halfOK=gl&&(floatOK||!!gl.getExtension("EXT_color_buffer_half_float"));
-var CF={S:64,NB:32,R:128,L:36,TT:80,TP:160,OT:144,OP:256,TH:1.396}; var PN=512, PCOUNT=PN*PN, FIELD=512;
+var CF={S:64,NB:32,R:128,L:36,TT:80,TP:160,OT:144,OP:256,TH:1.396}; var PN=PHONE?320:512, PCOUNT=PN*PN, FIELD=PHONE?256:512, GRAINK=Math.pow(262144/PCOUNT,0.7);
 function sh(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)+"\n"+src.split("\n").map(function(l,i){return (i+1)+": "+l;}).join("\n")); return s; }
 function prog(vs,fs){ var p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); p.u={}; var n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(var i=0;i<n;i++){ var info=gl.getActiveUniform(p,i); p.u[info.name.replace(/\[0\]$/,"")]=gl.getUniformLocation(p,info.name); } return p; }
 function tex(w,h,ifmt,fmt,type,filter,data){ var t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,type,data||null); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); t.w=w; t.h=h; return t; }
@@ -1218,7 +1245,7 @@ function initGL(){
 }
 function draw(){ gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
 function resize(){
-  var vs=beam.size(); DPR=Math.min(vs[2],2); var cap=Math.min(1,Math.sqrt(3.7e6/(vs[0]*vs[1]*DPR*DPR)));      // at most about 2560x1440 for the show itself
+  var vs=beam.size(); DPR=Math.min(vs[2],PHONE?1.5:2); var cap=Math.min(1,Math.sqrt(3.7e6/(vs[0]*vs[1]*DPR*DPR)));      // at most about 2560x1440 for the show itself
   var w=Math.max(2,Math.round(vs[0]*DPR*renderScale*cap)), h=Math.max(2,Math.round(vs[1]*DPR*renderScale*cap));
   hud.width=Math.round(innerWidth*Math.min(DPR,2)); hud.height=Math.round(innerHeight*Math.min(DPR,2));
   if(!gl||(w===W&&h===H)) return; W=w; H=h; stage.width=W; stage.height=H;
@@ -1301,7 +1328,7 @@ var cfeed={u:[1,1],kind:-1,w:0,K:0,rho0:0,l0:0,geo:[1,1,1.78,1],g:null,a:null,as
   resp:function(lam,lam0,gam,b){ var x=(lam-lam0)/(gam*Math.max(1,lam0)); return b+(1-b)/Math.sqrt(1+x*x); },
   keep:function(v,K){ var s=Array.prototype.slice.call(v).map(Math.abs).sort(function(a,b){ return b-a; }), thr=s[Math.min(s.length-1,K-1)]||0, lo=thr*0.75;   // soft knee: no coefficient pops in or out
     for(var i=0;i<v.length;i++){ var a=Math.abs(v[i]); v[i]*=a>=thr?1:a<=lo?0:(a-lo)/(thr-lo+1e-9); } },
-  plates:function(e){ var S=CF.S, NB=CF.NB, R=CF.R, i,j,n,m, tn=performance.now(); if(tn-(this.plT||0)<(aw.relief>0?110:60)) return; this.plT=tn;
+  plates:function(e){ var S=CF.S, NB=CF.NB, R=CF.R, i,j,n,m, tn=performance.now(); if(tn-(this.plT||0)<(aw.relief>0||PHONE?110:60)) return; this.plT=tn;
     if(!this.cosP){ this.cosP=new Float32Array(NB*S); this.cosR=new Float32Array(NB*R); for(n=0;n<NB;n++){ for(i=0;i<S;i++) this.cosP[n*S+i]=Math.cos(n*Math.PI*(i+0.5)/S); for(i=0;i<R;i++) this.cosR[n*R+i]=Math.cos(n*Math.PI*(i+0.5)/R); }
       this.g=new Float32Array(S*S); this.a=new Float32Array(NB*NB); this.as=new Float32Array(NB*NB); this.f=new Float32Array(R*R); this.t1=new Float32Array(S*NB); this.u=new Float32Array(NB*R); }
     var g=this.g, Wd=this.geo[4]||1, Hd=this.geo[5]||1, mn=Math.min(Wd,Hd), sm=0, cn=0;
@@ -1337,7 +1364,7 @@ var cfeed={u:[1,1],kind:-1,w:0,K:0,rho0:0,l0:0,geo:[1,1,1.78,1],g:null,a:null,as
       for(m=0;m<=L;m++){ for(j=0;j<TP;j++){ var pj=-Math.PI+2*Math.PI*(j+0.5)/TP; this.tab.cs[m*TP+j]=Math.cos(m*pj); this.tab.sn[m*TP+j]=Math.sin(m*pj); }
         for(j=0;j<OP;j++){ var po=-Math.PI+2*Math.PI*(j+0.5)/OP; this.tab.cso[m*OP+j]=Math.cos(m*po); this.tab.sno[m*OP+j]=Math.sin(m*po); } }
       this.sh=new Float32Array(TT*TP); this.c=new Float32Array(2*(L+1)*(L+1)); this.cS=new Float32Array(2*(L+1)*(L+1)); this.shF=new Float32Array(OT*OP); this.bc=new Float32Array(TT*(L+1)); this.bs=new Float32Array(TT*(L+1)); this.ac=new Float32Array(OT*(L+1)); this.ass=new Float32Array(OT*(L+1)); }
-    var now=performance.now(); if(now-(this.shT||0)<(aw.relief>0?140:80)) return; this.shT=now;          // ten times a second is enough for the sphere
+    var now=performance.now(); if(now-(this.shT||0)<(aw.relief>0||PHONE?150:80)) return; this.shT=now;          // ten times a second is enough for the sphere
     var tb=this.tab, g=this.sh, ia=lcam.fa||1.333, qx=(ia>1?1/ia:1)*0.94, qy=(ia>1?1:ia)*0.94, sm=0, cn=0, iM=Math.min(TT,Math.ceil(CF.TH/Math.PI*TT)+1);
     // the centre square of the picture wraps the half of the ball that faces the viewer like a fisheye (distance from the centre = polar angle), so the face spreads over the cap, as in a crystal ball
     for(i=0;i<TT;i++) for(j=0;j<TP;j++){ var th=Math.PI*(i+0.5)/TT, q=i*TP+j; if(i>=iM){ g[q]=-2; continue; } var rn=th/CF.TH, L0=rn>1?-1:this.lumAt(0.5+rn*tb.cs[TP+j]*0.5*qx,0.5-rn*tb.sn[TP+j]*0.5*qy); g[q]=L0; if(L0>=0){ sm+=L0; cn++; } }
@@ -1390,7 +1417,7 @@ var lcam={on:false,face:"user",st:null,v:null,ready:false,amt:0,mir:true,nDev:0,
     var dr=Math.min(1,A.eS*1.3+A.kick*0.45); this.drive+=(dr-this.drive)*Math.min(1,dt*3);
     if(this.pend){ this.upload(this.pend); if(this.pend.close) this.pend.close(); this.pend=null; }
     if(!this.ready||!gl) return; var v=this.v; if(!v||v.readyState<2||!v.videoWidth) return;
-    var d=this.drive, iv=(d>0.7?1/14:1/24)*(aw.relief>0?1.7:1); if(A.kick>0.85&&d>0.6&&now>this.hold+0.6&&Math.random()<0.3) this.hold=now+0.22;   // on a hard kick the stream freezes for a moment
+    var d=this.drive, iv=(d>0.7?1/14:1/24)*(aw.relief>0?1.7:1)*(PHONE?1.5:1); if(A.kick>0.85&&d>0.6&&now>this.hold+0.6&&Math.random()<0.3) this.hold=now+0.22;   // on a hard kick the stream freezes for a moment
     if(this.busy||now<this.hold||now-this.lastT<iv) return; this.lastT=now;
     var vw=v.videoWidth, vh=v.videoHeight, ia=vw/vh, L=d>0.8?192:d>0.45?256:320, cw=ia>=1?L:Math.round(L*ia), ch=ia>=1?Math.round(L/ia):L; this.fa=ia;
     if(!this.pc){ this.pc=document.createElement("canvas"); this.px=this.pc.getContext("2d"); this.fc=document.createElement("canvas"); this.fx=this.fc.getContext("2d",{willReadFrequently:true}); }
@@ -1582,7 +1609,7 @@ function frame(t){
     gl.uniform1f(hq.uAsp,aspH); gl.uniform1f(hq.uFoc,hyp.foc*(1+0.025*A.kick*e)); gl.uniform1f(hq.uCamD,hyp.D); gl.uniform1f(hq.uRmax,2.7+2.5*(1-hyp.enter)); gl.uniform1i(hq.uN,PN);
     gl.uniformMatrix4fv(hq.uR,false,hyp.R); gl.uniformMatrix3fv(hq.uC,false,hyp.C);
     gl.uniform1f(hq.uSize,Math.max(1,1.25*DPR*renderScale*(Math.sqrt(W*H/1.7778)/1100+0.4))); gl.uniform3fv(hq.uCol,col.pink); gl.uniform3fv(hq.uHot,col.hot); gl.uniform1f(hq.uFigGain,0.);
-    gl.uniform1f(hq.uGain,(0.03+0.05*lvl+0.07*A.kick)*0.62*(PCOUNT/pDraw)*0.55*(1-journey.blackout)*(1-0.4*dmt.amt));
+    gl.uniform1f(hq.uGain,(0.03+0.05*lvl+0.07*A.kick)*0.62*(PCOUNT/pDraw)*GRAINK*0.55*(1-journey.blackout)*(1-0.4*dmt.amt));
     gl.bindVertexArray(null); gl.drawArrays(gl.POINTS,0,pDraw); }
   else if(pt){ var pq=P.ppts.u, pA2=journey.modeA[0]===8?journey.modeA:journey.modeB; gl.useProgram(P.ppts);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,T.h0); gl.uniform1i(pq.uP,0); gl.uniform4fv(pq.uPA,plat.pack(pA2)); gl.uniform4fv(pq.uPB,plat.pack(journey.modeB)); gl.uniform1f(pq.uPMix,journey.mix); gl.uniform1f(pq.uW,plat.br);
@@ -1590,7 +1617,7 @@ function frame(t){
     gl.uniformMatrix3fv(pq.uQ,false,plat.Q); gl.uniformMatrix3fv(pq.uQc,false,plat.Q);
     gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,T.cs); gl.uniform1i(pq.uCS,5); gl.uniform1f(pq.uCSW,cfeed.kind===1?cfeed.w:0); gl.activeTexture(gl.TEXTURE0);
     gl.uniform1f(pq.uSize,Math.max(1,1.25*DPR*renderScale*(Math.sqrt(W*H/1.7778)/1100+0.4))); gl.uniform3fv(pq.uCol,col.pink); gl.uniform3fv(pq.uHot,col.hot); gl.uniform1f(pq.uFigGain,0.);
-    gl.uniform1f(pq.uGain,(0.03+0.05*lvl+0.07*A.kick)*0.62*(PCOUNT/pDraw)*0.85*(1-journey.blackout)*(1-0.4*dmt.amt)*(0.35+0.65*Math.min(1,plat.enter*3)));
+    gl.uniform1f(pq.uGain,(0.03+0.05*lvl+0.07*A.kick)*0.62*(PCOUNT/pDraw)*GRAINK*0.85*(1-journey.blackout)*(1-0.4*dmt.amt)*(0.35+0.65*Math.min(1,plat.enter*3)));
     gl.bindVertexArray(null); gl.drawArrays(gl.POINTS,0,pDraw); }
   else { gl.useProgram(P.pts);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,T.s0); gl.uniform1i(P.pts.u.uState,0);
@@ -1600,9 +1627,9 @@ function frame(t){
   gl.uniform4f(P.pts.u.uFigBox,fcx,fcy,sFig/asp,sFig); gl.uniform4f(P.pts.u.uFigP,journey.fig,share,journey.burst,now);
   gl.uniform4f(P.pts.u.uFigK,fk,fi.inc||0,fi.roll||0,fig.clock); gl.uniform3f(P.pts.u.uFigO,fi.occ||1,occA,0); gl.uniform2f(P.pts.u.uFigC,ocx,ocy);
   var usz=Math.max(1,1.25*DPR*renderScale*(Math.sqrt(W*H/1.7778)/1100+0.4)), fdens=PCOUNT*share*usz*usz*0.8/Math.max(1,areaU*sFig*sFig*H*H/4);
-  gl.uniform1f(P.pts.u.uFigGain,0.05*(1.0+0.45*lvl+0.5*A.kick)*Math.min(2.5,Math.max(0.2,3.7/fdens))*(PCOUNT/pDraw)*0.55*(1-journey.blackout));
+  gl.uniform1f(P.pts.u.uFigGain,0.05*(1.0+0.45*lvl+0.5*A.kick)*Math.min(2.5,Math.max(0.2,3.7/fdens))*(PCOUNT/pDraw)*GRAINK*0.55*(1-journey.blackout));
   gl.uniform2f(P.pts.u.uScale,sx,sy); gl.uniform1i(P.pts.u.uN,PN); gl.uniform1f(P.pts.u.uSize,Math.max(1,1.25*DPR*renderScale*(Math.sqrt(W*H/1.7778)/1100+0.4)));
-  gl.uniform3fv(P.pts.u.uCol,col.pink); gl.uniform3fv(P.pts.u.uHot,col.hot); var sg=sc===1?0.55:sc===2?1.6:sc===3?0.8:sc===4?0.9:sc===5?2.0:sc===6?0.5:1.8; gl.uniform1f(P.pts.u.uGain,(0.03+0.05*lvl+0.07*A.kick)*sg*(PCOUNT/pDraw)*0.55*(1-journey.blackout)*(1-0.4*dmt.amt)*(1-0.55*te*Math.max(0,Math.min(1,(1.2-asp)/0.8))));
+  gl.uniform3fv(P.pts.u.uCol,col.pink); gl.uniform3fv(P.pts.u.uHot,col.hot); var sg=sc===1?0.55:sc===2?1.6:sc===3?0.8:sc===4?0.9:sc===5?2.0:sc===6?0.5:1.8; gl.uniform1f(P.pts.u.uGain,(0.03+0.05*lvl+0.07*A.kick)*sg*(PCOUNT/pDraw)*GRAINK*0.55*(1-journey.blackout)*(1-0.4*dmt.amt)*(1-0.55*te*Math.max(0,Math.min(1,(1.2-asp)/0.8))));
   gl.bindVertexArray(null); gl.drawArrays(gl.POINTS,0,pDraw); }
   gl.disable(gl.BLEND);
   var at=T.a0; T.a0=T.a1; T.a1=at; var af=F.a0; F.a0=F.a1; F.a1=af;
@@ -1770,7 +1797,7 @@ $("dTrip").addEventListener("click",function(){ if(dmt.want()&&dmt.stage()>=4) d
 (function(){ var el=document.documentElement; if(!(el.requestFullscreen||el.webkitRequestFullscreen)) $("dFs").hidden=true; })();
 $("dVj").addEventListener("click",function(){ var on=!document.body.classList.contains("vj"); document.body.classList.toggle("vj",on); this.setAttribute("aria-pressed",String(on)); });
 addEventListener("hashchange",function(){ var i=hashIdx(); if(i>=0&&i!==trk.i&&mode!=="none") playTrack(i); });
-window.__show={trk:trk,TRACKS:TRACKS,cfeed:cfeed,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
+window.__show={trk:trk,TRACKS:TRACKS,PHONE:PHONE,bufMode:bufMode,cfeed:cfeed,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
 rafOn=true; requestAnimationFrame(rafLoop);
 })();
 </script>
