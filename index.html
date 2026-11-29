@@ -1781,8 +1781,9 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   }
   cvs.forEach(function(cv){cv.width=N;cv.height=N;cv._c=cv.getContext('2d');cv._img=cv._c.createImageData(N,N);cv._on=false;});
   if(cvs.some(function(c){return c.getAttribute('data-wa')==='airy';}))airyTable();
-  cvs.forEach(function(cv){paint(cv,cv.getAttribute('data-wa'),0.8);});
-  if(still)return;                                  /* reduce motion: one still frame each */
+  /* Tempo 2 (29 Nov 2026): the first frame is drawn when a picture comes into view, not at page load;
+     with reduce motion each still frame is drawn at once, as before */
+  if(still){cvs.forEach(function(cv){paint(cv,cv.getAttribute('data-wa'),0.8);});return;}
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._on=e.isIntersecting;});},{rootMargin:'80px'});
     cvs.forEach(function(cv){io.observe(cv);});
@@ -5941,7 +5942,10 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     if (plan.steps.length) { plan.steps.shift()(); later(boot); return; }
     build(); vdirty = true; size(); sync(); targets(); ui(); wake();
   }
-  later(boot);
+  // Tempo 2 (Martin, 29 Nov 2026, 17:15: "Go Tempo2"): build the brain only when its figure comes within about two
+  // screens, not at every page load (on the night side it is never needed). Tests (TEST.now) build at once, as before.
+  if (TEST.now || !window.IntersectionObserver) later(boot);
+  else { var near = new IntersectionObserver(function (en) { for (var i = 0; i < en.length; i++) if (en[i].isIntersecting) { near.disconnect(); later(boot); return; } }, { rootMargin: "1600px 0px" }); near.observe(fig); }
 
   window.SSBrain = {
     version: 2, slowFor: slowFor, vm: vm, locking: 0.82375,                       // I1(3.2) / I0(3.2): the vector strength of one fully locked cell
