@@ -3580,7 +3580,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     }
     if(bowOn){
       k=now-lastMove>4000?0.6:1;
-      for(i=0;i<N;i++){ q=window.__ssLed(i,N,now); c=leds[i]; c.style.fill="hsl("+q.h+",100%,"+q.l+"%)"; c.style.opacity=((0.16+0.84*q.b)*k).toFixed(3); c.setAttribute("r",(0.6+0.75*q.b).toFixed(2)); }
+      for(i=0;i<N;i++){ q=window.__ssLed(i,N,now); c=leds[i]; if(!(window.__ssLedPaint&&window.__ssLedPaint(c,i,q,k))){ c.style.fill=(q.c||"hsl("+q.h+",100%,"+q.l+"%)"); c.style.opacity=((0.16+0.84*q.b)*k).toFixed(3); c.setAttribute("r",(0.6+0.75*q.b).toFixed(2)); }   /* item 164 */ }
       bow.style.transform="scale("+(1+0.7*pop).toFixed(3)+")";
       keep=true;
     }
@@ -4435,9 +4435,9 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
       case "clip": glow(x,y,22,"rgba(255,30,30,.4)"); c.fillStyle="#d61f1f"; c.fillRect(x-12,y-9,24,18); c.fillStyle="#fff"; c.font="700 8px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText("CLIP",x,y+3); break; } }
   /* item 112: a bow stick with LEDs between two points */
   function ledLine(x0,y0,x1,y1,n,r){ var f=window.__ssLed, i, q, u; c.save(); c.strokeStyle="#2a1608"; c.lineWidth=Math.max(1,r*0.9); c.lineCap="round"; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke();
-    if(f){ c.globalCompositeOperation="lighter"; for(i=0;i<n;i++){ q=f(i,n,calm?1000:0); u=0.06+0.88*i/(n-1); c.globalAlpha=0.2+0.8*q.b; c.fillStyle="hsl("+q.h+",100%,"+q.l+"%)"; c.beginPath(); c.arc(x0+(x1-x0)*u,y0+(y1-y0)*u,r*(0.7+0.8*q.b),0,6.2832); c.fill(); } } c.restore(); }
+    if(f){ c.globalCompositeOperation="lighter"; for(i=0;i<n;i++){ q=f(i,n,calm?1000:0); u=0.06+0.88*i/(n-1); c.globalAlpha=0.2+0.8*q.b; c.fillStyle=(q.c||"hsl("+q.h+",100%,"+q.l+"%)"); c.beginPath(); c.arc(x0+(x1-x0)*u,y0+(y1-y0)*u,r*(0.7+0.8*q.b),0,6.2832); c.fill(); } } c.restore(); }
   function ledBow(x,y,half){ var f=window.__ssLed, n=14, i, q; if(!f||calm) return; c.save(); c.globalCompositeOperation="lighter";
-    for(i=0;i<n;i++){ q=f(i,n); c.globalAlpha=0.14+0.86*q.b; c.fillStyle="hsl("+q.h+",100%,"+q.l+"%)"; c.beginPath(); c.arc(x-half+i*(2*half/(n-1)),y-3,1.1+1.4*q.b,0,6.2832); c.fill(); } c.restore(); }
+    for(i=0;i<n;i++){ q=f(i,n); c.globalAlpha=0.14+0.86*q.b; c.fillStyle=(q.c||"hsl("+q.h+",100%,"+q.l+"%)"); c.beginPath(); c.arc(x-half+i*(2*half/(n-1)),y-3,1.1+1.4*q.b,0,6.2832); c.fill(); } c.restore(); }
   function bow(t){ var y=GH-44, x=bx, L=46, hot=Math.max(0,Math.min(1,demo));
     if(hot>0) glow(x,y,60,"rgba(228,0,124,"+(0.35*hot).toFixed(3)+")"); var bo=art("g1.bow"); if(bo){ var bw=106, bh=Math.max(9,bw*bo.h/bo.w); c.drawImage(bo.el,0,0,bo.w,bo.h,x-bw/2,y-bh/2,bw,bh); ledBow(x,y+3,bw*0.4); return; }
     c.strokeStyle="rgba(240,235,220,.9)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(x-L+8,y+5); c.lineTo(x+L-2,y+4); c.stroke();     // hair
@@ -8448,7 +8448,7 @@ function draw(){
     }
     /* item 112: the LED bow lies across the three rings */
     if(window.__ssLed){ var bx0=laneX[0]-58*K, bx1=laneX[2]+58*K, bn=22, bi, bq; g.save(); g.globalAlpha=0.9*a; g.strokeStyle="rgba(20,12,8,.85)"; g.lineWidth=7*K; g.lineCap="round"; g.beginPath(); g.moveTo(bx0,hitY); g.lineTo(bx1,hitY); g.stroke();
-      for(bi=0;bi<bn;bi++){ bq=window.__ssLed(bi,bn,RM?1000:0); g.globalAlpha=(0.3+0.7*bq.b)*a; g.fillStyle="hsl("+bq.h+",100%,"+bq.l+"%)"; g.beginPath(); g.arc(bx0+(bx1-bx0)*(bi+0.5)/bn,hitY,(3+3.2*bq.b)*K,0,7); g.fill(); } g.restore(); }
+      for(bi=0;bi<bn;bi++){ bq=window.__ssLed(bi,bn,RM?1000:0); g.globalAlpha=(0.3+0.7*bq.b)*a; g.fillStyle=(bq.c||"hsl("+bq.h+",100%,"+bq.l+"%)"); g.beginPath(); g.arc(bx0+(bx1-bx0)*(bi+0.5)/bn,hitY,(3+3.2*bq.b)*K,0,7); g.fill(); } g.restore(); }
     // der Takt: ein pinker Punkt auf jedem Schlag am Ring der Mitte
     var ph=((t-beat0)/spb())%1; if(ph<0) ph+=1;
     if(!RM && S.phase!=="rest"){ g.fillStyle=PINK; g.globalAlpha=Math.max(0,1-ph*2.2); g.beginPath(); g.arc(laneX[1],hitY,8*K,0,7); g.fill(); g.globalAlpha=1; }
@@ -9636,7 +9636,7 @@ function draw(){
   /* item 112: the LED bow points from the middle to the gold voice */
   if(heads[0]&&window.__ssLed){ var bh=heads[0], bd=Math.sqrt((bh[0]-CX)*(bh[0]-CX)+(bh[1]-CY)*(bh[1]-CY))||1, ux=(bh[0]-CX)/bd, uy=(bh[1]-CY)/bd, b0=104, b1=Math.max(b0+30,bd-14), bn=12, bi, bq, br;
     g.globalCompositeOperation="source-over"; g.globalAlpha=0.8; g.strokeStyle="rgba(60,36,14,.9)"; g.lineWidth=3; g.lineCap="round"; g.beginPath(); g.moveTo(CX+ux*b0,CY+uy*b0); g.lineTo(CX+ux*b1,CY+uy*b1); g.stroke();
-    g.globalCompositeOperation="lighter"; for(bi=0;bi<bn;bi++){ bq=window.__ssLed(bi,bn,RM?1000:0); br=b0+(b1-b0)*(bi+0.5)/bn; g.globalAlpha=0.25+0.75*bq.b; g.fillStyle="hsl("+bq.h+",100%,"+bq.l+"%)"; g.beginPath(); g.arc(CX+ux*br,CY+uy*br,1.6+1.8*bq.b,0,7); g.fill(); } g.globalAlpha=1; }
+    g.globalCompositeOperation="lighter"; for(bi=0;bi<bn;bi++){ bq=window.__ssLed(bi,bn,RM?1000:0); br=b0+(b1-b0)*(bi+0.5)/bn; g.globalAlpha=0.25+0.75*bq.b; g.fillStyle=(bq.c||"hsl("+bq.h+",100%,"+bq.l+"%)"); g.beginPath(); g.arc(CX+ux*br,CY+uy*br,1.6+1.8*bq.b,0,7); g.fill(); } g.globalAlpha=1; }
   S.triGlow*=RM?0.9:0.93; S.triFlash=(S.triFlash||0)*0.9;
   var act=heads.filter(function(x){ return x; });
   g.globalCompositeOperation="source-over";
@@ -10066,7 +10066,7 @@ function draw(t){
       c.strokeStyle="#7a4708"; c.lineWidth=1.2; c.beginPath(); c.moveTo(0,-8); c.lineTo(0,8); c.stroke(); c.restore(); }
     else if(o.t==="crystal"){ crystal(o.x,y,11,t,1); }
     else if(o.t==="bow"){ c.save(); c.translate(o.x,y); c.rotate(-0.7+(calm?0:Math.sin(t*0.003)*0.15)); c.fillStyle="rgba(228,0,124,.22)"; c.beginPath(); c.arc(0,0,20,0,7); c.fill(); c.strokeStyle="#f7f2e6"; c.lineWidth=1.6; c.lineCap="round"; c.beginPath(); c.moveTo(-15,0); c.lineTo(15,0); c.stroke();
-      if(window.__ssLed) for(var lb=0;lb<8;lb++){ var lq=window.__ssLed(lb,8,calm?1000:0); c.globalAlpha=0.3+0.7*lq.b; c.fillStyle="hsl("+lq.h+",100%,"+lq.l+"%)"; c.beginPath(); c.arc(-12+lb*3.43,0,1.2+1.3*lq.b,0,7); c.fill(); } c.restore(); }
+      if(window.__ssLed) for(var lb=0;lb<8;lb++){ var lq=window.__ssLed(lb,8,calm?1000:0); c.globalAlpha=0.3+0.7*lq.b; c.fillStyle=(lq.c||"hsl("+lq.h+",100%,"+lq.l+"%)"); c.beginPath(); c.arc(-12+lb*3.43,0,1.2+1.3*lq.b,0,7); c.fill(); } c.restore(); }
     else if(o.t==="devil"){ c.strokeStyle=RED; c.lineWidth=1.6; for(var j=0;j<5;j++){ var rw=6+j*4, yy=y+14-j*7; c.beginPath(); c.ellipse(o.x+(calm?0:Math.sin(t*0.01+j)*3),yy,rw,3.2,0,0,7); c.stroke(); } }
     else if(o.t==="cold"){ c.strokeStyle=RED; c.lineWidth=1.6; c.beginPath(); var x0=o.x-o.w/2; c.moveTo(x0,y); for(var q=1;q<=8;q++) c.lineTo(x0+q*o.w/8,y+(q%2?-6:6)); c.stroke();
       c.fillStyle=RED; c.beginPath(); c.moveTo(o.x+(o.vx>0?o.w/2+8:-o.w/2-8),y); c.lineTo(o.x+(o.vx>0?o.w/2:-o.w/2),y-5); c.lineTo(o.x+(o.vx>0?o.w/2:-o.w/2),y+5); c.fill(); } });
@@ -10111,7 +10111,7 @@ function bird(x,y,t){ var c=cx, wg=S.wing, flapA=calm?0.2:(wg<0.25?lerp(-0.9,0.7
   // wings
   c.fillStyle="#fff"; [-1,1].forEach(function(sd){ c.save(); c.scale(sd,1); c.rotate(-flapA); c.beginPath(); c.moveTo(3,-2); c.quadraticCurveTo(18,-14,34,-10); c.quadraticCurveTo(26,-4,30,0); c.quadraticCurveTo(20,0,24,5); c.quadraticCurveTo(12,4,3,6); c.closePath(); c.fill(); c.restore(); });
   if(S.bow>0&&window.__ssLed){ var bwA=Math.min(1,S.bow/2); [-1,1].forEach(function(sd){ c.save(); c.scale(sd,1); c.rotate(-flapA); for(var wi=0;wi<7;wi++){ var wu=(wi+0.5)/7, wq=window.__ssLed(wi,7,calm?1000:0), wx=(1-wu)*(1-wu)*3+2*(1-wu)*wu*18+wu*wu*34, wy=(1-wu)*(1-wu)*-2+2*(1-wu)*wu*-14+wu*wu*-10;
-      c.globalAlpha=(0.3+0.7*wq.b)*bwA; c.fillStyle="hsl("+wq.h+",100%,"+wq.l+"%)"; c.beginPath(); c.arc(wx,wy+1,1.3+1.3*wq.b,0,7); c.fill(); } c.restore(); }); c.globalAlpha=blink?0.45:1; c.fillStyle="#fff"; }   /* item 112: the bow lights the feathers */
+      c.globalAlpha=(0.3+0.7*wq.b)*bwA; c.fillStyle=(wq.c||"hsl("+wq.h+",100%,"+wq.l+"%)"); c.beginPath(); c.arc(wx,wy+1,1.3+1.3*wq.b,0,7); c.fill(); } c.restore(); }); c.globalAlpha=blink?0.45:1; c.fillStyle="#fff"; }   /* item 112: the bow lights the feathers */
   // body and head
   c.beginPath(); c.ellipse(0,2,6,11,0,0,7); c.fill(); c.beginPath(); c.arc(0,-11,4.6,0,7); c.fill();
   c.fillStyle=DEEP; c.beginPath(); c.moveTo(0,-15); c.lineTo(2.2,-9); c.lineTo(-2.2,-9); c.closePath(); c.fill();
@@ -10692,7 +10692,7 @@ function player(g,k,bp){var s=g.s,x=g.vx,y=g.vy,sw=Math.sin(bp*Math.PI*2)*2*s;cx
  cx.lineWidth=5*s;cx.beginPath();cx.moveTo(12*s,-122*s);cx.lineTo(34*s,-112*s);cx.lineTo(44*s,-128*s);cx.stroke();
  var b=S.bow,ex=(8+b*16)*s,ey=(-100-b*10)*s;cx.beginPath();cx.moveTo(-12*s,-122*s);cx.lineTo(-20*s,-102*s);cx.lineTo(ex,ey);cx.stroke();
  cx.lineWidth=1.6*s;cx.beginPath();cx.moveTo(ex-6*s,ey+10*s);cx.lineTo(ex+40*s,ey-44*s);cx.stroke();
- if(window.__ssLed){var li,lq,lu,lo=cx.globalCompositeOperation,la=cx.globalAlpha,lf=cx.fillStyle;cx.globalCompositeOperation="lighter";for(li=0;li<10;li++){lq=window.__ssLed(li,10);lu=.08+.84*li/9;cx.globalAlpha=.14+.86*lq.b;cx.fillStyle="hsl("+lq.h+",100%,"+lq.l+"%)";cx.beginPath();cx.arc(ex-6*s+46*s*lu,ey+10*s-54*s*lu,(1.2+1.5*lq.b)*s,0,6.3);cx.fill()}cx.globalCompositeOperation=lo;cx.globalAlpha=la;cx.fillStyle=lf}
+ if(window.__ssLed){var li,lq,lu,lo=cx.globalCompositeOperation,la=cx.globalAlpha,lf=cx.fillStyle;cx.globalCompositeOperation="lighter";for(li=0;li<10;li++){lq=window.__ssLed(li,10);lu=.08+.84*li/9;cx.globalAlpha=.14+.86*lq.b;cx.fillStyle=(lq.c||"hsl("+lq.h+",100%,"+lq.l+"%)");cx.beginPath();cx.arc(ex-6*s+46*s*lu,ey+10*s-54*s*lu,(1.2+1.5*lq.b)*s,0,6.3);cx.fill()}cx.globalCompositeOperation=lo;cx.globalAlpha=la;cx.fillStyle=lf}
  cx.restore()}
 function lane(t,bp){var lh=laneH(),y0=H-lh,cy=y0+lh/2,hx=Math.max(54,W*.18),lead=S.spb*4,i,e,x;
  cx.fillStyle="rgba(10,4,16,.86)";cx.fillRect(0,y0,W,lh);cx.fillStyle="rgba(255,243,226,.18)";cx.fillRect(0,y0,W,1);cx.fillRect(hx,cy-.5,W-hx,1);
@@ -11479,7 +11479,7 @@ function sprites(){
    SPR.en[k].push(c)}}
 }
 function ledc(i,n,now){
- if(window.__ssLed){var q=window.__ssLed(i,n,now);return "hsl("+q.h+",100%,"+q.l+"%)"}
+ if(window.__ssLed){var q=window.__ssLed(i,n,now);return (q.c||"hsl("+q.h+",100%,"+q.l+"%)")}
  var u=n>1?i/(n-1):0,t=now/1000;return "hsl("+Math.round((u*300+t*90)%360)+",100%,"+Math.round(58+14*Math.sin(u*9-t*6))+"%)";
 }
 function resize(){
@@ -13919,6 +13919,178 @@ details.ux-biofold>.bio-note{margin:2px 0 12px;padding-top:0;border-top:0}
 })();
 </script>
 <!-- listen137:end -->
+<!-- led164:start -->
+<style id="led164-css">
+#led164{position:fixed;left:14px;bottom:14px;z-index:60;font-family:var(--mono);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+html[data-side="day"] #led164{display:none}
+#led164 .lp-b{display:flex;align-items:center;gap:9px;min-height:40px;padding:8px 13px 8px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(8,8,10,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(255,255,255,.82);font:inherit;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#led164 .lp-b:hover,#led164 .lp-b:focus-visible,#led164 .lp-b[aria-expanded="true"]{border-color:rgba(228,0,124,.7);color:#fff}
+#led164 .lp-dots{display:flex;gap:4px}
+#led164 .lp-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#E4007C}
+#led164 .lp-p{max-width:min(340px,calc(100vw - 28px));padding:14px 14px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(8,8,10,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 16px 40px -18px rgba(228,0,124,.55)}
+#led164 .lp-p[hidden]{display:none}
+#led164 .lp-h{margin:0 0 10px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#led164 .lp-row{display:flex;flex-wrap:wrap;gap:6px}
+#led164 .lp-c{font:inherit;font-size:10.5px;letter-spacing:.08em;color:rgba(255,255,255,.82);background:none;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 11px;min-height:36px;cursor:pointer}
+#led164 .lp-c[aria-pressed="true"]{border-color:#E4007C;background:rgba(228,0,124,.22);color:#fff}
+#led164 .lp-c:hover,#led164 .lp-c:focus-visible{border-color:rgba(228,0,124,.8)}
+#led164 .lp-n{margin:10px 0 0;font-size:10px;letter-spacing:.04em;color:rgba(255,255,255,.5)}
+@media print{#led164{display:none}}
+@media (max-width:600px){#led164{left:10px;bottom:66px}#led164 .lp-l{display:none}#led164 .lp-b{padding:8px 11px;gap:0}#led164 .lp-dots{gap:3px}#led164 .lp-dots i{width:5px;height:5px}}
+</style>
+<script id="led164-js">
+/* Item 164 (Martin, 29 Nov 2026, 12:49: "Lass uns die LEDs nochmal besser upgraden"; his choice, all four):
+   1 · They listen: every sound of the page (radio, frequency lab, listening lab, games) is measured as it plays,
+       and the LEDs follow it; the new effect "Spectrum" shows it like a level meter, bass at one end, highs at the other.
+   2 · A real LED look: a white-hot core, a coloured body and a glow that spills onto what is around it.
+   3 · Four new effects beside the five of item 111: Spectrum, Fire, Aurora, Heartbeat.
+   4 · The visitor chooses: a small LED switch on the night side; "Auto" moves on every twelve seconds as before.
+   Every LED of the page reads window.__ssLed, so the cursor bow, the games, the globe ring and the plates change together.
+   Nothing is recorded or sent: the sound is only measured inside this browser, while it plays.
+   Source: source/led164/ · written by source/led164/apply.py */
+(function(){
+  var NAMES=["Rainbow","Beat","Comets","Sparkle","Colour wipe","Spectrum","Fire","Aurora","Heartbeat"], M=NAMES.length;
+  var reduce=false; try{ reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  var fixed=-1; try{ var sv=localStorage.getItem("ss-led"); if(sv!==null&&sv!=="auto"&&+sv>=0&&+sv<M) fixed=+sv; }catch(e){}
+  var mode=fixed>=0?fixed:0, tm=performance.now();
+  function frac(v){ return v-Math.floor(v); }
+  function emit(){ try{ document.dispatchEvent(new CustomEvent("ss:led",{detail:{mode:mode,auto:fixed<0}})); }catch(e){} }
+
+  // ---------- 1 · listening: a quiet tap on every sound the page sends to the speakers ----------
+  var taps=[], NB=12;
+  function tap(node){ var c=node.context, i, t;
+    for(i=0;i<taps.length;i++) if(taps[i].c===c){ t=taps[i]; break; }
+    if(!t){ try{ var an=c.createAnalyser(); an.fftSize=512; an.smoothingTimeConstant=0.6; t={c:c,an:an,buf:new Uint8Array(an.frequencyBinCount)}; taps.push(t); }catch(e){ return; } }
+    try{ ORIG.call(node,t.an); }catch(e){}
+  }
+  var AN=window.AudioNode, ORIG=AN&&AN.prototype.connect;
+  if(ORIG&&!ORIG.__ss164){
+    var P=function(dst){ var r=ORIG.apply(this,arguments); try{ if(dst&&this.context&&dst===this.context.destination) tap(this); }catch(e){} return r; };
+    P.__ss164=1; try{ AN.prototype.connect=P; }catch(e){}
+  }
+  var A={lv:0,bass:0,on:false,kick:false,b:[]}, aT=0, pBass=0, kT=0, EDGES=[];
+  for(var e0=0;e0<=NB;e0++) EDGES.push(40*Math.pow(12000/40,e0/NB));
+  for(var e1=0;e1<NB;e1++) A.b.push(0);
+  function aud(now){
+    if(now-aT<24) return A; aT=now;
+    var acc=[], i, j, k, t, sr, bw, lo, hi, v, any=false;
+    for(i=0;i<NB;i++) acc.push(0);
+    for(k=0;k<taps.length;k++){ t=taps[k]; if(t.c.state!=="running") continue;
+      try{ t.an.getByteFrequencyData(t.buf); }catch(e){ continue; } any=true; sr=t.c.sampleRate; bw=sr/t.an.fftSize;
+      for(i=0;i<NB;i++){ lo=Math.max(1,Math.floor(EDGES[i]/bw)); hi=Math.max(lo,Math.min(t.buf.length-1,Math.ceil(EDGES[i+1]/bw))); v=0;
+        for(j=lo;j<=hi;j++) v=Math.max(v,t.buf[j]); v=Math.max(0,(v/255-0.18)/0.82); if(v>acc[i]) acc[i]=v; } }
+    var sum=0; for(i=0;i<NB;i++){ var o=A.b[i], nv=acc[i]; A.b[i]=nv>o?o+(nv-o)*0.6:o+(nv-o)*0.12; sum+=A.b[i]*(i<4?1.4:1); }
+    A.lv=Math.min(1,sum/(NB*0.9)); var bass=(A.b[0]+A.b[1]+A.b[2])/3;
+    A.kick=bass-pBass>0.16&&now-kT>160; if(A.kick) kT=now; pBass=bass; A.bass=bass; A.on=any&&A.lv>0.05;
+    return A;
+  }
+  window.__ssLedAudio=function(){ return aud(performance.now()); };
+
+  // ---------- the effects ----------
+  function idleBeat(now){ return Math.exp(-frac(now/1000*2.0667)*5); }            // 124 BPM, the night's own pace
+  window.__ssLed=function(i,n,now){
+    now=now||performance.now();
+    if(fixed<0&&now-tm>12000&&now>2000){ tm=now; mode=(mode+1)%M; emit(); }
+    var t=now/1000, u=n>1?i/(n-1):0, b=0, h=0, ph, pos, d, k, au=aud(now), live=au.on;
+    if(mode===0){ ph=(t*0.9)%2; pos=(ph<1?ph:2-ph); d=Math.abs(u-pos)*(n-1); b=Math.max(0.1,1-d/3.2); h=(u*300+t*90)%360; }
+    else if(mode===1){ k=live?Math.min(1,au.bass*1.3):idleBeat(now); b=0.18+0.82*k*(0.55+0.45*Math.sin(u*9.42-t*6)); h=318+22*Math.sin(u*6.283+t*2); }
+    else if(mode===2){ pos=frac(t*0.55); d=Math.min(Math.abs(u-pos),1-Math.abs(u-pos))*(n-1); b=Math.max(0,1-d/3);
+      pos=frac(t*0.55+0.5); k=Math.min(Math.abs(u-pos),1-Math.abs(u-pos))*(n-1); k=Math.max(0,1-k/3); h=b>=k?190:45; b=Math.max(0.1,b,k); }
+    else if(mode===3){ k=Math.floor(t*7); ph=frac(Math.sin(i*12.9898+k*78.233)*43758.5453); b=ph>(live?0.7-0.35*au.lv:0.7)?1-frac(t*7)*0.6:0.14; h=frac(Math.sin(i*3.17+k*1.3)*917.3)*360; }
+    else if(mode===4){ k=Math.floor(t*0.8); ph=frac(t*0.8); b=u<=ph?1:0.16; h=((u<=ph?k:k-1)*67+u*30+3600)%360; }
+    else if(mode===5){ var bi=Math.min(NB-1,Math.floor(u*NB)), bv=au.b[bi];
+      if(live) b=Math.max(0.08,Math.min(1,bv*1.15)); else b=0.1+0.22*(0.5+0.5*Math.sin(u*7-t*1.6))*(0.4+0.6*idleBeat(now));
+      h=330-u*140; }
+    else if(mode===6){ var fl=0.5+0.5*Math.sin(t*7.3+i*1.7)*Math.sin(t*3.1+i*0.93), sp=frac(Math.sin(i*12.9898+Math.floor(t*13)*78.233)*43758.5453);
+      b=Math.min(1,0.22+0.5*fl+0.22*sp+(live?0.35*au.lv:0)); h=6+38*fl*fl; }
+    else if(mode===7){ var w1=0.5+0.5*Math.sin(u*3.2+t*0.35), w2=0.5+0.5*Math.sin(u*7-t*1.1+Math.sin(t*0.5)*2);
+      b=0.2+0.8*w2*w2; h=150+130*w1+30*Math.sin(t*0.2); }
+    else { var bpm=64, ph2=frac(t*bpm/60), beat=Math.exp(-Math.pow(ph2/0.045,2))+0.65*Math.exp(-Math.pow((ph2-0.2)/0.045,2))+Math.exp(-Math.pow((ph2-1)/0.045,2));
+      d=Math.abs(u-0.5)*2; b=0.08+0.92*beat*(1-0.55*d); h=352; }
+    if(live&&mode!==1&&mode!==5){ b=Math.min(1,b*(0.62+0.55*au.lv)+(au.kick?0.25:0)); }    // every effect listens while a sound plays
+    b=Math.max(0,Math.min(1,b));
+    var hot=Math.max(0,(b-0.72)/0.28), s=Math.round(100-38*hot), l=Math.round(Math.min(90,50+26*b+22*hot));
+    h=Math.round((h%360+360)%360);
+    return {h:h,l:l,b:b,s:s,w:hot,c:"hsl("+h+","+s+"%,"+l+"%)"};
+  };
+  window.__ssLedNext=function(){ tm=performance.now(); mode=(mode+1)%M; if(fixed>=0){ fixed=mode; save(); } emit(); return mode; };
+  function save(){ try{ localStorage.setItem("ss-led",fixed<0?"auto":String(fixed)); }catch(e){} }
+  window.__ssLedSet=function(m){ if(m<0){ fixed=-1; } else { fixed=mode=Math.max(0,Math.min(M-1,m|0)); } tm=performance.now(); save(); emit(); };
+  window.__ssLedInfo=function(){ return {mode:mode,auto:fixed<0,name:NAMES[mode],names:NAMES.slice()}; };
+
+  // ---------- 2 · the look: one way to draw an LED, for every canvas of the page ----------
+  // g: a 2D context, q: what __ssLed gave, r: the LED's radius in pixels, o: {a: alpha, light: true on a light background}
+  window.__ssLedDraw=function(g,x,y,q,r,o){
+    var a=(o&&o.a!=null)?o.a:1, light=!!(o&&o.light), b=q.b, w=q.w||0, h=q.h, gr, R=r*(2.4+1.8*b), op=g.globalCompositeOperation;
+    if(a<=0.01) return;
+    g.globalCompositeOperation=light?"source-over":"lighter";
+    gr=g.createRadialGradient(x,y,0,x,y,R);                                                         // the glow it throws around
+    gr.addColorStop(0,"hsla("+h+",100%,"+(light?45:60)+"%,"+((light?0.28:0.42)*b*a).toFixed(3)+")"); gr.addColorStop(0.45,"hsla("+h+",100%,"+(light?45:55)+"%,"+((light?0.1:0.14)*b*a).toFixed(3)+")"); gr.addColorStop(1,"hsla("+h+",100%,50%,0)");
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,R,0,6.2832); g.fill();
+    g.fillStyle="hsla("+h+",100%,"+(light?38:52)+"%,"+((0.35+0.65*b)*a).toFixed(3)+")"; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill();   // the body
+    if(!light||b>0.3){ g.fillStyle="hsla("+h+","+(q.s||100)+"%,"+Math.round(70+25*w)+"%,"+((0.3+0.7*b)*a).toFixed(3)+")"; g.beginPath(); g.arc(x,y,r*(0.42+0.18*w),0,6.2832); g.fill(); }  // the hot core
+    if(w>0.05){ g.fillStyle="rgba(255,255,255,"+(0.75*w*a).toFixed(3)+")"; g.beginPath(); g.arc(x-r*0.22,y-r*0.22,r*0.2,0,6.2832); g.fill(); }  // the lens catches the light
+    g.globalCompositeOperation=op;
+  };
+
+  // ---------- 2 · the look of the cursor bow (SVG): each LED gets its own little lens ----------
+  var grads=null;
+  window.__ssLedPaint=function(c,i,q,k){
+    if(!grads){ grads=[]; var svg=c.ownerSVGElement, defs=svg&&svg.querySelector("defs"), NSV="http://www.w3.org/2000/svg";
+      if(!defs) return false;
+      var all=svg.querySelectorAll(".led");
+      for(var j=0;j<all.length;j++){ var rg=document.createElementNS(NSV,"radialGradient"); rg.setAttribute("id","lg164_"+j);
+        var s0=document.createElementNS(NSV,"stop"), s1=document.createElementNS(NSV,"stop"), s2=document.createElementNS(NSV,"stop");
+        s0.setAttribute("offset","0"); s1.setAttribute("offset","0.5"); s2.setAttribute("offset","1"); rg.appendChild(s0); rg.appendChild(s1); rg.appendChild(s2); defs.appendChild(rg);
+        all[j].setAttribute("fill","url(#lg164_"+j+")"); all[j].style.fill=""; grads.push([s0,s1,s2]); } }
+    var gg=grads[i]; if(!gg) return false;
+    gg[0].setAttribute("stop-color","hsl("+q.h+","+(q.s||100)+"%,"+Math.round(72+24*(q.w||0))+"%)");
+    gg[1].setAttribute("stop-color","hsl("+q.h+",100%,"+q.l+"%)");
+    gg[2].setAttribute("stop-color","hsl("+q.h+",100%,"+Math.max(40,q.l-12)+"%)"); gg[2].setAttribute("stop-opacity","0.15");
+    c.style.opacity=((0.24+0.76*q.b)*(k||1)).toFixed(3); c.setAttribute("r",(0.72+0.95*q.b).toFixed(2));
+    return true;
+  };
+
+  // ---------- 4 · the switch (night side) ----------
+  function T(s){ var L=window.ssLang,t=s; try{ if(L&&L.t) t=L.t(s); }catch(e){} return t||s; }
+  function ui(){
+    if(document.getElementById("led164")) return;
+    var box=document.createElement("div"); box.id="led164";
+    var btn=document.createElement("button"); btn.type="button"; btn.className="lp-b"; btn.setAttribute("aria-expanded","false"); btn.setAttribute("aria-controls","led164p");
+    var dots=document.createElement("span"); dots.className="lp-dots"; dots.setAttribute("aria-hidden","true");
+    for(var i=0;i<7;i++) dots.appendChild(document.createElement("i"));
+    var lab=document.createElement("span"); lab.className="lp-l";
+    btn.appendChild(dots); btn.appendChild(lab);
+    var pan=document.createElement("div"); pan.className="lp-p"; pan.id="led164p"; pan.hidden=true; pan.setAttribute("role","group");
+    var hd=document.createElement("p"); hd.className="lp-h"; hd.id="led164h"; pan.setAttribute("aria-labelledby","led164h"); pan.appendChild(hd);
+    var row=document.createElement("div"); row.className="lp-row"; pan.appendChild(row);
+    var opts=[-1].concat(NAMES.map(function(_,j){ return j; })), chips=[];
+    opts.forEach(function(m){ var ch=document.createElement("button"); ch.type="button"; ch.className="lp-c"; ch.setAttribute("data-m",m);
+      ch.addEventListener("click",function(){ window.__ssLedSet(m); }); row.appendChild(ch); chips.push(ch); });
+    var hint=document.createElement("p"); hint.className="lp-n"; pan.appendChild(hint);
+    box.appendChild(pan); box.appendChild(btn); document.body.appendChild(box);
+    function open(v){ pan.hidden=!v; btn.setAttribute("aria-expanded",String(v)); if(v) tick(); }
+    btn.addEventListener("click",function(){ open(pan.hidden); });
+    document.addEventListener("pointerdown",function(ev){ if(!pan.hidden&&!box.contains(ev.target)) open(false); });
+    document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"&&!pan.hidden){ open(false); btn.focus(); } });
+    function words(){ var inf=window.__ssLedInfo();
+      lab.textContent="LED · "+(inf.auto?T("Auto")+" · ":"")+T(inf.name);
+      btn.setAttribute("aria-label",T("LED effect")+": "+(inf.auto?T("Auto")+", ":"")+T(inf.name));
+      hd.textContent=T("LED effect"); hint.textContent=T("The light follows the music.");
+      chips.forEach(function(ch){ var m=+ch.getAttribute("data-m"); ch.textContent=m<0?T("Auto"):T(NAMES[m]); ch.setAttribute("aria-pressed",String(m<0?inf.auto:(!inf.auto&&inf.mode===m))); }); }
+    var dl=dots.children, rq=0;
+    function tick(){ rq=0; if(document.hidden) return; var vis=box.offsetParent!==null; if(!vis) return;
+      var now=performance.now(); for(var j=0;j<dl.length;j++){ var q=window.__ssLed(j,dl.length,reduce?1000:now); dl[j].style.background=q.c; dl[j].style.boxShadow="0 0 "+(2+5*q.b).toFixed(1)+"px hsla("+q.h+",100%,60%,"+(0.35+0.6*q.b).toFixed(2)+")"; dl[j].style.opacity=(0.35+0.65*q.b).toFixed(2); }
+      if(!reduce) rq=requestAnimationFrame(tick); }
+    document.addEventListener("ss:led",words);
+    if(window.MutationObserver) new MutationObserver(function(){ words(); if(!rq) tick(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-side"]});
+    document.addEventListener("visibilitychange",function(){ if(!document.hidden&&!rq) tick(); });
+    words(); tick();
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ui); else ui();
+})();
+</script>
+<!-- led164:end -->
 <!-- sign162:start -->
 <style id="sign162-css">
 .gs163{height:40px;margin:0 0 clamp(10px,2vw,22px);touch-action:pan-y}
@@ -13949,6 +14121,7 @@ details.ux-biofold>.bio-note{margin:2px 0 12px;padding-top:0;border-top:0}
       cc.strokeStyle="rgba(96,72,18,.55)"; cc.lineWidth=Math.max(1.5,2.2*s); cc.lineCap="round";
       cc.beginPath(); cc.moveTo(x0-10*s,e+3.2*s); cc.lineTo(x1+10*s,e+3.2*s); cc.stroke();             // the stick, the hair touches the plate
       for(i=0;i<N;i++){ q=led(i,N,now); b=q.b*(0.3+0.7*res); x=x0+(x1-x0)*i/(N-1); y=e;
+        if(window.__ssLedDraw){ window.__ssLedDraw(cc,x,y,{h:44,b:b,w:Math.max(0,(b-0.72)/0.28),s:100},(1.5+1.3*b)*s,{light:true}); continue; }   // item 164: the real LED look, in gold
         cc.fillStyle="hsla(44,90%,"+(52+10*b)+"%,"+(0.16+0.3*b).toFixed(3)+")"; cc.beginPath(); cc.arc(x,y,(3.5+4.5*b)*s,0,7); cc.fill();
         cc.fillStyle="hsla(42,88%,"+(36+18*b)+"%,"+(0.6+0.4*b).toFixed(3)+")"; cc.beginPath(); cc.arc(x,y,(1.4+1.3*b)*s,0,7); cc.fill(); }
     } else {
@@ -13957,6 +14130,7 @@ details.ux-biofold>.bio-note{margin:2px 0 12px;padding-top:0;border-top:0}
       cc.globalCompositeOperation="lighter";
       for(i=0;i<N;i++){ var a=i/N*6.2832, rr=r+amp*Math.sin(k*a+t*0.7)*Math.cos(t*2.0667*3.1416);
         q=led(i,N,now); b=q.b; x=half+Math.cos(a)*rr; y=half+Math.sin(a)*rr;
+        if(window.__ssLedDraw){ window.__ssLedDraw(cc,x,y,q,(1.1+1*b)*s,{}); continue; }   // item 164
         cc.fillStyle="hsla("+q.h+",100%,"+q.l+"%,"+(0.12+0.28*b).toFixed(3)+")"; cc.beginPath(); cc.arc(x,y,(2.6+3*b)*s,0,7); cc.fill();
         cc.fillStyle="hsla("+q.h+",100%,"+q.l+"%,"+(0.5+0.5*b).toFixed(3)+")"; cc.beginPath(); cc.arc(x,y,(0.9+1*b)*s,0,7); cc.fill(); }
     }
