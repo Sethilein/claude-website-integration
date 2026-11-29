@@ -766,7 +766,7 @@ var gl=stage.getContext("webgl2",{antialias:false,alpha:false,premultipliedAlpha
 if(!gl){ msg("This browser has no WebGL2. Please use Chrome, Edge or Safari 16 or newer."); }
 var floatOK=gl&&!!gl.getExtension("EXT_color_buffer_float"); if(gl) gl.getExtension("OES_texture_float_linear");
 var halfOK=gl&&(floatOK||!!gl.getExtension("EXT_color_buffer_half_float"));
-var PN=512, PCOUNT=PN*PN, FIELD=512;
+var CF={S:64,NB:32,R:128,L:36,TT:80,TP:160,OT:144,OP:256,TH:1.396}; var PN=512, PCOUNT=PN*PN, FIELD=512;
 function sh(type,src){ var s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)+"\n"+src.split("\n").map(function(l,i){return (i+1)+": "+l;}).join("\n")); return s; }
 function prog(vs,fs){ var p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); p.u={}; var n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(var i=0;i<n;i++){ var info=gl.getActiveUniform(p,i); p.u[info.name.replace(/\[0\]$/,"")]=gl.getUniformLocation(p,info.name); } return p; }
 function tex(w,h,ifmt,fmt,type,filter,data){ var t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,type,data||null); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); t.w=w; t.h=h; return t; }
@@ -821,7 +821,10 @@ var FS_FIELD=GLSL_HEAD+[
 "  if(ty==2){ float u=0.; for(int i=0;i<6;i++){ if(float(i)>=md.y) break; float a=PI*float(i)/md.y+uRot*.35; u+=cos(md.z*dot(pw*pat,vec2(cos(a),sin(a)))); } return u/md.y*1.3; }",
    // Schumann: earth-ionosphere cavity seen from above. Rings from spherical harmonics l=1..5 (7.83, 14.3, 20.8, 27.3, 33.8 Hz) breathing with the 7.83 Hz envelope, slowed to a visible rate.
 "  float r=length(p), th=atan(p.y,p.x); float u=0.; float w[5]=float[5](1.,.5,.33,.22,.16); for(int l=1;l<=5;l++){ float fl=float(l); u+=w[l-1]*cos(fl*PI*r*1.6-uTime*.35*fl)*cos(fl*th*2.+uRot*fl); } return u*.55; }",
-"void main(){ vec2 p=vUv*2.-1.; gH=0.; gL=1.; gR=0.; float a=f1(uA,p,uScr.x,uPat.x); float ha=gH, la=gL, ra=gR; gH=0.; gL=1.; gR=0.; float b=f1(uB,p,uScr.y,uPat.y); float hb=gH, lb=gL, rb=gR; float m=smoothstep(0.,1.,uMix); o=vec4(mix(a,b,m),mix(ha,hb,m),mix(la,lb,m),mix(ra,rb,m)); }"].join("\n");
+"uniform highp sampler2D uCF; uniform float uCFW; uniform vec2 uCFS;",
+"void main(){ vec2 p=vUv*2.-1.; gH=0.; gL=1.; gR=0.; float a=f1(uA,p,uScr.x,uPat.x); float ha=gH, la=gL, ra=gR; gH=0.; gL=1.; gR=0.; float b=f1(uB,p,uScr.y,uPat.y); float hb=gH, lb=gL, rb=gR; float m=smoothstep(0.,1.,uMix); o=vec4(mix(a,b,m),mix(ha,hb,m),mix(la,lb,m),mix(ra,rb,m));",
+   // live cam: the picture as a sum of the plate's own cosine modes, weighted by the resonance of the current note (computed in JS, see cfeed)
+"  if(uCFW>.001){ vec2 dq=(vUv*2.-1.)*uCFS; o.x=mix(o.x,texture(uCF,dq*.5+.5).r,uCFW*smoothstep(1.3,.98,max(abs(dq.x),abs(dq.y)))); } }"].join("\n");
 
 var FS_INIT=GLSL_HEAD+"in vec2 vUv; out vec4 o; uniform float uSeed; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233))+uSeed)*43758.5453); } void main(){ float a=h(vUv)*6.2831853, r=sqrt(h(vUv.yx+.37)); o=vec4(cos(a)*r,sin(a)*r,0.,0.); }";
 var FS_SIM=GLSL_HEAD+[
@@ -977,7 +980,12 @@ var PLAT_GLSL=['const vec3 V_TET[4]=vec3[4](vec3(0.577350,0.577350,0.577350),vec
 "  if(s==0){ for(int i=0;i<4;i++) pf2(-V_TET[i],x,d1,d2,n1,n2); } else if(s==1){ for(int i=0;i<3;i++){ pf2(V_OCT[i],x,d1,d2,n1,n2); pf2(-V_OCT[i],x,d1,d2,n1,n2); } }",
 "  else if(s==2){ for(int i=0;i<4;i++){ pf2(V_CUB[i],x,d1,d2,n1,n2); pf2(-V_CUB[i],x,d1,d2,n1,n2); } } else if(s==3){ for(int i=0;i<6;i++){ pf2(V_ICO[i],x,d1,d2,n1,n2); pf2(-V_ICO[i],x,d1,d2,n1,n2); } }",
 "  else { for(int i=0;i<10;i++){ pf2(V_DOD[i],x,d1,d2,n1,n2); pf2(-V_DOD[i],x,d1,d2,n1,n2); } }",
-"  g=n1-n2; g-=dot(g,x)*x; top=d1; return d1-d2; }"].join("\n");
+"  g=n1-n2; g-=dot(g,x)*x; top=d1; return d1-d2; }",
+   // live cam on the sphere: a sum of spherical harmonics Y_lm in the frame of the viewer, stored as a map of latitude and longitude; the slope comes from two steps along the surface
+"uniform highp sampler2D uCS; uniform float uCSW; uniform mat3 uQc;",
+"float camSv(vec3 v){ return texture(uCS,vec2(atan(v.y,v.x)*.1591549+.5,acos(clamp(v.z,-1.,1.))*.3183099)).r; }",
+"float camF(vec3 x,out vec3 g){ vec3 v=uQc*x, a=abs(v.z)<.9?vec3(0.,0.,1.):vec3(1.,0.,0.), t1=normalize(cross(v,a)), t2=cross(v,t1); float e=.03, f0=camSv(v);",
+"  g=transpose(uQc)*(((camSv(normalize(v+e*t1))-f0)*t1+(camSv(normalize(v+e*t2))-f0)*t2)/e); return f0; }"].join("\n");
 var FS_PSIM=GLSL_HEAD+PLAT_GLSL+"\n"+[
 "in vec2 vUv; out vec4 o;",
 "uniform sampler2D uP; uniform vec4 uPA[2],uPB[2]; uniform float uPMix,uW,uDt,uSeed,uJ,uBase,uPull,uRespawn,uFlow,uCry,uSkin;",
@@ -988,6 +996,7 @@ var FS_PSIM=GLSL_HEAD+PLAT_GLSL+"\n"+[
 "  vec3 r=vec3(h(vUv),h(vUv.yx+3.17),h(vUv+5.3))-.5; r-=dot(r,x)*x;",
 "  if(sk>.5){ x+=r*.03*sqrt(uDt*60.); }",                                                  // the skin of the droplet: spread evenly over the sphere
 "  else { vec3 g, gb; float f=uPMix>.999?pfield(x,uPB[0],uPB[1],uW,g):mix(pfield(x,uPA[0],uPA[1],uW,g),pfield(x,uPB[0],uPB[1],uW,gb),uPMix); if(uPMix<=.999) g=mix(g,gb,uPMix);",
+"    if(uCSW>.001){ vec3 gc; float fc=camF(x,gc); f=mix(f,fc,uCSW); g=mix(g,gc,uCSW); }",
 "    vec3 d=f*g/(dot(g,g)+1e-4); float amp=abs(f); vec3 ge=vec3(0.);",
 "    if(uCry>.002){ float top; float e=pedge(int(uPB[0].x+.5),x,ge,top); vec3 de=e*ge/(dot(ge,ge)+1e-4); d=mix(d,de,uCry); amp=mix(amp,min(1.,e*4.),uCry); }",
 "    float dl=length(d); if(dl>.2) d*=.2/dl;",
@@ -1022,6 +1031,7 @@ var VS_PPTS=GLSL_HEAD+PLAT_GLSL+"\n"+[
 "void main(){ int id=gl_VertexID; ivec2 ij=ivec2(id%uN,id/uN); vec3 x=texelFetch(uP,ij,0).xyz; vec2 uv=(vec2(ij)+.5)/float(uN);",
 "  float sk=step(fract(sin(dot(uv,vec2(91.7,37.3)))*4375.85),uSkin);",
 "  vec3 g, gb; float f=uPMix>.999?pfield(x,uPB[0],uPB[1],uW,g):mix(pfield(x,uPA[0],uPA[1],uW,g),pfield(x,uPB[0],uPB[1],uW,gb),uPMix); if(uPMix<=.999) g=mix(g,gb,uPMix);",
+"  if(uCSW>.001){ vec3 gc; float fc=camF(x,gc); f=mix(f,fc,uCSW); g=mix(g,gc,uCSW); }",
 "  float dist=abs(f)/max(length(g),.05), settle=1.-smoothstep(.006,.06,dist);",
 "  int sv=int(uPB[0].x+.5); float rc=1.;",
 "  if(uCry>.002){ vec3 ge; float top; float e=pedge(sv,x,ge,top); settle=mix(settle,1.-smoothstep(.004,.05,e/max(length(ge),.05)),uCry); rc=uPB[1].w/max(top,.2); }",
@@ -1200,7 +1210,7 @@ function initGL(){
   T.fig=tex(PN,PN,gl.RGBA32F,gl.RGBA,gl.FLOAT,gl.NEAREST);
   T.medA=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16)); T.medB=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16));
   T.mem=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16));
-  T.lvA=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16)); T.lvB=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16)); T.lvF=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16));
+  T.lvA=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16)); T.lvB=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16)); T.lvF=tex(2,2,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR,new Uint8Array(16)); T.cf=tex(CF.R,CF.R,gl.R16F,gl.RED,gl.HALF_FLOAT,gl.LINEAR,null); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT); T.cs=tex(CF.OP,CF.OT,gl.R16F,gl.RED,gl.HALF_FLOAT,gl.LINEAR,null); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
   var mi=new Image(); mi.onload=function(){ try{ gl.bindTexture(gl.TEXTURE_2D,T.mem); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mi);
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); dmt.memOK=1; }catch(e){} }; mi.src="media/memories.webp";
   gl.bindFramebuffer(gl.FRAMEBUFFER,F.s0); gl.viewport(0,0,PN,PN); gl.useProgram(P.init); gl.uniform1f(P.init.u.uSeed,Math.random()*100); draw();
@@ -1266,6 +1276,90 @@ var beam={win:null,cv:null,cx:null,st:null,clean:false,
 };
 addEventListener("pagehide",function(){ try{ if(beam.win&&!beam.win.closed) beam.win.close(); }catch(e){} });
 /* ================================================================ live camera: the phone's front or rear camera, squeezed through real JPEG compression and drawn into the show as pink light, as light on the sand and, in scene 5, as the sand itself. Nothing leaves the device. */
+/* ================================================================ live cam into the mathematics
+   The picture is written as a sum of the same standing waves the sand already obeys, so camera and figure become one field.
+   Plates (scenes 1 to 4): cosine modes cos(nπx)cos(mπy), the eigenmodes of the square plate and the basis of JPEG.
+   Scene 9: real spherical harmonics Y_lm up to degree 16, the eigenfunctions of the sphere, in the frame of the viewer (the light falls on a turning ball).
+   The picture acts as the force on the plate; every mode answers with the resonance curve of the current note, 1/|λ−λ0+iγλ0| (λ = n²+m² or l(l+1)), plus a share b of the plain picture.
+   The slowest modes (λ below about 25) are damped: what is left is a band of the picture, and its nodal lines are the outlines of the face (Marr and Hildreth's zero crossings).
+   Then only the K strongest coefficients stay (compression), and the grains settle on the nodal lines of plate plus camera. Loud passages: fewer coefficients, a sharper resonance, the figure leads. */
+var cfeed={u:[1,1],kind:-1,w:0,K:0,rho0:0,l0:0,geo:[1,1,1.78,1],g:null,a:null,as:null,f:null,sh:null,shS:null,shF:null,sc:1,scS:1,err:"",n:0,cosP:null,cosR:null,tab:null,lum:null,mean:0.4,
+  // which feed the scene needs: 0 plates, 1 sphere, -1 none
+  want:function(){ var sc=journey.scene; return !(lcam.ready&&lcam.amt>0.02)?-1:sc<=3?0:sc===8?1:-1; },
+  update:function(dt,now){ var k=this.want(), G=this.geo, mn=Math.min(G[4]||1,G[5]||1); this.u=[G[0]*(G[4]||1)/mn,G[1]*(G[5]||1)/mn]; if(k>=0&&k!==this.kind){ this.kind=k; this.w=0; this.n=0; } else if(k<0&&this.w<0.003){ this.kind=-1; this.w=0; }
+    var e=Math.max(0,Math.min(1,A.eS)), bpS=(A.bpm||123)/60, ph=((cue.on&&audioEl?audioEl.currentTime-CUE.beat0:now)*bpS/16)%1;   // breathes over four bars
+    var sp=k===1, tg=k<0?0:lcam.amt*(dmt.amt>0.5?0.55:1)*Math.max(0.15,Math.min(sp?0.92:0.82,(sp?0.68:0.55)-0.2*e+0.22*Math.sin(6.2832*ph)-0.22*Math.min(1,A.kick)));   // the ball resolves less, so the picture leans in harder there
+    this.w+=(tg-this.w)*Math.min(1,dt*3); if(window.__cfw!=null&&k>=0) this.w=window.__cfw; },
+  lumAt:function(u,v){ var w=this.lw, h=this.lh; if(u<0||u>1||v<0||v>1) return -1; var x=u*w-0.5, y=v*h-0.5, x0=Math.max(0,Math.min(w-1,Math.floor(x))), y0=Math.max(0,Math.min(h-1,Math.floor(y))), x1=Math.min(w-1,x0+1), y1=Math.min(h-1,y0+1), fx=Math.max(0,Math.min(1,x-x0)), fy=Math.max(0,Math.min(1,y-y0)), L=this.lum;
+    return (L[y0*w+x0]*(1-fx)+L[y0*w+x1]*fx)*(1-fy)+(L[y1*w+x0]*(1-fx)+L[y1*w+x1]*fx)*fy; },
+  // screen position (ndc) to camera picture, the same cover() as the composite
+  cam:function(nx,ny){ var sa=this.geo[2], ia=lcam.fa||1.333, s0=sa>ia?1:sa/ia, s1=sa>ia?ia/sa:1, cx=(nx*0.5)*s0/1.04+0.5, cy=(ny*0.5)*s1/1.04+0.5; return this.lumAt(cx,1-cy); },
+  frame:function(fx,fw,fh,gain){ var d=fx.getImageData(0,0,fw,fh).data, n=fw*fh; if(!this.lum||this.lum.length!==n) this.lum=new Float32Array(n); this.lw=fw; this.lh=fh;
+    for(var i=0,j=0;i<n;i++,j+=4) this.lum[i]=Math.min(1,(d[j]*0.2126+d[j+1]*0.7152+d[j+2]*0.0722)/255*gain);
+    var e=Math.max(0,Math.min(1,A.eS)); this.n++;
+    if(this.kind===0) this.plates(e); else if(this.kind===1) this.sphere(e); },
+  resp:function(lam,lam0,gam,b){ var x=(lam-lam0)/(gam*Math.max(1,lam0)); return b+(1-b)/Math.sqrt(1+x*x); },
+  keep:function(v,K){ var s=Array.prototype.slice.call(v).map(Math.abs).sort(function(a,b){ return b-a; }), thr=s[Math.min(s.length-1,K-1)]||0, lo=thr*0.75;   // soft knee: no coefficient pops in or out
+    for(var i=0;i<v.length;i++){ var a=Math.abs(v[i]); v[i]*=a>=thr?1:a<=lo?0:(a-lo)/(thr-lo+1e-9); } },
+  plates:function(e){ var S=CF.S, NB=CF.NB, R=CF.R, i,j,n,m, tn=performance.now(); if(tn-(this.plT||0)<(aw.relief>0?110:60)) return; this.plT=tn;
+    if(!this.cosP){ this.cosP=new Float32Array(NB*S); this.cosR=new Float32Array(NB*R); for(n=0;n<NB;n++){ for(i=0;i<S;i++) this.cosP[n*S+i]=Math.cos(n*Math.PI*(i+0.5)/S); for(i=0;i<R;i++) this.cosR[n*R+i]=Math.cos(n*Math.PI*(i+0.5)/R); }
+      this.g=new Float32Array(S*S); this.a=new Float32Array(NB*NB); this.as=new Float32Array(NB*NB); this.f=new Float32Array(R*R); this.t1=new Float32Array(S*NB); this.u=new Float32Array(NB*R); }
+    var g=this.g, Wd=this.geo[4]||1, Hd=this.geo[5]||1, mn=Math.min(Wd,Hd), sm=0, cn=0;
+    for(j=0;j<S;j++) for(i=0;i<S;i++){ var X=-1+2*(i+0.5)/S, Y=-1+2*(j+0.5)/S, L=this.cam(X*mn/Wd,Y*mn/Hd); g[j*S+i]=L; if(L>=0){ sm+=L; cn++; } }
+    var mean=cn?sm/cn:0.4; for(i=0;i<S*S;i++) g[i]=g[i]<0?0:g[i]-mean;
+    // DCT-II, separable: rows, then columns
+    var C=this.cosP, t1=this.t1, a=this.a;
+    for(j=0;j<S;j++) for(n=0;n<NB;n++){ var acc=0; for(i=0;i<S;i++) acc+=g[j*S+i]*C[n*S+i]; t1[j*NB+n]=acc; }
+    for(n=0;n<NB;n++) for(m=0;m<NB;m++){ var ac2=0; for(j=0;j<S;j++) ac2+=t1[j*NB+n]*C[m*S+j]; a[m*NB+n]=ac2*(n?2:1)*(m?2:1)/(S*S); }
+    a[0]=0;
+    // the note of the plate, as a radius in this basis
+    var md=journey.modeB, ty=md[0], pat=this.geo[3]||1, uq=this.u[0]||1, l0;     // the note in this basis: plate coordinates are scaled by the pattern, the basis by the screen square
+    if(ty===0) l0=(md[1]*md[1]+md[2]*md[2])*Math.pow(pat/uq,2); else if(ty===1){ var b=(md[2]+md[1]*0.5-0.25)*Math.PI, kz=b-(4*md[1]*md[1]-1)/(8*b); l0=Math.pow(2*kz/(Math.PI*uq),2); } else if(ty===2) l0=Math.pow(2*md[2]*pat/(Math.PI*uq),2); else l0=Math.pow(4.8/uq,2);
+    this.rho0=Math.sqrt(l0); var gam=0.3+0.5*(1-e), bb=0.6+0.25*(1-e), K=this.K=Math.round(Math.max(160,Math.min(620,180+440*(1-e)))), as=this.as, al=this.n<2?1:0.45;
+    for(n=0;n<NB;n++) for(m=0;m<NB;m++){ var q=m*NB+n, r2=n*n+m*m; as[q]+=(a[q]-as[q])*al; a[q]=as[q]*(1-Math.exp(-r2/25))*this.resp(r2,l0,gam,bb)*Math.exp(-r2/(40*40)); }
+    this.keep(a,K);
+    // back to a picture, 128 x 128, row 0 at the bottom like the field
+    var CR=this.cosR, u=this.u, f=this.f, ss=0;
+    for(m=0;m<NB;m++) for(i=0;i<R;i++){ var ac3=0; for(n=0;n<NB;n++) ac3+=a[m*NB+n]*CR[n*R+i]; u[m*R+i]=ac3; }
+    for(j=0;j<R;j++) for(i=0;i<R;i++){ var ac4=0; for(m=0;m<NB;m++) ac4+=u[m*R+i]*CR[m*R+j]; f[j*R+i]=ac4; ss+=ac4*ac4; }
+    var rms=Math.sqrt(ss/(R*R)), tsc=0.34/Math.max(rms,0.03); this.sc+=(tsc-this.sc)*(this.n<2?1:0.3); for(i=0;i<R*R;i++) f[i]*=this.sc;
+    gl.bindTexture(gl.TEXTURE_2D,T.cf); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,R,R,0,gl.RED,gl.FLOAT,f); },
+  // fully normalised associated Legendre functions on a grid of polar angles: P[(l(l+1)/2+m)*N+i]
+  leg:function(N,th){ var L=CF.L, nl=(L+1)*(L+2)/2, P=new Float32Array(nl*N), l,m,i;
+    for(i=0;i<N;i++){ var x=Math.cos(th[i]), y=Math.sin(th[i]), pmm=Math.sqrt(1/(4*Math.PI));
+      for(m=0;m<=L;m++){ if(m>0) pmm*=Math.sqrt((2*m+1)/(2*m))*y; P[(m*(m+1)/2+m)*N+i]=pmm;
+        if(m<L){ var p1=Math.sqrt(2*m+3)*x*pmm; P[((m+1)*(m+2)/2+m)*N+i]=p1; var p0=pmm;
+          for(l=m+2;l<=L;l++){ var al=Math.sqrt((4*l*l-1)/(l*l-m*m)), bl=Math.sqrt(((l-1)*(l-1)-m*m)/(4*(l-1)*(l-1)-1)), p2=al*(x*p1-bl*p0); P[(l*(l+1)/2+m)*N+i]=p2; p0=p1; p1=p2; } } } }
+    return P; },
+  sphere:function(e){ var L=CF.L, TT=CF.TT, TP=CF.TP, OT=CF.OT, OP=CF.OP, i,j,l,m;
+    if(!this.tab){ var th=[],to=[]; for(i=0;i<TT;i++) th.push(Math.PI*(i+0.5)/TT); for(i=0;i<OT;i++) to.push(Math.PI*(i+0.5)/OT);
+      this.tab={P:this.leg(TT,th),PO:this.leg(OT,to),st:th.map(Math.sin),ct:th.map(Math.cos),cs:new Float32Array((L+1)*TP),sn:new Float32Array((L+1)*TP),cso:new Float32Array((L+1)*OP),sno:new Float32Array((L+1)*OP)};
+      for(m=0;m<=L;m++){ for(j=0;j<TP;j++){ var pj=-Math.PI+2*Math.PI*(j+0.5)/TP; this.tab.cs[m*TP+j]=Math.cos(m*pj); this.tab.sn[m*TP+j]=Math.sin(m*pj); }
+        for(j=0;j<OP;j++){ var po=-Math.PI+2*Math.PI*(j+0.5)/OP; this.tab.cso[m*OP+j]=Math.cos(m*po); this.tab.sno[m*OP+j]=Math.sin(m*po); } }
+      this.sh=new Float32Array(TT*TP); this.c=new Float32Array(2*(L+1)*(L+1)); this.cS=new Float32Array(2*(L+1)*(L+1)); this.shF=new Float32Array(OT*OP); this.bc=new Float32Array(TT*(L+1)); this.bs=new Float32Array(TT*(L+1)); this.ac=new Float32Array(OT*(L+1)); this.ass=new Float32Array(OT*(L+1)); }
+    var now=performance.now(); if(now-(this.shT||0)<(aw.relief>0?140:80)) return; this.shT=now;          // ten times a second is enough for the sphere
+    var tb=this.tab, g=this.sh, ia=lcam.fa||1.333, qx=(ia>1?1/ia:1)*0.94, qy=(ia>1?1:ia)*0.94, sm=0, cn=0, iM=Math.min(TT,Math.ceil(CF.TH/Math.PI*TT)+1);
+    // the centre square of the picture wraps the half of the ball that faces the viewer like a fisheye (distance from the centre = polar angle), so the face spreads over the cap, as in a crystal ball
+    for(i=0;i<TT;i++) for(j=0;j<TP;j++){ var th=Math.PI*(i+0.5)/TT, q=i*TP+j; if(i>=iM){ g[q]=-2; continue; } var rn=th/CF.TH, L0=rn>1?-1:this.lumAt(0.5+rn*tb.cs[TP+j]*0.5*qx,0.5-rn*tb.sn[TP+j]*0.5*qy); g[q]=L0; if(L0>=0){ sm+=L0; cn++; } }
+    var mean=cn?sm/cn:0.4;
+    for(i=0;i<TT;i++){ var rq=Math.PI*(i+0.5)/TT/CF.TH, fz=Math.min(1,Math.max(0,(1-rq)/0.18)); fz=fz*fz*(3-2*fz); for(j=0;j<TP;j++){ var q2=i*TP+j; g[q2]=g[q2]<0?0:(g[q2]-mean)*fz; } }
+    // projection, separable: longitude first, then the Legendre functions in latitude
+    var bc=this.bc, bs=this.bs; for(i=0;i<TT;i++) for(m=0;m<=L;m++){ if(i>=iM){ bc[i*(L+1)+m]=0; bs[i*(L+1)+m]=0; continue; } var c1=0,s1=0; for(j=0;j<TP;j++){ var v=g[i*TP+j]; c1+=v*tb.cs[m*TP+j]; s1+=v*tb.sn[m*TP+j]; } bc[i*(L+1)+m]=c1; bs[i*(L+1)+m]=s1; }
+    var dA=(Math.PI/TT)*(2*Math.PI/TP), c=this.c, cS=this.cS, l0=journey.modeB[0]===8?(journey.modeB[2]||(PSH[journey.modeB[1]]||PSH[0]).b[0]):6, lam0=l0*(l0+1);
+    var gam=0.3+0.5*(1-e), bb=0.6+0.25*(1-e), K=this.K=Math.round(Math.max(220,Math.min(800,260+540*(1-e)))), al=this.n<2?1:0.45; this.l0=l0;
+    for(l=0;l<=L;l++){ var ll=l*(l+1), wl=(1-Math.exp(-ll/30))*this.resp(ll,lam0,gam,bb)*Math.exp(-l*l/(46*46));
+      for(m=0;m<=l;m++){ var pc=0,ps=0, base=(l*(l+1)/2+m)*TT; for(i=0;i<iM;i++){ var pw=tb.P[base+i]*tb.st[i]; pc+=bc[i*(L+1)+m]*pw; ps+=bs[i*(L+1)+m]*pw; }
+        var nm=m?Math.SQRT2:1, k0=2*(l*l+m), raw0=pc*nm*dA, raw1=m?ps*nm*dA:0;
+        cS[k0]+=(raw0-cS[k0])*al; cS[k0+1]+=(raw1-cS[k0+1])*al; c[k0]=cS[k0]*wl; c[k0+1]=cS[k0+1]*wl; } }
+    this.keep(c,K);
+    // back onto the map: latitude rows, longitude columns
+    var PO=tb.PO, ac=this.ac, as2=this.ass, f=this.shF, ss=0, sw=0;
+    var oM=Math.min(OT,Math.ceil(OT*0.56)); for(i=0;i<oM;i++) for(m=0;m<=L;m++){ var x1=0,x2=0; for(l=m;l<=L;l++){ var pv=PO[(l*(l+1)/2+m)*OT+i], k1=2*(l*l+m); x1+=c[k1]*pv; x2+=c[k1+1]*pv; } var nm2=m?Math.SQRT2:1; ac[i*(L+1)+m]=x1*nm2; as2[i*(L+1)+m]=x2*nm2; }
+    for(i=0;i<OT;i++){ var tho=Math.PI*(i+0.5)/OT, wgt=Math.sin(tho)*(tho<CF.TH?1:0); if(i>=oM){ for(j=0;j<OP;j++) f[i*OP+j]=0; continue; } var wb=Math.min(1,Math.max(0,(1.62-tho)/0.15)); for(j=0;j<OP;j++){ var vv=0; for(m=0;m<=L;m++) vv+=ac[i*(L+1)+m]*tb.cso[m*OP+j]+as2[i*(L+1)+m]*tb.sno[m*OP+j]; f[i*OP+j]=vv*wb; ss+=vv*vv*wgt; sw+=wgt; } }
+    var rms=Math.sqrt(ss/Math.max(1e-9,sw)), tsc=0.42/Math.max(rms,0.03); this.scS+=(tsc-this.scS)*(this.n<2?1:0.3); for(i=0;i<OT*OP;i++) f[i]*=this.scS;
+    gl.bindTexture(gl.TEXTURE_2D,T.cs); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,OP,OT,0,gl.RED,gl.FLOAT,f); },
+  hud:function(){ if(this.w<0.05) return ""; return this.kind===1?"Live cam as "+this.K+" of 1369 spherical harmonics Y_lm up to degree 36 · resonance at degree "+this.l0:this.kind===0?"Live cam as "+this.K+" of 1024 cosine modes cos(nπx)cos(mπy), as in JPEG · resonance at √(n²+m²) = "+this.rho0.toFixed(1):""; }
+};
 var lcam={on:false,face:"user",st:null,v:null,ready:false,amt:0,mir:true,nDev:0,said:false,pc:null,px:null,fc:null,fx:null,busy:false,pend:null,noJ:false,lastT:0,hold:0,up:0,kB:8,q:0.4,gain:1,gN:0,drive:0,fa:1.333,
   label:function(){ return !this.on?"LIVE CAM":this.face==="user"?"CAM FRONT":"CAM REAR"; },
   cycle:function(){ if(!this.on) this.start("user"); else if(this.face==="user"&&this.nDev!==1) this.start("environment"); else this.stop(true); },
@@ -1305,6 +1399,7 @@ var lcam={on:false,face:"user",st:null,v:null,ready:false,amt:0,mir:true,nDev:0,
     var fw=ia>=1?96:Math.round(96*ia), fh=ia>=1?Math.round(96/ia):96, f=this.fc, fx=this.fx; if(f.width!==fw||f.height!==fh){ f.width=fw; f.height=fh; }
     fx.setTransform(this.mir?-1:1,0,0,1,this.mir?fw:0,0); fx.drawImage(v,0,0,fw,fh);
     gl.bindTexture(gl.TEXTURE_2D,T.lvF); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,f); }catch(e){}
+    if(cfeed.kind>=0) try{ cfeed.frame(fx,fw,fh,this.gain); }catch(e){ cfeed.err=String(e); }
     if(this.gN++%6===0){ try{ var px=fx.getImageData(0,0,fw,fh).data, sm=0; for(var i=0;i<px.length;i+=16) sm+=px[i]*0.2126+px[i+1]*0.7152+px[i+2]*0.0722; var mean=sm/(px.length/16)/255;   // auto gain: a dark club still draws
       this.gain+=(Math.max(0.8,Math.min(3,0.42/Math.max(0.02,mean)))-this.gain)*(this.gN<2?1:0.35); }catch(e){} }
     this.kB=d>0.6?18:8; this.q=Math.max(0.08,0.45-0.36*d);                  // the louder, the less bandwidth: the quality falls and the blocks grow
@@ -1350,9 +1445,11 @@ function drawHud(now){
   else if(cam.tilt>0.05&&md[0]!==5) mtxt+=" · camera "+Math.round(cam.tilt*cam.TMAX*57.3)+"°";
   if(dmt.amt>0.5) mtxt="DMT Realm · depth "+dmt.stage()+"/4 · "+DSTAGE[dmt.stage()-1]+(dmt.stage()===4?" · hyperbolic tiling {7,3}":journey.scene===8?" · mirrors with the symmetry of the "+PSOL[(PSH[journey.modeB[1]]||PSH[0]).s].n+" "+PSOL[(PSH[journey.modeB[1]]||PSH[0]).s].sch:"")+" · "+dmt.N+"-fold mirror · "+(dmt.tunT>0.5?"tunnel":"kaleidoscope")+" · "+(dmt.spec>0.6?"spectrum":dmt.spec>0.1?"pink and violet":"pink only");
   var lines=[[(beam.win?"PROJECTOR LIVE · ":"")+(dmt.amt>0.5?"DMT REALM · ":"")+(journey.scene===5?TERR[journey.terr-1]:SCENES[journey.scene]).toUpperCase()+(journey.auto?" · AUTO":"")+(lcam.on?" · "+lcam.label():""),"#ff4fa6"],[mtxt,"rgba(244,241,243,.75)"],
+    [cfeed.hud(),"rgba(255,79,166,.8)"],
     [(A.f0?A.f0.toFixed(1)+" Hz · "+NOTE[A.pc>=0?A.pc:0]+(Math.floor((A.midi||0)/12)-1)+" "+(A.cents>=0?"+":"")+A.cents+" ct":"— Hz")+"   "+(A.key?"key "+A.key:"key …"),"rgba(244,241,243,.75)"],
     [(A.bpm?Math.round(A.bpm)+" BPM":"— BPM")+" · "+(cue.on&&mode==="file"?A.section+" · bar "+(cue.bar+1):(trackName||"")),"rgba(244,241,243,.5)"]];
   if(mode==="file"&&aw.gl) lines.push(["Sound: "+aw.gl+" dropouts · buffer "+Math.round(aw.lat*1000)+" ms","rgba(244,241,243,.5)"]);
+  lines=lines.filter(function(L){ return L[0]; });
   var maxW=Math.max(80*d,w-x-92*d); // narrow screens: cut long lines before the meters instead of running into them
   for(var k=lines.length-1;k>=0;k--){ var s=lines[k][0]; if(hx.measureText(s).width>maxW){ while(s.length>8&&hx.measureText(s+"…").width>maxW) s=s.slice(0,-1); s+="…"; } hx.fillStyle=lines[k][1]; hx.fillText(s,x,y); y-=lh; }
   // band meters, right
@@ -1396,7 +1493,7 @@ function frame(t){
   if(asp>=1){ sx=pk*0.86/asp; sy=pk*0.86; } else { sx=pk*0.86; sy=pk*0.86*asp; }
   // seen from above, Chladni and Faraday reach past the edge of the screen: the pattern is scaled so the centre square of the figure is the short side of the screen. In flight the pattern is the plate again.
   function patOf(ty){ return ty===0?Math.max(0.5,0.86*plateK):ty===2?Math.max(0.5,plateK/1.7):1; }
-  var patA=Math.pow(patOf(journey.modeA[0]),1-te), patB=Math.pow(patOf(journey.modeB[0]),1-te);
+  var patA=Math.pow(patOf(journey.modeA[0]),1-te), patB=Math.pow(patOf(journey.modeB[0]),1-te); cfeed.geo=[sx,sy,asp,patB,W,H]; cfeed.update(dt,now);
   var rsG=((pkWas*(1-te)+flightK*te)/pk)*Math.pow(patOf(journey.modeB[0]),te-tePrev); tePrev=te;          // grains keep their place on the screen while the plate changes size, and their place in the figure while the camera tilts
   var farY=cT*sy/(1+cam.kappa*sT), camOff=(cam.hz-farY)*te, hzY=farY+camOff, vanY=sT>0.02?Math.min(1.5,cT*sy/(cam.kappa*sT)+camOff):0, vanK=Math.min(1,Math.max(0,(cam.tilt-0.15)/0.45));
   var yP=-1.1-camOff, yDen=cT*sy-yP*cam.kappa*sT, yMin=yDen>1e-4?Math.max(-1,yP/yDen):-1, flying=te>0.02&&(gty===0||gty===2||gty===5); liquid+=((sc===2?1:0)-liquid)*Math.min(1,dt*2);
@@ -1443,7 +1540,8 @@ function frame(t){
   gl.uniform4fv(P.field.u.uA,journey.modeA); gl.uniform4fv(P.field.u.uB,journey.modeB); gl.uniform1f(P.field.u.uMix,journey.mix); gl.uniform1f(P.field.u.uRot,journey.rot); gl.uniform1f(P.field.u.uTime,now);
   var lvW=lcam.ready&&lcam.amt>0.3&&journey.scene===4; gl.uniform1f(P.field.u.uWG,lvW?lcam.gain:1);
   if(lvW) gl.uniform4f(P.field.u.uWI,lcam.fa,lcam.fa,1,1); else gl.uniform4f(P.field.u.uWI,world.asp[0],world.asp[1],world.has[0],world.has[1]); gl.uniform2f(P.field.u.uView,viewX,viewY); gl.uniform2f(P.field.u.uSeedW,world.seed[0],world.seed[1]); gl.uniform1f(P.field.u.uScrAsp,aspN); gl.uniform2f(P.field.u.uScr,journey.scrA,journey.scrB); gl.uniform2f(P.field.u.uPat,patA,patB);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,lvW?T.lvF:T.w0); gl.uniform1i(P.field.u.uW0,0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,lvW?T.lvF:T.w1); gl.uniform1i(P.field.u.uW1,1); draw(); }
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,lvW?T.lvF:T.w0); gl.uniform1i(P.field.u.uW0,0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,lvW?T.lvF:T.w1); gl.uniform1i(P.field.u.uW1,1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,T.cf); gl.uniform1i(P.field.u.uCF,2); gl.uniform1f(P.field.u.uCFW,cfeed.kind===0?cfeed.w:0); gl.uniform2f(P.field.u.uCFS,cfeed.u[0],cfeed.u[1]); draw(); }
 
   // 2 grains
   var e=energy, lvl=A.level;
@@ -1458,6 +1556,7 @@ function frame(t){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,T.h0); gl.uniform1i(pu.uP,0); gl.uniform4fv(pu.uPA,plat.pack(pA)); gl.uniform4fv(pu.uPB,plat.pack(journey.modeB)); gl.uniform1f(pu.uPMix,journey.mix); gl.uniform1f(pu.uW,plat.br);
     gl.uniform1f(pu.uDt,dt); gl.uniform1f(pu.uSeed,(seed=(seed+1.618)%1000)); gl.uniform1f(pu.uJ,(0.008+0.025*lvl+0.08*A.kick)*e); gl.uniform1f(pu.uBase,0.001+0.002*A.spark*e+0.004*A.kick*e); gl.uniform1f(pu.uPull,0.30);
     gl.uniform1f(pu.uFlow,(0.001+0.004*lvl+0.01*A.kick)*e); gl.uniform1f(pu.uRespawn,0.0004+(journey.mix<0.2?0.0015:0)); gl.uniform1f(pu.uCry,plat.cry); gl.uniform1f(pu.uSkin,0.10);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,T.cs); gl.uniform1i(pu.uCS,5); gl.uniform1f(pu.uCSW,cfeed.kind===1?cfeed.w:0); gl.uniformMatrix3fv(pu.uQc,false,plat.Q);
     draw(); var ptt=T.h0; T.h0=T.h1; T.h1=ptt; var pff=F.h0; F.h0=F.h1; F.h1=pff; }
   else {
   gl.bindFramebuffer(gl.FRAMEBUFFER,F.s1); gl.viewport(0,0,PN,PN); gl.useProgram(P.sim);
@@ -1488,7 +1587,8 @@ function frame(t){
   else if(pt){ var pq=P.ppts.u, pA2=journey.modeA[0]===8?journey.modeA:journey.modeB; gl.useProgram(P.ppts);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,T.h0); gl.uniform1i(pq.uP,0); gl.uniform4fv(pq.uPA,plat.pack(pA2)); gl.uniform4fv(pq.uPB,plat.pack(journey.modeB)); gl.uniform1f(pq.uPMix,journey.mix); gl.uniform1f(pq.uW,plat.br);
     gl.uniform1f(pq.uAsp,aspH); gl.uniform1f(pq.uFoc,plat.foc*(1+0.02*A.kick*e)); gl.uniform1f(pq.uCamD,plat.D); gl.uniform1f(pq.uCry,plat.cry); gl.uniform1f(pq.uAmp,plat.amp); gl.uniform1f(pq.uSkin,0.10); gl.uniform1f(pq.uSkinG,0.35+0.5*A.kick); gl.uniform1i(pq.uN,PN);
-    gl.uniformMatrix3fv(pq.uQ,false,plat.Q);
+    gl.uniformMatrix3fv(pq.uQ,false,plat.Q); gl.uniformMatrix3fv(pq.uQc,false,plat.Q);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,T.cs); gl.uniform1i(pq.uCS,5); gl.uniform1f(pq.uCSW,cfeed.kind===1?cfeed.w:0); gl.activeTexture(gl.TEXTURE0);
     gl.uniform1f(pq.uSize,Math.max(1,1.25*DPR*renderScale*(Math.sqrt(W*H/1.7778)/1100+0.4))); gl.uniform3fv(pq.uCol,col.pink); gl.uniform3fv(pq.uHot,col.hot); gl.uniform1f(pq.uFigGain,0.);
     gl.uniform1f(pq.uGain,(0.03+0.05*lvl+0.07*A.kick)*0.62*(PCOUNT/pDraw)*0.85*(1-journey.blackout)*(1-0.4*dmt.amt)*(0.35+0.65*Math.min(1,plat.enter*3)));
     gl.bindVertexArray(null); gl.drawArrays(gl.POINTS,0,pDraw); }
@@ -1530,7 +1630,7 @@ function frame(t){
   var lvm=sc>=7?[0.09,0.12,0.6]:sc===4?[0.12,0.12,0.4]:sc===5?[0.18,0.15,0.5]:sc===6?[0.16,0.14,0.5]:[0.24,0.18,0.6], lfk=1-0.6*journey.fig, ldr=lcam.drive; if(window.__lvm) lvm=window.__lvm;
   gl.uniform4f(u.uLv,lcam.amt,lcam.gain,T.lvA.w||4,T.lvA.h||3); gl.uniform2f(u.uLvT,T.lvA.w||4,T.lvA.h||3); gl.uniform2f(u.uLvU,lcam.fc?lcam.fc.width:4,lcam.fc?lcam.fc.height:3);
   var lkk=Math.min(1,A.kick*e); gl.uniform4f(u.uLvK,Math.min(0.25,0.01+0.04*ldr+0.16*lkk*lkk),ldr>0.8?16:8,1.5*lkk,Math.floor(now*(3+6*ldr)));
-  gl.uniform4f(u.uLvM,lvm[0]*lfk*(0.7+0.6*lvl+0.4*A.kick*e),lvm[1]*lfk,lvm[2]*lfk,0.8); gl.uniform1f(u.uMediaFade,media.fade); gl.uniform1f(u.uMediaOn,media.on&&media.cur?1:0);
+  var cfk=1-0.7*Math.min(1,cfeed.w*1.6); gl.uniform4f(u.uLvM,lvm[0]*lfk*cfk*(0.7+0.6*lvl+0.4*A.kick*e),lvm[1]*lfk*(0.5+0.5*cfk),lvm[2]*lfk,0.8); gl.uniform1f(u.uMediaFade,media.fade); gl.uniform1f(u.uMediaOn,media.on&&media.cur?1:0);
   gl.uniform1f(u.uTime,now); gl.uniform1f(u.uKick,A.kick*e); gl.uniform1f(u.uLevel,lvl); gl.uniform1f(u.uScene,sc); gl.uniform1f(u.uGlow,hy||pt?0:1-journey.relief); gl.uniform4f(u.uCam,sT,cT,cam.kappa,camOff); gl.uniform1f(u.uTilt,te); gl.uniform4f(u.uFigM,fcx,fcy,Math.max(0.01,sFig*fa/asp*1.1),Math.max(0.01,sFig*1.08)); gl.uniform1f(u.uFigA,fk?0:journey.fig*(1-Math.min(1,journey.burst*3)));
   gl.uniform4f(u.uHole,fcx+ocx*sFig/asp,fcy+ocy*sFig,Math.max(0.001,(fi.occ||0.3)*sFig*(fk===2?0.99:0.985)),occA); gl.uniform4f(u.uHoleK,fk===1?2:fk===3?1:0,0.288+1.1*fl3,0.482*(1-fl3),fi.roll||0);
   gl.uniform2f(u.uDia,0.95,journey.dia*(fk===3?1:0)*Math.min(1,journey.fig*3)); gl.uniform1f(u.uSpace,journey.space);
@@ -1670,7 +1770,7 @@ $("dTrip").addEventListener("click",function(){ if(dmt.want()&&dmt.stage()>=4) d
 (function(){ var el=document.documentElement; if(!(el.requestFullscreen||el.webkitRequestFullscreen)) $("dFs").hidden=true; })();
 $("dVj").addEventListener("click",function(){ var on=!document.body.classList.contains("vj"); document.body.classList.toggle("vj",on); this.setAttribute("aria-pressed",String(on)); });
 addEventListener("hashchange",function(){ var i=hashIdx(); if(i>=0&&i!==trk.i&&mode!=="none") playTrack(i); });
-window.__show={trk:trk,TRACKS:TRACKS,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
+window.__show={trk:trk,TRACKS:TRACKS,cfeed:cfeed,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
 rafOn=true; requestAnimationFrame(rafLoop);
 })();
 </script>
