@@ -34,7 +34,7 @@
   var TWISTS=["Double Score","Chill Night","Glass Heart","Combo Rush","Free Flow"];   // same order as the games' own list
 
   function load(){ var o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){} if(!o||typeof o!=="object") o={}; o.xp=+o.xp||0; o.runs=+o.runs||0; o.tr=o.tr||{}; o.bd=o.bd||{}; o.best=o.best||{}; o.day=o.day||{k:0,g:{}}; o.ini=o.ini||""; return o; }
-  function save(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  function save(o){ try{ var c=JSON.parse(localStorage.getItem(KEY)||"null"); if(c&&c.bd&&c.bd.fire&&o.bd&&!o.bd.fire) o.bd.fire=c.bd.fire; localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }   // keeps the secret badge Sweat Heartz writes (77 K)
   function dayKey(d){ d=d||new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
   function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
   function rankOf(xp){ var i=0; for(var k=0;k<RANKS.length;k++) if(xp>=RANKS[k][0]) i=k; return i; }
@@ -70,7 +70,10 @@
     Object.keys(TRACKS).forEach(function(k){ ul.appendChild(el("li",M.tr[k]?"on":"",M.tr[k]?TRACKS[k]:"? ? ?")); }); d2.appendChild(ul);
     d2.appendChild(el("p","","Every level plays one of his tracks. The tracks rotate from run to run and from game to game.")); box.appendChild(d2);
     var d3=el("div"); d3.appendChild(el("h4","","Badges · "+nb+" of "+BADGES.length)); var ub=el("ul","ac-chips");
-    BADGES.forEach(function(b){ var li=el("li",M.bd[b[0]]?"on gold":"",b[1]); li.appendChild(el("small","",b[2])); ub.appendChild(li); }); d3.appendChild(ub); box.appendChild(d3);
+    BADGES.forEach(function(b){ var li=el("li",M.bd[b[0]]?"on gold":"",b[1]); li.appendChild(el("small","",b[2])); ub.appendChild(li); });
+    try{ var st=JSON.parse(localStorage.getItem(KEY)||"null"); if(st&&st.bd&&st.bd.fire) M.bd.fire=st.bd.fire; }catch(e){}
+    if(M.bd.fire){ var lf=el("li","on gold","Fire Keeper"); lf.appendChild(el("small","","Three finales of fire in one set")); ub.appendChild(lf); }   // secret badge, shown only once earned (77 K)
+    d3.appendChild(ub); box.appendChild(d3);
     box.appendChild(el("p","","Kept in this browser only. Nothing is sent anywhere."));
   }
 

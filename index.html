@@ -193,7 +193,179 @@
     state: function () { return { made: !!ac, state: ac ? ac.state : "none", limiter: !!lim, threshold: T, ratio: R, trim: trim ? trim.gain.value : 1, fade: fade ? fade.gain.value : 1, reduction: lim ? lim.reduction : 0, hiddenStops: stops }; }
   };
 })();
-</script><!-- ux148-audio:end --><!-- audio123:start --><script>
+</script><!-- ux148-audio:end -->
+<!-- sound172:start -->
+<style>
+/* ===== item 172: one sound switch for the whole page =====
+   Sits in the top bar next to the language switch, on both sides, on a phone as well as on a laptop.
+   The pill matches the language button, so the bar keeps one shape. */
+.snd{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:transparent;color:inherit;font:500 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;flex:none}
+.snd:hover{border-color:rgba(255,255,255,.7)}
+.snd:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.snd svg{width:15px;height:15px;flex:none;display:block}
+.snd .snd-on{display:none}
+.snd[aria-pressed="true"] .snd-on{display:block}
+.snd[aria-pressed="true"] .snd-off{display:none}
+.snd[aria-pressed="true"]{border-color:rgba(255,255,255,.55)}
+/* the switch starts off while the sound engine sleeps, so the off state must be plain to see, not dimmed */
+.snd[aria-pressed="false"] svg{opacity:.9}
+/* the word only where there is room; on a phone the icon speaks for itself */
+.snd-w{display:none}
+@media(min-width:1024px){.snd-w{display:inline}}
+
+/* the line that says why nothing is to be heard */
+.snd-note{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:80;
+  max-width:min(92vw,460px);margin:0;padding:11px 15px;border-radius:12px;
+  background:rgba(10,9,24,.94);color:#FBFAF6;border:1px solid rgba(255,255,255,.18);
+  font:500 12.5px/1.45 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:.01em;text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.snd-note.is-on{opacity:1}
+@media(prefers-reduced-motion:reduce){.snd-note{transition:none}}
+
+/* read by screen readers, not seen */
+.snd-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+</style>
+<script>
+/* ===== sound172 · one sound switch for the whole page =====
+   Item 172 (Martin, 29 Nov 2026: "Kein an Schalter sichtbar - evtl. müssen wir da eine generelle Lösung
+   für die Seite finden"). Every lab of the page had its own play button and nothing else; on a phone the
+   browser keeps the sound asleep until a finger has asked for it, so a visitor pressed play and heard
+   nothing, with no switch anywhere that said so.
+
+   This pill sits in the top bar next to the language switch, on both sides, and shows the truth:
+
+     - off  : the page's sound engine is asleep (nothing can be heard yet) or the visitor switched it off
+     - on   : the engine is awake, so the labs can be heard
+
+   Pressing it while off wakes the engine inside the finger's own press, which is exactly what a phone
+   asks for. Pressing it while on silences the whole page at the master (item 148's bus) and stops what
+   runs. It never starts a sound by itself: waking is not playing.
+
+   If the engine does not come up, the switch says why in one line under the page — on a phone that is
+   almost always the little switch on the side of the telephone.
+
+   Nothing of this is kept: a new visit starts with the engine asleep, as every browser wants it.      */
+(function () {
+  "use strict";
+  if (window.__ssSound172) return;
+  window.__ssSound172 = 1;
+
+  var OFF = "Turn the sound off", ON = "Turn the sound on";
+  var NOTE = "No sound? The side switch of your phone may be set to silent.";
+
+  var btn = null, sr = null, note = null, hide = 0, muted = false;
+
+  /* --- what the page's sound engine is doing, without starting it --- */
+  function st() {
+    try { return (window.SSAudio && window.SSAudio.state) ? window.SSAudio.state() : null; } catch (e) { return null; }
+  }
+  function awake() { var s = st(); return !!(s && s.made && s.state === "running"); }
+
+  function show() {
+    if (!btn) return;
+    var on = awake() && !muted;
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? OFF : ON);
+    if (sr) sr.firstChild.nodeValue = on ? OFF : ON;
+  }
+
+  function say(t) {
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "snd-note"; note.setAttribute("role", "status");
+      note.appendChild(document.createTextNode(NOTE));
+      document.body.appendChild(note);
+    }
+    note.firstChild.nodeValue = t;
+    note.className = "snd-note is-on";
+    if (hide) clearTimeout(hide);
+    hide = setTimeout(function () { hide = 0; if (note) note.className = "snd-note"; }, 7000);
+  }
+  function quiet() { if (hide) { clearTimeout(hide); hide = 0; } if (note) note.className = "snd-note"; }
+
+  /* --- on: wake the engine inside this very press (a phone allows it only here) --- */
+  function wake() {
+    muted = false;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    var c = null;
+    try { c = (window.SSAudio && window.SSAudio.ctx) ? window.SSAudio.ctx() : null; } catch (e) { c = null; }
+    if (c) {
+      if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+      gain(c, 1);
+    }
+    quiet();
+    show();
+    /* the resume answers a moment later; look twice, and say something if it stayed asleep */
+    setTimeout(show, 120);
+    setTimeout(function () { show(); if (!awake()) say(NOTE); }, 600);
+  }
+
+  /* --- off: silence everything at item 148's master, and stop what runs --- */
+  function mute() {
+    muted = true;
+    var s = st(), c = null;
+    if (s && s.made) { try { c = window.SSAudio.ctx(); } catch (e) { c = null; } }
+    if (c) gain(c, 0);
+    try { document.dispatchEvent(new CustomEvent("ss:audio", { detail: "sound172-off" })); } catch (e) {}
+    var m = document.querySelectorAll("audio,video");
+    for (var i = 0; i < m.length; i++) { try { if (!m[i].paused) m[i].pause(); } catch (e) {} }
+    quiet();
+    show();
+  }
+
+  function gain(c, v) {
+    try {
+      var o = (window.SSAudio && window.SSAudio.out) ? window.SSAudio.out(c) : null;
+      if (o && o.gain) o.gain.setTargetAtTime(v, c.currentTime, 0.02);
+    } catch (e) {}
+  }
+
+  function press() { if (awake() && !muted) mute(); else wake(); }
+
+  /* --- the pill --- */
+  var ICON = '<svg class="snd-on" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+    + '<path d="M3 8h2.6L9.4 4.6v10.8L5.6 12H3z" fill="currentColor"/>'
+    + '<path d="M12.4 7.2a4 4 0 010 5.6M14.8 5a7.2 7.2 0 010 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+    + '</svg>'
+    + '<svg class="snd-off" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+    + '<path d="M3 8h2.6L9.4 4.6v10.8L5.6 12H3z" fill="currentColor"/>'
+    + '<path d="M12.6 7.4l4.4 5.2M17 7.4l-4.4 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+    + '</svg>';
+
+  function build() {
+    var host = document.querySelector(".bar .switch");
+    if (!host || document.querySelector(".snd")) return;
+    btn = document.createElement("button");
+    btn.type = "button"; btn.className = "snd";
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", ON);
+    btn.innerHTML = ICON;
+    var w = document.createElement("span"); w.className = "snd-w";
+    w.appendChild(document.createTextNode("Sound")); btn.appendChild(w);
+    sr = document.createElement("span"); sr.className = "snd-sr";
+    sr.appendChild(document.createTextNode(ON)); btn.appendChild(sr);
+    /* before the clock: the language switch puts itself in front of everything, so the order stays
+       language · sound · clock · day/night whichever of the two scripts runs first */
+    var clock = host.querySelector(".clock");
+    host.insertBefore(btn, clock || host.firstChild);
+    btn.addEventListener("click", function (e) { e.stopPropagation(); press(); });
+    show();
+  }
+
+  /* a lab that wakes the engine on its own turns the switch on, so the pill never lies */
+  document.addEventListener("ss:audio", function (e) {
+    if (e && e.detail === "sound172-off") return;
+    muted = false; show(); setTimeout(show, 200); setTimeout(show, 700);
+  });
+  document.addEventListener("click", function () { if (!muted) setTimeout(show, 250); }, true);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(show, 200); });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
+</script>
+<!-- sound172:end -->
+<!-- audio123:start --><script>
 /* Item 123 (source/polish120): every Web Audio context of the page is held while the tab is hidden and goes on
    when it comes back. Runs before every other script, so each context the page makes is known here. */
 (function(){
@@ -6098,7 +6270,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   if(ph&&small&&window.matchMedia("(max-width: 560px)").matches){ var hint=document.createElement("p"); hint.className="photos-hint"; hint.setAttribute("aria-hidden","true"); hint.textContent="Swipe · "+ph.children.length+" pictures"; ph.parentNode.insertBefore(hint,ph.nextSibling); }
 })();
 </script>
-<script type="text/plain" id="lazy-arcadeplus" data-src="lazy/arcadeplus.56f2cd3a8e.js"></script>
+<script type="text/plain" id="lazy-arcadeplus" data-src="lazy/arcadeplus.1f80eb40a2.js"></script>
 <!-- polish js: end -->
 <!-- lab play: start -->
 <style id="ss-labplay">
@@ -6946,7 +7118,7 @@ window.__ssPhoenixGame={S:S, CFG:CFG, open:open, close:close, start:start, flap:
     </div>
   </div>
 </div>
-<script type="text/plain" id="lazy-sweatheart" data-src="lazy/sweatheart.90d53e2bef.js"></script>
+<script type="text/plain" id="lazy-sweatheart" data-src="lazy/sweatheart.e7afb42d5a.js"></script>
 <!-- sweatheart: end -->
 <!-- noisefloor: start -->
 <style>
@@ -8748,23 +8920,37 @@ details.ux-biofold>.bio-note{margin:2px 0 12px;padding-top:0;border-top:0}
   function rgba(c, a) { return "rgba(" + c + "," + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ")"; }
 
   /* ---------- the sound ---------- */
+  /* The sound engine. One for the whole page since item 148 (window.SSAudio); its own only where that is
+     missing. Repaired 29 Nov 2026: this section used to open a second engine of its own, which on an iPhone
+     never woke up — the excerpt then ran on silently and the analyser gave back nothing but zeros, so the
+     drawing stayed empty too. */
   function audio() {
     if (ac) return ac;
-    if (!AC) return null;
-    try { ac = new AC(); } catch (e) { ac = null; return null; }
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    try {
+      ac = (window.SSAudio && window.SSAudio.ctx) ? window.SSAudio.ctx() : (AC ? new AC() : null);
+    } catch (e) { ac = null; }
+    if (!ac) return null;
+    if (ac.state === "suspended") { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+
+  /* The excerpt is only led through the engine once the engine really runs. Capturing an <audio> element is
+     for good: were the engine asleep, the sound would be gone for the rest of the visit. Asleep, we leave the
+     element alone — it plays by itself, and the drawing stays empty rather than the sound. */
+  function graph() {
+    if (ana || srcN === false || !ac || ac.state !== "running") return;
     try {
       srcN = ac.createMediaElementSource(au);
       ana = ac.createAnalyser();
       ana.fftSize = 8192; ana.smoothingTimeConstant = .76;
       /* the default window (-100 to -30 dB) pins loud music at the top; this one keeps the shape */
       ana.minDecibels = -92; ana.maxDecibels = -12;
-      srcN.connect(ana); ana.connect(ac.destination);
+      srcN.connect(ana);
+      ana.connect((window.SSAudio && window.SSAudio.out) ? window.SSAudio.out(ac) : ac.destination);
       freq = new Uint8Array(ana.frequencyBinCount);
       wave = new Uint8Array(ana.fftSize);
-    } catch (e) { ana = null; }
-    if (ac.state === "suspended") { try { ac.resume(); } catch (e) {} }
-    return ac;
+    } catch (e) { ana = null; srcN = false; }
   }
   function say(id) { try { document.dispatchEvent(new CustomEvent("ss:audio", { detail: id })); } catch (e) {} }
   function rate() { return ac ? ac.sampleRate : 44100; }
@@ -9001,6 +9187,8 @@ details.ux-biofold>.bio-note{margin:2px 0 12px;padding-top:0;border-top:0}
     audio();
     var pr = au.play();
     if (pr && pr["catch"]) pr["catch"](function () {});
+    /* the engine may need the beat of the tap to wake; try again right after */
+    graph(); setTimeout(graph, 120); setTimeout(graph, 500);
   }
 
   go.addEventListener("click", function () { if (playing) au.pause(); else start(); });

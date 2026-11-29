@@ -178,7 +178,7 @@ function startSet(i){
   var l=LV[i],spb=60/l.bpm;
   if(l.xlv===1)S.bank=0;   // a Christmas run starts at level 1; level 2 adds to it
   S.li=i;S.ev=build(i);S.spb=spb;S.Tc=now()+.35;S.T0=S.Tc+4*spb;S.nextH=0;
-  S.tEnd=S.ev[S.ev.length-1].t+2*spb;S.heat=20;S.love=55;S.combo=0;S.pst=0;S.coins=0;S.ni=0;
+  S.tEnd=S.ev[S.ev.length-1].t+2*spb;S.heat=20;S.love=55;S.combo=0;S.pst=0;S.fin=0;S.coins=0;S.ni=0;
   S.st={p:0,g:0,m:0,w:0,wm:0,a:0,o:0};S.lastOff=null;S.hats=0;MOON.taps=0;MOON.egg=0;MOON.got=0;parts=[];fx=[];S.mode="play";
   $("shgOv").className="shg-off";$("shgMute").style.display="";$("shgHud").className="shg-on";$("shgCtrl").className="shg-on";
   var dk=$("shgDrink");dk.firstChild.nodeValue=l.xmas?"ICE":"DRINK";dk.classList.toggle("shg-ice",!!l.xmas);if(!(window.matchMedia&&matchMedia("(pointer:fine)").matches))$("shgKD").textContent=l.xmas?"on the ice flake":"on the blue drop";
@@ -202,7 +202,7 @@ function press(kind){
  var perfect=bd<PERF;S.combo++;S.bow=1;if(LV[S.li].xlv===3)S.hats++;S.lastOff=t-bestE.t;S.st.a+=1-Math.max(0,bd-.015)/(GOOD-.015);S.st.o+=t-bestE.t;
  var n=(perfect?3:1)*mult()*(LV[S.li].xmas?2:1);S.coins+=n;S.heat+=bestE.heat;S.love=Math.min(100,S.love+(perfect?4:2.5));
  if(perfect)S.st.p++;else S.st.g++;
- violin(perfect,bestE);sweat(Math.min(n,6));if(!LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel){if(perfect){S.pst=(S.pst||0)+1;fire(S.pst%10===0)}else S.pst=0}
+ violin(perfect,bestE);sweat(Math.min(n,6));if(!LV[S.li].xmas&&SONGS[song]&&SONGS[song].reel){if(perfect){S.pst=(S.pst||0)+1;fire(S.pst%10===0);if(S.pst%10===0&&++S.fin===3)fireKeeper()}else S.pst=0}
  say(perfect?"perfect  +"+n:"good  +"+n,perfect?"#ffe08a":"#ffd2de");
  if(S.heat>=100)fail("heat");
 }
@@ -284,6 +284,8 @@ function sweat(n){var g=geo(),i,d,k=visible();for(i=0;i<n;i++){d=dancers[(Math.r
  parts.push({x0:g.vx+(Math.random()*26-13)*g.s,y0:g.vy-150*g.s,x1:d.x*W,y1:dy(d,g)-34*g.s*d.h,t:performance.now()+i*45,dur:700+Math.random()*300,kx:Math.random()*30-15})}}
 // go 77 F (Martin, 29 Nov 2026): with Dust Reel a perfect note sends two columns of fire up beside the stage, as at the
 // St. Patrick's night of the burn camp where Seth played. Reduced motion: a short glow instead of the rising flames.
+// go 77 K (29 Nov): three finales in one set earn the secret badge "Fire Keeper" in the arcade's record (ss-meta, this browser only).
+function fireKeeper(){try{var o=JSON.parse(localStorage.getItem("ss-meta")||"null");if(!o||typeof o!=="object")o={};o.bd=o.bd||{};if(!o.bd.fire){var d=new Date();o.bd.fire=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();localStorage.setItem("ss-meta",JSON.stringify(o))}}catch(e){}}
 // go 77 G (29 Nov): every tenth perfect note in a row, the big double flame of a rock show's finale.
 function fire(big){var g=geo(),k,rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;for(k=-1;k<=1;k+=2)parts.push({fire:1,rm:rm?1:0,x0:g.vx+k*95*g.s,y0:g.vy-10*g.s,h:(big?360:150+Math.random()*50)*g.s,big:big?1:0,t:performance.now(),dur:rm?380:(big?1300:760)})}
 function splash(){var g=geo(),i;for(i=0;i<8;i++)parts.push({drop:1,ice:LV[S.li].xmas?1:0,x0:g.vx,y0:g.vy-150*g.s,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,t:performance.now(),dur:520})}
