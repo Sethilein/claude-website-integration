@@ -1,0 +1,11 @@
+# Item 155 and rule C16 (c): only what visitors need goes into this public repository.
+# Scripts, notes, rules and fact files stay in the website folder on the Mac.
+source/
+data/
+*.md
+*.py
+NOTIZ_*
+*.bak.*
+*_before_*
+*_entwurf*
+repo_intern/
