@@ -14069,7 +14069,7 @@ html[data-side="day"] #led164{display:none}
       ch.addEventListener("click",function(){ window.__ssLedSet(m); }); row.appendChild(ch); chips.push(ch); });
     var hint=document.createElement("p"); hint.className="lp-n"; pan.appendChild(hint);
     box.appendChild(pan); box.appendChild(btn); document.body.appendChild(box);
-    function open(v){ pan.hidden=!v; btn.setAttribute("aria-expanded",String(v)); if(v) tick(); }
+    function open(v){ pan.hidden=!v; btn.setAttribute("aria-expanded",String(v)); if(v){ words(); tick(); } }
     btn.addEventListener("click",function(){ open(pan.hidden); });
     document.addEventListener("pointerdown",function(ev){ if(!pan.hidden&&!box.contains(ev.target)) open(false); });
     document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"&&!pan.hidden){ open(false); btn.focus(); } });
@@ -14086,6 +14086,7 @@ html[data-side="day"] #led164{display:none}
     if(window.MutationObserver) new MutationObserver(function(){ words(); if(!rq) tick(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-side"]});
     document.addEventListener("visibilitychange",function(){ if(!document.hidden&&!rq) tick(); });
     words(); tick();
+    setTimeout(words,1500); setTimeout(words,5000);   // the language file arrives after the page; read the words again then
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ui); else ui();
 })();
