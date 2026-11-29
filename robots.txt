@@ -1,0 +1,5 @@
+# sethschwarz.com · © 2026 Zschornak Entertainment
+User-agent: *
+Allow: /
+
+Sitemap: https://sethschwarz.com/sitemap.xml
