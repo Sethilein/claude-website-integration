@@ -4786,7 +4786,7 @@ document.addEventListener("ss:audio",function(){ if(SDN.snd){ SDN.snd=false; if(
   });
 })();
 </script>
-<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.c3ca1c2120.js"></script>
+<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.bccb4e9f78.js"></script>
 
 <!-- site modules: start -->
 <style>
@@ -9543,6 +9543,185 @@ details.ux-biofold>.bio-note{margin:2px 0 12px;padding-top:0;border-top:0}
 })();
 </script>
 <!-- listen137:end -->
+<!-- juice216:start --><script>
+/* SSJuice · item 216 · the Schwarz Arcade signature: one layer of light and impact that every game shares.
+   Gold is what you catch, pink is the beat and what it pays, white is score and names (Brand Book, "The games").
+   Pooled sparks with a halo, glow sprites, a hit-stop that gives its time back (so nothing leaves the beat), a damped
+   shake, a flash, and the stroke of the LED bow for the big moments. Strict ES5, 2D canvas, nothing is loaded.
+   "Reduce motion": no shake, no freeze, no flash; a third of the sparks, no flicker. Source: source/juice216/. */
+window.SSJuice = (function () {
+  "use strict";
+  var GOLD = "#FFD36B", PINK = "#E4007C", WHITE = "#ffffff", RED = "#ff3b3b";
+  // ---- tune here ----
+  var CFG = {
+    max: 260,        // sparks alive at once
+    gravity: 520,    // px per second squared, in the game's own pixels
+    drag: 2.2,       // how fast sparks slow down
+    life: 0.7,       // seconds
+    size: 2.2,       // px
+    calmShare: 0.3,  // "Reduce motion": this share of every burst
+    halo: 0.55,      // glow around the sparks, 0 = off
+    haloScale: 0.25, // the halo is drawn at this share of the canvas
+    bloom: 0,        // glow over the whole picture, for dark games only; 0 = off
+    sprite: 64,      // px, a cached glow sprite
+    shakeMax: 5,     // game pixels at full impact
+    shakeDecay: 2.8, // per second
+    hitStop: 0.09,   // seconds the world stands still at full impact
+    catchUp: 0.5,    // after a freeze the world runs this much faster until the time is paid back
+    flash: 0.32,     // opacity of the flash at full impact
+    slowFrame: 24,   // ms: slower than this on average and halo and bloom go off
+    fastFrame: 15    // ms: faster than this for a while and they come back
+  };
+  function arr(n) { var a, i; if (typeof Float32Array !== "undefined") return new Float32Array(n); a = []; for (i = 0; i < n; i++) a.push(0); return a; }
+
+  function create(canvas, opt) {
+    opt = opt || {};
+    var calm = !!opt.calm, MAX = opt.max || CFG.max, shakeMax = opt.shakeMax === undefined ? CFG.shakeMax : opt.shakeMax;
+    var bloom = opt.bloom === undefined ? CFG.bloom : opt.bloom, halo = opt.halo === undefined ? CFG.halo : opt.halo;
+    var n = 0, cursor = 0, clock = 0, gw = opt.w || 360, gh = opt.h || 480;
+    var px = arr(MAX), py = arr(MAX), vx = arr(MAX), vy = arr(MAX), life = arr(MAX), life0 = arr(MAX), size = arr(MAX), grav = arr(MAX), kind = arr(MAX), ci = arr(MAX);
+    var colors = [], colorIx = {}, sprites = {}, strokes = [];
+    var bc = document.createElement("canvas"), bx = bc.getContext("2d");
+    var trauma = 0, stop = 0, debt = 0, flash = 0, flashCol = WHITE, ema = 16, slowN = 0, fastN = 0, quality = 1, sx = 0, sy = 0;
+
+    function colorOf(c) { var i = colorIx[c]; if (i === undefined) { i = colors.length; colors.push(c); colorIx[c] = i; } return i; }
+    function emit(x, y, velX, velY, lifeS, sizePx, color, k, g) {
+      var i;
+      if (n < MAX) i = n++; else { i = cursor; cursor = (cursor + 1) % MAX; }     // pool full: old slots are reused, nothing grows
+      px[i] = x; py[i] = y; vx[i] = velX; vy[i] = velY; life[i] = life0[i] = lifeS || CFG.life; size[i] = sizePx || CFG.size;
+      kind[i] = calm && k === 1 ? 0 : (k || 0); ci[i] = colorOf(color || WHITE); grav[i] = g === undefined ? 1 : g;
+    }
+    // {n, speed, color, color2, life, size, angle, spread, gravity, kind}; kind 0 dot, 1 streak, 2 twinkle
+    function burst(x, y, o) {
+      o = o || {};
+      var cnt = o.n || 14, sp = o.speed || 160, a0 = o.angle === undefined ? 0 : o.angle, spr = o.spread === undefined ? Math.PI * 2 : o.spread, i, a, v, k;
+      if (calm) cnt = Math.max(2, Math.round(cnt * CFG.calmShare));
+      if (quality < 1) cnt = Math.max(2, Math.round(cnt * 0.6));
+      for (i = 0; i < cnt; i++) {
+        a = a0 + (Math.random() - 0.5) * spr; v = sp * (0.35 + Math.random() * 0.65);
+        k = o.kind === undefined ? (i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 0) : o.kind;
+        emit(x, y, Math.cos(a) * v, Math.sin(a) * v, (o.life || CFG.life) * (0.6 + Math.random() * 0.6), (o.size || CFG.size) * (0.7 + Math.random() * 0.7),
+          o.color2 && Math.random() < 0.35 ? o.color2 : o.color, k, o.gravity);
+      }
+    }
+    function sprite(color) {                      // a soft disc of light, drawn once per colour
+      var s = sprites[color], g, x, r = CFG.sprite / 2;
+      if (s) return s;
+      s = document.createElement("canvas"); s.width = s.height = CFG.sprite; x = s.getContext("2d");
+      g = x.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, WHITE); g.addColorStop(0.18, color); g.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g; x.fillRect(0, 0, CFG.sprite, CFG.sprite); sprites[color] = s; return s;
+    }
+    function light(ctx, x, y, radius, color, alpha) {
+      var o = ctx.globalCompositeOperation, a = ctx.globalAlpha;
+      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.max(0, Math.min(1, alpha === undefined ? 1 : alpha));
+      ctx.drawImage(sprite(color), x - radius, y - radius, radius * 2, radius * 2);
+      ctx.globalCompositeOperation = o; ctx.globalAlpha = a;
+    }
+    // the stroke of the LED bow: a line of lights, a bright head running along it
+    function bow(x1, y1, x2, y2, dur) { if (strokes.length < 4) strokes.push({ x1: x1, y1: y1, x2: x2, y2: y2, t: 0, d: dur || 0.45 }); }
+    function drawStrokes(ctx) {
+      var i, j, s, k, N = 18, x, y, a, head;
+      for (i = 0; i < strokes.length; i++) {
+        s = strokes[i]; k = s.t / s.d; head = calm ? 0.5 : k * 1.3 - 0.15;
+        ctx.save(); ctx.globalAlpha = 0.3 * (1 - k); ctx.strokeStyle = WHITE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); ctx.restore();
+        for (j = 0; j <= N; j++) {
+          a = Math.max(0, 1 - Math.abs(j / N - head) * (calm ? 1.2 : 4)) * (1 - k * k); if (a < 0.03) continue;
+          x = s.x1 + (s.x2 - s.x1) * j / N; y = s.y1 + (s.y2 - s.y1) * j / N;
+          light(ctx, x, y, 9, PINK, a); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = WHITE; ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); ctx.restore();
+        }
+      }
+    }
+    // impact, 0..1: a near miss 0.15, a hit 0.6, a finale 1
+    function hit(strength, color) {
+      strength = Math.max(0, Math.min(1, strength === undefined ? 0.5 : strength));
+      if (calm) return;
+      trauma = Math.min(1, trauma + strength); stop = Math.max(stop, CFG.hitStop * strength);
+      if (color) { flashCol = color; flash = Math.max(flash, CFG.flash * strength); }
+    }
+    // once per frame with the real dt; returns the dt the world may use: 0 while frozen, a little more afterwards,
+    // until the frozen time is paid back. The world never falls behind the music.
+    function step(raw) {
+      var ms = raw * 1000, k, pay;
+      ema += (ms - ema) * 0.05;
+      if (ema > CFG.slowFrame) { slowN++; fastN = 0; if (slowN > 90) { quality = 0; slowN = 0; } }
+      else if (ema < CFG.fastFrame) { fastN++; slowN = 0; if (fastN > 600 && quality === 0) { quality = 1; fastN = 0; } }
+      else { slowN = 0; }
+      if (stop > 0) { stop -= raw; debt += raw; return 0; }
+      if (debt > 0) { pay = Math.min(debt, raw * CFG.catchUp); debt -= pay; return raw + pay; }
+      return raw;
+    }
+    // sparks, strokes, shake and flash run on real time, also through a freeze
+    function update(raw) {
+      var i = 0, d, k;
+      if (raw > 0.05) raw = 0.05;
+      clock += raw; d = Math.max(0, 1 - CFG.drag * raw);
+      while (i < n) {
+        life[i] -= raw;
+        if (life[i] <= 0) { n--; px[i] = px[n]; py[i] = py[n]; vx[i] = vx[n]; vy[i] = vy[n]; life[i] = life[n]; life0[i] = life0[n]; size[i] = size[n]; grav[i] = grav[n]; kind[i] = kind[n]; ci[i] = ci[n]; continue; }
+        vy[i] += CFG.gravity * grav[i] * raw; vx[i] *= d; vy[i] *= d; px[i] += vx[i] * raw; py[i] += vy[i] * raw; i++;
+      }
+      for (i = strokes.length - 1; i >= 0; i--) { strokes[i].t += raw; if (strokes[i].t >= strokes[i].d) strokes.splice(i, 1); }
+      if (flash > 0) flash = Math.max(0, flash - raw * 2.2);
+      trauma = Math.max(0, trauma - CFG.shakeDecay * raw); k = trauma * trauma * shakeMax;      // squared: small hits barely move
+      sx = k * (Math.sin(clock * 61) * 0.6 + Math.sin(clock * 97 + 1.3) * 0.4); sy = k * (Math.sin(clock * 73 + 2.1) * 0.6 + Math.sin(clock * 113) * 0.4);
+    }
+    function sparks(ctx) {
+      var i, a, s, lastC = -1, x, y;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+      for (i = 0; i < n; i++) {
+        a = life[i] / life0[i]; a = a * (2 - a); s = size[i]; x = px[i]; y = py[i];
+        if (ci[i] !== lastC) { lastC = ci[i]; ctx.fillStyle = ctx.strokeStyle = colors[lastC]; }
+        if (kind[i] === 1) { ctx.globalAlpha = a; ctx.lineWidth = s; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - vx[i] * 0.045, y - vy[i] * 0.045); ctx.stroke(); }
+        else if (kind[i] === 2) { ctx.globalAlpha = calm ? a : a * (0.55 + 0.45 * Math.sin(clock * 30 + i * 1.7)); ctx.fillRect(x - s * 0.3, y - s * 1.9, s * 0.6, s * 3.8); ctx.fillRect(x - s * 1.9, y - s * 0.3, s * 3.8, s * 0.6); }
+        else { ctx.globalAlpha = a; ctx.fillRect(x - s / 2, y - s / 2, s, s); }
+      }
+      ctx.restore();
+    }
+    // in the game's own coordinates, after the world; scale = canvas pixels per game pixel
+    function draw(ctx, scale) {
+      var w, h;
+      if (!n && !strokes.length) return;
+      if (n) sparks(ctx);
+      if (strokes.length) drawStrokes(ctx);
+      if (halo > 0 && quality > 0 && n) {                         // the sparks once more, small, added back large: a soft halo
+        w = Math.max(8, Math.round(canvas.width * CFG.haloScale)); h = Math.max(8, Math.round(canvas.height * CFG.haloScale));
+        if (bc.width !== w || bc.height !== h) { bc.width = w; bc.height = h; }
+        bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, w, h); bx.setTransform((scale || 1) * CFG.haloScale, 0, 0, (scale || 1) * CFG.haloScale, 0, 0); sparks(bx);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = halo; ctx.drawImage(bc, 0, 0, canvas.width, canvas.height); ctx.restore();
+      }
+    }
+    // after the world and before the score: the flash, and for dark games the bloom
+    function post(ctx) {
+      var w = canvas.width, h = canvas.height, bw, bh;
+      if (flash <= 0.004 && !(bloom > 0 && quality > 0)) return;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (flash > 0.004) { ctx.globalAlpha = flash; ctx.fillStyle = flashCol; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; }
+      if (bloom > 0 && quality > 0) {
+        bw = Math.max(8, Math.round(w * 0.25)); bh = Math.max(8, Math.round(h * 0.25));
+        if (bc.width !== bw || bc.height !== bh) { bc.width = bw; bc.height = bh; }
+        bx.setTransform(1, 0, 0, 1, 0, 0); bx.globalCompositeOperation = "copy"; bx.drawImage(canvas, 0, 0, bw, bh);
+        bx.globalCompositeOperation = "multiply"; bx.drawImage(bc, 0, 0); bx.globalCompositeOperation = "source-over";
+        ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = bloom; ctx.drawImage(bc, 0, 0, w, h);
+      }
+      ctx.restore();
+    }
+    // the named moments: every game calls the same ones, so every game answers the same way
+    function moment(name, x, y) {
+      var i;
+      if (name === "catch") burst(x, y, { n: 12, speed: 150, color: GOLD, color2: WHITE, life: 0.55 });
+      else if (name === "pays") { burst(x, y, { n: 10, speed: 230, color: PINK, color2: WHITE, life: 0.4, kind: 1, gravity: 0.2 }); hit(0.15); }
+      else if (name === "hit") { burst(x, y, { n: 22, speed: 250, color: RED, color2: GOLD, life: 0.6, size: 2.6 }); hit(0.7, RED); }
+      else if (name === "chain") { bow(gw * 0.12, gh * 0.62, gw * 0.88, gh * 0.3); burst(x, y, { n: 16, speed: 200, color: PINK, color2: GOLD, life: 0.6 }); hit(0.2); }
+      else if (name === "drop") { for (i = 0; i < 5; i++) burst(gw * (0.14 + i * 0.18), y, { n: 12, speed: 210, color: WHITE, color2: PINK, life: 0.8, gravity: 0.3 }); bow(gw * 0.08, y + 30, gw * 0.92, y - 30, 0.6); hit(0.4, PINK); }
+      else if (name === "finale") { for (i = 0; i < 7; i++) burst(gw * (0.08 + i * 0.14), y + (i % 2 ? -24 : 24), { n: 20, speed: 280, color: i % 2 ? PINK : GOLD, color2: WHITE, life: 1.1, gravity: 0.25 }); bow(gw * 0.08, gh * 0.7, gw * 0.92, gh * 0.25, 0.8); bow(gw * 0.08, gh * 0.25, gw * 0.92, gh * 0.7, 0.8); hit(1, GOLD); }
+    }
+    return { on: true, emit: emit, burst: burst, light: light, bow: bow, hit: hit, step: step, update: update, draw: draw, post: post, moment: moment,
+      sx: function () { return sx; }, sy: function () { return sy; }, size: function (w, h) { gw = w; gh = h; },
+      count: function () { return n; }, quality: function () { return quality; }, frameMs: function () { return ema; }, clear: function () { n = 0; strokes.length = 0; } };
+  }
+  return { create: create, CFG: CFG, GOLD: GOLD, PINK: PINK, WHITE: WHITE, RED: RED };
+})();
+</script><!-- juice216:end -->
 <!-- led164:start -->
 <style id="led164-css">
 #led164{position:fixed;left:14px;bottom:14px;z-index:60;font-family:var(--mono);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
