@@ -50,8 +50,8 @@
   bN.addEventListener("click",function(e){ set("night",!!(e&&e.isTrusted)); });
   Array.prototype.forEach.call(document.querySelectorAll(".goNight"),function(b){ b.addEventListener("click",function(e){ set("night",!!(e&&e.isTrusted)); }); });
   Array.prototype.forEach.call(document.querySelectorAll(".goDay"),function(b){ b.addEventListener("click",function(e){ set("day",!!(e&&e.isTrusted)); }); });
-  function fromHash(){ var h=(location.hash||"").replace("#","").split("&")[0]; if(h==="book") return "night"; return h==="day"||h==="night" ? h : null; }
-  function goBook(){ if(location.hash==="#book"){ var t=document.getElementById("book"); if(t) setTimeout(function(){ t.scrollIntoView({block:"start"}); },60); } }
+  function fromHash(){ var h=(location.hash||"").replace("#","").split("&")[0]; if(h==="book"||h==="karoo") return "night"; return h==="day"||h==="night" ? h : null; }
+  function goBook(){ var hh=location.hash, id=hh==="#book"?"book":hh==="#karoo"?"nKaroo":""; if(id){ var go=function(){ var t=document.getElementById(id); if(t) t.scrollIntoView({block:"start"}); }; setTimeout(go,60); if(id==="nKaroo"){ setTimeout(go,500); setTimeout(go,1300); } } }   /* item 217: #karoo goes to the live clip; pictures above it still load, so it looks twice more */
   var h0=fromHash();
   if(h0){ render(h0,true); } else if(manual==="day"||manual==="night"){ render(manual,true); } else { render(autoSide(),false); }
   window.addEventListener("hashchange",function(){ var h=fromHash(); if(h) render(h,true); goBook(); });
