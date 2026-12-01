@@ -2969,13 +2969,13 @@ document.addEventListener("ss:audio",function(){ if(SDN.snd){ SDN.snd=false; if(
                   <li><b>3</b><span>Golden Hour<i>Night · 124 BPM · 30 rings</i></span></li>
                   <li><b>4</b><span>Singularity<i>Horizon · 132 BPM</i></span></li>
                 </ol>
-                <div class="ac-mass">
-                  <label class="ac-mass-l" for="acMass">Mass of the hole <output id="acMassV" for="acMass">×2.0</output></label>
-                  <div class="ac-mass-r"><span aria-hidden="true">Light</span><input type="range" id="acMass" min="0" max="100" step="5" value="50"><span aria-hidden="true">Heavy</span></div>
-                  <p class="ac-mass-i">Heavier bends the light harder and slows time at the horizon. Zone 4 pays up to three times.</p>
-                </div>
               </div>
               <div class="ac-board-v" hidden><p class="ac-bh">High scores · this cabinet</p><ol class="ac-board"></ol><p class="ac-house">Grey: house scores the cabinet starts with.</p></div>
+              <div class="ac-mass" id="acMassBox" hidden>
+                <label class="ac-mass-l" for="acMass">Mass of the hole <output id="acMassV" for="acMass">×2.0</output></label>
+                <div class="ac-mass-r"><span aria-hidden="true">Light</span><input type="range" id="acMass" min="0" max="100" step="5" value="50"><span aria-hidden="true">Heavy</span></div>
+                <p class="ac-mass-i">Heavier bends the light harder and slows time at the horizon. Zone 4 pays up to three times.</p>
+              </div>
               <button type="button" class="ac-btn" data-act="start">Press start</button>
               <p class="ac-keys" id="acKeys">← → or A D to move · drag on a phone · P pauses</p>
             </div>
@@ -4839,7 +4839,7 @@ document.addEventListener("ss:audio",function(){ if(SDN.snd){ SDN.snd=false; if(
   });
 })();
 </script>
-<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.bccb4e9f78.js"></script>
+<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.01ef7b63c1.js"></script>
 
 <!-- site modules: start -->
 <style>
