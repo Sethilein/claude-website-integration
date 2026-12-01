@@ -244,3 +244,5 @@
 
   window.__ssView = { parse: parse, compose: function () { return compose(side()); }, get: function () { return { side: side(), touched: touched, beat: beat, atlas: atlas }; } };
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";

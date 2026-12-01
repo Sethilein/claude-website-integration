@@ -202,3 +202,5 @@
     return {on:!off,side:side(),beat:side()==="night"?(src||"124 BPM"):"",plates:plates.length,grains:plates.length*GN,sparks:P.length,rings:rings.length};
   };
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";

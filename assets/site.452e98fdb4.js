@@ -126,7 +126,7 @@
   var ctx=cv.getContext("2d"), wrap=cv.parentNode;
   var P=JSON.parse(document.getElementById("placesData").textContent);
   var DOTS=JSON.parse(document.getElementById("dotsData").textContent);
-  var RAD=Math.PI/180, lam0=-8, phi0=28, Z=1, ZMIN=1, ZMAX=6, size=0, dpr=1, sel=-1, hover=-1, drag=null, lastAct=0, tween=null;
+  var RAD=Math.PI/180, lam0=-8, phi0=28, Z=1, ZMIN=1, ZMAX=160 /* item 301: was 6 */, size=0, dpr=1, sel=-1, hover=-1, drag=null, lastAct=0, tween=null;
   // item 200: every dot is the mini violin, tinted once (land white, cities pink and rose, the chosen one white)
   var MINI={ok:false}; (function(){ var im=new Image(); im.onload=function(){ function t(c){ var k=document.createElement("canvas"); k.width=im.width; k.height=im.height; var g=k.getContext("2d"); g.drawImage(im,0,0); g.globalCompositeOperation="source-in"; g.fillStyle=c; g.fillRect(0,0,k.width,k.height); return k; }
     MINI.p=t("#E4007C"); MINI.l=t("#F7C6DD"); MINI.w=t("#ffffff"); var gc=document.createElement("canvas"); gc.width=gc.height=64; var gg=gc.getContext("2d"), gr=gg.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,"rgba(228,0,124,.55)"); gr.addColorStop(1,"rgba(228,0,124,0)"); gg.fillStyle=gr; gg.fillRect(0,0,64,64); MINI.g=gc; MINI.ok=true; }; im.src="img/mini-logo.png"; })();
@@ -761,7 +761,7 @@
     for(var j=0;j<P.length;j++){ var q=proj(P[j].lo,P[j].la); if(q[2]<=0.02){ pinXY.push(null); continue; }
       var x=cx+q[0]*R, y=cy-q[1]*R; if(x<-8||y<-8||x>W+8||y>W+8){ pinXY.push(null); continue; }
       pinXY.push([x/dpr,y/dpr]);
-      var has=P[j].l.length||P[j].w.length, r=(has?3.1:2.3)*dpr*(0.7+0.3*q[2])*(1+0.18*(Z-1));
+      var has=P[j].l.length||P[j].w.length, r=(has?3.1:2.3)*dpr*(0.7+0.3*q[2])*(1+0.18*(Math.min(Z,6)-1));
       if(j!==sel){ if(MINI.ok){ cityViolin(ctx,has?MINI.p:MINI.l,x,y,r*6.6,j); } else { ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle=has?"#E4007C":"rgba(247,198,221,.9)"; ctx.fill(); }
         if(has){ var pu=reduce?0:(Math.sin(now/520+j)*0.5+0.5); ctx.beginPath(); ctx.arc(x,y,r+(2.4+2*pu)*dpr,0,7); ctx.strokeStyle="rgba(228,0,124,"+((0.5-0.3*pu)*(MINI.ok?0.45:1)).toFixed(3)+")"; ctx.lineWidth=1*dpr; ctx.stroke(); } }
       if(j===hover&&j!==sel){ ctx.beginPath(); ctx.arc(x,y,r+5*dpr,0,7); ctx.strokeStyle="#fff"; ctx.lineWidth=1.2*dpr; ctx.stroke(); }
@@ -783,7 +783,7 @@
     var now=Date.now(), dtl=lastLoop?Math.min(100,now-lastLoop):16.7; lastLoop=now;
     if(tween){ var k=Math.min(1,(now-tween.t0)/tween.d), ez=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
       lam0=tween.l0+(tween.l1-tween.l0)*ez; phi0=tween.p0+(tween.p1-tween.p0)*ez; Z=tween.z0+(tween.z1-tween.z0)*ez; if(k>=1) tween=null; }
-    else if(!drag&&!pinch&&!reduce&&now-lastAct>4000) lam0-=0.0036*dtl/Z;
+    else if(!drag&&!pinch&&!reduce&&now-lastAct>4000&&Z<=6) lam0-=0.0036*dtl/Z;
     if(hint&&hintT&&now>hintT){ hint.classList.remove("on"); hintT=0; }
     if(visible&&!document.hidden){ fno++;
       if(!(cost>10&&(fno&1)&&!drag&&!pinch&&!tween)){ var tc=performance.now(); draw(); cost+=(performance.now()-tc-cost)*0.12; } }
@@ -809,13 +809,17 @@
   ["pointerdown","pointerup","keydown","click"].forEach(function(n){ window.addEventListener(n,function(){ window.__ssTap=Date.now(); },true); });
   function nearest(x,y){ var best=-1,bd=16*16; for(var i=0;i<pinXY.length;i++){ var p=pinXY[i]; if(!p) continue; var dx=p[0]-x, dy=p[1]-y, d=dx*dx+dy*dy; if(d<bd){bd=d;best=i;} } return best; }
   function pdist(){ var ks=Object.keys(pointers); if(ks.length<2) return 0; var a=pointers[ks[0]], b=pointers[ks[1]]; return Math.hypot(a.x-b.x,a.y-b.y); }
+  /* item 301: the middle between two fingers, and a turn of the globe that keeps the place g under the point m */
+  function pmid(){ var ks=Object.keys(pointers); if(ks.length<2) return null; var a=pointers[ks[0]], b=pointers[ks[1]], r=cv.getBoundingClientRect(); return [(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top]; }
+  function keepAt(g,m){ if(!g||!m) return; var h=unproj(m[0],m[1]); if(!h) return; var dl=g[0]-h[0], dp=g[1]-h[1]; while(dl>180) dl-=360; while(dl<-180) dl+=360;
+    if(Math.abs(dl)>60||Math.abs(dp)>60) return; lam0+=dl; phi0=Math.max(-70,Math.min(70,phi0+dp)); }
   cv.addEventListener("pointerdown",function(ev){ pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY}; tween=null; lastAct=Date.now();
     try{cv.setPointerCapture(ev.pointerId);}catch(e){}
-    if(Object.keys(pointers).length===2){ pinch={d:pdist()||1,z:Z}; drag=null; }
+    if(Object.keys(pointers).length===2){ var pm=pmid(); pinch={d:pdist()||1,z:Z,g:pm?unproj(pm[0],pm[1]):null}; drag=null; }
     else drag={x:ev.clientX,y:ev.clientY,l:lam0,p:phi0,moved:0}; });
   cv.addEventListener("pointermove",function(ev){ var r=cv.getBoundingClientRect();
     if(pointers[ev.pointerId]) pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
-    if(pinch){ var d=pdist(); if(d) Z=clampZ(pinch.z*d/pinch.d); lastAct=Date.now(); return; }
+    if(pinch){ var d=pdist(); if(d){ Z=clampZ(pinch.z*d/pinch.d); keepAt(pinch.g,pmid()); } lastAct=Date.now(); return; }
     if(drag){ var dx=ev.clientX-drag.x, dy=ev.clientY-drag.y; drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));
       var k=180/(size*Z); lam0=drag.l-dx*k; phi0=Math.max(-70,Math.min(70,drag.p+dy*k)); lastAct=Date.now(); }
     else { var h=nearest(ev.clientX-r.left,ev.clientY-r.top); if(h!==hover){ hover=h; cv.style.cursor=h>=0?"pointer":"grab"; } } });
@@ -827,7 +831,7 @@
   cv.addEventListener("pointerleave",function(){ hover=-1; });
   cv.addEventListener("dblclick",function(ev){ var r=cv.getBoundingClientRect(), g=unproj(ev.clientX-r.left,ev.clientY-r.top); if(g) flyTo(g[0],g[1],Z*1.8); });
   cv.addEventListener("wheel",function(ev){
-    if(ev.ctrlKey||ev.metaKey){ ev.preventDefault(); var d=Math.max(-40,Math.min(40,ev.deltaY)); tween=null; Z=clampZ(Z*Math.exp(-d*0.01)); lastAct=Date.now(); }
+    if(ev.ctrlKey||ev.metaKey){ ev.preventDefault(); var d=Math.max(-40,Math.min(40,ev.deltaY)), wr=cv.getBoundingClientRect(), wm=[ev.clientX-wr.left,ev.clientY-wr.top], wg=unproj(wm[0],wm[1]); tween=null; Z=clampZ(Z*Math.exp(-d*0.01)); keepAt(wg,wm); lastAct=Date.now(); }
     else showHint(); },{passive:false});
   var zin=document.getElementById("gZin"), zout=document.getElementById("gZout"), zre=document.getElementById("gZre");
   if(zin) zin.addEventListener("click",function(){ zoomTo(Z*1.6); });
@@ -1673,3 +1677,5 @@
       .catch(function(){ note.textContent=sorry; }); }catch(e){ note.textContent=sorry; }
   });
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";

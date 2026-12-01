@@ -174,3 +174,5 @@
   window.SSBook = { open: function (m) { open(m); }, close: function () { close(); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";

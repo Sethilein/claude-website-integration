@@ -341,3 +341,5 @@ window.__ssPhoenixGame={S:S, CFG:CFG, open:open, close:close, start:start, flap:
   kill:function(){ if(S.mode==="play"&&!S.ash) fall(); }, give:function(){ S.seeds++; },
   auto:function(on){ S.auto=on!==false; }};
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";

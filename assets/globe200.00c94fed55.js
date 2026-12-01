@@ -200,3 +200,5 @@ if(sndB) sndB.addEventListener("click",function(){ SDN.snd=!SDN.snd; sndB.setAtt
   fetch("audio/violin-elysium-d5.mp3").then(function(r){ return r.arrayBuffer(); }).then(function(b){ a.decodeAudioData(b,function(x){ SDN.buf=x; },function(){ SDN.busy=false; }); }).catch(function(){ SDN.busy=false; }); } } });
 document.addEventListener("ss:audio",function(){ if(SDN.snd){ SDN.snd=false; if(sndB) sndB.setAttribute("aria-pressed","false"); } });
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";

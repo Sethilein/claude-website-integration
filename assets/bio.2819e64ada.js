@@ -477,3 +477,5 @@
   window.SSBio = { rate: rate, BeatFinder: BeatFinder, parseHRM: parseHRM, rmssd: rmssd };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";

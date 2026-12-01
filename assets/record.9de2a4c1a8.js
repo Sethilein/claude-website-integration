@@ -181,3 +181,5 @@
     mo.observe(document.body,{childList:true,subtree:true});
   }
 })();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";
