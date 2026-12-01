@@ -465,15 +465,119 @@
   function sLand(){ tone(120,0.08,"triangle",0.16,0,62); }
   function sBoard(){ var a=A(); if(!a) return; var tr=T(), t=a.currentTime; [0,2,4].forEach(function(i,j){ tone(note(tr,i+tr.scale.length),0.1,"square",0.13,t+j*0.06); }); }
   function sVinyl(){ var a=A(); if(!a) return; var tr=T(); if(R.zone===2&&R.got%2===0){ stab(tr,false); return; } var t=grid(), f=note(tr,R.got%(tr.scale.length*2)); tone(f,0.09,"square",0.14,t); tone(f*2,0.08,"triangle",0.07,t+seq.spb); }
+  // runner204: start
+  /* ===== Item 204 (30 Nov 2026): the Playa Runner learns from Noise Floor. Martin: "I want the other games to reach the same level".
+     Finds (1 of 3) after every zone and from a crate mid-zone, a voice per find, a rare art-car ride, unlocks across runs, a daily task
+     fitted to the player, and the Encore engine. Everything stays in this browser (ss-encore, ss-runner204). The names are invented. ===== */
+  var CNT={url:"",domain:"sethschwarz.com"};   // item 207, off: with no address nothing leaves the browser. No cookie, no id, no name
+  var ENC=(function(){ var KEY="ss-encore", o={}, vr=0;
+    function ld(){ try{ o=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ o={}; } }
+    function sv(){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+    function g(id){ var x=o[id]; if(!x||typeof x!=="object"){ x=o[id]={n:0,flow:1,arms:{},again:[0,0]}; } return x; }
+    function tgt(x){ return 70+10*Math.min(8,x.n); }   // a run should last 70 s at first and 10 s longer with each of the first eight
+    function settle(x,again){ var p=x.pend; if(!p) return; var r=(again?1:0)+0.5*Math.min(1,p.dur/p.tg), k;   // reward: played again within 90 s, and how long the run held
+      for(k in p.a){ var ar=x.arms[k]; if(ar&&ar[p.a[k]]){ ar[p.a[k]][0]++; ar[p.a[k]][1]+=r; } }
+      x.again[1]++; if(again) x.again[0]++; x.pend=null; }
+    ld(); for(var id in o){ if(o[id]&&o[id].pend&&Date.now()-o[id].pend.t>90000) settle(o[id],false); } sv();
+    return {
+      begin:function(id,knobs){ ld(); var x=g(id), a={}, k, j; if(x.pend) settle(x,Date.now()-x.pend.t<90000); vr++;
+        for(k in knobs){ var nA=knobs[k], ar=x.arms[k], lo=0, b=0; if(!ar||ar.length!==nA){ ar=x.arms[k]=[]; for(j=0;j<nA;j++) ar.push([0,0]); }
+          for(j=1;j<nA;j++) if(ar[j][0]<ar[lo][0]) lo=j;
+          if(ar[lo][0]<2) a[k]=lo;                                   // every version is tried twice first
+          else if(Math.random()<0.15) a[k]=Math.floor(Math.random()*nA);   // then mostly the one this player plays on after, sometimes another
+          else { for(j=1;j<nA;j++) if(ar[j][1]/ar[j][0]>ar[b][1]/ar[b][0]) b=j; a[k]=b; } }
+        x.cur=a; sv(); return {a:a,flow:x.flow,n:x.n,tg:tgt(x)}; },
+      end:function(id,dur,zone){ ld(); var x=g(id), tg=tgt(x), r=dur/tg;
+        x.flow+=r<0.6?-0.07:r<0.85?-0.03:r>1.5?0.06:r>1.15?0.03:0; x.flow=Math.max(0.75,Math.min(1.3,x.flow)); x.n++;   // short runs: more room; long runs: more pressure
+        x.pend={a:x.cur||{},dur:dur,tg:tg,t:Date.now()}; sv();
+        if(CNT.url){ try{ navigator.sendBeacon(CNT.url,JSON.stringify({name:"run",url:"https://"+CNT.domain+"/arcade",domain:CNT.domain,props:{game:id,secs:Math.round(dur/10)*10,zone:zone+1,visitRun:vr,device:coarse?"phone":"laptop"}})); }catch(e){} } },
+      line:function(id){ var x=g(id), a=x.cur||{}, s="Encore: Lauf "+x.n+" · Fluss "+x.flow.toFixed(2)+" · Ziel "+tgt(x)+" s", k;
+        for(k in a){ var ar=x.arms[k]; s+=" · "+k+" "+a[k]+(ar?" ("+ar.map(function(q){ return q[0]?(q[1]/q[0]).toFixed(2)+"/"+q[0]:"–"; }).join(" ")+")":""); }
+        return s+" · nochmal "+x.again[0]+"/"+x.again[1]; },
+      flow:function(id){ return (o[id]&&o[id].flow)||1; }
+    }; })();
+  var FDK=["spring","mask","magnet","bike","lantern","bow"],
+      FDN={spring:["Spring Boots","One more jump in the air."],mask:["Dust Mask","One hit free in every zone."],magnet:["Vinyl Magnet","Vinyl flies to you."],
+           bike:["Playa Bike","Hits cost less. Distance scores more."],lantern:["Lantern","See through the dust. Hazards glow early."],bow:["Golden Bow","Every vinyl counts more."]},
+      FDC={spring:"#ffd36b",mask:"#7affc8",magnet:"#ff5fb4",bike:"#9fd3ff",lantern:"#ffb347",bow:"#fff3b0"};
+  var FD={v:{spring:0,mask:0,magnet:0,bike:0,lantern:0,bow:0},open:0,q:0,got:[],mask:0,ride:0}, EK={a:{}}, RK="ss-runner204", pickEl=null, taskEl=null, taskT=0;
+  var TK=[["t1",0,"Today’s task: reach White-out."],["t2",1,"Today’s task: pick three finds in one run."],["t3",1,"Today’s task: ride an art car."],["t4",1,"Today’s task: clear a zone without a hit."],
+          ["t5",2,"Today’s task: reach Deep playa."],["t6",3,"Today’s task: find your violin."],["t7",3,"Today’s task: reach the stage."]];
+  function rkLd(){ var o; try{ o=JSON.parse(localStorage.getItem(RK)||"{}")||{}; }catch(e){ o={}; } o.u=o.u||0; o.bz=o.bz||0; return o; }
+  function rkSv(o){ try{ localStorage.setItem(RK,JSON.stringify(o)); }catch(e){} }
+  function fdDay(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function fdTask(){ var o=rkLd(), d=fdDay(); if(!o.tk||o.tk.d!==d){ var lv=Math.min(3,o.bz), c=TK.filter(function(t){ return t[1]===lv||t[1]===Math.min(3,lv+1); }), h=0, i;   // one task a day, at or just above the player's best zone
+      for(i=0;i<d.length;i++) h=(h*31+d.charCodeAt(i))%9973; o.tk={d:d,k:c[h%c.length][0],ok:0}; rkSv(o); } return o.tk; }
+  function fdTaskOk(k){ return k==="t1"?R.zone>=1:k==="t2"?FD.picks>=3:k==="t3"?FD.lands>=1:k==="t4"?TL.sup>=1:k==="t5"?R.zone>=2:k==="t6"?!!QST.found:k==="t7"?!!QST.stage:false; }
+  function fdTaskText(k){ for(var i=0;i<TK.length;i++) if(TK[i][0]===k) return TK[i][2]; return ""; }
+  function fdTaskShow(done,secs){ taskEl=taskEl||document.getElementById("acTask"); if(!taskEl||!FD.tk) return; taskEl.querySelector("span").textContent=fdTaskText(FD.tk.k); taskEl.classList.toggle("on",!!done); taskEl.hidden=false; taskT=secs||4; }
+  function fdStart(){ var o=rkLd();
+    FD={v:{spring:0,mask:0,magnet:0,bike:0,lantern:0,bow:0},open:0,q:0,start:0,picks:0,got:[],mask:0,crates:[],rides:0,lands:0,ride:0,rcar:null,tt:0,tk:fdTask(),offer:[],ot:0};
+    EK=ENC.begin("02",{crate:2,vinyl:2,offer:2}); fdCrates(0);
+    if(o.u>0){ FD.q=o.u-1; FD.start=1; fdOpen(); } else fdTaskShow(FD.tk.ok,FD.tk.ok?3:5); }   // the task shows once the start finds are chosen
+  function fdCrates(z){ if(z<3){ var a=ZN[z].at*10, b=ZN[z+1].at*10; FD.crates=EK.a.crate?[a+(b-a)/3,a+(b-a)*2/3]:[a+(b-a)/2]; } else FD.crates=[R.dist+2600]; }   // trial: one crate a zone or two
+  function fdCrate(){ if(!FD.crates||!FD.crates.length||R.fly>0||R.dist<FD.crates[0]) return; FD.crates.shift(); R.vin.push({x:GW+30,y:GY-58,crate:1}); if(R.zone===3) FD.crates.push(R.dist+(EK.a.crate?3600:5200)); }
+  function sOpen(){ var a=A(); if(!a) return; var tr=T(), t=a.currentTime; [0,2,4,7].forEach(function(n,j){ tone(note(tr,n+tr.scale.length),0.14,"triangle",0.12,t+j*0.05); }); }
+  function fdOpen(){ if(FD.open){ FD.q++; return; } var c0=FDK.filter(function(k){ return FD.v[k]<2; }), i, j;
+    if(!c0.length){ R.bonus+=500; burst(PX,R.y-40,"#ffd36b","+500"); return; }
+    for(i=c0.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); var tq=c0[i]; c0[i]=c0[j]; c0[j]=tq; }
+    if(EK.a.offer){ for(i=0;i<c0.length;i++) if(FD.v[c0[i]]>0){ c0.unshift(c0.splice(i,1)[0]); break; } }   // trial: always offer one upgrade of a find already held
+    pickEl=pickEl||document.getElementById("acPick"); if(!pickEl) return;
+    FD.offer=c0.slice(0,3); FD.open=1; FD.ot=performance.now();
+    document.getElementById("acPickH").textContent=FD.start?"A find to start with":"Pick a find"; document.getElementById("acPickS").textContent=coarse?"Tap one.":"Press 1, 2 or 3.";
+    var bs=pickEl.querySelectorAll(".ac-find");
+    for(i=0;i<bs.length;i++){ var k=FD.offer[i], b=bs[i]; b.hidden=!k; if(!k) continue; b.querySelector("b").textContent=FDN[k][0]; b.querySelector("span").textContent=FDN[k][1]; b.querySelector("em").textContent=FD.v[k]?"◆◆":"◆◇"; b.style.setProperty("--fc",FDC[k]); }
+    pickEl.hidden=false; sOpen(); say(FD.start?"A find to start with.":"Pick a find."); if(!coarse) setTimeout(function(){ try{ bs[0].focus({preventScroll:true}); }catch(e){} },30); }
+  function fdChoose(i){ if(!FD.open||performance.now()-FD.ot<400) return; var k=FD.offer[i]; if(!k) return;   // 0.4 s grace: a jump tap never picks by accident
+    FD.v[k]++; FD.picks++; FD.got.push(k+FD.v[k]); if(k==="mask") FD.mask++;
+    FD.open=0; pickEl.hidden=true; R.inv=Math.max(R.inv,0.9); sBoard(); burst(PX,R.y-40,FDC[k],FDN[k][0].toUpperCase()); say(FDN[k][0]+". "+FDN[k][1]);
+    if(FD.q>0){ FD.q--; setTimeout(function(){ if(st==="play"&&game===2&&R) fdOpen(); },200); } else if(FD.start){ FD.start=0; fdTaskShow(FD.tk.ok,FD.tk.ok?3:5); } }
+  (function(){ var p=document.getElementById("acPick"); if(!p) return; Array.prototype.forEach.call(p.querySelectorAll(".ac-find"),function(b,i){ b.addEventListener("click",function(e){ e.preventDefault(); fdChoose(i); }); }); })();
+  function fdCost(){ return [1,0.75,0.6][FD.v.bike]||1; }
+  function fdPull(vn,dt){ var r=FD.v.magnet>1?130:80, dx=PX-vn.x, dy=(R.y-16)-vn.y, d=Math.sqrt(dx*dx+dy*dy); if(d<r&&d>1){ var k=Math.min(1,dt*(6+4*FD.v.magnet)); vn.x+=dx*k; vn.y+=dy*k; } }
+  function fdRide(cr){ FD.lands++; if(cr.quest||R.fly>0||FD.ride>0) return;
+    if(Math.random()<(FD.rides?0.08:0.22)){ FD.ride=6; FD.rcar=cr; cr.fol=1; FD.rides++; burst(PX,R.y-56,"#7affc8","THE ART CAR TAKES YOU ALONG"); say("The art car takes you along."); } }   // rare: the car keeps your pace for six seconds and hands out vinyl
+  function fdTick(dt){ if(taskT>0){ taskT-=dt; if(taskT<=0&&taskEl) taskEl.hidden=true; }
+    if(FD.ride>0){ FD.ride-=dt; if(FD.ride<=0||(R.on&&R.car!==FD.rcar)){ FD.ride=0; if(FD.rcar) FD.rcar.fol=0; FD.rcar=null; } }
+    FD.tt-=dt; if(FD.tt<=0){ FD.tt=0.5; if(FD.tk&&!FD.tk.ok&&fdTaskOk(FD.tk.k)){ FD.tk.ok=1; var o=rkLd(); o.tk=FD.tk; rkSv(o); R.bonus+=1000; burst(GW/2,GY-120,"#ffd36b","TASK DONE +1000"); sBoard(); fdTaskShow(1,3.5); say(fdTaskText(FD.tk.k)+" Done. Plus 1000."); } } }
+  function fdBeat(){ var b=R.beatN, v=FD.v, a, tr, t, sp, f;   // every find plays its own voice over the track, as the pedals do in Noise Floor
+    if(FD.ride>0&&FD.rcar) R.vin.push({x:GW+20,y:GY-FD.rcar.h-30-Math.sin(b*0.8)*16});
+    a=A(); if(!a||banner>1.9) return; tr=T(); t=grid(); sp=(MUS.on&&MUS.spb)||seq.spb||0.5;
+    if(v.magnet) tone(note(tr,0)/2,sp*0.8,"sine",0.1+0.04*v.magnet,t);
+    if(v.bike){ tone(5200,0.025,"square",0.018,t+sp/2); if(v.bike>1) tone(6400,0.02,"square",0.014,t+sp*0.75); }
+    if(v.spring&&b%2) tone(note(tr,7+((b>>1)%3)*2),0.07,"square",0.045*v.spring,t+sp/2);
+    if(v.mask&&b%4===0){ tone(note(tr,0),sp*3.6,"triangle",0.05,t); tone(note(tr,4),sp*3.6,"triangle",0.04,t); }
+    if(v.lantern&&b%2===0) tone(note(tr,9+(b>>1)%4),sp*1.4,"sine",0.06*v.lantern,t);
+    if(v.bow&&b%2===0){ f=note(tr,4+((b>>1)%5)); tone(f,sp*1.9,"triangle",0.05+0.02*v.bow,t,f*1.004); } }
+  function fdDraw(t){ var v=FD.v, x=PX, y=R.y, i; if(R.fly>0) return; c.save();   // what you carry shows on the runner
+    if(v.lantern){ var lg=c.createRadialGradient(x,y-20,4,x,y-20,60+20*v.lantern); lg.addColorStop(0,"rgba(255,200,120,.28)"); lg.addColorStop(1,"rgba(255,200,120,0)"); c.fillStyle=lg; c.fillRect(x-90,y-110,180,180);
+      c.strokeStyle="rgba(255,179,71,.9)"; c.lineWidth=1.5; for(i=0;i<R.obs.length;i++){ var o=R.obs[i]; if(o.x<GW&&o.x>x){ c.beginPath(); c.moveTo(o.x-2,GY-o.h-5); c.lineTo(o.x+o.w+2,GY-o.h-5); c.stroke(); } } }
+    if(v.magnet){ c.strokeStyle="rgba(255,95,180,"+(0.12+(calm?0:0.06*Math.sin(t*6))).toFixed(3)+")"; c.lineWidth=1; c.beginPath(); c.arc(x,y-16,v.magnet>1?130:80,0,7); c.stroke(); }
+    if(v.bike){ c.strokeStyle=FDC.bike; c.lineWidth=1.6; c.beginPath(); c.arc(x-8,y-3,4,0,7); c.moveTo(x+12,y-3); c.arc(x+8,y-3,4,0,7); c.stroke(); }
+    if(v.spring){ c.fillStyle=FDC.spring; c.fillRect(x-8,y-2,6,2.5); c.fillRect(x+2,y-2,6,2.5); }
+    if(v.bow){ c.strokeStyle=FDC.bow; c.lineWidth=1.4; c.beginPath(); c.moveTo(x-12,y-38); c.lineTo(x+10,y-6); c.stroke(); }
+    if(FD.mask>0){ c.strokeStyle=FDC.mask; c.lineWidth=1.5; c.globalAlpha=calm?0.8:0.6+0.3*Math.sin(t*5); c.beginPath(); c.arc(x,y-31,8,0,7); c.stroke(); if(FD.mask>1){ c.beginPath(); c.arc(x,y-31,11,0,7); c.stroke(); } c.globalAlpha=1; }
+    if(FD.ride>0){ c.fillStyle="#7affc8"; c.font="600 9px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText("RIDE · "+Math.ceil(FD.ride)+" s",x+10,y-50); }
+    c.restore(); }
+  function fdBox(x,y,t){ var p=calm?0:Math.sin(t*6)*2, g=c.createRadialGradient(x,y,2,x,y,26); g.addColorStop(0,"rgba(255,211,107,.55)"); g.addColorStop(1,"rgba(228,0,124,0)"); c.fillStyle=g; c.fillRect(x-28,y-28,56,56);   // the crate: catch it for a find
+    c.save(); c.translate(x,y+p); c.rotate(calm?0:Math.sin(t*2)*0.12); c.fillStyle="#2a1a0a"; c.fillRect(-10,-10,20,20); c.strokeStyle="#ffd36b"; c.lineWidth=2; c.strokeRect(-10,-10,20,20);
+    c.fillStyle="#E4007C"; c.fillRect(-10,-2,20,4); c.fillStyle="#ffd36b"; c.font="700 11px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText("?",0,4.5); c.restore(); }
+  function fdZone(){ FD.mask=FD.v.mask; fdCrates(R.zone); var o=rkLd(); if(R.zone>o.bz) o.bz=R.zone;
+    if(R.zone>=2&&o.u<1){ o.u=1; burst(GW/2,GY-150,"#7affc8","UNLOCKED · A FIND AT THE START"); } rkSv(o); fdOpen(); }
+  function fdWin(){ var o=rkLd(); o.bz=3; if(o.u<2){ o.u=2; burst(GW/2,GY-150,"#7affc8","UNLOCKED · TWO FINDS AT THE START"); } rkSv(o); }
+  function fdOver(){ if(pickEl) pickEl.hidden=true; FD.open=0; FD.q=0; taskT=0; if(taskEl) taskEl.hidden=true; if(FD.rcar) FD.rcar.fol=0; ENC.end("02",TL.pt||0,R.zone); }
+  function fdLog(){ return " | Funde "+(FD.got.length?FD.got.join(","):"keine")+" | Kisten "+(EK.a.crate?2:1)+" pro Zone | Mitfahrten "+FD.rides+" | Aufgabe "+(FD.tk?FD.tk.k+(FD.tk.ok?" ✓":" offen"):"–")+" | Freigeschaltet "+rkLd().u+" | "+ENC.line("02"); }
+  function encGap(){ var F=ENC.flow("02"); if(F<1&&Math.random()<(1-F)*2) return 1; if(F>1&&R.gap>2&&Math.random()<(F-1)*2) return -1; return 0; }   // the flow: more room after short runs, less after long ones
+  // runner204: end
   function startRunner(){ A(); bedStop(); curR=[pk(1),pk(0),pk(2),pk(2)]; plays++; musPre(curR); score=0; energy=100; streak=0; fx=[]; banner=2.6; shake=0; flash=0;
     R={y:GY,vy:0,on:1,jumps:0,held:0,dist:0,zone:0,zt:0,obs:[],vin:[],cars:[],inv:0,acc:0,beatN:0,gap:4,car:null,got:0,bonus:0,foot:0,carN:0,hit:0,superT:0,fly:0,clean:0};
     QST={active:false,phase:0,violin:null,car:null,msgTimer:0,msg:"",found:false,stage:false,campDist:0,stageDist:0};
     try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"arcade"})); }catch(e){}
-    clkSet(gbpm()); st="play"; show("play"); say("The Playa Runner. Zone 1, Sunrise. Jump with space, the up arrow or a tap; jump again in the air."); sLevel(0); bedStart(); wake(); }
-  function rJump(){ if(st!=="play"||game!==2||!R) return;
+    clkSet(gbpm()); st="play"; show("play"); say("The Playa Runner. Zone 1, Sunrise. Jump with space, the up arrow or a tap; jump again in the air."); sLevel(0); bedStart(); wake(); fdStart(); }
+  function rJump(){ if(st!=="play"||game!==2||!R||FD.open) return;
     if(R.fly>0){ R.held=1; R.relAt=0; if(R.vy>-120) R.vy=-120; return; }   // Sakhalin mode II: hold to rise, let go to sink
     if(R.on){ R.vy=-520; R.on=0; R.jumps=1; R.car=null; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(0); var jb=beatPos(); if(Math.abs(jb-Math.round(jb))<0.16&&banner<1.9){ R.bonus+=5*(R.zone+1); R.ob=(R.ob||0)+1; fx.push({x:PX+20,y:R.y-46,t:"ON BEAT",l:0.7,col:"#E4007C"}); } }
-    else if(R.jumps<2){ R.vy=-450; R.jumps=2; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(1); burst(PX,R.y-8,"#ffd36b"); } }
+    else if(R.jumps<2+FD.v.spring){ R.vy=R.jumps>=2?-420:-450; R.jumps++; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(1); burst(PX,R.y-8,"#ffd36b"); } }
   function rRelease(){ if(R){ if(!R.on&&performance.now()-(R.jt||0)<110){ R.relAt=R.jt+110; return; } R.held=0; R.relAt=0; if(R.vy<-220) R.vy=-220; } }   // a jump is never cut in its first 110 ms: the shortest tap clears a dust devil
   function rSpawn(){ var z=R.zone, near=R.cars.some(function(cr){ return cr.x+cr.w>GW-30; }); R.gap--;
     if(R.fly>0){ var sb=ZN[z].beat*rRamp(); for(var sj=0;sj<2;sj++) R.vin.push({x:GW+30+sj*sb/2,y:190+92*Math.sin((R.beatN+sj/2)*0.62),sky:1}); }   // in flight the vinyl hangs in the sky, in one long wave
@@ -484,12 +588,12 @@
     if(R.gap<=0){ var r=Math.random(), k=r<0.4?"bike":r<0.75?"devil":"barrel", ow=k==="bike"?30:k==="devil"?20:18, oh=k==="bike"?18:k==="devil"?36:26;
       var bz=ZN[z].beat*rRamp(), ox=PX+(Math.ceil((GW+34-PX)/bz-0.6)+0.6)*bz-ow/2;   // it reaches the runner 0.6 of a beat after a beat: jump on the kick and you clear it
       R.obs.push({k:k,x:ox,w:ow,h:oh,ph:Math.random()*6});
-      for(var j=0;j<3;j++) R.vin.push({x:ox+ow/2+(j-1)*24,y:GY-oh-36-(j===1?16:0)});
-      R.gap=z===0?(R.dist<3000?(Math.random()<0.5?4:3):(Math.random()<0.5?3:2)):z===1?(Math.random()<0.35?3:2):2; }   // the first 300 m leave more room
-    else if(Math.random()<0.3) R.vin.push({x:GW+40,y:GY-16}); }
-  function updateR(dt,t){ if(banner>0) banner-=dt; if(shake>0) shake-=dt; if(flash>0) flash-=dt; if(R.inv>0) R.inv-=dt; if(R.superT>0) R.superT-=dt; R.zt+=dt;
+      for(var j=0;j<3+(EK.a.vinyl||0);j++) R.vin.push({x:ox+ow/2+(j-1)*24,y:GY-oh-36-(j===1?16:0)});
+      R.gap=z===0?(R.dist<3000?(Math.random()<0.5?4:3):(Math.random()<0.5?3:2)):z===1?(Math.random()<0.35?3:2):2; R.gap+=encGap(); }   // the first 300 m leave more room
+    else if(Math.random()<(EK.a.vinyl?0.45:0.3)) R.vin.push({x:GW+40,y:GY-16}); }
+  function updateR(dt,t){ if(FD.open) return; fdTick(dt); if(banner>0) banner-=dt; if(shake>0) shake-=dt; if(flash>0) flash-=dt; if(R.inv>0) R.inv-=dt; if(R.superT>0) R.superT-=dt; R.zt+=dt;
     if(R.zone===3&&banner<=0&&R.fly<=0&&R.superT<=0){ R.clean+=dt; if(R.clean>=20){ R.clean=0; R.fly=14; R.superT=14; TL.sup++; sBoard(); if(!calm) shake=0.3; burst(PX,R.y-40,"#fff3b0","SAKHALIN MODE II"); say("Sakhalin mode two. You fly. Hold to rise, let go to sink. The vinyl is in the sky."); } }   // twenty seconds without a hit in Violin Chaser
-    var v=rSpeed()*(banner>1.9?0.6:1), dx=v*dt, i; R.dist+=dx; R.foot+=dx; score=Math.floor(R.dist/10)+R.bonus;
+    var v=rSpeed()*(banner>1.9?0.6:1), dx=v*dt, i; R.dist+=dx; R.foot+=dx; if(FD.v.bike){ FD.bk=(FD.bk||0)+dx*0.025*FD.v.bike; if(FD.bk>=1){ var bkI=Math.floor(FD.bk); FD.bk-=bkI; R.bonus+=bkI; } } score=Math.floor(R.dist/10)+R.bonus;
     if(R.zone<3&&R.dist/10>=ZN[R.zone+1].at){ if(!R.hit){ TL.sup++; R.superT=12; sBoard(); burst(PX,R.y-40,"#ffe27a","SAKHALIN MODE"); } R.hit=0; R.zone++; R.zt=0; banner=2.6; sLevel(R.zone); clkSet(gbpm()); bedStart();
       if(R.zone===3){ QST.active=true; QST.phase=0; QST.msg=QUEST_MSGS[0]; QST.msgTimer=4.0;
         QST.campDist=R.dist+1200+Math.random()*400;
@@ -497,8 +601,8 @@
         // the lantern boat, one of the game's own invented cars, drives ahead with the violin on board
         var ec=carFit({x:GW+200,w:130,h:52,k:2,v:ZN[3].beat*0.38,quest:true});
         R.cars.push(ec); QST.car=ec; }
-      say("Zone "+(R.zone+1)+", "+ZN[R.zone].n+"."+(T().t?" Track: "+T().t+".":"")); }
-    var rb=Math.floor(beatPos()); if(rb!==R.lastB){ R.lastB=rb; R.beatN++; if(banner<1.9) rSpawn(); }   // obstacles enter on the beat of the track
+      say("Zone "+(R.zone+1)+", "+ZN[R.zone].n+"."+(T().t?" Track: "+T().t+".":"")); fdZone(); }
+    var rb=Math.floor(beatPos()); if(rb!==R.lastB){ R.lastB=rb; R.beatN++; fdBeat(); fdCrate(); if(banner<1.9) rSpawn(); }   // obstacles enter on the beat of the track
     // ---- violin quest (zone 3 only) ----
     if(QST.active){
       if(QST.msgTimer>0){ QST.msgTimer-=dt; }
@@ -521,7 +625,7 @@
       // phase 3: reach stage distance → win sequence
       if(!QST.stage && R.dist>=QST.stageDist){
         QST.stage=true; QST.msg=QUEST_MSGS[6]; QST.msgTimer=6;
-        R.bonus+=5000; score=Math.floor(R.dist/10)+R.bonus;
+        R.bonus+=5000; score=Math.floor(R.dist/10)+R.bonus; fdWin();
         burst(GW/2,GY-80,"#E4007C"); burst(GW/3,GY-60,"#ffd36b"); burst(2*GW/3,GY-60,"#7affc8");
         shake=0.9; flash=0.25;
         say("You made it to the stage. The bow hits the strings. Plus 5000 bonus."); }
@@ -534,20 +638,20 @@
       if(!calm&&Math.random()<dt*26) fx.push({x:PX-8-Math.random()*10,y:R.y-10-Math.random()*26,vx:-70-Math.random()*50,vy:-10+Math.random()*20,l:0.5,col:Math.random()<0.5?"#fff3b0":"#ffd36b"});
       if(R.fly<=0){ R.fly=0; R.superT=0; R.clean=0; R.inv=Math.max(R.inv,1.8); R.vy=0; R.held=0; say("Back on the playa. Keep running."); } }
     else if(!R.on){ R.vy+=(R.held&&R.vy<0?1250:1900)*dt*(R.superT>0?0.45:1); var py=R.y; R.y+=R.vy*dt;
-      if(R.vy>=0){ for(i=0;i<R.cars.length;i++){ var cr=R.cars[i], top=GY-cr.h; if(PX>cr.x-4&&PX<cr.x+cr.w+4&&py<=top+2&&R.y>=top){ R.y=top; R.vy=0; R.on=1; R.jumps=0; R.car=cr; sBoard(); burst(PX,top,"#F7C6DD","RIDE"); break; } } }
+      if(R.vy>=0){ for(i=0;i<R.cars.length;i++){ var cr=R.cars[i], top=GY-cr.h; if(PX>cr.x-4&&PX<cr.x+cr.w+4&&py<=top+2&&R.y>=top){ R.y=top; R.vy=0; R.on=1; R.jumps=0; R.car=cr; sBoard(); burst(PX,top,"#F7C6DD","RIDE"); fdRide(cr); break; } } }
       if(!R.on&&R.y>=GY){ R.y=GY; R.vy=0; R.on=1; R.jumps=0; R.car=null; sLand(); } }
     else if(R.car){ if(PX<R.car.x-4||PX>R.car.x+R.car.w+4){ R.on=0; R.car=null; R.jumps=1; R.vy=0; } else R.y=GY-R.car.h; }
     // the world
-    for(i=R.cars.length-1;i>=0;i--){ var c2=R.cars[i]; c2.x-=(v-c2.v)*dt; if(c2.x+c2.w<-40){ if(R.car===c2) R.car=null; R.cars.splice(i,1); } }
+    for(i=R.cars.length-1;i>=0;i--){ var c2=R.cars[i]; c2.x-=(v-(c2.fol?v:c2.v))*dt; if(c2.x+c2.w<-40){ if(R.car===c2) R.car=null; R.cars.splice(i,1); } }
     for(i=R.obs.length-1;i>=0;i--){ var o=R.obs[i]; o.x-=dx; if(o.x+o.w<-30){ R.obs.splice(i,1); continue; }
-      if(R.inv<=0&&PX+6>o.x+3&&PX-6<o.x+o.w-3&&R.y>GY-o.h+5){ if(R.superT<=0){ TL.h++; energy-=30*AD; streak=0; R.hit=1; R.clean=0; } R.inv=1.2; if(!calm) shake=0.25; flash=0.2; sBad(); burst(PX,R.y-14,"#ff3b3b",o.k==="devil"?"DUST":o.k==="bike"?"BIKE":"HOT"); } }
-    for(i=R.vin.length-1;i>=0;i--){ var vn=R.vin[i]; if(vn.car){ vn.x=vn.car.x+vn.ox; if(R.cars.indexOf(vn.car)<0){ R.vin.splice(i,1); continue; } } else vn.x-=dx;
-      if(vn.x<-20){ if(!vn.quest) TL.m++; R.vin.splice(i,1); continue; }
-      var hitR=vn.quest?28:15;
-      if(Math.abs(vn.x-PX)<hitR&&Math.abs(vn.y-(R.y-16))<(vn.quest?36:24)){
+      if(R.inv<=0&&PX+6>o.x+3&&PX-6<o.x+o.w-3&&R.y>GY-o.h+5){ if(R.superT<=0&&FD.mask>0){ FD.mask--; R.inv=1.2; burst(PX,R.y-30,FDC.mask,"MASK"); sLand(); continue; } if(R.superT<=0){ TL.h++; energy-=30*AD*fdCost(); streak=0; R.hit=1; R.clean=0; } R.inv=1.2; if(!calm) shake=0.25; flash=0.2; sBad(); burst(PX,R.y-14,"#ff3b3b",o.k==="devil"?"DUST":o.k==="bike"?"BIKE":"HOT"); } }
+    for(i=R.vin.length-1;i>=0;i--){ var vn=R.vin[i]; if(vn.car){ vn.x=vn.car.x+vn.ox; if(R.cars.indexOf(vn.car)<0){ R.vin.splice(i,1); continue; } } else { vn.x-=dx; if(FD.v.magnet&&!vn.quest) fdPull(vn,dt); }
+      if(vn.x<-20){ if(!vn.quest&&!vn.crate) TL.m++; R.vin.splice(i,1); continue; }
+      var hitR=vn.quest||vn.crate?28:15;
+      if(Math.abs(vn.x-PX)<hitR&&Math.abs(vn.y-(R.y-16))<(vn.quest||vn.crate?36:24)){
         R.vin.splice(i,1); streak++; R.got++;
-        if(vn.quest){ R.bonus+=2000; score=Math.floor(R.dist/10)+R.bonus; QST.phase=3; QST.msg=QUEST_MSGS[4]; QST.msgTimer=5; burst(PX,R.y-30,"#E4007C","+2000"); burst(PX,R.y-50,"#ffd36b"); say("Violin in hand! Race to the stage."); }
-        else { TL.c++; var p=10*mult()*(R.superT>0?2:1); R.bonus+=p; energy=Math.min(100,energy+1); sVinyl(); burst(vn.x,vn.y,"#ffd36b","+"+p); }
+        if(vn.crate){ burst(vn.x,vn.y,"#ffd36b"); fdOpen(); } else if(vn.quest){ R.bonus+=2000; score=Math.floor(R.dist/10)+R.bonus; QST.phase=3; QST.msg=QUEST_MSGS[4]; QST.msgTimer=5; burst(PX,R.y-30,"#E4007C","+2000"); burst(PX,R.y-50,"#ffd36b"); say("Violin in hand! Race to the stage."); }
+        else { TL.c++; var p=10*mult()*(R.superT>0?2:1)*(1+FD.v.bow); R.bonus+=p; energy=Math.min(100,energy+1); sVinyl(); burst(vn.x,vn.y,"#ffd36b","+"+p); }
       } }
     if(energy<=0){ energy=0; gameOver(); } }
   // ----- drawing -----
@@ -678,9 +782,9 @@
     for(i=0;i<R.cars.length;i++) artcar(R.cars[i],z,t);
     for(i=0;i<R.obs.length;i++) obstacle(R.obs[i],z,t);
     for(i=0;i<R.vin.length;i++){
-      var vni=R.vin[i]; if(vni.quest){ questVinyl(vni.x,vni.y,t); } else { goldVinyl(vni.x,vni.y,t); } }
-    runner(PX,R.y,z,t,!R.on);
-    if(z===1){ var fa=Math.min(1,R.zt/2.5), fg=c.createLinearGradient(140,0,GW,0); fg.addColorStop(0,"rgba(239,230,214,0)"); fg.addColorStop(1,"rgba(239,230,214,"+(0.93*fa).toFixed(3)+")"); c.fillStyle=fg; c.fillRect(140,30,GW-140,GH-30);
+      var vni=R.vin[i]; if(vni.crate){ fdBox(vni.x,vni.y,t); } else if(vni.quest){ questVinyl(vni.x,vni.y,t); } else { goldVinyl(vni.x,vni.y,t); } }
+    runner(PX,R.y,z,t,!R.on); fdDraw(t);
+    if(z===1){ var fa=Math.min(1,R.zt/2.5)*(FD.v.lantern?(FD.v.lantern>1?0.12:0.4):1), fg=c.createLinearGradient(140,0,GW,0); fg.addColorStop(0,"rgba(239,230,214,0)"); fg.addColorStop(1,"rgba(239,230,214,"+(0.93*fa).toFixed(3)+")"); c.fillStyle=fg; c.fillRect(140,30,GW-140,GH-30);
       c.fillStyle="rgba(239,230,214,"+(0.22*fa).toFixed(3)+")"; c.fillRect(0,30,GW,GH-30);
       if(!calm){ c.fillStyle="rgba(255,255,255,.5)"; for(i=0;i<14;i++){ var dxp=((i*61-t*220-R.dist*0.3)%(GW+40)+GW+40)%(GW+40)-20; c.fillRect(dxp,60+((i*83)%300),10+(i%4)*6,1.2); } } }
     fxDraw(dt); hudR(); beatDot(GW-14,42); bannerDraw();
@@ -1210,7 +1314,7 @@
   function tlAll(){ var a=[]; try{ a=JSON.parse(localStorage.getItem(TLKEY)||"[]"); }catch(e){} return a&&a.length?a:[]; }
   function tlShow(){ var box=document.getElementById("acTest"); if(!box) return;
     var nm={touch:"Finger",mouse:"Maus",pen:"Stift",key:"Tasten",deck:"Pfeilknöpfe"}, inp=Object.keys(TL.inp).map(function(k){ return nm[k]||k; }).join("+")||"keine", d=new Date();
-    var line="SS-TEST | Game 0"+game+" | "+d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" | Dauer "+Math.round(TL.pt||0)+" s | "+document.getElementById("acReached").textContent+" | Punkte "+score+" | gefangen "+TL.c+" | verpasst "+TL.m+" | Treffer "+TL.h+" | längste Serie "+TL.bs+(game===2?" | Sakhalin "+TL.sup:"")+(game===3?" | Masse "+Math.round(MS.k*100)+" %":"")+" | Eingabe "+inp+" | Bild "+window.innerWidth+"x"+window.innerHeight+" | Ton "+(sndOn?"an":"aus")+" | Stufe "+AD.toFixed(2); adSave();
+    var line="SS-TEST | Game 0"+game+" | "+d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" | Dauer "+Math.round(TL.pt||0)+" s | "+document.getElementById("acReached").textContent+" | Punkte "+score+" | gefangen "+TL.c+" | verpasst "+TL.m+" | Treffer "+TL.h+" | längste Serie "+TL.bs+(game===2?" | Sakhalin "+TL.sup:"")+(game===3?" | Masse "+Math.round(MS.k*100)+" %":"")+(game===2&&FD.got?fdLog():"")+" | Eingabe "+inp+" | Bild "+window.innerWidth+"x"+window.innerHeight+" | Ton "+(sndOn?"an":"aus")+" | Stufe "+AD.toFixed(2); adSave();
     var a=tlAll(); a.push(line); a=a.slice(-20); try{ localStorage.setItem(TLKEY,JSON.stringify(a)); }catch(e){}
     box.textContent=line; document.getElementById("acTestOk").textContent=a.length>1?" · "+a.length+" Läufe gespeichert":""; }
   (function(){ var b=document.getElementById("acTestCopy"); if(!b) return; b.addEventListener("click",function(){ var a=tlAll(), txt=(a.length?a:[document.getElementById("acTest").textContent]).join("\n"), ok=document.getElementById("acTestOk");
@@ -1220,13 +1324,13 @@
   // ---------- game flow ----------
   function say(t){ live.textContent=t; }
   function emit(t,d){ try{ d=d||{}; d.type=t; d.game=game; document.dispatchEvent(new CustomEvent("ss:arcade",{detail:d})); }catch(e){} }   // the cabinet's record listens (arcadeplus.js)
-  function show(s){ ov.hidden=(s==="play"); Array.prototype.forEach.call(ov.querySelectorAll(".ac-panel"),function(p){ p.hidden=p.getAttribute("data-s")!==s; }); scr.classList.toggle("playing",s==="play"); }
+  function show(s){ ov.hidden=(s==="play"); var pe0=document.getElementById("acPick"); if(pe0) pe0.hidden=!(s==="play"&&FD.open); if(s==="over"||s==="attract") FD.open=0; Array.prototype.forEach.call(ov.querySelectorAll(".ac-panel"),function(p){ p.hidden=p.getAttribute("data-s")!==s; }); scr.classList.toggle("playing",s==="play"); }
   function startGame(){ ART.go(); tlStart(); if(game===2){ startRunner(); return; } if(game===3){ startViolin(); return; } A(); enBegin(); lvl=0; score=0; energy=100; streak=0; caught=0; items=[]; fx=[]; bx=GW/2; bv=0; tLevel=0; spawnT=0.6; beatN=0; lastSpawnB=-1; banner=2.6; bedStop(); pickTracks(); musPre(cur);
     try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"arcade"})); }catch(e){}
     clkSet(gbpm()); st="play"; show("play"); say("Level 1, The Clinic. Theta waves."+(T().t?" Track: "+T().t+".":"")); sLevel(0); bedStart(); wake(); enJump(); }
   function nextLevel(){ lvl++; enLevel(); caught=0; tLevel=0; spawnT=0.9; beatN=0; lastSpawnB=-1; clkSet(gbpm()); banner=2.6; items=items.filter(function(it){ return it.y<GH*0.5; }); sLevel(lvl); say("Level "+(lvl+1)+", "+LV[lvl].n+". "+LV[lvl].s+"."+(T().t?" Track: "+T().t+".":""));
     bedStart(); }
-  function gameOver(){ st="over"; bedStop(); if(game===3&&V&&V.fsDone) fsChime(); else sOver(); show("over"); skEnd();
+  function gameOver(){ st="over"; if(game===2&&R) fdOver(); bedStop(); if(game===3&&V&&V.fsDone) fsChime(); else sOver(); show("over"); skEnd();
     var ost=[], src=game===2?curR:cur, upto=game===2?R.zone:lvl; for(var q0=0;q0<=upto;q0++){ if(src[q0]&&src[q0].t&&ost.indexOf(src[q0].t)<0) ost.push(src[q0].t); } document.getElementById("acOstT").textContent=ost.join(" · "); document.getElementById("acOst").hidden=!ost.length; document.getElementById("acFinal").textContent=String(score).padStart(6,"0");
     var reachStr=game===3?("Zone "+(lvl+1)+", "+VZ[lvl].n+" · "+V.got+" rings"):game===2?("Zone "+(R.zone+1)+", "+ZN[R.zone].n+" · "+Math.floor(R.dist/10)+" m"):(lvl===2&&EN.g>0?enReach():"Level "+(lvl+1)+", "+LV[lvl].n);
     if(game===2&&R.zone===3&&QST.stage) reachStr="Violin Chaser · violin recovered · on stage ✓";
@@ -1237,6 +1341,7 @@
     if(q){ var ini=document.getElementById("acIni"); ini.value=""; if(!coarse) setTimeout(function(){ try{ ini.focus({preventScroll:true}); }catch(e){} },50); }
     tlShow(); overAt=performance.now(); say("Game over. Score "+score+"."+(q?" New high score. Enter your initials.":""));
     var nx={n:0,u:"",nm:"",r:1}; if(game===2&&R.zone<3){ nx={n:ZN[R.zone+1].at-Math.floor(R.dist/10),u:"m",nm:ZN[R.zone+1].n,r:(ZN[R.zone+1].at-R.dist/10)/(ZN[R.zone+1].at-ZN[R.zone].at)}; }
+    else if(game===2&&QST.active&&!QST.stage&&QST.stageDist>R.dist){ nx={n:Math.ceil((QST.stageDist-R.dist)/10),u:"m",nm:"the stage",r:(QST.stageDist-R.dist)/Math.max(1,QST.stageDist-ZN[3].at*10)}; }
     else if(game===1&&lvl<2){ nx={n:LV[lvl].goal-caught,u:"catches",nm:LV[lvl+1].n,r:1-caught/LV[lvl].goal}; }
     else if(game===1){ nx=enNext(); }
     else if(game===3&&lvl<3&&VZ[lvl].goal&&V.zc<VZ[lvl].goal){ nx={n:VZ[lvl].goal-V.zc,u:"rings",nm:lvl===2?"the golden violin":VZ[lvl+1].n,r:1-V.zc/VZ[lvl].goal}; }
@@ -1285,6 +1390,7 @@
     var k=e.key;
     if(st==="play") tlInp("key");
     if(st==="play"&&game===3){ if(k==="ArrowLeft"||k==="a"||k==="A"){ keys.l=1; vptr=null; e.preventDefault(); } else if(k==="ArrowRight"||k==="d"||k==="D"){ keys.r=1; vptr=null; e.preventDefault(); } else if(k==="ArrowUp"||k==="w"||k==="W"){ vk.u=1; vptr=null; e.preventDefault(); } else if(k==="ArrowDown"||k==="s"||k==="S"){ vk.d=1; vptr=null; e.preventDefault(); } else if(k==="p"||k==="P"||k==="Escape"){ pause(); } return; }
+    if(st==="play"&&game===2&&FD.open){ if(k==="1"||k==="2"||k==="3"){ e.preventDefault(); fdChoose(+k-1); } else if(k===" "||k==="ArrowUp"){ e.preventDefault(); } return; }
     if(st==="play"&&game===2){ if(k===" "||k==="ArrowUp"||k==="w"||k==="W"){ e.preventDefault(); if(!e.repeat) rJump(); } else if(k==="p"||k==="P"||k==="Escape"){ pause(); } return; }
     if(st==="play"){ if(k==="ArrowLeft"||k==="a"||k==="A"){ keys.l=1; ptr=null; e.preventDefault(); } else if(k==="ArrowRight"||k==="d"||k==="D"){ keys.r=1; ptr=null; e.preventDefault(); } else if(k==="p"||k==="P"||k==="Escape"){ pause(); } }
     else if(st==="paused"&&(k==="p"||k==="P"||k===" "||k==="Enter")){ e.preventDefault(); resume(); }
