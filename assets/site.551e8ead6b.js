@@ -50,11 +50,13 @@
   bN.addEventListener("click",function(e){ set("night",!!(e&&e.isTrusted)); });
   Array.prototype.forEach.call(document.querySelectorAll(".goNight"),function(b){ b.addEventListener("click",function(e){ set("night",!!(e&&e.isTrusted)); }); });
   Array.prototype.forEach.call(document.querySelectorAll(".goDay"),function(b){ b.addEventListener("click",function(e){ set("day",!!(e&&e.isTrusted)); }); });
-  function fromHash(){ var h=(location.hash||"").replace("#","").split("&")[0]; if(h==="book"||h==="karoo") return "night"; return h==="day"||h==="night" ? h : null; }
+  function fromHash(){ var h=(location.hash||"").replace("#","").split("&")[0]; if(h==="book"||h==="karoo"||/^(n|ac)[A-Z]/.test(h)) return "night"; if(/^d[A-Z]/.test(h)) return "day"; return h==="day"||h==="night" ? h : null; /* item 300 */ }
   function goBook(){ var hh=location.hash, id=hh==="#book"?"book":hh==="#karoo"?"nKaroo":""; if(id){ var go=function(){ var t=document.getElementById(id); if(t) t.scrollIntoView({block:"start"}); }; setTimeout(go,60); if(id==="nKaroo"){ setTimeout(go,500); setTimeout(go,1300); } } }   /* item 217: #karoo goes to the live clip; pictures above it still load, so it looks twice more */
   var h0=fromHash();
   if(h0){ render(h0,true); } else if(manual==="day"||manual==="night"){ render(manual,true); } else { render(autoSide(),false); }
-  window.addEventListener("hashchange",function(){ var h=fromHash(); if(h) render(h,true); goBook(); });
+  window.addEventListener("hashchange",function(){ var h=fromHash(), was=root.getAttribute("data-side"); if(h&&h!==was) render(h,true); goBook();
+    /* item 300: after a side change, go to the part the link names */
+    var id=(location.hash||"").replace("#","").split("&")[0]; if(h&&h!==was&&id&&id!=="day"&&id!=="night"&&id!=="book"&&id!=="karoo"){ setTimeout(function(){ var t=document.getElementById(id); if(t&&t.getClientRects().length) t.scrollIntoView({block:"start"}); },60); } });
   goBook();
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-go]"),function(b){
