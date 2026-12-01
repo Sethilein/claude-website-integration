@@ -169,7 +169,7 @@
     if(master&&a) master.gain.setTargetAtTime(0.15,t,0.05);
     CK.origin=performance.now()/1000; lastBeat=-1; MUS.lv=0; MUS.key=""; }
   // the whole picture breathes with the kick: a slight zoom and a pink edge glow, driven by the track's own bass
-  function view(){ var z=(st==="play"&&!calm)?1+0.012*Math.max(beatFlash*0.7,MUS.lv):1; c.setTransform(S*z,0,0,S*z,cv.width*(1-z)/2,cv.height*(1-z)/2); }
+  function view(ns){ var z=(st==="play"&&!calm)?1+0.012*Math.max(beatFlash*0.7,MUS.lv):1; c.setTransform(S*z,0,0,S*z,cv.width*(1-z)/2+(ns?0:JJ.sx()*S),cv.height*(1-z)/2+(ns?0:JJ.sy()*S)); }
   function pulseFx(){ if(st!=="play"||calm) return; var k=Math.max(beatFlash*0.5,MUS.lv); if(k<0.03) return; c.setTransform(S,0,0,S,0,0);
     var g=c.createRadialGradient(GW/2,GH/2,GH*0.34,GW/2,GH/2,GH*0.74); g.addColorStop(0,"rgba(228,0,124,0)"); g.addColorStop(1,"rgba(228,0,124,"+(0.3*k).toFixed(3)+")"); c.fillStyle=g; c.fillRect(0,0,GW,GH); }
   document.addEventListener("ss:audio",function(ev){ if(ev.detail!=="arcade"&&st==="play") pause(); });   // another sound source took over
@@ -278,7 +278,28 @@
   function fxDraw(dt){ for(var i=fx.length-1;i>=0;i--){ var f=fx[i]; f.l-=dt; if(f.l<=0){ fx.splice(i,1); continue; }
       if(f.t){ f.y-=dt*30; c.globalAlpha=Math.min(1,f.l*2); c.fillStyle=f.col; c.font=(f.big?"700 24px":"600 10px")+" 'IBM Plex Mono',monospace"; c.textAlign="center"; if(f.big){ c.strokeStyle="rgba(0,0,0,.75)"; c.lineWidth=4; c.lineJoin="round"; c.strokeText(f.t,f.x,f.y); } c.fillText(f.t,f.x,f.y); c.globalAlpha=1; }
       else { f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=200*dt; c.globalAlpha=Math.min(1,f.l*2.5); c.fillStyle=f.col; c.fillRect(f.x-1.5,f.y-1.5,3,3); c.globalAlpha=1; } } }
-  function burst(x,y,col,txt){ for(var i=0;i<(calm?4:10);i++){ var a=Math.random()*6.28, v=40+Math.random()*90; fx.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:0.6,col:col}); } if(txt) fx.push({x:x,y:y-12,t:txt,l:0.9,col:col}); }
+  // juice216: start
+  /* Item 216 (1 Dec 2026): the Schwarz Arcade signature (window.SSJuice, one shared block in the page). If the block is
+     missing, the stand-in below does nothing and the old sparks, jitter and flash stay as they were. */
+  var JJ=(window.SSJuice&&window.SSJuice.create)?window.SSJuice.create(cv,{calm:calm,max:coarse?180:260,w:GW,h:GH}):
+    {step:function(d){ return d; },update:function(){},hit:function(){},burst:function(){},moment:function(){},draw:function(){},post:function(){},light:function(){},clear:function(){},sx:function(){ return 0; },sy:function(){ return 0; },frameMs:function(){ return 0; }};
+  var JS0=0, JF0=0, JK0=0, JQ=0, JSC=0, JRUN=0, JBD=0, JBN=0;
+  function jjWatch(){   // one watcher for the three games: a hit, a jolt and a chain are answered the same way everywhere
+    if(flash>JF0+0.04) JJ.hit(Math.min(1,flash*3.2),"#ff3b3b"); else if(shake>JS0+0.04) JJ.hit(Math.min(1,shake*1.6));
+    JS0=shake; JF0=flash;
+    if(streak>JK0&&(streak===8||streak===16||streak===32||streak===64)){ JJ.moment("chain",GW/2,GH*0.42); fx.push({x:GW/2,y:GH*0.36,t:"CHAIN "+streak,l:1.1,col:"#E4007C"}); }
+    JK0=streak; }
+  function jjNear(){ var a=A(), tr=T(); R.bonus+=25; R.nm=(R.nm||0)+1; JJ.moment("pays",PX+10,R.y-18); fx.push({x:PX+34,y:R.y-42,t:"CLOSE +25",l:0.9,col:"#E4007C"});   // a jump that only just clears pays
+    if(a){ tone(note(tr,tr.scale.length+2),0.07,"square",0.07,a.currentTime); tone(note(tr,tr.scale.length+4),0.1,"square",0.07,a.currentTime+0.07); } }
+  function jjFlag(){ if(JBD<3000) return; var x=PX+(JBD-R.dist); if(x<-24||x>GW+24) return;   // your best distance stands in the world
+    JJ.light(c,x,GY-48,26,"#E4007C",0.5); c.strokeStyle="#ffffff"; c.lineWidth=1.5; c.beginPath(); c.moveTo(x,GY); c.lineTo(x,GY-54); c.stroke();
+    c.fillStyle="#E4007C"; c.beginPath(); c.moveTo(x,GY-54); c.lineTo(x+20,GY-48); c.lineTo(x,GY-42); c.closePath(); c.fill();
+    c.fillStyle="#ffffff"; c.font="600 8px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText("BEST",x,GY-60); }
+  function jjRun(dt){ if(JQ){ JQ*=Math.max(0,1-dt*9); if(Math.abs(JQ)<0.02) JQ=0; }
+    JSC+=(score-JSC)*Math.min(1,dt*12); if(score-JSC<1) JSC=score;
+    if(JBD>=3000&&!JBN&&R.dist>JBD){ JBN=1; JJ.moment("chain",PX,R.y-30); fx.push({x:GW/2,y:GH*0.3,t:"NEW BEST",l:1.6,col:"#ffffff",big:1}); } }
+  // juice216: end
+  function burst(x,y,col,txt){ if(JJ.on) JJ.burst(x,y,{n:12,speed:150,color:col,color2:"#ffffff",life:0.55}); else for(var i=0;i<(calm?4:10);i++){ var a=Math.random()*6.28, v=40+Math.random()*90; fx.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:0.6,col:col}); } if(txt) fx.push({x:x,y:y-12,t:txt,l:0.9,col:col}); }
   // g1encore: start
   /* ===== Game 01, The Mainstage as an encore (item 130, 25 Nov 2026) =====
      Martin: level 3 got boring after a while; a Golden Record theme after a while; faster and faster until nobody beats it;
@@ -511,7 +532,7 @@
   function fdTaskOk(k){ return k==="t1"?R.zone>=1:k==="t2"?FD.picks>=3:k==="t3"?FD.lands>=1:k==="t4"?TL.sup>=1:k==="t5"?R.zone>=2:k==="t6"?!!QST.found:k==="t7"?!!QST.stage:false; }
   function fdTaskText(k){ for(var i=0;i<TK.length;i++) if(TK[i][0]===k) return TK[i][2]; return ""; }
   function fdTaskShow(done,secs){ taskEl=taskEl||document.getElementById("acTask"); if(!taskEl||!FD.tk) return; taskEl.querySelector("span").textContent=fdTaskText(FD.tk.k); taskEl.classList.toggle("on",!!done); taskEl.hidden=false; taskT=secs||4; }
-  function fdStart(){ var o=rkLd();
+  function fdStart(){ var o=rkLd(); JBD=o.bd||0; JBN=0;
     FD={v:{spring:0,mask:0,magnet:0,bike:0,lantern:0,bow:0},open:0,q:0,start:0,picks:0,got:[],mask:0,crates:[],rides:0,lands:0,ride:0,rcar:null,tt:0,tk:fdTask(),offer:[],ot:0};
     EK=ENC.begin("02",{crate:2,vinyl:2,offer:2}); fdCrates(0);
     if(o.u>0){ FD.q=o.u-1; FD.start=1; fdOpen(); } else fdTaskShow(FD.tk.ok,FD.tk.ok?3:5); }   // the task shows once the start finds are chosen
@@ -565,18 +586,18 @@
   function fdZone(){ FD.mask=FD.v.mask; fdCrates(R.zone); var o=rkLd(); if(R.zone>o.bz) o.bz=R.zone;
     if(R.zone>=2&&o.u<1){ o.u=1; burst(GW/2,GY-150,"#7affc8","UNLOCKED · A FIND AT THE START"); } rkSv(o); fdOpen(); }
   function fdWin(){ var o=rkLd(); o.bz=3; if(o.u<2){ o.u=2; burst(GW/2,GY-150,"#7affc8","UNLOCKED · TWO FINDS AT THE START"); } rkSv(o); }
-  function fdOver(){ if(pickEl) pickEl.hidden=true; FD.open=0; FD.q=0; taskT=0; if(taskEl) taskEl.hidden=true; if(FD.rcar) FD.rcar.fol=0; ENC.end("02",TL.pt||0,R.zone); }
-  function fdLog(){ return " | Funde "+(FD.got.length?FD.got.join(","):"keine")+" | Kisten "+(EK.a.crate?2:1)+" pro Zone | Mitfahrten "+FD.rides+" | Aufgabe "+(FD.tk?FD.tk.k+(FD.tk.ok?" ✓":" offen"):"–")+" | Freigeschaltet "+rkLd().u+" | "+ENC.line("02"); }
+  function fdOver(){ var jb=rkLd(); if(R.dist>(jb.bd||0)){ jb.bd=Math.round(R.dist); rkSv(jb); } if(pickEl) pickEl.hidden=true; FD.open=0; FD.q=0; taskT=0; if(taskEl) taskEl.hidden=true; if(FD.rcar) FD.rcar.fol=0; ENC.end("02",TL.pt||0,R.zone); }
+  function fdLog(){ return " | Knapp "+(R.nm||0)+" | Bild "+JJ.frameMs().toFixed(1)+" ms | Funde "+(FD.got.length?FD.got.join(","):"keine")+" | Kisten "+(EK.a.crate?2:1)+" pro Zone | Mitfahrten "+FD.rides+" | Aufgabe "+(FD.tk?FD.tk.k+(FD.tk.ok?" ✓":" offen"):"–")+" | Freigeschaltet "+rkLd().u+" | "+ENC.line("02"); }
   function encGap(){ var F=ENC.flow("02"); if(F<1&&Math.random()<(1-F)*2) return 1; if(F>1&&R.gap>2&&Math.random()<(F-1)*2) return -1; return 0; }   // the flow: more room after short runs, less after long ones
   // runner204: end
-  function startRunner(){ A(); bedStop(); curR=[pk(1),pk(0),pk(2),pk(2)]; plays++; musPre(curR); score=0; energy=100; streak=0; fx=[]; banner=2.6; shake=0; flash=0;
+  function startRunner(){ A(); bedStop(); curR=[pk(1),pk(0),pk(2),pk(2)]; plays++; musPre(curR); score=0; energy=100; streak=0; fx=[]; banner=JRUN++?1.3:2.6; JSC=0; JQ=0; shake=0; flash=0;
     R={y:GY,vy:0,on:1,jumps:0,held:0,dist:0,zone:0,zt:0,obs:[],vin:[],cars:[],inv:0,acc:0,beatN:0,gap:4,car:null,got:0,bonus:0,foot:0,carN:0,hit:0,superT:0,fly:0,clean:0};
     QST={active:false,phase:0,violin:null,car:null,msgTimer:0,msg:"",found:false,stage:false,campDist:0,stageDist:0};
     try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"arcade"})); }catch(e){}
     clkSet(gbpm()); st="play"; show("play"); say("The Playa Runner. Zone 1, Sunrise. Jump with space, the up arrow or a tap; jump again in the air."); sLevel(0); bedStart(); wake(); fdStart(); }
   function rJump(){ if(st!=="play"||game!==2||!R||FD.open) return;
     if(R.fly>0){ R.held=1; R.relAt=0; if(R.vy>-120) R.vy=-120; return; }   // Sakhalin mode II: hold to rise, let go to sink
-    if(R.on){ R.vy=-520; R.on=0; R.jumps=1; R.car=null; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(0); var jb=beatPos(); if(Math.abs(jb-Math.round(jb))<0.16&&banner<1.9){ R.bonus+=5*(R.zone+1); R.ob=(R.ob||0)+1; fx.push({x:PX+20,y:R.y-46,t:"ON BEAT",l:0.7,col:"#E4007C"}); } }
+    if(R.on){ JQ=-1; R.vy=-520; R.on=0; R.jumps=1; R.car=null; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(0); var jb=beatPos(); if(Math.abs(jb-Math.round(jb))<0.16&&banner<1.9){ R.bonus+=5*(R.zone+1); R.ob=(R.ob||0)+1; fx.push({x:PX+20,y:R.y-46,t:"ON BEAT",l:0.7,col:"#E4007C"}); JJ.moment("pays",PX,R.y-8); } }
     else if(R.jumps<2+FD.v.spring){ R.vy=R.jumps>=2?-420:-450; R.jumps++; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(1); burst(PX,R.y-8,"#ffd36b"); } }
   function rRelease(){ if(R){ if(!R.on&&performance.now()-(R.jt||0)<110){ R.relAt=R.jt+110; return; } R.held=0; R.relAt=0; if(R.vy<-220) R.vy=-220; } }   // a jump is never cut in its first 110 ms: the shortest tap clears a dust devil
   function rSpawn(){ var z=R.zone, near=R.cars.some(function(cr){ return cr.x+cr.w>GW-30; }); R.gap--;
@@ -591,7 +612,7 @@
       for(var j=0;j<3+(EK.a.vinyl||0);j++) R.vin.push({x:ox+ow/2+(j-1)*24,y:GY-oh-36-(j===1?16:0)});
       R.gap=z===0?(R.dist<3000?(Math.random()<0.5?4:3):(Math.random()<0.5?3:2)):z===1?(Math.random()<0.35?3:2):2; R.gap+=encGap(); }   // the first 300 m leave more room
     else if(Math.random()<(EK.a.vinyl?0.45:0.3)) R.vin.push({x:GW+40,y:GY-16}); }
-  function updateR(dt,t){ if(FD.open) return; fdTick(dt); if(banner>0) banner-=dt; if(shake>0) shake-=dt; if(flash>0) flash-=dt; if(R.inv>0) R.inv-=dt; if(R.superT>0) R.superT-=dt; R.zt+=dt;
+  function updateR(dt,t){ if(FD.open) return; fdTick(dt); jjRun(dt); if(banner>0) banner-=dt; if(shake>0) shake-=dt; if(flash>0) flash-=dt; if(R.inv>0) R.inv-=dt; if(R.superT>0) R.superT-=dt; R.zt+=dt;
     if(R.zone===3&&banner<=0&&R.fly<=0&&R.superT<=0){ R.clean+=dt; if(R.clean>=20){ R.clean=0; R.fly=14; R.superT=14; TL.sup++; sBoard(); if(!calm) shake=0.3; burst(PX,R.y-40,"#fff3b0","SAKHALIN MODE II"); say("Sakhalin mode two. You fly. Hold to rise, let go to sink. The vinyl is in the sky."); } }   // twenty seconds without a hit in Violin Chaser
     var v=rSpeed()*(banner>1.9?0.6:1), dx=v*dt, i; R.dist+=dx; R.foot+=dx; if(FD.v.bike){ FD.bk=(FD.bk||0)+dx*0.025*FD.v.bike; if(FD.bk>=1){ var bkI=Math.floor(FD.bk); FD.bk-=bkI; R.bonus+=bkI; } } score=Math.floor(R.dist/10)+R.bonus;
     if(R.zone<3&&R.dist/10>=ZN[R.zone+1].at){ if(!R.hit){ TL.sup++; R.superT=12; sBoard(); burst(PX,R.y-40,"#ffe27a","SAKHALIN MODE"); } R.hit=0; R.zone++; R.zt=0; banner=2.6; sLevel(R.zone); clkSet(gbpm()); bedStart();
@@ -601,7 +622,7 @@
         // the lantern boat, one of the game's own invented cars, drives ahead with the violin on board
         var ec=carFit({x:GW+200,w:130,h:52,k:2,v:ZN[3].beat*0.38,quest:true});
         R.cars.push(ec); QST.car=ec; }
-      say("Zone "+(R.zone+1)+", "+ZN[R.zone].n+"."+(T().t?" Track: "+T().t+".":"")); fdZone(); }
+      say("Zone "+(R.zone+1)+", "+ZN[R.zone].n+"."+(T().t?" Track: "+T().t+".":"")); JJ.moment("drop",GW/2,GY-150); fdZone(); }
     var rb=Math.floor(beatPos()); if(rb!==R.lastB){ R.lastB=rb; R.beatN++; fdBeat(); fdCrate(); if(banner<1.9) rSpawn(); }   // obstacles enter on the beat of the track
     // ---- violin quest (zone 3 only) ----
     if(QST.active){
@@ -638,13 +659,14 @@
       if(!calm&&Math.random()<dt*26) fx.push({x:PX-8-Math.random()*10,y:R.y-10-Math.random()*26,vx:-70-Math.random()*50,vy:-10+Math.random()*20,l:0.5,col:Math.random()<0.5?"#fff3b0":"#ffd36b"});
       if(R.fly<=0){ R.fly=0; R.superT=0; R.clean=0; R.inv=Math.max(R.inv,1.8); R.vy=0; R.held=0; say("Back on the playa. Keep running."); } }
     else if(!R.on){ R.vy+=(R.held&&R.vy<0?1250:1900)*dt*(R.superT>0?0.45:1); var py=R.y; R.y+=R.vy*dt;
-      if(R.vy>=0){ for(i=0;i<R.cars.length;i++){ var cr=R.cars[i], top=GY-cr.h; if(PX>cr.x-4&&PX<cr.x+cr.w+4&&py<=top+2&&R.y>=top){ R.y=top; R.vy=0; R.on=1; R.jumps=0; R.car=cr; sBoard(); burst(PX,top,"#F7C6DD","RIDE"); fdRide(cr); break; } } }
-      if(!R.on&&R.y>=GY){ R.y=GY; R.vy=0; R.on=1; R.jumps=0; R.car=null; sLand(); } }
+      if(R.vy>=0){ for(i=0;i<R.cars.length;i++){ var cr=R.cars[i], top=GY-cr.h; if(PX>cr.x-4&&PX<cr.x+cr.w+4&&py<=top+2&&R.y>=top){ R.y=top; R.vy=0; R.on=1; R.jumps=0; R.car=cr; sBoard(); burst(PX,top,"#F7C6DD","RIDE"); JQ=1; fdRide(cr); break; } } }
+      if(!R.on&&R.y>=GY){ R.y=GY; R.vy=0; R.on=1; R.jumps=0; R.car=null; sLand(); JQ=1; JJ.burst(PX,GY,{n:6,speed:80,color:GRD[R.zone],angle:-Math.PI/2,spread:2.6,life:0.35,gravity:0.3,kind:0,size:2}); } }
     else if(R.car){ if(PX<R.car.x-4||PX>R.car.x+R.car.w+4){ R.on=0; R.car=null; R.jumps=1; R.vy=0; } else R.y=GY-R.car.h; }
     // the world
     for(i=R.cars.length-1;i>=0;i--){ var c2=R.cars[i]; c2.x-=(v-(c2.fol?v:c2.v))*dt; if(c2.x+c2.w<-40){ if(R.car===c2) R.car=null; R.cars.splice(i,1); } }
     for(i=R.obs.length-1;i>=0;i--){ var o=R.obs[i]; o.x-=dx; if(o.x+o.w<-30){ R.obs.splice(i,1); continue; }
-      if(R.inv<=0&&PX+6>o.x+3&&PX-6<o.x+o.w-3&&R.y>GY-o.h+5){ if(R.superT<=0&&FD.mask>0){ FD.mask--; R.inv=1.2; burst(PX,R.y-30,FDC.mask,"MASK"); sLand(); continue; } if(R.superT<=0){ TL.h++; energy-=30*AD*fdCost(); streak=0; R.hit=1; R.clean=0; } R.inv=1.2; if(!calm) shake=0.25; flash=0.2; sBad(); burst(PX,R.y-14,"#ff3b3b",o.k==="devil"?"DUST":o.k==="bike"?"BIKE":"HOT"); } }
+      if(PX+6>o.x+3&&PX-6<o.x+o.w-3){ var jc=(GY-o.h+5)-R.y; if(o.cl===undefined||jc<o.cl) o.cl=jc; } else if(o.x+o.w-3<=PX-6&&!o.nm){ o.nm=1; if(!o.hit&&o.cl!==undefined&&o.cl>=0&&o.cl<12&&R.fly<=0&&R.superT<=0&&!R.car) jjNear(); }
+      if(R.inv<=0&&PX+6>o.x+3&&PX-6<o.x+o.w-3&&R.y>GY-o.h+5){ o.hit=1; if(R.superT<=0&&FD.mask>0){ FD.mask--; R.inv=1.2; burst(PX,R.y-30,FDC.mask,"MASK"); sLand(); continue; } if(R.superT<=0){ TL.h++; energy-=30*AD*fdCost(); streak=0; R.hit=1; R.clean=0; } R.inv=1.2; if(!calm) shake=0.25; flash=0.2; sBad(); burst(PX,R.y-14,"#ff3b3b",o.k==="devil"?"DUST":o.k==="bike"?"BIKE":"HOT"); } }
     for(i=R.vin.length-1;i>=0;i--){ var vn=R.vin[i]; if(vn.car){ vn.x=vn.car.x+vn.ox; if(R.cars.indexOf(vn.car)<0){ R.vin.splice(i,1); continue; } } else { vn.x-=dx; if(FD.v.magnet&&!vn.quest) fdPull(vn,dt); }
       if(vn.x<-20){ if(!vn.quest&&!vn.crate) TL.m++; R.vin.splice(i,1); continue; }
       var hitR=vn.quest||vn.crate?28:15;
@@ -753,7 +775,7 @@
     c.fillStyle="#b0602a"; c.beginPath(); c.ellipse(x+6,y-23,3,4.6,0.6,0,7); c.fill(); c.strokeStyle="#5a2a0e"; c.lineWidth=1.3; c.beginPath(); c.moveTo(x+8,y-26); c.lineTo(x+13,y-32); c.stroke();   // the violin
     c.strokeStyle=z===2?"#ffd9ec":"#f7f2e6"; c.lineWidth=1; c.beginPath(); c.moveTo(x+1,y-17-2*a); c.lineTo(x+14,y-27-2*a); c.stroke(); ledLine(x+1,y-17-2*a,x+15,y-28-2*a,6,1.1); c.globalAlpha=1; }
   function hudR(){ c.fillStyle="rgba(0,0,0,.55)"; c.fillRect(0,0,GW,30); c.textAlign="left"; c.font="500 11px 'IBM Plex Mono',monospace"; c.fillStyle="#fff";
-    c.fillText(String(score).padStart(6,"0"),10,19); c.fillStyle="#E4007C"; c.fillText("x"+mult(),70,19);
+    c.fillText(String(Math.round(JSC)).padStart(6,"0"),10,19); c.fillStyle="#E4007C"; c.fillText("x"+mult(),70,19);
     c.textAlign="center"; c.fillStyle="rgba(255,255,255,.7)"; c.font="500 9px 'IBM Plex Mono',monospace"; c.fillText((R.fly>0?"SAKHALIN MODE II · "+Math.ceil(R.fly)+" s":R.superT>0?"SAKHALIN MODE · "+Math.ceil(R.superT)+" s":"Z"+(R.zone+1)+" · "+ZN[R.zone].n+" · "+Math.floor(R.dist/10)+" m"+(R.zone===3&&rRamp()>1.04?" · ×"+rRamp().toFixed(1):"")).toUpperCase(),GW/2,19);
     var ew=74, ex=GW-ew-10; c.strokeStyle="rgba(255,255,255,.35)"; c.lineWidth=1; c.strokeRect(ex,11,ew,9); c.fillStyle=energy>50?"#7affc8":energy>34?"#ffd36b":"#ff3b3b"; c.fillRect(ex+1.5,12.5,(ew-3)*energy/100,6);
     if(R.zone<3){ var a0=ZN[R.zone].at, a1=ZN[R.zone+1].at, p=Math.min(1,(R.dist/10-a0)/(a1-a0)); c.fillStyle="rgba(255,255,255,.12)"; c.fillRect(0,30,GW,2); c.fillStyle="#ffd36b"; c.fillRect(0,30,GW*p,2); }
@@ -776,19 +798,19 @@
         c.fillStyle="#2a1a0a"; c.fillRect(aPos-30,GY-60,60,22); c.strokeStyle="#ffb347"; c.lineWidth=1; c.strokeRect(aPos-30,GY-60,60,22);
         c.fillStyle="#ffb347"; c.font="bold 8px 'IBM Plex Mono',monospace"; c.textAlign="center"; c.fillText("CAMP ROSIN",aPos,GY-45);
         c.fillStyle="#2a1a0a"; c.fillRect(aPos-1,GY-38,2,38); }}}
-  function renderR(t,dt){ view(); if(shake>0&&!calm) c.translate((Math.random()-0.5)*5,(Math.random()-0.5)*5);
+  function renderR(t,dt){ view(); if(shake>0&&!calm&&!JJ.on) c.translate((Math.random()-0.5)*5,(Math.random()-0.5)*5);
     if(!R){ scene(0,9,t,t*36); goldVinyl(GW*0.5,GY-70+Math.sin(t*2)*4,t); goldVinyl(GW*0.5-26,GY-60+Math.sin(t*2+1)*4,t); goldVinyl(GW*0.5+26,GY-60+Math.sin(t*2+2)*4,t); return; }
     var z=R.zone, i; scene(z,z>0?R.zt:9,t,R.dist);
     for(i=0;i<R.cars.length;i++) artcar(R.cars[i],z,t);
-    for(i=0;i<R.obs.length;i++) obstacle(R.obs[i],z,t);
+    for(i=0;i<R.obs.length;i++){ var jo=R.obs[i]; if(jo.x>PX+40) JJ.light(c,jo.x+jo.w/2,GY-jo.h/2,jo.h*0.9+8,"#ff3b3b",0.32+(calm?0:0.18*Math.sin(t*9))); obstacle(jo,z,t); } jjFlag();
     for(i=0;i<R.vin.length;i++){
-      var vni=R.vin[i]; if(vni.crate){ fdBox(vni.x,vni.y,t); } else if(vni.quest){ questVinyl(vni.x,vni.y,t); } else { goldVinyl(vni.x,vni.y,t); } }
-    runner(PX,R.y,z,t,!R.on); fdDraw(t);
+      var vni=R.vin[i]; if(vni.crate){ fdBox(vni.x,vni.y,t); } else if(vni.quest){ questVinyl(vni.x,vni.y,t); } else { JJ.light(c,vni.x,vni.y,15,"#FFD36B",0.5); goldVinyl(vni.x,vni.y,t); } }
+    if(JQ&&!calm&&R.fly<=0){ c.save(); c.translate(PX,R.y); c.scale(1+JQ*0.2,1-JQ*0.2); c.translate(-PX,-R.y); runner(PX,R.y,z,t,!R.on); c.restore(); } else runner(PX,R.y,z,t,!R.on); fdDraw(t);
     if(z===1){ var fa=Math.min(1,R.zt/2.5)*(FD.v.lantern?(FD.v.lantern>1?0.12:0.4):1), fg=c.createLinearGradient(140,0,GW,0); fg.addColorStop(0,"rgba(239,230,214,0)"); fg.addColorStop(1,"rgba(239,230,214,"+(0.93*fa).toFixed(3)+")"); c.fillStyle=fg; c.fillRect(140,30,GW-140,GH-30);
       c.fillStyle="rgba(239,230,214,"+(0.22*fa).toFixed(3)+")"; c.fillRect(0,30,GW,GH-30);
       if(!calm){ c.fillStyle="rgba(255,255,255,.5)"; for(i=0;i<14;i++){ var dxp=((i*61-t*220-R.dist*0.3)%(GW+40)+GW+40)%(GW+40)-20; c.fillRect(dxp,60+((i*83)%300),10+(i%4)*6,1.2); } } }
-    fxDraw(dt); hudR(); beatDot(GW-14,42); bannerDraw();
-    if(flash>0){ c.fillStyle="rgba(255,40,40,"+(flash*0.8).toFixed(3)+")"; c.fillRect(-10,-10,GW+20,GH+20); } }
+    JJ.draw(c,S); JJ.post(c); view(1); fxDraw(dt); hudR(); beatDot(GW-14,42); bannerDraw();
+    if(flash>0&&(calm||!JJ.on)){ c.fillStyle="rgba(255,40,40,"+(flash*0.8).toFixed(3)+")"; c.fillRect(-10,-10,GW+20,GH+20); } }
   // ---------- GAME 03 · The Quest for the Golden Violin: fly the violin through the golden rings ----------
   // Pseudo-3D: rings and dust clouds come out of the horizon towards the player. Projection: x*K/z, y*K/z from the horizon at 60% height.
   var VZ=[
@@ -1108,14 +1130,14 @@
     if(Z.goal){ var p=Math.min(1,V.zc/Z.goal); c.fillStyle="rgba(255,255,255,.12)"; c.fillRect(0,30,GW,2); c.fillStyle="#ffd36b"; c.fillRect(0,30,GW*p,2); }
     if(lvl===3&&V.bh){ c.textAlign="right"; c.font="500 9px 'IBM Plex Mono',monospace"; c.fillStyle="rgba(255,211,107,.85)";
       c.fillText("R "+(V.bh.v||V.bh.d).toFixed(1)+" rs · TIME x"+V.bh.tau.toFixed(1)+" · PASS "+Math.min(V.bh.tier,FS.pass)+"/"+FS.pass+" · MASS x"+msPay().toFixed(1),GW-10,54); } }
-  function renderV(t,dt){ view(); if(shake>0&&!calm) c.translate((Math.random()-0.5)*5,(Math.random()-0.5)*5);
+  function renderV(t,dt){ view(); if(shake>0&&!calm&&!JJ.on) c.translate((Math.random()-0.5)*5,(Math.random()-0.5)*5);
     if(!V||st==="attract"){ vScene(t,0); for(var i=0;i<3;i++) vRing({x:-0.3+i*0.3,y:0.05*i-0.05,z:0.45+i*0.25,gold:i===1?1:0,done:0},t); vViolin(Math.sin(t*0.8)*0.4,0.1,0,t); return; }
     if(V.fs){ fsDraw(t,dt); return; }   // zone 5 draws itself (zone5 block)
     vScene(t,lvl);
     var all=[], k; for(k=0;k<V.ring.length;k++) all.push({o:V.ring[k],g:0}); for(k=0;k<V.dust.length;k++) all.push({o:V.dust[k],g:1});
     all.sort(function(a,b){ return b.o.z-a.o.z; }); all.forEach(function(e){ if(e.g) vDust(e.o,t); else vRing(e.o,t); });
-    vViolin(V.px,V.py,V.inv,t); fxDraw(dt); hudV(); beatDot(GW-14,42); bannerDraw();
-    if(flash>0){ c.fillStyle="rgba(255,40,40,"+(flash*0.8).toFixed(3)+")"; c.fillRect(-10,-10,GW+20,GH+20); } }
+    vViolin(V.px,V.py,V.inv,t); JJ.draw(c,S); JJ.post(c); view(1); fxDraw(dt); hudV(); beatDot(GW-14,42); bannerDraw();
+    if(flash>0&&(calm||!JJ.on)){ c.fillStyle="rgba(255,40,40,"+(flash*0.8).toFixed(3)+")"; c.fillRect(-10,-10,GW+20,GH+20); } }
   // zone5: start
   // ---------- GAME 03 · zone 5 "One Light-Day": the far side of the horizon (18 Nov 2026) ----------
   // After the third pass through the horizon the flash does not open on another approach but on silence: a golden record,
@@ -1325,7 +1347,7 @@
   function say(t){ live.textContent=t; }
   function emit(t,d){ try{ d=d||{}; d.type=t; d.game=game; document.dispatchEvent(new CustomEvent("ss:arcade",{detail:d})); }catch(e){} }   // the cabinet's record listens (arcadeplus.js)
   function show(s){ ov.hidden=(s==="play"); var pe0=document.getElementById("acPick"); if(pe0) pe0.hidden=!(s==="play"&&FD.open); if(s==="over"||s==="attract") FD.open=0; Array.prototype.forEach.call(ov.querySelectorAll(".ac-panel"),function(p){ p.hidden=p.getAttribute("data-s")!==s; }); scr.classList.toggle("playing",s==="play"); }
-  function startGame(){ ART.go(); tlStart(); if(game===2){ startRunner(); return; } if(game===3){ startViolin(); return; } A(); enBegin(); lvl=0; score=0; energy=100; streak=0; caught=0; items=[]; fx=[]; bx=GW/2; bv=0; tLevel=0; spawnT=0.6; beatN=0; lastSpawnB=-1; banner=2.6; bedStop(); pickTracks(); musPre(cur);
+  function startGame(){ JJ.clear(); JS0=JF0=JK0=0; ART.go(); tlStart(); if(game===2){ startRunner(); return; } if(game===3){ startViolin(); return; } A(); enBegin(); lvl=0; score=0; energy=100; streak=0; caught=0; items=[]; fx=[]; bx=GW/2; bv=0; tLevel=0; spawnT=0.6; beatN=0; lastSpawnB=-1; banner=2.6; bedStop(); pickTracks(); musPre(cur);
     try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"arcade"})); }catch(e){}
     clkSet(gbpm()); st="play"; show("play"); say("Level 1, The Clinic. Theta waves."+(T().t?" Track: "+T().t+".":"")); sLevel(0); bedStart(); wake(); enJump(); }
   function nextLevel(){ lvl++; enLevel(); caught=0; tLevel=0; spawnT=0.9; beatN=0; lastSpawnB=-1; clkSet(gbpm()); banner=2.6; items=items.filter(function(it){ return it.y<GH*0.5; }); sLevel(lvl); say("Level "+(lvl+1)+", "+LV[lvl].n+". "+LV[lvl].s+"."+(T().t?" Track: "+T().t+".":""));
@@ -1374,13 +1396,13 @@
     bg(t); if(st!=="attract"&&lvl===2) enBg(t);
     if(st==="attract"){ demoItems(dt,t); for(var j=0;j<items.length;j++) item(items[j],t); return; }
     for(var i=0;i<items.length;i++) item(items[i],t);
-    bow(t); fxDraw(dt); hud(t); beatDot(GW-14,42); bannerDraw(); enCardDraw(dt);
-    if(flash>0){ c.fillStyle="rgba(255,40,40,"+(flash*0.8).toFixed(3)+")"; c.fillRect(-10,-10,GW+20,GH+20); } }
+    bow(t); JJ.draw(c,S); JJ.post(c); view(1); fxDraw(dt); hud(t); beatDot(GW-14,42); bannerDraw(); enCardDraw(dt);
+    if(flash>0&&(calm||!JJ.on)){ c.fillStyle="rgba(255,40,40,"+(flash*0.8).toFixed(3)+")"; c.fillRect(-10,-10,GW+20,GH+20); } }
   function demoItems(dt,t){ spawnT-=dt; if(spawnT<=0){ spawnT=rnd(0.5,0.9); spawn(Math.random()<0.2?"static":"theta",rnd(20,GW-20),rnd(30,50)); }
     for(var i=items.length-1;i>=0;i--){ var it=items[i]; it.y+=it.v*dt; it.x+=Math.sin(t+it.ph)*8*dt; if(it.y>GH+20) items.splice(i,1); } }
   function frame(now){ if(!vis||document.hidden||(st!=="play"&&st!=="attract")){ raf=0; return; } raf=requestAnimationFrame(frame);
-    var dt=last?Math.min(0.05,(now-last)/1000):0.016; last=now; var t=now/1000;
-    if(st==="play"){ TL.pt+=dt; beatTick(dt); if(game===2) updateR(dt,t); else if(game===3) updateV(dt,t); else update(dt,t); skTick(dt); }
+    var dt=last?Math.min(0.05,(now-last)/1000):0.016; last=now; var t=now/1000; var jr=dt; if(st==="play") dt=JJ.step(dt); JJ.update(jr);
+    if(st==="play"&&dt>0){ TL.pt+=dt; beatTick(dt); if(game===2) updateR(dt,t); else if(game===3) updateV(dt,t); else update(dt,t); skTick(dt); } if(st==="play") jjWatch();
     if(calm&&st==="attract"){ if(game===2) renderR(t,0); else if(game===3) renderV(t,0); else render(t,0); raf=0; return; }
     if(game===2) renderR(t,dt); else if(game===3) renderV(t,dt); else render(t,dt); skDraw(); pulseFx(); }
   function wake(){ if(!raf&&vis&&!document.hidden){ last=0; raf=requestAnimationFrame(frame); } }
