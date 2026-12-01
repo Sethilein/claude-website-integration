@@ -348,6 +348,34 @@ body.learn [data-ctl].mapped::before{content:"M";position:absolute;left:2px;top:
 #stage,#hud{transform-origin:0 0}
 @media (prefers-reduced-motion: reduce){ .scn.pend,.pad.pend{animation:none;outline:2px solid #fff} }
 body.dm .stabs,body.dp .stabs{display:none}
+
+/* camera mapping */
+#calEd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 60px rgba(0,0,0,.6);font-family:var(--f-data);font-size:11.5px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#calEd[hidden]{display:none}
+#calEd .chead{display:flex;align-items:center;gap:10px}
+#calEd .chead b{font-weight:500;letter-spacing:.14em;font-size:11px;text-transform:uppercase;margin-right:auto}
+#calEd select.dev{width:auto;max-width:55%}
+#calEd select.dev[hidden]{display:none}
+#calEd .cview{position:relative;flex:0 0 auto;height:min(52vh,420px);background:#000;border:1px solid var(--line);border-radius:2px;overflow:hidden;touch-action:none}
+#calEd video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#calEd svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#calEd .qp{fill:none;stroke:var(--pink-hot);stroke-width:1.5;stroke-dasharray:5 4}
+#calEd .tq{fill:rgba(244,241,243,.08);stroke:#fff;stroke-width:1.5}
+#calEd .h{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:rgba(228,0,124,.55);cursor:grab;touch-action:none;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#calEd .h.sel{background:var(--pink)}
+#calEd .h[hidden]{display:none}
+#calEd .cst{margin:0;color:var(--paper);line-height:1.5;min-height:3em}
+#calEd .cbar{display:flex;flex-wrap:wrap;gap:6px}
+#calEd .cbar .btn2{flex:1 1 92px;justify-content:center}
+#calEd .btn2:disabled{opacity:.35;cursor:default}
+#calEd .btn2.hot{border-color:var(--pink);background:rgba(228,0,124,.38)}
+#calEd .btn2[aria-pressed="true"]{border-color:var(--pink);background:rgba(228,0,124,.22)}
+#calEd.own{top:auto;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:rgba(5,4,5,.86)}
+#calEd.own .cview{height:min(34vh,300px)}
+body.calib #mapEd{display:none!important}
+body.calScan.calOwn #calEd,body.calScan.calOwn #dock,body.calScan.calOwn #hud,body.calScan.calOwn #toast,body.calScan.calOwn #more{visibility:hidden!important}
+body.calScan.calOwn{cursor:none}
+@media (max-width:560px){ #calEd{padding:10px;gap:8px} #calEd .cview{height:42vh} #calEd .h{width:36px;height:36px;margin:-18px 0 0 -18px} }
 .trl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .trl li{min-width:0}
 .trl button{display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line);background:var(--panel-2);border-radius:var(--r);cursor:pointer;color:inherit;font:inherit;transition:border-color .2s,background .2s}
@@ -413,6 +441,7 @@ body.dm .stabs,body.dp .stabs{display:none}
 </div>
 <div id="more" hidden role="dialog" aria-label="More"></div>
 <div id="mapEd" hidden></div>
+<div id="calEd" hidden role="dialog" aria-label="Kamera-Mapping"></div>
 
 <div id="help" hidden role="dialog" aria-label="Keys"></div>
 <div id="mgr" hidden role="dialog" aria-label="Library: pictures and videos of the show">
@@ -1281,7 +1310,7 @@ var FS_BLUR=GLSL_HEAD+"in vec2 vUv; out vec4 o; uniform sampler2D uT; uniform ve
 var FS_COMP=GLSL_HEAD+[
 "in vec2 vUv; out vec4 o;",
 "uniform sampler2D uAcc,uField,uB1,uB2,uMedA,uMedB; uniform vec2 uRes,uScale; uniform vec4 uMA,uMB; uniform float uMediaMix,uMediaFade,uMediaOn,uTime,uKick,uLevel,uScene,uGlow,uBlack,uTitle,uSpark,uLiquid,uKenA,uKenB,uTilt; uniform vec4 uCam,uFigM; uniform float uFigA; uniform float uDmt; uniform vec4 uDmtP,uDmtQ,uDmtD,uDmtE,uDmtH; uniform sampler2D uMem; uniform vec4 uHole,uHoleK,uSun; uniform vec2 uDia; uniform float uSpace,uSunH; uniform sampler2D uLvA,uLvB,uLvF; uniform vec4 uLv,uLvK,uLvM; uniform vec2 uLvT,uLvU;",
-"uniform vec3 uPink; uniform vec4 uV1,uV2,uV3; uniform sampler2D uB3;",
+"uniform vec3 uPink; uniform vec4 uV1,uV2,uV3,uCal; uniform sampler2D uB3;",
 "float hsh(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5); }",
 "vec3 hueRot(vec3 c,float a){ vec3 k=vec3(.57735); float ca=cos(a), sa=sin(a); return c*ca+cross(k,c)*sa+k*dot(k,c)*(1.-ca); }",
 "float mir(float x){ return abs(fract(x*.5)*2.-1.); }",
@@ -1431,6 +1460,7 @@ var FS_COMP=GLSL_HEAD+[
 "    if(vUv.y>.10&&vUv.y<.16&&vUv.x>.2&&vUv.x<.8) t=vec3(floor((vUv.x-.2)/.6*9.)/8.);",
 "    if(vUv.y>.18&&vUv.y<.22&&vUv.x>.2&&vUv.x<.8) t=vUv.x<.4?vec3(0.):vUv.x<.6?uPink:vec3(1.);",
 "    col=t; }",
+"  if(uCal.w>.5){ col=vec3(0.); if(uCal.w>1.5){ vec2 cd=(vUv-uCal.xy)*vec2(asp,1.); col=vec3(1.-smoothstep(uCal.z*.88,uCal.z,length(cd))); } }",
 "  o=vec4(pow(max(col,0.),vec3(1./1.08)),1.); }"].join("\n");
 
 var P={}, quad, T={}, F={}, W=0,H=0, DPR=1, renderScale=1, pDraw=PCOUNT;
@@ -1503,7 +1533,7 @@ var beam={win:null,cv:null,cx:null,st:null,clean:false,
   },
   push:function(){ var w=this.win; if(!w||w.closed){ this.close(); return; }
     var c=this.cv; if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
-    this.cx.drawImage(stage,0,0,W,H); var cw=1; try{ cw=w.innerWidth||1; }catch(e){} drawTitle(this.cx,W,H,W/cw); },
+    this.cx.drawImage(stage,0,0,W,H); var cw=1; try{ cw=w.innerWidth||1; }catch(e){} if(!cal.mk) drawTitle(this.cx,W,H,W/cw); },
   close:function(){ var w=this.win; this.win=null; if(this.st) this.st.getTracks().forEach(function(t){ t.stop(); }); this.st=null; this.cv=null; this.cx=null;
     try{ if(w&&!w.closed) w.close(); }catch(e){}
     document.body.classList.remove("beam"); $("dBeam").setAttribute("aria-pressed","false"); resize(); toast("Projector window closed"); },
@@ -1884,7 +1914,7 @@ function frame(t){
   gl.uniform4f(u.uDmtH,dmt.hy,0.42*Math.sin(dmt.hph),0.42*Math.sin(dmt.hph*0.77+1.3),dmt.hrot);
   gl.uniform1f(u.uSpark,A.spark); gl.uniform1f(u.uLiquid,liquid); gl.uniform1f(u.uKenA,now*0.05); gl.uniform1f(u.uKenB,now*0.05-0.3); gl.uniform3fv(u.uPink,col.pink); vjUniforms(u);
   draw();
-  if(beam.cv) beam.push();
+  if(beam.cv) beam.push(); if(window.__afterFrame) window.__afterFrame(stage);
   drawHud(now);
   updateDock();
 }
@@ -1916,7 +1946,12 @@ var TX={scn:["CHLADNI","BESSEL","FARADAY","SCHUMANN","DESERT","FLIGHT","COSMOS",
   tPro:"Pro desk · J switches back",tStd:"Simple controls",tTapCue:"The beat comes from the analysis of the track",tSync:"SYNC: this is the one",tTap:"Tap tempo ",tNoMidiClk:"With MIDI clock the mixer sets the tempo",
   tSaved:"Snapshot saved: ",tEmpty:"Snapshot empty · long press or REC, then a slot",tSnapHold:" · long press: save",tArm:"Pick a slot to save",
   tMidiNo:"This browser has no MIDI. Use Chrome or Edge.",tMidiBlk:"MIDI is blocked here. Allow it in your browser's site settings.",tMidiOk:"MIDI ready: ",tMidiMap:"MIDI mapped: ",
-  tMapOn:"Mapping: drag the four corners onto the screen · arrow keys nudge",tMapReset:"RESET",tMapDone:"DONE",tMapCorners:"Corner",
+  tMapOn:"Mapping: drag the four corners onto the screen · arrow keys nudge · CAMERA measures the projector",tMapReset:"RESET",tMapDone:"DONE",tMapCorners:"Corner",
+  calCam:"CAMERA",calT:"Camera mapping",calStart:"START",calAgain:"AGAIN",calAuto:"AUTO",calCancel:"CANCEL",calDevN:"Camera",dec:".",
+  calIntro:"Hold or place the camera so that it sees the whole projection, ideally from the front, where the audience stands. Keep the room as dark as you can and the camera still. Then START: the projector shows nine dots for a moment.",
+  calScan:"Pattern running, keep the camera still · ",calOk:"Measured: %n of 9 dots, accurate to ±%e px on the projector. AUTO makes the picture straight and as large as possible. Or drag the four corners in the camera picture onto the surface, the projector follows at once.",
+  calFail:"The camera did not find the dots reliably. Get the whole projection into the picture, make the room darker, keep the camera still, then AGAIN",
+  calNoCam:"No camera available. Allow the camera for this site in your browser settings",calSaved:"Mapping saved",
   tQuant:"Launch on: ",tStrobeWarn:"Strobe: take care with a light-sensitive audience",
   helpT:"Keys",helpNote:"Pads: a tap latches, a long press acts only while you hold. MIDI controller: PRO, OUTPUT · MIDI, then LEARN, click a control and move it on the controller. MIDI clock from the mixer sets the tempo. Mapping and settings stay in this browser.",
   help:[["Playback",[["Space","Play / pause"],["Enter","Start the journey"],["← →","10 s back / forward"],["⇧ ← →","Previous / next track"],["L","Live input (microphone)"]]],
@@ -1925,7 +1960,7 @@ var TX={scn:["CHLADNI","BESSEL","FARADAY","SCHUMANN","DESERT","FLIGHT","COSMOS",
    ["Pictures",[["N","Next picture"],["M","Pictures on / off"],["X","Remove the picture that is showing"],["V","Library"]]],
    ["Performance",[["E","Flash (hold)"],["S","Strobe"],["B","Blackout"],["Z","Freeze"],["I","Negative"],["U","Punch"],["Y","Mirror"],["+ −","Energy"]]],
    ["Pro desk",[["J","Pro desk on / off"],["Q","Launch on: now · beat · bar · 4 · 8 bars"],["R","Tap tempo"],["⇧ R","Sync: this is the one"],["⇧ 1 … 8","Recall a snapshot"],["O","Text on the screen"]]],
-   ["Output",[["P","Projector window"],["⇧ P","Only the visuals in this window"],["F","Full screen"],["H","HUD"],["?","This overview"]]]]};
+   ["Output",[["MAPPING · CAMERA","Measure the projector with a camera (Pro desk, OUTPUT)"],["P","Projector window"],["⇧ P","Only the visuals in this window"],["F","Full screen"],["H","HUD"],["?","This overview"]]]]};
 var ICO={share:'<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v8h14v-8"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',s0:'<rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 12c4-5.5 13-5.5 17 0M12 3.5c-5.5 4-5.5 13 0 17"/>',
   s1:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v17M3.5 12h17"/>',
   s2:'<path d="M3 7.5c3-3 6 3 9 0s6 3 9 0M3 12.5c3-3 6 3 9 0s6 3 9 0M3 17.5c3-3 6 3 9 0s6 3 9 0"/>',
@@ -2073,7 +2108,8 @@ function mapBuild(){ var ed=$("mapEd"); ed.textContent=""; ed.appendChild(E("div
   for(var i=0;i<4;i++)(function(i){ var h=E("div","h"); h.title=TX.tMapCorners+" "+(i+1); h.addEventListener("pointerdown",function(e){ e.preventDefault(); mapq.sel=i; h.setPointerCapture(e.pointerId); var r=boxFit(stage.clientWidth,stage.clientHeight);
       function mv(ev){ mapq.p[i]=[Math.max(-.5,Math.min(1.5,(ev.clientX-r[0])/r[2])),Math.max(-.5,Math.min(1.5,(ev.clientY-r[1])/r[3]))]; mapApply(); }
       function up(){ h.removeEventListener("pointermove",mv); h.removeEventListener("pointerup",up); vjSave(); } h.addEventListener("pointermove",mv); h.addEventListener("pointerup",up); mapDraw(); }); ed.appendChild(h); })(i);
-  var bar=E("div","bar","<span>"+esc(TX.map)+"</span>"), r1=E("button","btn2",esc(TX.tMapReset)), r2=E("button","btn2",esc(TX.tMapDone)); r1.type=r2.type="button";
+  var bar=E("div","bar","<span>"+esc(TX.map)+"</span>"), r0=E("button","btn2",esc(TX.calCam)), r1=E("button","btn2",esc(TX.tMapReset)), r2=E("button","btn2",esc(TX.tMapDone)); r0.type=r1.type=r2.type="button"; r0.id="mapCam";
+  r0.addEventListener("click",function(){ calOpen(); }); bar.appendChild(r0);
   r1.addEventListener("click",function(){ mapq.p=[[0,0],[1,0],[1,1],[0,1]]; mapApply(); vjSave(); }); r2.addEventListener("click",function(){ mapOpen(false); }); bar.appendChild(r1); bar.appendChild(r2); ed.appendChild(bar); }
 function mapDraw(){ var ed=$("mapEd"), r=boxFit(stage.clientWidth,stage.clientHeight); ed.style.left="0px"; ed.style.top="0px"; ed.style.width=stage.clientWidth+"px"; ed.style.height=stage.clientHeight+"px";
   var pts=mapq.p.map(function(q){ return [r[0]+q[0]*r[2],r[1]+q[1]*r[3]]; }), hs=ed.querySelectorAll(".h"), pg=ed.querySelector("polygon");
@@ -2087,7 +2123,7 @@ function drawVj(cx,w,h,d){ if(fx.test){ cx.save(); cx.fillStyle="#f4f1f3"; cx.te
 
 /* ---------------- every frame: clock, pending launches, momentary effects */
 var vjN=0, vjSubT=0;
-function vjUniforms(u){ gl.uniform4f(u.uV1,Math.min(1.5,fx.flash+fx.sflash),fx.gate,fx.negA,fx.dim); gl.uniform4f(u.uV2,fx.symN,fx.symA,fx.punch,fx.rgb); gl.uniform4f(u.uV3,fx.look,fx.contrast,fxGlow(),fx.test?1:0); }
+function vjUniforms(u){ gl.uniform4f(u.uV1,Math.min(1.5,fx.flash+fx.sflash),fx.gate,fx.negA,fx.dim); gl.uniform4f(u.uV2,fx.symN,fx.symA,fx.punch,fx.rgb); gl.uniform4f(u.uV3,fx.look,fx.contrast,fxGlow(),fx.test?1:0); calU(u); }
 function vjAudioC(){ var c={echoCancellation:false,noiseSuppression:false,autoGainControl:false}; if(vj.dev) c.deviceId={exact:vj.dev}; return c; }
 function vjDevs(){ try{ navigator.mediaDevices.enumerateDevices().then(function(ds){ var s=$("pDev"); if(!s) return; var ins=ds.filter(function(d){ return d.kind==="audioinput"; }); s.textContent=""; ins.forEach(function(d,i){ var o=E("option",null,esc(d.label||(TX.inDev+" "+(i+1)))); o.value=d.deviceId; if(d.deviceId===vj.dev) o.selected=true; s.appendChild(o); }); s.hidden=ins.length<2; }).catch(function(){}); }catch(e){} }
 function vjTick(rdt,now){ if(vj.pend){ var q=qB()||1; if(vj.pend.at-clk.cur>q+0.5) vj.pend.at=Math.floor(clk.cur/q)*q+q; if(clk.cur>=vj.pend.at-0.03){ var f=vj.pend.fn; vj.pend=null; f(); syncPads(); } }
@@ -2221,7 +2257,7 @@ function vjLoad(){ try{ var s=JSON.parse(localStorage.getItem("seth-vj")||"null"
 
 /* ---------------- keys of the desk: momentary keys act while held */
 var KEYPAD={e:"flash",s:"strobe",z:"freeze",i:"neg"};
-function vjKey(e){ var k=(e.key||"").toLowerCase();
+function vjKey(e){ var k=(e.key||"").toLowerCase(); if(cal.ui){ if(k==="escape"){ calClose(false); return true; } }
   if(mapq.on&&/^Arrow/.test(e.key)){ e.preventDefault(); var st=e.shiftKey?10:1, r=boxFit(stage.clientWidth,stage.clientHeight), q=mapq.p[mapq.sel]; if(e.key==="ArrowLeft") q[0]-=st/r[2]; if(e.key==="ArrowRight") q[0]+=st/r[2]; if(e.key==="ArrowUp") q[1]-=st/r[3]; if(e.key==="ArrowDown") q[1]+=st/r[3]; mapApply(); vjSave(); return true; }
   if(mapq.on&&k==="tab"){ e.preventDefault(); mapq.sel=(mapq.sel+1)%4; mapDraw(); return true; }
   if(e.shiftKey&&/^Digit[1-8]$/.test(e.code||"")){ e.preventDefault(); if(!e.repeat) snapGo(+e.code.slice(5)-1); return true; }
@@ -2234,6 +2270,118 @@ function vjKey(e){ var k=(e.key||"").toLowerCase();
   if(k==="j"){ setPro(!vj.pro); return true; }
   return false; }
 addEventListener("keyup",function(e){ var k=(e.key||"").toLowerCase(); if(KEYPAD[k]) padUp(CTL["p:"+KEYPAD[k]],e.timeStamp); });
+
+/* ================================================================ camera mapping
+   The show projects a black frame, then nine white dots one after another; a camera that sees the wall finds each dot
+   in the difference to the black frame. Nine pairs give a homography from the picture to the camera (least squares,
+   outliers dropped). Then the picture is fitted: AUTO takes the largest straight rectangle as the camera sees it
+   (camera in front, where the audience stands); or the four corners are dragged in the camera picture onto the surface
+   and the projector follows live. The camera picture stays on this device. */
+var cal={ui:false,phase:"",st:null,vid:null,cv:null,cx:null,pw:400,ph:225,dev:"",H:null,Hi:null,qp:null,hd:null,prev:null,err:0,n:0,mk:null,tok:0,own:false,wasClean:false,wasTest:false,sel:-1};
+var CALP=[[.07,.09],[.5,.09],[.93,.09],[.07,.5],[.5,.5],[.93,.5],[.07,.91],[.5,.91],[.93,.91]];          // close to the edges, so the corners are measured, not guessed
+function m3mul(a,b){ var r=[],i,j; for(i=0;i<3;i++) for(j=0;j<3;j++) r.push(a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]); return r; }
+function m3inv(m){ var a=m[0],b=m[1],c=m[2],d=m[3],e=m[4],f=m[5],g=m[6],h=m[7],i=m[8], A=e*i-f*h, B=f*g-d*i, C=d*h-e*g, det=a*A+b*B+c*C; if(Math.abs(det)<1e-15) return null;
+  return [A/det,(c*h-b*i)/det,(b*f-c*e)/det, B/det,(a*i-c*g)/det,(c*d-a*f)/det, C/det,(b*g-a*h)/det,(a*e-b*d)/det]; }
+function m3ap(m,p){ var w=m[6]*p[0]+m[7]*p[1]+m[8]; return [(m[0]*p[0]+m[1]*p[1]+m[2])/w,(m[3]*p[0]+m[4]*p[1]+m[5])/w]; }
+function gsolve(A,b){ var n=b.length,i,j,k,t; A=A.map(function(r){ return r.slice(); }); b=b.slice();
+  for(i=0;i<n;i++){ var p=i; for(j=i+1;j<n;j++) if(Math.abs(A[j][i])>Math.abs(A[p][i])) p=j; t=A[i]; A[i]=A[p]; A[p]=t; t=b[i]; b[i]=b[p]; b[p]=t; if(Math.abs(A[i][i])<1e-12) return null;
+    for(j=i+1;j<n;j++){ var f=A[j][i]/A[i][i]; if(!f) continue; for(k=i;k<n;k++) A[j][k]-=f*A[i][k]; b[j]-=f*b[i]; } }
+  var x=new Array(n); for(i=n-1;i>=0;i--){ var s=b[i]; for(k=i+1;k<n;k++) s-=A[i][k]*x[k]; x[i]=s/A[i][i]; } return x; }
+// homography src -> dst from four or more pairs: Hartley normalisation, least squares with h33 = 1
+function homFit(src,dst){ function nrm(P){ var cx=0,cy=0,s=0,n=P.length,i; for(i=0;i<n;i++){ cx+=P[i][0]; cy+=P[i][1]; } cx/=n; cy/=n; for(i=0;i<n;i++) s+=Math.sqrt((P[i][0]-cx)*(P[i][0]-cx)+(P[i][1]-cy)*(P[i][1]-cy)); var k=Math.SQRT2/(s/n||1); return [k,0,-k*cx,0,k,-k*cy,0,0,1]; }
+  var T1=nrm(src), T2=nrm(dst), M=[], v=[], i,j,k; for(i=0;i<8;i++){ M.push([0,0,0,0,0,0,0,0]); v.push(0); }
+  for(i=0;i<src.length;i++){ var s=m3ap(T1,src[i]), d=m3ap(T2,dst[i]), x=s[0], y=s[1], X=d[0], Y=d[1], r1=[x,y,1,0,0,0,-x*X,-y*X], r2=[0,0,0,x,y,1,-x*Y,-y*Y];
+    for(j=0;j<8;j++){ for(k=0;k<8;k++) M[j][k]+=r1[j]*r1[k]+r2[j]*r2[k]; v[j]+=r1[j]*X+r2[j]*Y; } }
+  var h=gsolve(M,v), T2i=m3inv(T2); if(!h||!T2i) return null; return m3mul(T2i,m3mul([h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],1],T1)); }
+// the dot in a difference picture: strongest blurred peak, region above 45 % of it, weighted centre
+function calFind(D,w,h){ var n=w*h,i,x,y,mean=0; for(i=0;i<n;i++) mean+=D[i]; mean/=n;
+  var B=new Float32Array(n), m=0, mi=-1;
+  for(y=1;y<h-1;y++) for(x=1;x<w-1;x++){ i=y*w+x; var b=(D[i-w-1]+D[i-w]+D[i-w+1]+D[i-1]+D[i]+D[i+1]+D[i+w-1]+D[i+w]+D[i+w+1])/9-mean; B[i]=b; if(b>m){ m=b; mi=i; } }
+  if(m<12||mi<0) return null;
+  var t=m*.45, seen=new Uint8Array(n), st=[mi], sx=0, sy=0, sw=0, cnt=0; seen[mi]=1;
+  while(st.length){ i=st.pop(); var wv=B[i]-t; sw+=wv; x=i%w; y=(i-x)/w; sx+=wv*(x+.5); sy+=wv*(y+.5); if(++cnt>n*.06) return null;
+    var nb=[i-1,i+1,i-w,i+w]; for(var k=0;k<4;k++){ var j=nb[k]; if(j<0||j>=n||seen[j]) continue; if((k<2)&&Math.floor(j/w)!==y) continue; if(B[j]>t){ seen[j]=1; st.push(j); } } }
+  if(cnt<3||sw<=0) return null; return [sx/sw,sy/sw,m,cnt]; }
+function calInQ(q,x,y){ var s=0,i,a=0; for(i=0;i<4;i++){ var p=q[i], r=q[(i+1)%4]; a+=p[0]*r[1]-r[0]*p[1]; } s=a>0?1:-1;
+  for(i=0;i<4;i++){ var p0=q[i], p1=q[(i+1)%4]; if(s*((p1[0]-p0[0])*(y-p0[1])-(p1[1]-p0[1])*(x-p0[0]))<0) return false; } return true; }
+// the largest straight rectangle with the picture's shape inside the projected area, as the camera sees it; corners in the picture's order
+function calAutoRect(){ var q=cal.qp, e=[q[1][0]-q[0][0],q[1][1]-q[0][1]], A=W/Math.max(1,H), a=Math.abs(e[1])>Math.abs(e[0])?1/A:A;
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; q.forEach(function(p){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); });
+  function fit(cx,cy){ if(!calInQ(q,cx,cy)) return 0; var lo=0, hi=Math.max(x1-x0,y1-y0); for(var it=0;it<24;it++){ var m=(lo+hi)/2, hw=m*a; if(calInQ(q,cx-hw,cy-m)&&calInQ(q,cx+hw,cy-m)&&calInQ(q,cx+hw,cy+m)&&calInQ(q,cx-hw,cy+m)) lo=m; else hi=m; } return lo; }
+  var best={h:0,x:(x0+x1)/2,y:(y0+y1)/2}, sx=(x1-x0)/2, sy=(y1-y0)/2, cx=best.x, cy=best.y;
+  for(var lv=0;lv<4;lv++){ for(var gy=-7;gy<=7;gy++) for(var gx=-7;gx<=7;gx++){ var px=cx+gx/7*sx, py=cy+gy/7*sy, hh=fit(px,py); if(hh>best.h) best={h:hh,x:px,y:py}; } cx=best.x; cy=best.y; sx/=3.5; sy/=3.5; }
+  var hh=best.h*.99, hw=hh*a, R=[[best.x-hw,best.y-hh],[best.x+hw,best.y-hh],[best.x+hw,best.y+hh],[best.x-hw,best.y+hh]], bo=null, bd=1e18;
+  for(var s=0;s<4;s++) for(var dr=-1;dr<=1;dr+=2){ var d=0; for(var i=0;i<4;i++){ var r=R[(s+dr*i+8)%4]; d+=Math.pow(r[0]-q[i][0],2)+Math.pow(r[1]-q[i][1],2); } if(d<bd){ bd=d; bo=[s,dr]; } }
+  return [0,1,2,3].map(function(i){ return R[(bo[0]+bo[1]*i+8)%4].slice(); }); }
+function calApply(){ if(!cal.Hi||!cal.hd) return; mapq.p=cal.hd.map(function(p){ var c=m3ap(cal.Hi,p); return [Math.max(-.5,Math.min(1.5,c[0])),Math.max(-.5,Math.min(1.5,c[1]))]; }); mapApply(); calDraw(); }
+function calU(u){ var m=cal.mk; if(m) gl.uniform4f(u.uCal,m.x||0,1-(m.y||0),m.r||0,m.m); else gl.uniform4f(u.uCal,0,0,0,0); }
+function calStat(t){ var s=$("calSt"); if(s) s.textContent=t; }
+function calGrab(){ var v=cal.vid, w=cal.pw, h=cal.ph; cal.cx.drawImage(v,0,0,w,h); var d=cal.cx.getImageData(0,0,w,h).data, L=new Float32Array(w*h); for(var i=0,j=0;i<L.length;i++,j+=4) L[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2]; return L; }
+function calFrames(n){ return new Promise(function(res){ var v=cal.vid, k=0; if(v&&v.requestVideoFrameCallback){ var to=setTimeout(res,n*120+400); (function f(){ v.requestVideoFrameCallback(function(){ if(++k>=n){ clearTimeout(to); res(); } else f(); }); })(); } else setTimeout(res,n*50); }); }
+function calRaf(n){ return new Promise(function(res){ var done=false, to=setTimeout(function(){ done=true; res(); },n*70+60); (function f(){ if(done) return; if(n--<=0){ clearTimeout(to); res(); } else requestAnimationFrame(f); })(); }); }   // a covered window gets no frames: the timer goes on
+function calSettle(ms){ return calRaf(2).then(function(){ return new Promise(function(r){ setTimeout(r,ms); }); }).then(function(){ return calFrames(3); }); }
+function calGrab2(){ var a=calGrab(); return calFrames(1).then(function(){ var b=calGrab(); for(var i=0;i<a.length;i++) a[i]=(a[i]+b[i])/2; return a; }); }
+function calRun(){ if(!cal.st||!cal.vid.videoWidth){ calStat(TX.calNoCam); return Promise.resolve(false); }
+  var tok=++cal.tok, F=[], b0=null, k=0;
+  if(!cal.prev) cal.prev=mapq.p.map(function(q){ return q.slice(); }); mapq.p=[[0,0],[1,0],[1,1],[0,1]]; fx.test=false; cal.own=!beam.win;
+  if(cal.own&&!beam.clean) beam.setClean(true);
+  document.body.classList.add("calScan"); document.body.classList.toggle("calOwn",cal.own); cal.phase="scan"; calSync(); calStat(TX.calScan+"0/9"); mapApply();
+  function dead(){ return tok!==cal.tok; }
+  cal.mk={m:1};
+  return calSettle(900).then(function(){ if(dead()) throw 0; return calGrab2(); }).then(function(b){ b0=b;
+    return (function next(){ if(dead()) throw 0; if(k>=CALP.length) return null; cal.mk={m:2,x:CALP[k][0],y:CALP[k][1],r:.045};
+      return calSettle(320).then(calGrab2).then(function(f){ F.push(f); k++; calStat(TX.calScan+k+"/9"); return next(); }); })(); })
+  .then(function(){ cal.mk={m:1}; return calSettle(320).then(calGrab2); }).then(function(b1){ if(dead()) throw 0; cal.mk=null; document.body.classList.remove("calScan");
+    var src=[], dst=[], n=b1.length;
+    F.forEach(function(f,i){ var t=(i+1)/(F.length+1), D=new Float32Array(n); for(var j=0;j<n;j++) D[j]=f[j]-(b0[j]*(1-t)+b1[j]*t); var p=calFind(D,cal.pw,cal.ph); if(p){ src.push(CALP[i]); dst.push([p[0],p[1]]); } });
+    var Hm=null, res=[];
+    while(src.length>=5){ Hm=homFit(src,dst); if(!Hm) break; res=src.map(function(c,i){ var q=m3ap(Hm,c); return Math.sqrt(Math.pow(q[0]-dst[i][0],2)+Math.pow(q[1]-dst[i][1],2)); });
+      var srt=res.slice().sort(function(a,b){ return a-b; }), med=srt[srt.length>>1], wi=res.indexOf(srt[srt.length-1]);
+      if(srt[srt.length-1]>Math.max(2.5,4*med)&&src.length>5){ src.splice(wi,1); dst.splice(wi,1); continue; } break; }
+    var Hi=Hm&&m3inv(Hm);
+    if(!Hm||!Hi||src.length<5){ mapq.p=cal.prev.map(function(q){ return q.slice(); }); cal.phase="setup"; mapApply(); calSync(); calStat(TX.calFail+" ("+src.length+"/9)"); return false; }
+    // accuracy on the projector, in its own pixels
+    var ep=0; src.forEach(function(c,i){ var b=m3ap(Hi,dst[i]); ep+=Math.pow((b[0]-c[0])*W,2)+Math.pow((b[1]-c[1])*H,2); }); ep=Math.sqrt(ep/src.length);
+    cal.H=Hm; cal.Hi=Hi; cal.n=src.length; cal.err=ep; cal.qp=[[0,0],[1,0],[1,1],[0,1]].map(function(c){ return m3ap(Hm,c); }); cal.hd=calAutoRect();
+    fx.test=true; cal.phase="adjust"; calApply(); calSync(); calStat(TX.calOk.replace("%n",src.length).replace("%e",ep<10?ep.toFixed(1).replace(".",TX.dec):Math.round(ep))); vjSave(); return true; })
+  .catch(function(e){ if(e!==0) throw e; return false; }); }
+function calCam(){ calStopCam(); var c={audio:false,video:{width:{ideal:1280},height:{ideal:720}}};
+  if(cal.dev) c.video.deviceId={exact:cal.dev}; else if(coarse) c.video.facingMode={ideal:"environment"};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ calStat(TX.calNoCam); return Promise.resolve(false); }
+  if(lcam.on) lcam.stop();
+  return navigator.mediaDevices.getUserMedia(c).then(function(s){ cal.st=s; var v=cal.vid; v.srcObject=s; var pr=v.play(); return Promise.resolve(pr&&pr.catch?pr.catch(function(){}):0).then(function(){ return new Promise(function(r){ if(v.videoWidth) r(); else { v.onloadedmetadata=function(){ r(); }; setTimeout(r,3000); } }); })
+    .then(function(){ cal.pw=400; cal.ph=Math.max(2,Math.round(400*(v.videoHeight||9)/(v.videoWidth||16))); cal.cv.width=cal.pw; cal.cv.height=cal.ph;
+      try{ var tr=s.getVideoTracks()[0], st=tr.getSettings&&tr.getSettings(); if(st&&st.deviceId) cal.dev=st.deviceId; }catch(e){}
+      calDevs(); if(cal.phase!=="adjust"){ cal.phase="setup"; calStat(TX.calIntro); } calSync(); calDraw(); return true; }); })
+  .catch(function(e){ calStat(TX.calNoCam+(e&&e.name?" ("+e.name+")":"")); return false; }); }
+function calStopCam(){ if(cal.st){ try{ cal.st.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} cal.st=null; } if(cal.vid) cal.vid.srcObject=null; }
+function calDevs(){ try{ navigator.mediaDevices.enumerateDevices().then(function(ds){ var s=$("calDev"); if(!s) return; var vs=ds.filter(function(d){ return d.kind==="videoinput"; }); s.textContent="";
+  vs.forEach(function(d,i){ var o=E("option",null,esc(d.label||(TX.calDevN+" "+(i+1)))); o.value=d.deviceId; s.appendChild(o); }); if(cal.dev) s.value=cal.dev; s.hidden=vs.length<2; }); }catch(e){} }
+function calBuild(){ var ed=$("calEd"); if(ed.firstChild) return; ed.innerHTML='<div class="chead"><b>'+esc(TX.calT)+'</b><select id="calDev" class="dev" aria-label="'+esc(TX.calDevN)+'" hidden></select><button type="button" class="btn2" id="calX"><span>ESC</span></button></div>'+
+    '<div class="cview" id="calView"><video id="calVid" muted playsinline autoplay></video><svg id="calSvg"><polygon class="qp"/><polygon class="tq"/></svg></div>'+
+    '<p class="cst" id="calSt" role="status"></p><div class="cbar"><button type="button" class="btn2 hot" id="calGo"><span>'+esc(TX.calStart)+'</span></button><button type="button" class="btn2" id="calAuto"><span>'+esc(TX.calAuto)+'</span></button><button type="button" class="btn2" id="calTest"><span>'+esc(TX.test)+'</span></button><button type="button" class="btn2" id="calNo"><span>'+esc(TX.calCancel)+'</span></button><button type="button" class="btn2" id="calOk"><span>'+esc(TX.tMapDone)+'</span></button></div>';
+  cal.vid=$("calVid"); cal.cv=document.createElement("canvas"); cal.cx=cal.cv.getContext("2d",{willReadFrequently:true});
+  var view=$("calView");
+  for(var i=0;i<4;i++)(function(i){ var h=E("div","h"); h.title=TX.tMapCorners+" "+(i+1); h.addEventListener("pointerdown",function(e){ if(cal.phase!=="adjust") return; e.preventDefault(); cal.sel=i; h.setPointerCapture(e.pointerId); var r=calRect();
+      function mv(ev){ cal.hd[i]=[(ev.clientX-r[0])/r[2]*cal.pw,(ev.clientY-r[1])/r[3]*cal.ph]; calApply(); }
+      function up(){ h.removeEventListener("pointermove",mv); h.removeEventListener("pointerup",up); vjSave(); } h.addEventListener("pointermove",mv); h.addEventListener("pointerup",up); calDraw(); }); view.appendChild(h); })(i);
+  $("calX").addEventListener("click",function(){ calClose(false); }); $("calNo").addEventListener("click",function(){ calClose(false); }); $("calOk").addEventListener("click",function(){ calClose(true); });
+  $("calGo").addEventListener("click",function(){ calRun(); }); $("calAuto").addEventListener("click",function(){ if(cal.qp){ cal.hd=calAutoRect(); calApply(); vjSave(); } });
+  $("calTest").addEventListener("click",function(){ fx.test=!fx.test; calSync(); syncPads(); });
+  $("calDev").addEventListener("change",function(){ cal.dev=this.value; calCam(); });
+  cal.vid.addEventListener("loadedmetadata",calDraw); addEventListener("resize",function(){ if(cal.ui) calDraw(); }); }
+// where the camera picture sits inside its box (contain)
+function calRect(){ var v=cal.vid, b=v.getBoundingClientRect(), vw=v.videoWidth||16, vh=v.videoHeight||9, s=Math.min(b.width/vw,b.height/vh), rw=vw*s, rh=vh*s; return [b.left+(b.width-rw)/2,b.top+(b.height-rh)/2,rw,rh,b.left,b.top]; }
+function calDraw(){ if(!cal.ui) return; var r=calRect(), ox=r[0]-r[4], oy=r[1]-r[5], f=function(p){ return [ox+p[0]/cal.pw*r[2],oy+p[1]/cal.ph*r[3]]; }, hs=$("calView").querySelectorAll(".h"), sv=$("calSvg");
+  var qp=sv.querySelector(".qp"), tq=sv.querySelector(".tq"); qp.setAttribute("points",cal.qp?cal.qp.map(f).map(function(p){ return p.join(","); }).join(" "):""); tq.setAttribute("points",cal.hd&&cal.phase==="adjust"?cal.hd.map(f).map(function(p){ return p.join(","); }).join(" "):"");
+  for(var i=0;i<4;i++){ var on=cal.phase==="adjust"&&cal.hd; hs[i].hidden=!on; if(on){ var p=f(cal.hd[i]); hs[i].style.left=p[0]+"px"; hs[i].style.top=p[1]+"px"; hs[i].classList.toggle("sel",i===cal.sel); } } }
+function calSync(){ if(!$("calGo")) return; $("calGo").querySelector("span").textContent=cal.phase==="adjust"?TX.calAgain:TX.calStart; $("calGo").disabled=cal.phase==="scan"; $("calAuto").disabled=cal.phase!=="adjust";
+  $("calTest").setAttribute("aria-pressed",String(!!fx.test)); $("calOk").disabled=cal.phase==="scan"; $("calEd").classList.toggle("own",!beam.win); }
+function calOpen(){ calBuild(); cal.ui=true; $("calEd").hidden=false; document.body.classList.add("calib"); cal.wasClean=beam.clean; cal.wasTest=fx.test; cal.prev=mapq.p.map(function(q){ return q.slice(); });
+  cal.phase="setup"; cal.qp=null; cal.hd=null; calSync(); calStat(TX.calIntro); calDraw(); calCam(); }
+function calClose(ok){ cal.tok++; cal.mk=null; if(!ok&&cal.prev) mapq.p=cal.prev; cal.prev=null; fx.test=cal.wasTest; cal.ui=false; cal.phase=""; calStopCam();
+  document.body.classList.remove("calib","calScan","calOwn"); var ed=$("calEd"); if(ed) ed.hidden=true; if(beam.clean!==cal.wasClean) beam.setClean(cal.wasClean);
+  mapApply(); syncPads(); vjSave(); if(ok) toast(TX.calSaved,false,3000); }
 
 /* ================================================================ UI wiring */
 buildDock();
@@ -2349,7 +2497,7 @@ $("dPrev").addEventListener("click",function(){ playTrack(trk.on&&audioEl&&audio
 $("dShare").addEventListener("click",share); $("dFs").addEventListener("click",fullscreen);
 (function(){ var el=document.documentElement; if(!(el.requestFullscreen||el.webkitRequestFullscreen)) $("dFs").hidden=true; })();
 addEventListener("hashchange",function(){ var i=hashIdx(); if(i>=0&&i!==trk.i&&mode!=="none") playTrack(i); });
-window.__show={trk:trk,TRACKS:TRACKS,vj:vj,fx:fx,clk:clk,midi:midi,mapq:mapq,setPro:setPro,launch:launch,snapSave:snapSave,snapGo:snapGo,PRM:PRM,PHONE:PHONE,bufMode:bufMode,cfeed:cfeed,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
+window.__show={trk:trk,TRACKS:TRACKS,cal:cal,calOpen:calOpen,calRun:calRun,calClose:calClose,calApply:calApply,calAutoRect:calAutoRect,homFit:homFit,m3ap:m3ap,m3inv:m3inv,vj:vj,fx:fx,clk:clk,midi:midi,mapq:mapq,setPro:setPro,launch:launch,snapSave:snapSave,snapGo:snapGo,PRM:PRM,PHONE:PHONE,bufMode:bufMode,cfeed:cfeed,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
 rafOn=true; requestAnimationFrame(rafLoop);
 })();
 </script>
