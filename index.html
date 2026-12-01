@@ -21,6 +21,31 @@
 -->
 <meta name="copyright" content="© 2026 Zschornak Entertainment">
 <style id="ssdr">:root{--ssdr:"SSDR-A440 · The stethoscope listens. The violin answers. -- Dr. Martin Zschornak / Seth Schwarz"}</style>
+<!-- oldphones215:start --><script>
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved. Item 215 (source/oldphones215).
+   The page is written in ES5, but padStart (score lines, calendar dates) and Math.hypot (distances) are newer
+   than ES5. A phone that lacks them gets them here; where they exist, nothing changes. Keep this the first script. */
+(function(){
+  function give(owner,name,fn){ try{ Object.defineProperty(owner,name,{value:fn,writable:true,configurable:true,enumerable:false}); }catch(e){ owner[name]=fn; } }
+  if(!String.prototype.padStart){
+    give(String.prototype,"padStart",function(len,fill){
+      var s=String(this), need, out="";
+      len=len>>0; fill=(fill===undefined)?" ":String(fill);
+      if(s.length>=len||!fill.length) return s;
+      need=len-s.length;
+      while(out.length<need) out+=fill;
+      return out.slice(0,need)+s;
+    });
+  }
+  if(!Math.hypot){
+    give(Math,"hypot",function(){
+      var sum=0, inf=false, i, v;
+      for(i=0;i<arguments.length;i++){ v=Math.abs(Number(arguments[i])); if(v===Infinity) inf=true; sum+=v*v; }
+      return inf?Infinity:Math.sqrt(sum);
+    });
+  }
+})();
+</script><!-- oldphones215:end -->
 <script>/* SSDR-A440 */(function(){try{var c=window.console;if(!c||!c.log)return;c.log("%c"+"\n                 __\n                (__)               The stethoscope listens.\n                 ||                The violin answers.\n                 ||\n              .--''--.             -- Dr. Martin Zschornak\n             /  .--.  \\               Seth Schwarz\n            |  ( Dr. ) |\n             \\  '--'  /            SSDR-A440\n             /  |  |  \\\n            |  {|  |}  |\n             \\  |  |  /\n              '--..--'\n                 ''\n","font:12px/1.25 monospace;color:#E4007C");c.log("%c© 2026 Zschornak Entertainment · SSDR-A440","font:11px monospace;color:#DFC166")}catch(e){}})();</script>
 <!-- legal157:end -->
 <!-- redesign165:start -->
@@ -387,7 +412,7 @@
 /* Before the first paint: choose the side by the same rule as the main script (#hash, then the saved choice, then the hour),
    so nobody sees the wrong side flash by, and only that side's opening picture is fetched. */
 (function(){ var d=document, r=d.documentElement, s=null, h=(location.hash||"").replace("#","").split("&")[0];
-  if(h==="book") s="night"; else if(h==="day"||h==="night") s=h;
+  if(h==="book"||h==="karoo") s="night"; else if(h==="day"||h==="night") s=h;
   if(!s){ try{ var m=localStorage.getItem("ss-side"); if(m==="day"||m==="night") s=m; }catch(e){} }
   if(!s){ var hr=new Date().getHours(); s=hr>=18||hr<6?"night":"day"; }
   r.setAttribute("data-side",s); r.className+=(r.className?" ":"")+"js ss-pre-"+s+(d.startViewTransition?"":" novt")+(/[?&]test=1(&|$)/.test(location.search)?" ss-test":"");
@@ -2157,6 +2182,32 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   <section class="col" id="nWatch">
     <figure class="pull"><blockquote>“Randomly walked into Alchemy Circle with a thought that I would stay for 15 mins. Ended up staying for 3 hrs.”</blockquote><figcaption>Listener, Boom Festival 2018 · SoundCloud</figcaption></figure>
     <div class="eyebrow" style="margin-top:clamp(44px,6vw,72px)">Watch him play</div>
+    <!-- karoo217: start -->
+    <style>
+    /* item 217: our own live clip in the feature tile; the picture gives way to the player on the first press */
+    #nKaroo{scroll-margin-top:100px}
+    .vfeat.vown video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+    .vfeat.vown + .vfeat{margin-top:22px}
+    </style>
+    <a class="vfeat vown" id="nKaroo" href="video/seth-schwarz-place-of-dreams-karoo-2026.mp4" data-small="video/seth-schwarz-place-of-dreams-karoo-2026-720.mp4"><img src="img/v/karoo-2026_hi.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="vtx"><span class="k">South Africa · 2026</span><b>Place of Dreams</b><span>DJ set with live violin</span></span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></a>
+    <script>
+    /* item 217: press play and the clip runs in place, from the site itself. Without scripts the link opens the file.
+       It keeps the page's sound rule (ss:audio): it quiets the radio and the labs, and they quiet it. */
+    (function(){ var a=document.getElementById("nKaroo"); if(!a||!a.getAttribute("href")) return;
+      a.addEventListener("click",function(e){ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button) return; e.preventDefault();
+        var im=a.querySelector("img"), v=document.createElement("video"), w=document.createElement("div"), small=false;
+        try{ small=a.getBoundingClientRect().width*(window.devicePixelRatio||1)<1400||!!(navigator.connection&&navigator.connection.saveData); }catch(x){}
+        v.controls=true; v.setAttribute("playsinline",""); v.preload="auto"; v.width=1920; v.height=1080;
+        v.setAttribute("aria-label","Place of Dreams"); if(im) v.poster=im.currentSrc||im.src;
+        v.src=(small&&a.getAttribute("data-small"))||a.getAttribute("href");
+        w.className="vfeat vown"; w.id="nKaroo"; w.appendChild(v); a.parentNode.replaceChild(w,a);
+        v.addEventListener("play",function(){ try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"karoo217"})); }catch(x){} });
+        document.addEventListener("ss:audio",function(ev){ if(ev.detail!=="karoo217"&&!v.paused) v.pause(); });
+        new MutationObserver(function(){ if(document.documentElement.getAttribute("data-side")!=="night"&&!v.paused) v.pause(); }).observe(document.documentElement,{attributes:true,attributeFilter:["data-side"]});
+        var p=v.play(); if(p&&p["catch"]) p["catch"](function(){}); try{ v.focus({preventScroll:true}); }catch(x){} });
+    })();
+    </script>
+    <!-- karoo217: end -->
     <a class="vfeat" href="https://www.youtube.com/watch?v=tZ0Ta_j4jpo" target="_blank" rel="noopener"><img src="img/v/tZ0Ta_j4jpo_hi.webp" width="1280" height="720" alt="Seth Schwarz &amp; Allen Hulsey at BiPolar Express, Burning Man 2025" loading="lazy" decoding="async"><span class="vtx"><span class="k">New · Burning Man 2025 · YouTube</span><b>BiPolar Express</b><span>Seth Schwarz &amp; Allen Hulsey at BiPolar Express, Burning Man 2025</span></span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></a><div class="vgrid"><a class="vt" href="https://www.youtube.com/watch?v=PXnHk19ihxM" target="_blank" rel="noopener"><span class="vim"><img src="img/v/PXnHk19ihxM.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2024</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Burning Man</b><span>Live set from the playa</span></a><a class="vt" href="https://www.youtube.com/watch?v=X-6n5boPKjo" target="_blank" rel="noopener"><span class="vim"><img src="img/v/X-6n5boPKjo.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2024</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Fluffy Cloud</b><span>Rodriguez Jr. live with Liset Alea &amp; Seth Schwarz</span></a><a class="vt" href="https://www.youtube.com/watch?v=HFoCk4BvjrI" target="_blank" rel="noopener"><span class="vim"><img src="img/v/HFoCk4BvjrI.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2018</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Animals at the Watering Hole</b><span>Directed &amp; Filmed by Susanne Frericks at Burning Man. Official Nominee, Best Music Video, New York Mobile Film Festival 2019.</span></a><a class="vt" href="https://www.youtube.com/watch?v=-yv1cStlLhk" target="_blank" rel="noopener"><span class="vim"><img src="img/v/-yv1cStlLhk.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2018</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Boom</b><span>Live at Boom Festival</span></a><a class="vt" href="https://www.youtube.com/watch?v=rho_pC9xp0o" target="_blank" rel="noopener"><span class="vim"><img src="img/v/rho_pC9xp0o.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2018</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Rakete</b><span>Live at Rakete, 15 Feb 2018</span></a><a class="vt" href="https://www.youtube.com/watch?v=556myX8Ymn0" target="_blank" rel="noopener"><span class="vim"><img src="img/v/556myX8Ymn0.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2017</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>AfrikaBurn</b><span>The Spirit Train × Hauptbahnhof</span></a><a class="vt" href="https://www.youtube.com/watch?v=L60wgrWQDqk" target="_blank" rel="noopener"><span class="vim"><img src="img/v/L60wgrWQDqk.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2017</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Pleinvrees</b><span>Pleinvrees on Tour</span></a><a class="vt" href="https://www.youtube.com/watch?v=E4nwW9uGkTU" target="_blank" rel="noopener"><span class="vim"><img src="img/v/E4nwW9uGkTU.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2016</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Fusion</b><span>Live at Fusion Festival</span></a><a class="vt" href="https://www.youtube.com/watch?v=gT9IZoVMSv4" target="_blank" rel="noopener"><span class="vim"><img src="img/v/gT9IZoVMSv4.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2015</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>The Bar Tender</b><span>Seth Schwarz &amp; Be Svendsen</span></a><a class="vt" href="https://www.youtube.com/watch?v=iG4olDzOjA4" target="_blank" rel="noopener"><span class="vim"><img src="img/v/iG4olDzOjA4.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">2014</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Elysium</b><span>Elysium: some 70 violin takes</span></a><a class="vt" href="https://www.instagram.com/seth_schwarz/reels/" target="_blank" rel="noopener"><span class="vim"><img src="img/v/instagram.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">Reels</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>Instagram</b><span>Short clips from the stage</span></a><a class="vt" href="https://www.youtube.com/@SchwarzSeth" target="_blank" rel="noopener"><span class="vim"><img src="img/v/youtube.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="vy">Channel</span><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="none" stroke="currentColor" stroke-width="0.9"/><path d="M8 6.2v7.6l6-3.8z" fill="currentColor"/></svg></span><b>All videos</b><span>Every set and clip on YouTube</span></a></div>
   </section>
 
@@ -3164,8 +3215,8 @@ document.addEventListener("ss:audio",function(){ if(SDN.snd){ SDN.snd=false; if(
   bN.addEventListener("click",function(e){ set("night",!!(e&&e.isTrusted)); });
   Array.prototype.forEach.call(document.querySelectorAll(".goNight"),function(b){ b.addEventListener("click",function(e){ set("night",!!(e&&e.isTrusted)); }); });
   Array.prototype.forEach.call(document.querySelectorAll(".goDay"),function(b){ b.addEventListener("click",function(e){ set("day",!!(e&&e.isTrusted)); }); });
-  function fromHash(){ var h=(location.hash||"").replace("#","").split("&")[0]; if(h==="book") return "night"; return h==="day"||h==="night" ? h : null; }
-  function goBook(){ if(location.hash==="#book"){ var t=document.getElementById("book"); if(t) setTimeout(function(){ t.scrollIntoView({block:"start"}); },60); } }
+  function fromHash(){ var h=(location.hash||"").replace("#","").split("&")[0]; if(h==="book"||h==="karoo") return "night"; return h==="day"||h==="night" ? h : null; }
+  function goBook(){ var hh=location.hash, id=hh==="#book"?"book":hh==="#karoo"?"nKaroo":""; if(id){ var go=function(){ var t=document.getElementById(id); if(t) t.scrollIntoView({block:"start"}); }; setTimeout(go,60); if(id==="nKaroo"){ setTimeout(go,500); setTimeout(go,1300); } } }   /* item 217: #karoo goes to the live clip; pictures above it still load, so it looks twice more */
   var h0=fromHash();
   if(h0){ render(h0,true); } else if(manual==="day"||manual==="night"){ render(manual,true); } else { render(autoSide(),false); }
   window.addEventListener("hashchange",function(){ var h=fromHash(); if(h) render(h,true); goBook(); });
