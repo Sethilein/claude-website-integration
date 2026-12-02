@@ -48,6 +48,111 @@
 })();
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script><!-- oldphones215:end -->
+<!-- rollout303:start -->
+<style>
+/* item 303 (1 Dec 2026): the games open one by one with the Advent calendar's doors, at 07:00 Berlin time.
+   Martin, 20:31: "All games should roll out step by step in the calender"; "Real unlock"; Phoenix Rising on 26 Dec.
+   Source: source/rollout303/rollout.html. The dates are in DAYS below and nowhere else. */
+html.ss-lock-sweatheart #shgAst{display:none!important}
+html.ss-lock-phoenix .phx-ember{display:none!important}
+.ss-lockd{position:relative}
+.ss-lock{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.ss-lock-card{max-width:420px}
+.ss-lock-eye{margin:0 0 10px;font:500 11px/1.4 var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.ss-lock-t{margin:0 0 10px;font-family:var(--display,Chivo,sans-serif);font-weight:600;font-size:26px;line-height:1.2;letter-spacing:-.01em;color:#fff}
+.ss-lock-p{margin:0 0 18px;font-family:var(--body,Inter,sans-serif);font-size:15px;line-height:1.5;color:rgba(255,255,255,.86)}
+.ss-lock-a{display:inline-block;padding:13px 20px;background:#E4007C;color:#fff!important;text-decoration:none!important;font:600 12px/1 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase}
+.ss-lock-a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ac-game.ss-locked,.lg-c.ss-locked{opacity:.55}
+.lg-c.ss-locked .lg-b{border-color:rgba(247,198,221,.5);color:#F7C6DD;cursor:default}
+.ac-game .ss-opens{display:block;font-style:normal;font:500 10px/1.3 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#F7C6DD;margin-top:3px}
+.ss-toast{position:fixed;left:50%;bottom:22px;z-index:2147483000;max-width:min(92vw,440px);transform:translateX(-50%);padding:12px 16px;background:#000;border:1px solid rgba(255,255,255,.22);color:#fff;font:500 12px/1.45 var(--mono,monospace);letter-spacing:.06em;text-align:center}
+.ss-toast a{color:#F7C6DD}
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
+<script>
+(function(){
+  if(window.ssOpen) return;
+  // the day each game opens (December 2026, 07:00 Berlin = 06:00 UTC) and the calendar door that opens it
+  var DAYS={g1:3, g2:6, goldrec:9, g3:10, g4:13, g6:17, zone5:19, sweatheart:20, phoenix:26};
+  var NAME={g1:"The Frequency Arcade", g2:"The Playa Runner", goldrec:"The golden record", g3:"The Quest for the Golden Violin", g4:"Elves of Karoo",
+            g6:"Canon in Gold", zone5:"One Light-Day", sweatheart:"Sweat Heartz", phoenix:"Phoenix Rising"};
+  var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  function now(){ var m=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search); if(m) return Date.UTC(2026,11,+m[1],12,0); return new Date().getTime(); }   // ?day=N: the page as on N December (tests)
+  function opensAt(k){ return Date.UTC(2026,11,DAYS[k],6,0); }
+  function ssOpen(k){ return !DAYS.hasOwnProperty(k)||now()>=opensAt(k); }
+  function when(k){ var d=new Date(opensAt(k)); return WD[d.getUTCDay()]+" "+DAYS[k]+" Dec"; }
+  function two(n){ return n<10?"0"+n:String(n); }
+  function cal(k){ return "advent/"+(DAYS[k]<=24?"#d"+two(DAYS[k]):""); }
+  window.ssOpen=ssOpen; window.ssOpens=when;
+  var H=document.documentElement;
+  if(!ssOpen("sweatheart")) H.className+=" ss-lock-sweatheart";
+  if(!ssOpen("phoenix")) H.className+=" ss-lock-phoenix";
+
+  function toast(k){ var t=document.createElement("div"); t.className="ss-toast"; t.setAttribute("role","status");
+    t.innerHTML=NAME[k]+" opens "+when(k)+", 07:00. <a href=\""+cal(k)+"\">Advent calendar</a>";
+    (document.body||H).appendChild(t); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); },6000); }
+  // the hidden games' own addresses do nothing before their day
+  function strip(say){ var h=location.hash, k=null;
+    if(/^#sweatheart/.test(h)&&!ssOpen("sweatheart")) k="sweatheart"; else if(h==="#phoenix"&&!ssOpen("phoenix")) k="phoenix";
+    if(!k) return false;
+    try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){ location.hash=""; }
+    if(say) toast(k); return true; }
+  strip(false);
+  window.addEventListener("hashchange",function(ev){ if(strip(true)&&ev.stopImmediatePropagation) ev.stopImmediatePropagation(); });
+  window.addEventListener("load",function(){ var said=false; setTimeout(function(){ if(strip(true)) said=true; },60); setTimeout(function(){ strip(!said); },250); });
+
+  function card(k,title,lead){ return '<div class="ss-lock-card"><p class="ss-lock-eye">Advent calendar'+(DAYS[k]<=24?' · door '+DAYS[k]:' · after Christmas')+'</p>'+
+    '<p class="ss-lock-t">'+title+'</p><p class="ss-lock-p">'+lead+' Opens '+when(k)+', 07:00 Berlin time.</p>'+
+    '<a class="ss-lock-a" href="'+cal(k)+'">Open the calendar</a></div>'; }
+  function cover(el,k,title,lead){ if(!el||ssOpen(k)||el.getAttribute("data-ss-lock")) return; el.setAttribute("data-ss-lock",k);
+    el.className+=" ss-lockd"; var d=document.createElement("div"); d.className="ss-lock"; d.innerHTML=card(k,title,lead); el.appendChild(d);
+    el.addEventListener("keydown",function(ev){ if(!ssOpen(k)&&ev.target.className!=="ss-lock-a"){ ev.stopPropagation(); } },true); }
+  function parentWith(el,cls){ while(el&&el.nodeType===1){ if((" "+el.className+" ").indexOf(" "+cls+" ")>=0) return el; el=el.parentNode; } return null; }
+
+  function cabinet(){ var cab=document.querySelector("#nArcade .ac-cab"); if(!cab) return;
+    cover(cab,"g1","Insert coin on "+when("g1")+".","Three games, one cabinet: they open one by one with the Advent calendar.");
+    var bs=document.querySelectorAll("#nArcade .ac-game"), i;
+    for(i=0;i<bs.length;i++){ var b=bs[i], k="g"+b.getAttribute("data-game"); if(ssOpen(k)||b.className.indexOf("ss-locked")>=0) continue;
+      b.className+=" ss-locked"; b.setAttribute("aria-disabled","true"); var e=document.createElement("em"); e.className="ss-opens"; e.textContent="Opens "+when(k); b.appendChild(e); }
+    // the lounge's cards ("Pick a game"): a locked game's button says its day
+    var cs=document.querySelectorAll(".lg-c[data-lg]");
+    for(i=0;i<cs.length;i++){ var c=cs[i], kk="g"+c.getAttribute("data-lg"), pb=c.querySelector(".lg-b"); if(ssOpen(kk)||!pb||c.className.indexOf("ss-locked")>=0) continue;
+      c.className+=" ss-locked"; pb.setAttribute("aria-disabled","true"); pb.setAttribute("data-ss-was",pb.textContent); pb.textContent="Opens "+when(kk); } }
+  // a locked game cannot be chosen: not by a click, not by a key, not by a link
+  document.addEventListener("click",function(ev){ var b=parentWith(ev.target,"ac-game"), k;
+    if(b) k="g"+b.getAttribute("data-game"); else { b=parentWith(ev.target,"lg-b"); if(!b||!b.getAttribute("data-lg-go")) return; k="g"+b.getAttribute("data-lg-go"); }
+    if(!ssOpen(k)){ ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); toast(k); } },true);
+  function firstOpen(){ var g; for(g=1;g<=3;g++) if(ssOpen("g"+g)) return g; return 0; }
+  setInterval(function(){ var A=window.__ssArcade; if(!A||!A.state) return; var s=A.state(); if(!s||ssOpen("g"+s.game)) return;
+    if(s.st==="play"||s.st==="paused"){ try{ A.end(); }catch(e){} } else { var g=firstOpen(); if(g) try{ A.game(g); }catch(e){} } },400);
+
+  // Game 04 and Game 06 are built when they scroll into view: cover them as they appear
+  function lounge(){ cover(document.getElementById("nElves"),"g4","Elves of Karoo opens "+when("g4")+".","Ten animals, one boat, the music video as the scene.");
+    cover(document.getElementById("nCanon"),"g6","Canon in Gold opens "+when("g6")+".","Pachelbel, your own canon, then mine."); }
+  function all(){ cabinet(); lounge(); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",all); else all();
+  if(window.MutationObserver&&(!ssOpen("g4")||!ssOpen("g6"))){ var mo=new MutationObserver(function(){ lounge(); if(ssOpen("g4")&&ssOpen("g6")) mo.disconnect(); });
+    var start=function(){ mo.observe(document.body,{childList:true,subtree:true}); }; if(document.body) start(); else document.addEventListener("DOMContentLoaded",start); }
+  // the cabinet's own keys start a game: not while the chosen game is locked and the cabinet is in view
+  window.addEventListener("keydown",function(ev){ var A=window.__ssArcade, cab=document.querySelector("#nArcade .ac-cab"); if(!A||!A.state||!cab) return;
+    var s=A.state(); if(!s||ssOpen("g"+s.game)) return; var t=ev.target, tag=t&&t.tagName; if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT") return;
+    var r=cab.getBoundingClientRect(), vh=window.innerHeight||H.clientHeight; if(r.bottom<vh*0.25||r.top>vh*0.75) return;
+    if(ev.code==="Space"||ev.code==="Enter"||ev.code==="NumpadEnter"||ev.code==="ArrowUp"||ev.keyCode===32||ev.keyCode===13){ ev.preventDefault(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } },true);
+  // a door that opens while the page is open: the lock goes within a minute
+  setInterval(function(){ var ls=document.querySelectorAll("[data-ss-lock]"), i;
+    for(i=0;i<ls.length;i++){ var el=ls[i], k=el.getAttribute("data-ss-lock"); if(!ssOpen(k)) continue; el.removeAttribute("data-ss-lock");
+      var c=el.querySelector(".ss-lock"); if(c&&c.parentNode===el) el.removeChild(c); el.className=el.className.replace(/\s*ss-lockd/,""); }
+    var cs=document.querySelectorAll(".lg-c.ss-locked");
+    for(i=0;i<cs.length;i++){ var c=cs[i], pb=c.querySelector(".lg-b"); if(!ssOpen("g"+c.getAttribute("data-lg"))||!pb) continue; c.className=c.className.replace(/\s*ss-locked/,""); pb.removeAttribute("aria-disabled"); pb.textContent=pb.getAttribute("data-ss-was")||"Play now"; }
+    var bs=document.querySelectorAll("#nArcade .ac-game.ss-locked");
+    for(i=0;i<bs.length;i++){ var b=bs[i]; if(!ssOpen("g"+b.getAttribute("data-game"))) continue; b.className=b.className.replace(/\s*ss-locked/,""); b.removeAttribute("aria-disabled"); var e=b.querySelector(".ss-opens"); if(e) b.removeChild(e); }
+    if(ssOpen("sweatheart")) H.className=H.className.replace(/\s*ss-lock-sweatheart/,""); if(ssOpen("phoenix")) H.className=H.className.replace(/\s*ss-lock-phoenix/,""); },60000);
+  window.__ssRollout={DAYS:DAYS, open:ssOpen, when:when, now:now};
+})();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
+<!-- rollout303:end -->
 <script>/* SSDR-A440 */(function(){try{var c=window.console;if(!c||!c.log)return;c.log("%c"+"\n                 __\n                (__)               The stethoscope listens.\n                 ||                The violin answers.\n                 ||\n              .--''--.             -- Dr. Martin Zschornak\n             /  .--.  \\               Seth Schwarz\n            |  ( Dr. ) |\n             \\  '--'  /            SSDR-A440\n             /  |  |  \\\n            |  {|  |}  |\n             \\  |  |  /\n              '--..--'\n                 ''\n","font:12px/1.25 monospace;color:#E4007C");c.log("%c© 2026 Zschornak Entertainment · SSDR-A440","font:11px monospace;color:#DFC166")}catch(e){}})();
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
 <!-- legal157:end -->
@@ -3854,6 +3959,7 @@ document.addEventListener("ss:audio",function(){ if(SDN.snd){ SDN.snd=false; if(
       setTimeout(function(){ if(rec===me&&!me.went){ me.went=1; recGo(); } },1250); setTimeout(function(){ if(rec===me) recEnd(Date.now()); },1700); } });
   function drawRecord(now,W,dpr){
     if(reduce) return;
+    if(window.ssOpen&&!window.ssOpen("goldrec")) return;   // rollout303: from door 9
     var R=W/2*0.9*Z, cx=W/2, cy=W/2, m=recMoon(W,now), i;
     if(!rec){
       if(now<recNext||!visible) return;
@@ -4885,7 +4991,7 @@ document.addEventListener("ss:audio",function(){ if(SDN.snd){ SDN.snd=false; if(
 })();
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
-<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.1e9710bdb7.js"></script>
+<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.2df30bce5b.js"></script>
 
 <!-- site modules: start -->
 <style>
