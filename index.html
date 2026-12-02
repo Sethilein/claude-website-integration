@@ -3166,7 +3166,125 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 <script type="application/json" id="radioData">{"am":{},"fixed":{"Playa del Carmen":"bartender","Black Rock City":"createuniverse","Halle (Saale)":"elysium","Tankwa Karoo":"whoweare"},"st":[{"k":"elysium","t":"Elysium","a":"Seth Schwarz · Jabel EP","lb":"Acker Records","y":"2014","u":"https://www.youtube.com/watch?v=iG4olDzOjA4","ul":"Official video","f":"audio/elysium.mp3"},{"k":"bartender","t":"The Bar Tender","a":"Seth Schwarz & Be Svendsen","lb":"All Day I Dream","y":"2015","u":"https://www.youtube.com/watch?v=gT9IZoVMSv4","ul":"Official video","f":"audio/bartender.mp3"},{"k":"flybar","t":"Fly Bar","a":"Dole & Kom feat. Seth Schwarz","lb":"3000 Grad","y":"2015","u":"https://open.spotify.com/artist/0zUt9PboFsELRcvO7UWarr","ul":"Seth Schwarz on Spotify","f":"audio/flybar.mp3"},{"k":"nothinghappens","t":"Nothing Happens By Chance","a":"Cioz feat. Seth Schwarz","lb":"Einmusika Recordings","y":"2018","u":"https://open.spotify.com/artist/0zUt9PboFsELRcvO7UWarr","ul":"Seth Schwarz on Spotify","f":"audio/nothinghappens.mp3"},{"k":"unreve","t":"Un Rêve Étrange (Rodriguez Jr. Remix)","a":"Hicky & Kalo, Seth Schwarz","lb":"Plaisirs Sonores","y":"2020","u":"https://open.spotify.com/artist/0zUt9PboFsELRcvO7UWarr","ul":"Seth Schwarz on Spotify","f":"audio/unreve.mp3"},{"k":"createuniverse","t":"Create The Universe","a":"Seth Schwarz & Solidmind feat. Lydgen & ARTEMIDES","lb":"All Day I Dream","y":"2024","u":"https://open.spotify.com/artist/0zUt9PboFsELRcvO7UWarr","ul":"Seth Schwarz on Spotify","f":"audio/createuniverse.mp3"},{"k":"leapoffaith","t":"Leap of Faith (Follow Your Heart)","a":"Seth Schwarz as ARTEMIDES, with Lydgen","lb":"NASAJA","y":"2024","u":"https://open.spotify.com/artist/0zUt9PboFsELRcvO7UWarr","ul":"Seth Schwarz on Spotify","f":"audio/leapoffaith.mp3"},{"k":"whoweare","t":"Who We Are","a":"ARTEMIDES with Lydgen","lb":"NASAJA","y":"2024","u":"https://open.spotify.com/artist/0zUt9PboFsELRcvO7UWarr","ul":"Seth Schwarz on Spotify","f":"audio/whoweare.mp3"}]}</script>
 <footer class="ft"><div class="col"><!-- paths122:start --><div class="paths122"><div class="p122"><p class="p122-k">Speaking &amp; hybrid keynotes · Dr. Martin Zschornak</p><p class="p122-t">The enquiry form on this page. He replies within 48 hours.</p><button type="button" class="p122-btn" data-book="day">Invite him to speak</button></div><div class="p122"><p class="p122-k">Live violin · club &amp; festival sets · Seth Schwarz</p><p class="p122-t">Schwarzbooking Agency · hello@schwarzbooking.com</p><!-- hear124:start --><button type="button" class="p124-hear" aria-pressed="false"><span aria-hidden="true">&#9654;</span> Hear 28 seconds of Elysium</button><!-- hear124:end --><button type="button" class="p122-btn" data-book="night">Request a date</button></div><!-- c166:f:start --><div class="p122"><p class="p122-k">Collaborations</p><p class="p122-t">Labels, brands and research partners.</p><p class="p122-t" id="cMailF">info@sethschwarz.com</p><button type="button" class="p122-btn copy" data-copy="cMailF">Copy address</button></div><!-- c166:f:end --></div><!-- paths122:end --><p class="colophon" id="why">—</p><!-- legal:links:start --><p class="colophon legal"><a href="impressum/">Impressum</a> · <a href="datenschutz/">Datenschutz / Privacy</a></p><!-- legal:links:end --><!-- legal157:foot:start --><p class="colophon legal c157">© 2026 Zschornak Entertainment</p><!-- legal157:foot:end --></div></footer>
 
-<script defer src="assets/site.b1e36f5b75.js"></script>
+<!-- map310:start --><script>
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved. Item 310 (source/map310).
+   The globe gets a real map up close (Martin, 2 Dec 2026, 22:32, phone: "Zoom on the world map needs to be much deeper
+   possible - can't distinguish cities in Europe"; answer: "Real map up close"). From about 3x coastlines, borders,
+   lakes and big rivers fade in as thin lines, and the names of towns appear, more of them the deeper you go; the globe
+   zooms to 1000x. Map data: Natural Earth 1:10m (public domain), cut into small tiles in map/ on our own server,
+   fetched only when someone zooms in. The globe calls __ssMapLines, __ssMapTowns and __ssMapDots while it draws. */
+(function(){
+  if(window.__ssMapLines) return;
+  var BASE="map/", RAD=Math.PI/180;
+  var IDX=null, idxAsked=false, HAS={a:{},b:{}}, TILE={a:30,b:15}, TL={a:{},b:{}}, busy=0;
+  var TN=0, TX=null, TY=null, TZ=null, TR=null, TC=null, TNAME=null;
+  var CH=64;   // points per piece, so a long coastline is culled piece by piece
+  function get(url,cb){ var x=new XMLHttpRequest(); busy++;
+    x.onreadystatechange=function(){ if(x.readyState!==4) return; busy--; if(x.status===200||(x.status===0&&x.responseText)){ var d=null; try{ d=JSON.parse(x.responseText); }catch(e){} cb(d); } else cb(null); };
+    try{ x.open("GET",url,true); x.send(null); }catch(e){ busy--; cb(null); } }
+  function askIdx(){ if(idxAsked) return; idxAsked=true;
+    get(BASE+"index.json",function(d){ if(!d||!d.t) { idxAsked=false; return; } var k,i;
+      for(k in HAS) if(d[k]) for(i=0;i<d[k].has.length;i++) HAS[k][d[k].has[i]]=1;
+      var t=d.t; TN=t.length; TX=new Float32Array(TN); TY=new Float32Array(TN); TZ=new Float32Array(TN); TR=new Int8Array(TN); TC=new Int8Array(TN); TNAME=[];
+      for(i=0;i<TN;i++){ var a=t[i][1]*RAD, b=t[i][2]*RAD, cb=Math.cos(b); TX[i]=cb*Math.cos(a); TY[i]=cb*Math.sin(a); TZ[i]=Math.sin(b); TR[i]=t[i][3]; TC[i]=t[i][4]; TNAME.push(t[i][0]); }
+      IDX=d; }); }
+  // a tile: each layer a list of pieces {v: unit vectors x,y,z, b: [lo0,lo1,la0,la1]}
+  function decode(d){ var out={}, keys=["c","b","l","r"], q=d.q;
+    for(var n=0;n<keys.length;n++){ var L=d[keys[n]]||[], P=[];
+      for(var i=0;i<L.length;i++){ var a=L[i], x=0, y=0, m=a.length>>1, lo=new Float64Array(m), la=new Float64Array(m);
+        for(var j=0;j<m;j++){ x+=a[2*j]; y+=a[2*j+1]; lo[j]=x*q; la[j]=y*q; }
+        for(var s=0;s<m-1;s+=CH-1){ var e=Math.min(m,s+CH), k=e-s, v=new Float32Array(k*3), b=[1e9,-1e9,1e9,-1e9];
+          for(var p=0;p<k;p++){ var L0=lo[s+p], A0=la[s+p], cb2=Math.cos(A0*RAD); v[3*p]=cb2*Math.cos(L0*RAD); v[3*p+1]=cb2*Math.sin(L0*RAD); v[3*p+2]=Math.sin(A0*RAD);
+            if(L0<b[0]) b[0]=L0; if(L0>b[1]) b[1]=L0; if(A0<b[2]) b[2]=A0; if(A0>b[3]) b[3]=A0; }
+          P.push({v:v,n:k,b:b}); } }
+      out[keys[n]]=P; }
+    return out; }
+  function tile(lod,key){ var t=TL[lod][key]; if(t) return t.d; if(!HAS[lod][key]) return null;
+    TL[lod][key]={d:null}; get(BASE+lod+"/"+key+".json",function(d){ if(d) TL[lod][key].d=decode(d); else delete TL[lod][key]; }); return null; }
+  function keysFor(lod,lam0,phi0,rad){ var T=TILE[lod], out=[], la0=Math.max(-90,phi0-rad), la1=Math.min(90,phi0+rad),
+      cw=Math.cos(Math.min(89,Math.abs(phi0)+rad)*RAD), dl=cw<0.02?180:Math.min(180,rad/cw), lo0=lam0-dl, lo1=lam0+dl;
+    for(var y=Math.floor(la0/T)*T;y<la1;y+=T){ if(dl>=180){ for(var x=-180;x<180;x+=T) out.push(x+"_"+y); continue; }
+      for(var xx=Math.floor(lo0/T)*T;xx<lo1;xx+=T){ var w=((xx+180)%360+360)%360-180; out.push(w+"_"+y); } }
+    return out; }
+  function fade(Z){ return Math.max(0,Math.min(1,(Z-2.6)/2.4)); }
+  function view(W,R){ return Math.asin(Math.min(1,W*0.75/R))/RAD; }   // angle from the centre to the far corner, in degrees
+  var STY={c:["rgba(255,255,255,",0.62,1.1,null],b:["rgba(255,255,255,",0.34,0.9,[4,3]],l:["rgba(111,208,255,",0.42,0.8,null],r:["rgba(111,208,255,",0.32,0.8,null]};
+  function stroke(ctx,pieces,lam0,phi0,rad,cl,sl,cf,sf,R,cx,cy,W,dpr,st,al,step){ if(!pieces||!pieces.length) return 0;
+    var lim=W*3, cw=Math.cos(Math.min(89,Math.abs(phi0)+rad)*RAD), dl=cw<0.02?400:rad/cw+0.5, drawn=0;
+    ctx.beginPath();
+    for(var i=0;i<pieces.length;i++){ var p=pieces[i], b=p.b;
+      if(b[3]<phi0-rad-0.5||b[2]>phi0+rad+0.5) continue;
+      if(dl<180){ var mid=(b[0]+b[1])/2, d=((mid-lam0)%360+540)%360-180; if(Math.abs(d)-(b[1]-b[0])/2>dl) continue; }
+      var v=p.v, on=false;
+      for(var j=0;j<p.n;j+=(j+step<p.n-1?step:Math.max(1,p.n-1-j))){ var va=v[3*j], vb=v[3*j+1], vc=v[3*j+2], qq=va*cl+vb*sl, zz=sf*vc+cf*qq;
+        if(zz<=0){ on=false; continue; }
+        var px=cx+(vb*cl-va*sl)*R, py=cy-(cf*vc-sf*qq)*R;
+        if(px<-lim||py<-lim||px>lim+W||py>lim+W){ on=false; continue; }
+        if(on) ctx.lineTo(px,py); else { ctx.moveTo(px,py); on=true; } drawn++; } }
+    ctx.strokeStyle=st[0]+(st[1]*al).toFixed(3)+")"; ctx.lineWidth=st[2]*dpr; if(st[3]) ctx.setLineDash([st[3][0]*dpr,st[3][1]*dpr]);
+    ctx.stroke(); if(st[3]) ctx.setLineDash([]); return drawn; }
+  var last={pts:0,lod:"",tiles:0,towns:0,pins:0}, curZ=1, PL=[];
+  window.__ssMapGlow=function(){ return 1-0.65*fade(curZ); };     // Seth's cities: a softer glow once the map is in
+  window.__ssMapPin=function(){ return 1-0.3*fade(curZ); };       // and slightly smaller violins
+  window.__ssMapPinLabel=function(j,x,y,has){ PL.push([j,x,y,has?1:0]); };   // names are placed after all pins, none over another
+  window.__ssMapDots=function(Z){ return 1-0.75*fade(Z); };   // the land violins step back as the map comes in
+  window.__ssMapLines=function(ctx,W,R,cx,cy,lam0,phi0,Z,dpr){
+    curZ=Z; PL.length=0; var al=fade(Z); if(al<=0) return; askIdx(); if(!IDX) return;
+    var rad=view(W,R), lod=Z>=24?"b":"a", ks=keysFor(lod,lam0,phi0,rad), l0=lam0*RAD, f0=phi0*RAD,
+        cl=Math.cos(l0), sl=Math.sin(l0), cf=Math.cos(f0), sf=Math.sin(f0), pts=0, nt=0, stp=Z<6?3:Z<12?2:1;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip(); ctx.lineJoin="round"; ctx.lineCap="round";
+    for(var i=0;i<ks.length;i++){ var t=tile(lod,ks[i]);
+      if(!t&&lod==="b"){ var T=TILE.a, xy=ks[i].split("_"), ka=(Math.floor(+xy[0]/T)*T)+"_"+(Math.floor(+xy[1]/T)*T); t=tile("a",ka); }   // the coarse tile while the fine one loads
+      if(!t) continue; nt++;
+      pts+=stroke(ctx,t.l,lam0,phi0,rad,cl,sl,cf,sf,R,cx,cy,W,dpr,STY.l,al,stp);
+      pts+=stroke(ctx,t.r,lam0,phi0,rad,cl,sl,cf,sf,R,cx,cy,W,dpr,STY.r,al,stp);
+      pts+=stroke(ctx,t.b,lam0,phi0,rad,cl,sl,cf,sf,R,cx,cy,W,dpr,STY.b,al,stp);
+      pts+=stroke(ctx,t.c,lam0,phi0,rad,cl,sl,cf,sf,R,cx,cy,W,dpr,STY.c,al,stp); }
+    ctx.restore(); last.pts=pts; last.lod=lod; last.tiles=nt; };
+  // town names: the bigger towns first; deeper in, smaller ones too; none on top of another or of one of Seth's cities
+  function maxRank(Z){ return Z<5?1:Z<9?3:Z<16?4:Z<30?6:Z<60?7:Z<120?8:10; }
+  var BOX=[];
+  // Seth's city names, as the globe wrote them before (10 px, 62 % white), now placed one after another: cities with
+  // sets or clips first, then the nearest; a name that would cover another one waits until you zoom in further
+  function pinNames(ctx,W,dpr,P,boxes){ if(!PL.length){ last.pins=0; return; }
+    var own=boxes||[], n=0; PL.sort(function(a,b){ return b[3]-a[3]; });
+    ctx.save(); ctx.font=(10*dpr)+"px 'IBM Plex Mono',ui-monospace,monospace"; ctx.fillStyle="rgba(255,255,255,.62)";
+    for(var i=0;i<PL.length;i++){ var e=PL[i], nm=P[e[0]].c, tw=ctx.measureText(nm).width, px=e[1], py=e[2], done=false;
+      // right of the violin, then left, then above, then below
+      var C=[[px+6*dpr,py+3*dpr],[px-6*dpr-tw,py+3*dpr],[px-tw/2,py-9*dpr],[px-tw/2,py+15*dpr]];
+      for(var c=0;c<C.length&&!done;c++){ var x=C[c][0], y=C[c][1]; if(x<2*dpr||x+tw>W-2*dpr||y<10*dpr||y>W-4*dpr) continue;
+        var bx=[x-2*dpr,y-9*dpr,x+tw+2*dpr,y+3*dpr], hit=false;
+        for(var k=0;k<own.length;k++){ var o=own[k]; if((o[4]||(o[5]!==undefined&&o[5]!==e[0]))&&bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1]){ hit=true; break; } }
+        if(hit) continue; bx.push(1); own.push(bx); ctx.fillText(nm,x,y); n++; done=true; } }
+    ctx.restore(); last.pins=n; PL.length=0; }
+  window.__ssMapTowns=function(ctx,W,R,cx,cy,lam0,phi0,Z,dpr,pins,P){
+    var al=fade(Z); if(al<=0) { pinNames(ctx,W,dpr,P,null); return; } if(!IDX||!TN){ pinNames(ctx,W,dpr,P,null); return; }
+    var rad=view(W,R), cr=Math.cos(Math.min(90,rad+1)*RAD), l0=lam0*RAD, f0=phi0*RAD, cl=Math.cos(l0), sl=Math.sin(l0), cf=Math.cos(f0), sf=Math.sin(f0),
+        mr=maxRank(Z), n=0, MAXN=Z<9?40:70, fs=9*dpr, gap=3*dpr;
+    var mv=[cf*cl, cf*sl, sf];   // the centre of the view as a unit vector
+    BOX.length=0;
+    if(pins) for(var p=0;p<pins.length;p++){ var q=pins[p]; if(!q) continue; var px0=q[0]*dpr, py0=q[1]*dpr; BOX.push([px0-6*dpr,py0-7*dpr,px0+6*dpr,py0+7*dpr,0,p]); }   // the violins themselves
+    BOX.push([W-60*dpr,W-160*dpr,W,W,1]);   // the + − ⟲ buttons in the corner
+    pinNames(ctx,W,dpr,P,BOX);
+    ctx.save(); ctx.font=fs+"px 'IBM Plex Mono',ui-monospace,monospace"; ctx.textBaseline="middle";
+    for(var i=0;i<TN&&n<MAXN;i++){ if(TR[i]>mr) break;   // sorted by rank, biggest first
+      var va=TX[i], vb=TY[i], vc=TZ[i]; if(va*mv[0]+vb*mv[1]+vc*mv[2]<cr) continue;
+      var qq=va*cl+vb*sl, zz=sf*vc+cf*qq; if(zz<=0.05) continue;
+      var x=cx+(vb*cl-va*sl)*R, y=cy-(cf*vc-sf*qq)*R; if(x<4*dpr||y<8*dpr||x>W-4*dpr||y>W-8*dpr) continue;
+      var nm=TNAME[i], tw=ctx.measureText(nm).width, tx=x+6*dpr, hit=false;
+      if(tx+tw>W-2*dpr) tx=x-6*dpr-tw;
+      var bx=[Math.min(x,tx)-gap,y-fs/2-gap,Math.max(x,tx+tw)+gap,y+fs/2+gap];
+      for(var k=0;k<BOX.length;k++){ var o=BOX[k]; if(bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1]){ hit=true; break; } }
+      if(hit) continue; BOX.push(bx); n++;
+      var a2=al*(TC[i]?0.85:0.62);
+      ctx.fillStyle="rgba(255,255,255,"+a2.toFixed(3)+")"; ctx.beginPath(); ctx.arc(x,y,(TC[i]?2:1.5)*dpr,0,7); ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,"+(a2*0.9).toFixed(3)+")"; ctx.fillText(nm,tx,y); }
+    ctx.restore(); last.towns=n; };
+  window.__ssMap310={state:function(){ return {index:!!IDX,towns:TN,loading:busy,lines:last.pts,lod:last.lod,tiles:last.tiles,names:last.towns}; }};
+})();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script><!-- map310:end -->
+<script defer src="assets/site.db97380f47.js"></script>
 <script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.79bf27f6e9.js"></script>
 
 <!-- site modules: start -->
