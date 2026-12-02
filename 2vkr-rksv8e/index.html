@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<!-- © Zschornak Entertainment, Martin Zschornak · sethschwarz.com · All rights reserved · SSDR-A440 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<title>Schwarz Arcade · MYSTERIUM</title>
+<style>
+html,body{margin:0;height:100%;background:#05040c;color:#f3eef5;font-family:ui-monospace,"IBM Plex Mono",Menlo,Consolas,monospace;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(ellipse at center,rgba(5,4,12,.55),rgba(5,4,12,.92));z-index:5}
+.ov[hidden],#wb[hidden],#tag[hidden]{display:none}
+h1{margin:0;font:600 clamp(34px,9vw,76px)/1 ui-monospace,Menlo,monospace;letter-spacing:.32em;padding-left:.32em;background:linear-gradient(90deg,#ffd36b,#F7C6DD,#7affc8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:0;max-width:560px;font-size:13px;line-height:1.6;opacity:.85}
+.k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#F7C6DD}
+.btn{min-height:48px;padding:12px 26px;border:1px solid #E4007C;background:#E4007C;color:#fff;font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border-radius:2px}
+.btn.ghost{background:transparent;color:#F7C6DD;border-color:rgba(247,198,221,.6)}
+.btn:focus-visible,.card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.keys{font-size:10.5px;line-height:1.7;opacity:.6;max-width:520px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:640px}
+.card{--c:#ffd36b;display:flex;flex-direction:column;gap:6px;align-items:center;min-height:48px;padding:16px 10px 12px;border:1px solid var(--c);background:rgba(255,255,255,.05);color:#fff;font:inherit;cursor:pointer;border-radius:4px;position:relative}
+.card:hover{background:rgba(255,255,255,.12)}
+.card b{font-size:13px;color:var(--c)}.card span{font-size:10.5px;line-height:1.45;opacity:.9}.card i{position:absolute;top:5px;left:8px;font-style:normal;font-size:9px;opacity:.55}
+.card svg{width:46px;height:46px;stroke:var(--c);fill:none;stroke-width:1.3}
+.stat{font-size:12px;line-height:1.8}.stat b{color:#ffd36b;font-weight:600}
+#wb{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4;width:72px;height:72px;border-radius:50%;border:2px solid #7affc8;background:rgba(5,4,12,.55);color:#7affc8;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.08em}
+#wb.w1{border-color:#ff5fb4;color:#ff5fb4}
+#tag{position:fixed;left:0;right:0;top:0;z-index:9;background:#ffd36b;color:#111;font:700 10px/1.7 ui-monospace,monospace;text-align:center;letter-spacing:.1em;pointer-events:none}
+.leg{font-size:10px;opacity:.5;margin:0}.leg a{color:inherit}
+@media (max-width:600px){.row{grid-template-columns:1fr}.card{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:10px}.card svg{width:30px;height:30px}.card i{display:none}}
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
+</head>
+<body>
+<p id="tag" hidden></p>
+<canvas id="c" aria-label="MYSTERIUM: fly a tone through the openings of the five Platonic solids, on the beat" role="img"></canvas>
+<button id="wb" type="button" hidden aria-label="Phase: switch between the two slices of the fourth dimension">W</button>
+<div class="ov" id="oTitle">
+  <p class="k">SCHWARZ ARCADE · Play it by ear.</p>
+  <h1>MYSTERIUM</h1>
+  <p class="k" data-t>A game in 3D and 4D · private preview</p>
+  <p class="sub" data-t>You are a tone. Fly through the open faces of the five Platonic solids, on the beat. Fire, Earth, Air, Water, Aether. Every gate you pass becomes a note, every sphere adds a voice, past the fifth the fourth dimension opens, and at the end waits the harmony of the worlds.</p>
+  <button class="btn" id="bStart" type="button" data-t>Begin the flight</button>
+  <p class="keys" id="kHelp"></p>
+  <p class="stat" id="tStat"></p>
+  <p class="keys leg"><a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz / Privacy</a> · © 2026 Zschornak Entertainment</p>
+</div>
+<div class="ov" id="oPick" hidden>
+  <p class="k" id="pK">Sphere complete</p>
+  <p class="sub" id="pS" data-t>Choose a harmonic. It stays with you for this flight.</p>
+  <div class="row" id="pRow"></div>
+</div>
+<div class="ov" id="oPause" hidden><p class="k" data-t>Paused</p><button class="btn" id="bRes" type="button" data-t>Go on</button></div>
+<div class="ov" id="oEnd" hidden>
+  <p class="k" data-t>Mysterium complete</p>
+  <h1 style="font-size:clamp(22px,6.5vw,48px);letter-spacing:.18em;padding-left:.18em">HARMONICES MUNDI</h1>
+  <p class="sub" data-t>You flew through the five solids and the fourth dimension, and your whole flight came back as one chord.</p>
+  <p class="stat" id="eStat"></p>
+  <button class="btn" id="bEndless" type="button" data-t>Keep flying · endless Hyperspace</button>
+  <button class="btn ghost" id="bAgain2" type="button" data-t>Fly again</button>
+</div>
+<div class="ov" id="oOver" hidden>
+  <p class="k" data-t>Coherence lost</p>
+  <p class="stat" id="oStat"></p>
+  <button class="btn" id="bAgain" type="button" data-t>Fly again</button>
+  <p class="keys" id="oHint"></p>
+</div>
+<!-- juice216:start -->
+<script>
+/* SSJuice · item 216 · the Schwarz Arcade signature: one layer of light and impact that every game shares.
+   Gold is what you catch, pink is the beat and what it pays, white is score and names (Brand Book, "The games").
+   Pooled sparks with a halo, glow sprites, a hit-stop that gives its time back (so nothing leaves the beat), a damped
+   shake, a flash, and the stroke of the LED bow for the big moments. Strict ES5, 2D canvas, nothing is loaded.
+   "Reduce motion": no shake, no freeze, no flash; a third of the sparks, no flicker. Source: source/juice216/.
+   Step 2 (2 Dec 2026): "unit" scales sparks, shake and the bow for games drawn in larger pixels than the Arcade;
+   "flash: 0" and "shakeMax: 0" are for games that bring their own. */
+window.SSJuice = (function () {
+  "use strict";
+  var GOLD = "#FFD36B", PINK = "#E4007C", WHITE = "#ffffff", RED = "#ff3b3b";
+  // ---- tune here ----
+  var CFG = {
+    max: 260,        // sparks alive at once
+    gravity: 520,    // px per second squared, in the game's own pixels
+    drag: 2.2,       // how fast sparks slow down
+    life: 0.7,       // seconds
+    size: 2.2,       // px
+    calmShare: 0.3,  // "Reduce motion": this share of every burst
+    halo: 0.55,      // glow around the sparks, 0 = off
+    haloScale: 0.25, // the halo is drawn at this share of the canvas
+    bloom: 0,        // glow over the whole picture, for dark games only; 0 = off
+    sprite: 64,      // px, a cached glow sprite
+    shakeMax: 5,     // game pixels at full impact
+    shakeDecay: 2.8, // per second
+    hitStop: 0.09,   // seconds the world stands still at full impact
+    catchUp: 0.5,    // after a freeze the world runs this much faster until the time is paid back
+    flash: 0.32,     // opacity of the flash at full impact
+    slowFrame: 24,   // ms: slower than this on average and halo and bloom go off
+    fastFrame: 15    // ms: faster than this for a while and they come back
+  };
+  function arr(n) { var a, i; if (typeof Float32Array !== "undefined") return new Float32Array(n); a = []; for (i = 0; i < n; i++) a.push(0); return a; }
+
+  function create(canvas, opt) {
+    opt = opt || {};
+    var calm = !!opt.calm, MAX = opt.max || CFG.max, shakeMax = opt.shakeMax === undefined ? CFG.shakeMax : opt.shakeMax;
+    var bloom = opt.bloom === undefined ? CFG.bloom : opt.bloom, halo = opt.halo === undefined ? CFG.halo : opt.halo;
+    var U = opt.unit > 0 ? opt.unit : 1, flashMax = opt.flash === undefined ? CFG.flash : opt.flash;
+    var n = 0, cursor = 0, clock = 0, gw = opt.w || 360, gh = opt.h || 480;
+    var px = arr(MAX), py = arr(MAX), vx = arr(MAX), vy = arr(MAX), life = arr(MAX), life0 = arr(MAX), size = arr(MAX), grav = arr(MAX), kind = arr(MAX), ci = arr(MAX);
+    var colors = [], colorIx = {}, sprites = {}, strokes = [];
+    var bc = document.createElement("canvas"), bx = bc.getContext("2d");
+    var trauma = 0, stop = 0, debt = 0, flash = 0, flashCol = WHITE, ema = 16, slowN = 0, fastN = 0, quality = 1, sx = 0, sy = 0;
+
+    function colorOf(c) { var i = colorIx[c]; if (i === undefined) { i = colors.length; colors.push(c); colorIx[c] = i; } return i; }
+    function emit(x, y, velX, velY, lifeS, sizePx, color, k, g) {
+      var i;
+      if (n < MAX) i = n++; else { i = cursor; cursor = (cursor + 1) % MAX; }     // pool full: old slots are reused, nothing grows
+      px[i] = x; py[i] = y; vx[i] = velX; vy[i] = velY; life[i] = life0[i] = lifeS || CFG.life; size[i] = sizePx || CFG.size;
+      kind[i] = calm && k === 1 ? 0 : (k || 0); ci[i] = colorOf(color || WHITE); grav[i] = g === undefined ? 1 : g;
+    }
+    // {n, speed, color, color2, life, size, angle, spread, gravity, kind}; kind 0 dot, 1 streak, 2 twinkle
+    function burst(x, y, o) {
+      o = o || {};
+      var cnt = o.n || 14, sp = (o.speed || 160) * U, a0 = o.angle === undefined ? 0 : o.angle, spr = o.spread === undefined ? Math.PI * 2 : o.spread, i, a, v, k;
+      if (calm) cnt = Math.max(2, Math.round(cnt * CFG.calmShare));
+      if (quality < 1) cnt = Math.max(2, Math.round(cnt * 0.6));
+      for (i = 0; i < cnt; i++) {
+        a = a0 + (Math.random() - 0.5) * spr; v = sp * (0.35 + Math.random() * 0.65);
+        k = o.kind === undefined ? (i % 3 === 0 ? 2 : i % 3 === 1 ? 1 : 0) : o.kind;
+        emit(x, y, Math.cos(a) * v, Math.sin(a) * v, (o.life || CFG.life) * (0.6 + Math.random() * 0.6), (o.size || CFG.size) * U * (0.7 + Math.random() * 0.7),
+          o.color2 && Math.random() < 0.35 ? o.color2 : o.color, k, o.gravity);
+      }
+    }
+    function sprite(color) {                      // a soft disc of light, drawn once per colour
+      var s = sprites[color], g, x, r = CFG.sprite / 2;
+      if (s) return s;
+      s = document.createElement("canvas"); s.width = s.height = CFG.sprite; x = s.getContext("2d");
+      g = x.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, WHITE); g.addColorStop(0.18, color); g.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = g; x.fillRect(0, 0, CFG.sprite, CFG.sprite); sprites[color] = s; return s;
+    }
+    function light(ctx, x, y, radius, color, alpha) {
+      var o = ctx.globalCompositeOperation, a = ctx.globalAlpha;
+      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.max(0, Math.min(1, alpha === undefined ? 1 : alpha));
+      ctx.drawImage(sprite(color), x - radius, y - radius, radius * 2, radius * 2);
+      ctx.globalCompositeOperation = o; ctx.globalAlpha = a;
+    }
+    // the stroke of the LED bow: a line of lights, a bright head running along it
+    function bow(x1, y1, x2, y2, dur) { if (strokes.length < 4) strokes.push({ x1: x1, y1: y1, x2: x2, y2: y2, t: 0, d: dur || 0.45 }); }
+    function drawStrokes(ctx) {
+      var i, j, s, k, N = 18, x, y, a, head;
+      for (i = 0; i < strokes.length; i++) {
+        s = strokes[i]; k = s.t / s.d; head = calm ? 0.5 : k * 1.3 - 0.15;
+        ctx.save(); ctx.globalAlpha = 0.3 * (1 - k); ctx.strokeStyle = WHITE; ctx.lineWidth = U; ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); ctx.restore();
+        for (j = 0; j <= N; j++) {
+          a = Math.max(0, 1 - Math.abs(j / N - head) * (calm ? 1.2 : 4)) * (1 - k * k); if (a < 0.03) continue;
+          x = s.x1 + (s.x2 - s.x1) * j / N; y = s.y1 + (s.y2 - s.y1) * j / N;
+          light(ctx, x, y, 9 * U, PINK, a); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = WHITE; ctx.fillRect(x - 1.2 * U, y - 1.2 * U, 2.4 * U, 2.4 * U); ctx.restore();
+        }
+      }
+    }
+    // impact, 0..1: a near miss 0.15, a hit 0.6, a finale 1
+    function hit(strength, color) {
+      strength = Math.max(0, Math.min(1, strength === undefined ? 0.5 : strength));
+      if (calm) return;
+      trauma = Math.min(1, trauma + strength); stop = Math.max(stop, CFG.hitStop * strength);
+      if (color && flashMax > 0) { flashCol = color; flash = Math.max(flash, flashMax * strength); }
+    }
+    // once per frame with the real dt; returns the dt the world may use: 0 while frozen, a little more afterwards,
+    // until the frozen time is paid back. The world never falls behind the music.
+    function step(raw) {
+      var ms = raw * 1000, k, pay;
+      ema += (ms - ema) * 0.05;
+      if (ema > CFG.slowFrame) { slowN++; fastN = 0; if (slowN > 90) { quality = 0; slowN = 0; } }
+      else if (ema < CFG.fastFrame) { fastN++; slowN = 0; if (fastN > 600 && quality === 0) { quality = 1; fastN = 0; } }
+      else { slowN = 0; }
+      if (stop > 0) { stop -= raw; debt += raw; return 0; }
+      if (debt > 0) { pay = Math.min(debt, raw * CFG.catchUp); debt -= pay; return raw + pay; }
+      return raw;
+    }
+    // sparks, strokes, shake and flash run on real time, also through a freeze
+    function update(raw) {
+      var i = 0, d, k;
+      if (raw > 0.05) raw = 0.05;
+      clock += raw; d = Math.max(0, 1 - CFG.drag * raw);
+      while (i < n) {
+        life[i] -= raw;
+        if (life[i] <= 0) { n--; px[i] = px[n]; py[i] = py[n]; vx[i] = vx[n]; vy[i] = vy[n]; life[i] = life[n]; life0[i] = life0[n]; size[i] = size[n]; grav[i] = grav[n]; kind[i] = kind[n]; ci[i] = ci[n]; continue; }
+        vy[i] += CFG.gravity * U * grav[i] * raw; vx[i] *= d; vy[i] *= d; px[i] += vx[i] * raw; py[i] += vy[i] * raw; i++;
+      }
+      for (i = strokes.length - 1; i >= 0; i--) { strokes[i].t += raw; if (strokes[i].t >= strokes[i].d) strokes.splice(i, 1); }
+      if (flash > 0) flash = Math.max(0, flash - raw * 2.2);
+      trauma = Math.max(0, trauma - CFG.shakeDecay * raw); k = trauma * trauma * shakeMax * U;  // squared: small hits barely move
+      sx = k * (Math.sin(clock * 61) * 0.6 + Math.sin(clock * 97 + 1.3) * 0.4); sy = k * (Math.sin(clock * 73 + 2.1) * 0.6 + Math.sin(clock * 113) * 0.4);
+    }
+    function sparks(ctx) {
+      var i, a, s, lastC = -1, x, y;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+      for (i = 0; i < n; i++) {
+        a = life[i] / life0[i]; a = a * (2 - a); s = size[i]; x = px[i]; y = py[i];
+        if (ci[i] !== lastC) { lastC = ci[i]; ctx.fillStyle = ctx.strokeStyle = colors[lastC]; }
+        if (kind[i] === 1) { ctx.globalAlpha = a; ctx.lineWidth = s; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - vx[i] * 0.045, y - vy[i] * 0.045); ctx.stroke(); }
+        else if (kind[i] === 2) { ctx.globalAlpha = calm ? a : a * (0.55 + 0.45 * Math.sin(clock * 30 + i * 1.7)); ctx.fillRect(x - s * 0.3, y - s * 1.9, s * 0.6, s * 3.8); ctx.fillRect(x - s * 1.9, y - s * 0.3, s * 3.8, s * 0.6); }
+        else { ctx.globalAlpha = a; ctx.fillRect(x - s / 2, y - s / 2, s, s); }
+      }
+      ctx.restore();
+    }
+    // in the game's own coordinates, after the world; scale = canvas pixels per game pixel
+    function draw(ctx, scale) {
+      var w, h;
+      if (!n && !strokes.length) return;
+      if (n) sparks(ctx);
+      if (strokes.length) drawStrokes(ctx);
+      if (halo > 0 && quality > 0 && n) {                         // the sparks once more, small, added back large: a soft halo
+        w = Math.max(8, Math.round(canvas.width * CFG.haloScale)); h = Math.max(8, Math.round(canvas.height * CFG.haloScale));
+        if (bc.width !== w || bc.height !== h) { bc.width = w; bc.height = h; }
+        bx.setTransform(1, 0, 0, 1, 0, 0); bx.clearRect(0, 0, w, h); bx.setTransform((scale || 1) * CFG.haloScale, 0, 0, (scale || 1) * CFG.haloScale, 0, 0); sparks(bx);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = halo; ctx.drawImage(bc, 0, 0, canvas.width, canvas.height); ctx.restore();
+      }
+    }
+    // after the world and before the score: the flash, and for dark games the bloom
+    function post(ctx) {
+      var w = canvas.width, h = canvas.height, bw, bh;
+      if (flash <= 0.004 && !(bloom > 0 && quality > 0)) return;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (flash > 0.004) { ctx.globalAlpha = flash; ctx.fillStyle = flashCol; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; }
+      if (bloom > 0 && quality > 0) {
+        bw = Math.max(8, Math.round(w * 0.25)); bh = Math.max(8, Math.round(h * 0.25));
+        if (bc.width !== bw || bc.height !== bh) { bc.width = bw; bc.height = bh; }
+        bx.setTransform(1, 0, 0, 1, 0, 0); bx.globalCompositeOperation = "copy"; bx.drawImage(canvas, 0, 0, bw, bh);
+        bx.globalCompositeOperation = "multiply"; bx.drawImage(bc, 0, 0); bx.globalCompositeOperation = "source-over";
+        ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = bloom; ctx.drawImage(bc, 0, 0, w, h);
+      }
+      ctx.restore();
+    }
+    // the named moments: every game calls the same ones, so every game answers the same way
+    function moment(name, x, y) {
+      var i;
+      if (name === "catch") burst(x, y, { n: 12, speed: 150, color: GOLD, color2: WHITE, life: 0.55 });
+      else if (name === "pays") { burst(x, y, { n: 10, speed: 230, color: PINK, color2: WHITE, life: 0.4, kind: 1, gravity: 0.2 }); hit(0.15); }
+      else if (name === "hit") { burst(x, y, { n: 22, speed: 250, color: RED, color2: GOLD, life: 0.6, size: 2.6 }); hit(0.7, RED); }
+      else if (name === "chain") { bow(gw * 0.12, gh * 0.62, gw * 0.88, gh * 0.3); burst(x, y, { n: 16, speed: 200, color: PINK, color2: GOLD, life: 0.6 }); hit(0.2); }
+      else if (name === "drop") { for (i = 0; i < 5; i++) burst(gw * (0.14 + i * 0.18), y, { n: 12, speed: 210, color: WHITE, color2: PINK, life: 0.8, gravity: 0.3 }); bow(gw * 0.08, y + 30 * U, gw * 0.92, y - 30 * U, 0.6); hit(0.4, PINK); }
+      else if (name === "finale") { for (i = 0; i < 7; i++) burst(gw * (0.08 + i * 0.14), y + (i % 2 ? -24 : 24) * U, { n: 20, speed: 280, color: i % 2 ? PINK : GOLD, color2: WHITE, life: 1.1, gravity: 0.25 }); bow(gw * 0.08, gh * 0.7, gw * 0.92, gh * 0.25, 0.8); bow(gw * 0.08, gh * 0.25, gw * 0.92, gh * 0.7, 0.8); hit(1, GOLD); }
+    }
+    return { on: true, emit: emit, burst: burst, light: light, bow: bow, hit: hit, step: step, update: update, draw: draw, post: post, moment: moment,
+      sx: function () { return sx; }, sy: function () { return sy; }, size: function (w, h) { gw = w; gh = h; }, unit: function (u) { U = u > 0 ? u : 1; },
+      count: function () { return n; }, quality: function () { return quality; }, frameMs: function () { return ema; }, clear: function () { n = 0; strokes.length = 0; } };
+  }
+  return { create: create, CFG: CFG, GOLD: GOLD, PINK: PINK, WHITE: WHITE, RED: RED };
+})();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
+<!-- juice216:end -->
+<script>
+/* MYSTERIUM · item 206 (30 Nov 2026; online and concealed since December 2026: built by source/mysterium206/build206.py). Martin, 03:06: "a completely new game that incorporates all of our wisdom,
+   especially the Platonic solids, beats, frequencies; 3D and 4D; something so extraordinary that you yourself want to spend
+   time with it, as the game evolves while playing". The title is Kepler's: Mysterium Cosmographicum (1596) nests the five
+   solids between the spheres of the planets; that nest grows in the middle of the screen as you complete the spheres.
+   One file, ES5, nothing loaded from another server, no claims about health. Source: source/mysterium206/. */
+(function(){
+"use strict";
+var cv=document.getElementById("c"), c=cv.getContext("2d"), W=0, H=0, DPR=1, CX=0, CY=0, F=1, MIN=1;
+var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var coarse=window.matchMedia&&window.matchMedia("(pointer: coarse)").matches;
+var PHI=(1+Math.sqrt(5))/2, ZP=1.2, TUN=1, PR=0.84;
+function $(i){ return document.getElementById(i); }
+/* juice216b */var JJ=(function(){var n=function(){},z=function(){return 0},o={on:false,moment:n,hit:n,burst:n,bow:n,update:n,draw:n,post:n,size:n,unit:n,clear:n,sx:z,sy:z};o.wake=function(){var j,k;if(o.on||!window.SSJuice||!window.SSJuice.create)return;try{j=window.SSJuice.create(cv,{calm:calm,shakeMax:0,flash:0,halo:0,max:140});for(k in j)o[k]=j[k]}catch(e){}};o.wake();return o})();
+function JJ6(n){ var q=S?P3(S.px,S.py,ZP):null; if(q) JJ.moment(n,q[0],q[1]); }   // the signature of item 216, at the tone
+/* ---------- item 206: the words outside the picture in the 13 languages of the site (texts206.py). The words in the picture stay English, as in the other games. ---------- */
+var TX={"en":["A game in 3D and 4D · private preview","You are a tone. Fly through the open faces of the five Platonic solids, on the beat. Fire, Earth, Air, Water, Aether. Every gate you pass becomes a note, every sphere adds a voice, past the fifth the fourth dimension opens, and at the end waits the harmony of the worlds.","Begin the flight","Choose a harmonic. It stays with you for this flight.","Paused","Go on","Mysterium complete","You flew through the five solids and the fourth dimension, and your whole flight came back as one chord.","Keep flying · endless Hyperspace","Fly again","Coherence lost","MYSTERIUM: fly a tone through the openings of the five Platonic solids, on the beat","Phase: switch between the two slices of the fourth dimension","Octave","Fifth","Fourth","Golden ratio","Overtones","Resonance","Lens","Attunement","2 : 1. The openings grow a little wider.","3 : 2. Your combo climbs twice as fast.","4 : 3. Coherence comes back after every gate.","1.618… The centre counts more, and its zone is wider.","2, 3, 4, 5. Every gate rings with its overtones and scores more.","Eight in a row restore coherence. The echo opens.","A thin line shows the way to the next opening.","The openings drift towards you as they arrive.","Fold complete","Sphere {0} complete · {1}","Fire","Earth","Air","Water","Aether","Score {0} · best {1}","Reached: {0}","Your flight played {0} notes · longest chain {1}","Today's flight is the same for everyone. Tomorrow brings a new one.","R or Enter to fly again · Today's flight is the same for everyone; tomorrow brings a new one.","Drag anywhere to steer · W switches the phase from sphere III","Mouse or arrows / WASD to steer · Space, Q or E switches the phase from sphere III · P pause · M sound · R again","Best {0} · furthest {1}","Headphones help. Today's flight: {0}","Flight {0} · {1} notes · {2} perfect · longest chain {3}","Badge: {0}","Cosmographer"],"de":["Ein Spiel in 3D und 4D · private Vorschau","Du bist ein Ton. Flieg durch die offenen Flächen der fünf platonischen Körper, auf dem Beat. Feuer, Erde, Luft, Wasser, Äther. Jedes Tor, das du durchfliegst, wird eine Note, jede Sphäre bringt eine Stimme dazu, hinter der fünften öffnet sich die vierte Dimension, und am Ende wartet die Harmonie der Welten.","Flug beginnen","Wähle eine Harmonische. Sie bleibt für diesen Flug bei dir.","Pausiert","Weiter","Mysterium vollendet","Du bist durch die fünf Körper und die vierte Dimension geflogen, und dein ganzer Flug kam als ein Akkord zurück.","Weiterfliegen · endloser Hyperspace","Nochmal fliegen","Kohärenz verloren","MYSTERIUM: Flieg einen Ton durch die Öffnungen der fünf platonischen Körper, auf dem Beat","Phase: zwischen den zwei Schnitten der vierten Dimension wechseln","Oktave","Quinte","Quarte","Goldener Schnitt","Obertöne","Resonanz","Linse","Einstimmung","2 : 1. Die Öffnungen werden etwas weiter.","3 : 2. Deine Kette wächst doppelt so schnell.","4 : 3. Nach jedem Tor kommt Kohärenz zurück.","1,618… Die Mitte zählt mehr, und ihre Zone ist weiter.","2, 3, 4, 5. Jedes Tor klingt mit seinen Obertönen und zählt mehr.","Acht in Folge bringen Kohärenz zurück. Das Echo öffnet sich.","Eine feine Linie zeigt den Weg zur nächsten Öffnung.","Die Öffnungen treiben auf dich zu, wenn sie ankommen.","Faltung vollendet","Sphäre {0} vollendet · {1}","Feuer","Erde","Luft","Wasser","Äther","Punkte {0} · Bestwert {1}","Erreicht: {0}","Dein Flug spielte {0} Noten · längste Kette {1}","Der Flug von heute ist für alle gleich. Morgen kommt ein neuer.","R oder Enter: nochmal fliegen · Der Flug von heute ist für alle gleich; morgen kommt ein neuer.","Zum Steuern irgendwo ziehen · W wechselt die Phase ab Sphäre III","Maus oder Pfeile / WASD zum Steuern · Leertaste, Q oder E wechselt die Phase ab Sphäre III · P Pause · M Ton · R nochmal","Bestwert {0} · am weitesten {1}","Kopfhörer helfen. Flug von heute: {0}","Flug {0} · {1} Noten · {2} perfekt · längste Kette {3}","Abzeichen: {0}","Kosmograf"],"es":["Un juego en 3D y 4D · vista previa privada","Eres un tono. Vuela a través de las caras abiertas de los cinco sólidos platónicos, a tiempo. Fuego, Tierra, Aire, Agua, Éter. Cada puerta que cruzas se vuelve una nota, cada esfera suma una voz, tras la quinta se abre la cuarta dimensión, y al final espera la armonía de los mundos.","Empezar el vuelo","Elige un armónico. Te acompaña durante este vuelo.","En pausa","Continuar","Mysterium completo","Volaste a través de los cinco sólidos y la cuarta dimensión, y todo tu vuelo volvió como un solo acorde.","Seguir volando · Hyperspace sin fin","Volar de nuevo","Coherencia perdida","MYSTERIUM: haz volar un tono a través de las aberturas de los cinco sólidos platónicos, a tiempo","Fase: cambia entre los dos cortes de la cuarta dimensión","Octava","Quinta","Cuarta","Proporción áurea","Sobretonos","Resonancia","Lente","Sintonía","2 : 1. Las aberturas se ensanchan un poco.","3 : 2. Tu cadena sube el doble de rápido.","4 : 3. La coherencia vuelve después de cada puerta.","1,618… El centro cuenta más, y su zona es más ancha.","2, 3, 4, 5. Cada puerta suena con sus sobretonos y puntúa más.","Ocho seguidas devuelven coherencia. El eco se abre.","Una línea fina muestra el camino a la próxima abertura.","Las aberturas se acercan a ti cuando llegan.","Pliegue completo","Esfera {0} completa · {1}","Fuego","Tierra","Aire","Agua","Éter","Puntuación {0} · mejor {1}","Alcanzado: {0}","Tu vuelo tocó {0} notas · cadena más larga {1}","El vuelo de hoy es el mismo para todos. Mañana llega uno nuevo.","R o Enter para volar de nuevo · El vuelo de hoy es el mismo para todos; mañana llega uno nuevo.","Arrastra en cualquier parte para dirigir · W cambia la fase desde la esfera III","Ratón o flechas / WASD para dirigir · Espacio, Q o E cambia la fase desde la esfera III · P pausa · M sonido · R de nuevo","Mejor {0} · más lejos {1}","Los auriculares ayudan. Vuelo de hoy: {0}","Vuelo {0} · {1} notas · {2} perfectas · cadena más larga {3}","Insignia: {0}","Cosmógrafo"],"fr":["Un jeu en 3D et 4D · aperçu privé","Tu es un son. Vole à travers les faces ouvertes des cinq solides de Platon, sur le temps. Feu, Terre, Air, Eau, Éther. Chaque porte franchie devient une note, chaque sphère ajoute une voix, après la cinquième s’ouvre la quatrième dimension, et au bout attend l’harmonie des mondes.","Commencer le vol","Choisis un harmonique. Il reste avec toi pendant ce vol.","En pause","Reprendre","Mysterium accompli","Tu as traversé les cinq solides et la quatrième dimension, et tout ton vol est revenu en un seul accord.","Continuer à voler · Hyperspace sans fin","Voler à nouveau","Cohérence perdue","MYSTERIUM : fais voler un son à travers les ouvertures des cinq solides de Platon, sur le temps","Phase : passer d’une tranche de la quatrième dimension à l’autre","Octave","Quinte","Quarte","Nombre d’or","Sons harmoniques","Résonance","Lentille","Accordage","2 : 1. Les ouvertures s’élargissent un peu.","3 : 2. Ta chaîne monte deux fois plus vite.","4 : 3. La cohérence revient après chaque porte.","1,618… Le centre compte plus, et sa zone est plus large.","2, 3, 4, 5. Chaque porte sonne avec ses sons harmoniques et rapporte plus.","Huit de suite rendent de la cohérence. L’écho s’ouvre.","Une ligne fine montre le chemin vers la prochaine ouverture.","Les ouvertures dérivent vers toi en arrivant.","Pli accompli","Sphère {0} accomplie · {1}","Feu","Terre","Air","Eau","Éther","Score {0} · record {1}","Atteint : {0}","Ton vol a joué {0} notes · plus longue chaîne {1}","Le vol du jour est le même pour tout le monde. Demain en apporte un nouveau.","R ou Entrée pour voler à nouveau · Le vol du jour est le même pour tout le monde ; demain en apporte un nouveau.","Glisse n’importe où pour diriger · W change la phase à partir de la sphère III","Souris ou flèches / WASD pour diriger · Espace, Q ou E change la phase à partir de la sphère III · P pause · M son · R rejouer","Record {0} · le plus loin {1}","Un casque aide. Vol du jour : {0}","Vol {0} · {1} notes · {2} parfaites · plus longue chaîne {3}","Badge : {0}","Cosmographe"],"it":["Un gioco in 3D e 4D · anteprima privata","Sei un suono. Vola attraverso le facce aperte dei cinque solidi platonici, a tempo. Fuoco, Terra, Aria, Acqua, Etere. Ogni porta che attraversi diventa una nota, ogni sfera aggiunge una voce, oltre la quinta si apre la quarta dimensione, e alla fine attende l'armonia dei mondi.","Inizia il volo","Scegli un armonico. Resta con te per questo volo.","In pausa","Riprendi","Mysterium completo","Hai attraversato i cinque solidi e la quarta dimensione, e tutto il tuo volo è tornato come un solo accordo.","Continua a volare · Hyperspace senza fine","Vola di nuovo","Coerenza persa","MYSTERIUM: fai volare un suono attraverso le aperture dei cinque solidi platonici, a tempo","Fase: passa tra le due sezioni della quarta dimensione","Ottava","Quinta","Quarta","Sezione aurea","Ipertoni","Risonanza","Lente","Sintonia","2 : 1. Le aperture si allargano un po'.","3 : 2. La tua catena sale due volte più in fretta.","4 : 3. La coerenza torna dopo ogni porta.","1,618… Il centro conta di più, e la sua zona è più ampia.","2, 3, 4, 5. Ogni porta suona con i suoi ipertoni e vale di più.","Otto di fila ridanno coerenza. L'eco si apre.","Una linea sottile mostra la via verso la prossima apertura.","Le aperture scivolano verso di te mentre arrivano.","Piega completa","Sfera {0} completa · {1}","Fuoco","Terra","Aria","Acqua","Etere","Punteggio {0} · record {1}","Raggiunto: {0}","Il tuo volo ha suonato {0} note · catena più lunga {1}","Il volo di oggi è lo stesso per tutti. Domani ne arriva uno nuovo.","R o Invio per volare di nuovo · Il volo di oggi è lo stesso per tutti; domani ne arriva uno nuovo.","Trascina ovunque per guidare · W cambia la fase dalla sfera III","Mouse o frecce / WASD per guidare · Spazio, Q o E cambia la fase dalla sfera III · P pausa · M suono · R di nuovo","Record {0} · più lontano {1}","Le cuffie aiutano. Volo di oggi: {0}","Volo {0} · {1} note · {2} perfette · catena più lunga {3}","Distintivo: {0}","Cosmografo"],"pt":["Um jogo em 3D e 4D · pré-visualização privada","És um som. Voa pelas faces abertas dos cinco sólidos platónicos, no tempo. Fogo, Terra, Ar, Água, Éter. Cada portal que atravessas torna-se uma nota, cada esfera junta uma voz, depois da quinta abre-se a quarta dimensão, e no fim espera a harmonia dos mundos.","Começar o voo","Escolhe um harmónico. Fica contigo durante este voo.","Pausado","Continuar","Mysterium completo","Voaste pelos cinco sólidos e pela quarta dimensão, e todo o teu voo voltou como um só acorde.","Continuar a voar · Hyperspace sem fim","Voar de novo","Coerência perdida","MYSTERIUM: faz voar um som pelas aberturas dos cinco sólidos platónicos, no tempo","Fase: muda entre os dois cortes da quarta dimensão","Oitava","Quinta","Quarta","Proporção áurea","Sobretons","Ressonância","Lente","Sintonia","2 : 1. As aberturas ficam um pouco mais largas.","3 : 2. A tua cadeia sobe duas vezes mais depressa.","4 : 3. A coerência volta depois de cada portal.","1,618… O centro conta mais, e a sua zona é mais larga.","2, 3, 4, 5. Cada portal soa com os seus sobretons e vale mais.","Oito seguidos devolvem coerência. O eco abre-se.","Uma linha fina mostra o caminho para a próxima abertura.","As aberturas deslizam na tua direção ao chegar.","Dobra completa","Esfera {0} completa · {1}","Fogo","Terra","Ar","Água","Éter","Pontuação {0} · melhor {1}","Alcançado: {0}","O teu voo tocou {0} notas · cadeia mais longa {1}","O voo de hoje é igual para todos. Amanhã chega um novo.","R ou Enter para voar de novo · O voo de hoje é igual para todos; amanhã chega um novo.","Arrasta em qualquer sítio para guiar · W muda a fase a partir da esfera III","Rato ou setas / WASD para guiar · Espaço, Q ou E muda a fase a partir da esfera III · P pausa · M som · R de novo","Melhor {0} · mais longe {1}","Os auscultadores ajudam. Voo de hoje: {0}","Voo {0} · {1} notas · {2} perfeitas · cadeia mais longa {3}","Distintivo: {0}","Cosmógrafo"],"ru":["Игра в 3D и 4D · закрытый предпросмотр","Ты — тон. Лети сквозь открытые грани пяти Платоновых тел, в долю. Огонь, Земля, Воздух, Вода, Эфир. Каждые ворота, которые ты проходишь, становятся нотой, каждая сфера добавляет голос, за пятой открывается четвёртое измерение, а в конце ждёт гармония миров.","Начать полёт","Выбери гармонику. Она останется с тобой на этот полёт.","Пауза","Продолжить","Mysterium пройден","Ты пролетел сквозь пять тел и четвёртое измерение, и весь твой полёт вернулся одним аккордом.","Лететь дальше · бесконечный Hyperspace","Лететь снова","Когерентность потеряна","MYSTERIUM: проведи тон сквозь проёмы пяти Платоновых тел, в долю","Фаза: переключение между двумя срезами четвёртого измерения","Октава","Квинта","Кварта","Золотое сечение","Обертоны","Резонанс","Линза","Настройка","2 : 1. Проёмы становятся немного шире.","3 : 2. Цепочка растёт вдвое быстрее.","4 : 3. Когерентность возвращается после каждых ворот.","1,618… Центр ценится выше, и его зона шире.","2, 3, 4, 5. Каждые ворота звучат с обертонами и дают больше очков.","Восемь подряд возвращают когерентность. Открывается эхо.","Тонкая линия показывает путь к следующему проёму.","Проёмы смещаются к тебе, когда подходят.","Складка пройдена","Сфера {0} пройдена · {1}","Огонь","Земля","Воздух","Вода","Эфир","Счёт {0} · рекорд {1}","Достигнуто: {0}","В твоём полёте прозвучало нот: {0} · самая длинная цепочка {1}","Сегодняшний полёт одинаков для всех. Завтра будет новый.","R или Enter — лететь снова · Сегодняшний полёт одинаков для всех; завтра будет новый.","Веди пальцем в любом месте, чтобы управлять · W меняет фазу со сферы III","Мышь или стрелки / WASD — управление · Пробел, Q или E меняет фазу со сферы III · P — пауза · M — звук · R — снова","Рекорд {0} · дальше всего {1}","Лучше в наушниках. Сегодняшний полёт: {0}","Полёт {0} · нот: {1} · идеально: {2} · самая длинная цепочка {3}","Значок: {0}","Космограф"],"tr":["3B ve 4B bir oyun · özel önizleme","Sen bir tonsun. Beş Platonik cismin açık yüzlerinden ritimde uç. Ateş, Toprak, Hava, Su, Eter. Geçtiğin her kapı bir nota olur, her küre bir ses ekler, beşinciden sonra dördüncü boyut açılır ve sonunda dünyaların armonisi bekler.","Uçuşa başla","Bir armonik seç. Bu uçuş boyunca seninle kalır.","Duraklatıldı","Devam et","Mysterium tamamlandı","Beş cismin ve dördüncü boyutun içinden uçtun; bütün uçuşun tek bir akor olarak geri döndü.","Uçmaya devam · sonsuz Hyperspace","Yeniden uç","Uyum kayboldu","MYSTERIUM: bir tonu beş Platonik cismin açıklıklarından ritimde uçur","Faz: dördüncü boyutun iki dilimi arasında geçiş yap","Oktav","Beşli","Dörtlü","Altın oran","Üst tonlar","Rezonans","Mercek","Akort","2 : 1. Açıklıklar biraz genişler.","3 : 2. Zincirin iki kat hızlı büyür.","4 : 3. Her kapıdan sonra uyum geri gelir.","1,618… Merkez daha çok sayılır ve bölgesi daha geniştir.","2, 3, 4, 5. Her kapı üst tonlarıyla çınlar ve daha çok puan verir.","Art arda sekiz kapı uyumu geri getirir. Yankı açılır.","İnce bir çizgi bir sonraki açıklığa giden yolu gösterir.","Açıklıklar gelirken sana doğru kayar.","Kıvrım tamamlandı","Küre {0} tamamlandı · {1}","Ateş","Toprak","Hava","Su","Eter","Skor {0} · en iyi {1}","Ulaşılan: {0}","Uçuşun {0} nota çaldı · en uzun zincir {1}","Bugünün uçuşu herkes için aynı. Yarın yenisi gelir.","Yeniden uçmak için R ya da Enter · Bugünün uçuşu herkes için aynı; yarın yenisi gelir.","Yönlendirmek için herhangi bir yerde sürükle · W, III. küreden itibaren fazı değiştirir","Fare ya da oklar / WASD ile yönlendir · Boşluk, Q ya da E, III. küreden itibaren fazı değiştirir · P duraklat · M ses · R yeniden","En iyi {0} · en uzak {1}","Kulaklık iyi gelir. Bugünün uçuşu: {0}","Uçuş {0} · {1} nota · {2} kusursuz · en uzun zincir {3}","Rozet: {0}","Kozmograf"],"zh":["一款 3D 与 4D 游戏 · 非公开预览","你是一个音。踩着节拍，飞过五种柏拉图立体敞开的面。火、土、气、水、以太。你穿过的每一道门都变成一个音符，每个天球添一个声部，过了第五个，第四维度打开，尽头等着你的是世界的和谐。","开始飞行","选一个谐音。这次飞行它一直陪着你。","已暂停","继续","Mysterium 完成","你飞过了五种立体和第四维度，整段飞行化作一个和弦回来了。","继续飞 · 无尽的 Hyperspace","再飞一次","相干度耗尽","MYSTERIUM：踩着节拍，让一个音飞过五种柏拉图立体的开口","相位：在第四维度的两个切片之间切换","八度","五度","四度","黄金比例","泛音","共振","透镜","调谐","2 : 1。开口稍微变宽。","3 : 2。连击增长快一倍。","4 : 3。每过一道门，相干度回升。","1.618… 中心更值分，它的范围也更宽。","2、3、4、5。每道门带着泛音响起，得分更多。","连过八道门，相干度回升。回声开启。","一条细线指向下一个开口。","开口到来时会向你飘近。","折叠完成","天球 {0} 完成 · {1}","火","土","气","水","以太","分数 {0} · 最佳 {1}","到达：{0}","这次飞行奏出 {0} 个音符 · 最长连击 {1}","今天的航线人人相同。明天换新的。","按 R 或回车再飞一次 · 今天的航线人人相同；明天换新的。","在任意位置拖动来操控 · 从天球 III 起，W 切换相位","用鼠标或方向键 / WASD 操控 · 从天球 III 起，空格、Q 或 E 切换相位 · P 暂停 · M 声音 · R 重来","最佳 {0} · 最远 {1}","戴耳机更好。今天的航线：{0}","飞行 {0} · {1} 个音符 · {2} 次完美 · 最长连击 {3}","徽章：{0}","宇宙志家"],"hi":["3D और 4D का एक खेल · निजी पूर्वावलोकन","आप एक सुर हैं। पाँच प्लेटोनिक ठोसों के खुले फलकों से होकर उड़िए, बीट पर। अग्नि, पृथ्वी, वायु, जल, आकाश। जिस द्वार से आप गुज़रते हैं वह एक स्वर बन जाता है, हर गोला एक आवाज़ जोड़ता है, पाँचवें के पार चौथा आयाम खुलता है, और अंत में लोकों की समरसता प्रतीक्षा करती है।","उड़ान शुरू करें","एक हार्मोनिक चुनें। इस उड़ान में यह आपके साथ रहता है।","रुका हुआ","जारी रखें","Mysterium पूरा","आप पाँचों ठोसों और चौथे आयाम से होकर उड़े, और आपकी पूरी उड़ान एक कॉर्ड बनकर लौट आई।","उड़ते रहें · अंतहीन Hyperspace","फिर से उड़ें","सामंजस्य खो गया","MYSTERIUM: एक सुर को पाँच प्लेटोनिक ठोसों के खुले हिस्सों से बीट पर उड़ाइए","फ़ेज़: चौथे आयाम की दो परतों के बीच बदलें","सप्तक","पंचम","मध्यम","स्वर्णिम अनुपात","ओवरटोन","अनुनाद","लेंस","सुर-मिलान","2 : 1। खुले हिस्से थोड़े चौड़े हो जाते हैं।","3 : 2। आपकी शृंखला दुगुनी तेज़ी से बढ़ती है।","4 : 3। हर द्वार के बाद सामंजस्य लौटता है।","1.618… केंद्र ज़्यादा गिना जाता है, और उसका क्षेत्र चौड़ा है।","2, 3, 4, 5। हर द्वार अपने ओवरटोन के साथ गूँजता है और ज़्यादा अंक देता है।","लगातार आठ द्वार सामंजस्य लौटाते हैं। गूँज खुल जाती है।","एक पतली रेखा अगले खुले हिस्से का रास्ता दिखाती है।","खुले हिस्से पास आते समय आपकी ओर खिसकते हैं।","तह पूरी","गोला {0} पूरा · {1}","अग्नि","पृथ्वी","वायु","जल","आकाश","स्कोर {0} · सर्वश्रेष्ठ {1}","पहुँचे: {0}","आपकी उड़ान ने {0} स्वर बजाए · सबसे लंबी शृंखला {1}","आज की उड़ान सबके लिए एक जैसी है। कल नई आएगी।","फिर से उड़ने के लिए R या Enter · आज की उड़ान सबके लिए एक जैसी है; कल नई आएगी।","दिशा देने के लिए कहीं भी खींचें · गोला III से W फ़ेज़ बदलता है","दिशा के लिए माउस या तीर / WASD · गोला III से Space, Q या E फ़ेज़ बदलता है · P विराम · M ध्वनि · R फिर से","सर्वश्रेष्ठ {0} · सबसे दूर {1}","हेडफ़ोन से बेहतर। आज की उड़ान: {0}","उड़ान {0} · {1} स्वर · {2} सटीक · सबसे लंबी शृंखला {3}","बैज: {0}","कॉस्मोग्राफ़र"],"ar":["لعبة بثلاثة وأربعة أبعاد · معاينة خاصة","أنت نغمة. طِر عبر الأوجه المفتوحة للمجسمات الأفلاطونية الخمسة، على الإيقاع. نار، أرض، هواء، ماء، أثير. كل بوابة تعبرها تصير نوتة، وكل كرة تضيف صوتًا، وبعد الخامسة ينفتح البعد الرابع، وفي النهاية ينتظرك انسجام العوالم.","ابدأ الرحلة","اختر توافقية. تبقى معك في هذه الرحلة.","متوقف مؤقتًا","متابعة","اكتمل Mysterium","طرت عبر المجسمات الخمسة والبعد الرابع، وعادت رحلتك كلها في تآلف واحد.","واصل الطيران · Hyperspace بلا نهاية","طِر من جديد","فُقد الاتساق","MYSTERIUM: طيّر نغمة عبر فتحات المجسمات الأفلاطونية الخمسة، على الإيقاع","الطور: بدّل بين شريحتي البعد الرابع","أوكتاف","خامسة","رابعة","النسبة الذهبية","النغمات العليا","الرنين","عدسة","دوزنة","2 : 1. تتسع الفتحات قليلًا.","3 : 2. سلسلتك تكبر بسرعة مضاعفة.","4 : 3. يعود الاتساق بعد كل بوابة.","1.618… المركز يُحسب أكثر، ومنطقته أوسع.","2، 3، 4، 5. كل بوابة ترنّ بنغماتها العليا وتمنح نقاطًا أكثر.","ثماني بوابات متتالية تعيد الاتساق. ينفتح الصدى.","خط رفيع يدلّك على الطريق إلى الفتحة التالية.","تنجرف الفتحات نحوك عند وصولها.","اكتملت الطيّة","اكتملت الكرة {0} · {1}","نار","أرض","هواء","ماء","أثير","النتيجة {0} · الأفضل {1}","وصلت إلى: {0}","عزفت رحلتك {0} نوتة · أطول سلسلة {1}","رحلة اليوم واحدة للجميع. غدًا تأتي رحلة جديدة.","R أو Enter للطيران من جديد · رحلة اليوم واحدة للجميع؛ غدًا تأتي رحلة جديدة.","اسحب في أي مكان للتوجيه · W يبدّل الطور ابتداءً من الكرة III","الفأرة أو الأسهم / WASD للتوجيه · المسافة أو Q أو E تبدّل الطور ابتداءً من الكرة III · P إيقاف مؤقت · M الصوت · R من جديد","الأفضل {0} · الأبعد {1}","السماعات تفيد. رحلة اليوم: {0}","الرحلة {0} · {1} نوتة · {2} مثالية · أطول سلسلة {3}","الشارة: {0}","كوزموغرافي"],"af":["'n Speletjie in 3D en 4D · private voorskou","Jy is 'n toon. Vlieg deur die oop vlakke van die vyf Platoniese liggame, op die maat. Vuur, Aarde, Lug, Water, Eter. Elke hek waardeur jy vlieg word 'n noot, elke sfeer voeg 'n stem by, verby die vyfde gaan die vierde dimensie oop, en aan die einde wag die harmonie van die wêrelde.","Begin die vlug","Kies 'n harmoniek. Dit bly by jou vir hierdie vlug.","Onderbreek","Hervat","Mysterium voltooi","Jy het deur die vyf liggame en die vierde dimensie gevlieg, en jou hele vlug het as een akkoord teruggekom.","Vlieg verder · eindelose Hyperspace","Vlieg weer","Koherensie verloor","MYSTERIUM: vlieg 'n toon deur die openinge van die vyf Platoniese liggame, op die maat","Fase: wissel tussen die twee snitte van die vierde dimensie","Oktaaf","Kwint","Kwart","Goue verhouding","Botone","Resonansie","Lens","Instemming","2 : 1. Die openinge word effens wyer.","3 : 2. Jou ketting groei twee keer so vinnig.","4 : 3. Koherensie kom ná elke hek terug.","1,618… Die middel tel meer, en sy sone is wyer.","2, 3, 4, 5. Elke hek klink met sy botone en tel meer.","Agt in 'n ry bring koherensie terug. Die eggo gaan oop.","'n Dun lyn wys die pad na die volgende opening.","Die openinge dryf na jou toe wanneer hulle aankom.","Vou voltooi","Sfeer {0} voltooi · {1}","Vuur","Aarde","Lug","Water","Eter","Telling {0} · beste {1}","Bereik: {0}","Jou vlug het {0} note gespeel · langste ketting {1}","Vandag se vlug is vir almal dieselfde. Môre bring 'n nuwe een.","R of Enter om weer te vlieg · Vandag se vlug is vir almal dieselfde; môre bring 'n nuwe een.","Sleep enige plek om te stuur · W wissel die fase vanaf sfeer III","Muis of pyltjies / WASD om te stuur · Spasie, Q of E wissel die fase vanaf sfeer III · P onderbreek · M klank · R weer","Beste {0} · verste {1}","Oorfone help. Vandag se vlug: {0}","Vlug {0} · {1} note · {2} perfek · langste ketting {3}","Kenteken: {0}","Kosmograaf"],"hsb":["Hra w 3D a 4D · priwatny přehlad","Sy tón. Lětaj přez wotewrjene płoniny pjeć platoniskich ćělesow, na beat. Woheń, Zemja, Powětr, Woda, Eter. Kóžde wrota, přez kotrež lećiš, stanu so z notu, kóžda sfera přidawa hłós, za pjatej wočini so štwórta dimensija, a na kóncu čaka harmonija swětow.","Lět započeć","Wubjer sej harmonisku. Wostanje pola tebje za tutón lět.","Pawza","Dale","Mysterium dokónčene","Sy přez pjeć ćělesow a štwórtu dimensiju lećał, a cyły twój lět je so jako jedyn akord wróćił.","Dale lećeć · bjezkónčny Hyperspace","Hišće raz lećeć","Koherenca zhubjena","MYSTERIUM: leć z tónom přez wotewrjenja pjeć platoniskich ćělesow, na beat","Faza: měnjej mjez dwěmaj rězomaj štwórteje dimensije","Oktawa","Kwinta","Kwarta","Złoty rěz","Wyše tóny","Rezonanca","Linsa","Zladźenje","2 : 1. Wotewrjenja budu trochu šěrše.","3 : 2. Twój rjećaz rosće dwójce tak spěšnje.","4 : 3. Po kóždych wrotach so koherenca wróći.","1,618… Srjedźišćo płaći wjace, a jeho cona je šěrša.","2, 3, 4, 5. Kóžde wrota klinča ze swojimi wyšimi tónami a dawaja wjace dypkow.","Wosom za sobu wróća koherencu. Echo so wočini.","Ćeńka linija pokazuje puć k přichodnemu wotewrjenju.","Wotewrjenja so při přichadźe k tebi suwaja.","Fałda dokónčena","Sfera {0} dokónčena · {1}","Woheń","Zemja","Powětr","Woda","Eter","Dypki {0} · rekord {1}","Docpěte: {0}","Twój lět je {0} notow zahrał · najdlěši rjećaz {1}","Dźensniši lět je za wšěch samsny. Jutře přińdźe nowy.","R abo Enter za dalši lět · Dźensniši lět je za wšěch samsny; jutře přińdźe nowy.","Ćehń něhdźe, zo by wodźił · W měnja fazu wot sfery III","Myška abo šipki / WASD za wodźenje · Mjezera, Q abo E měnja fazu wot sfery III · P pawza · M zynk · R hišće raz","Rekord {0} · najdale {1}","Słuchatka pomhaja. Dźensniši lět: {0}","Lět {0} · {1} notow · {2} perfektnych · najdlěši rjećaz {3}","Wotznamjenjenje: {0}","Kosmograf"]};
+var LANG=(function(){ var m=/[?&]lang=([a-z]{2,3})\b/.exec(location.search), s=null, nl, i, c;
+  if(m&&TX[m[1]]) return m[1];
+  try{ s=localStorage.getItem("ss_lang"); }catch(e){}
+  if(s&&TX[s]) return s;
+  nl=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];
+  for(i=0;i<nl.length;i++){ c=String(nl[i]||"").toLowerCase().split("-")[0]; if(TX[c]) return c; }
+  return "en"; })();
+function T(s){ var i=TX.en.indexOf(s), t=TX[LANG]; return i>=0&&t&&t[i]?t[i]:s; }
+function TF(s,a){ var i; s=T(s); for(i=0;i<a.length;i++) s=s.split("{"+i+"}").join("<b>"+a[i]+"</b>"); return s; }   // the values stand in bold
+function day6(){ var d=new Date(), o={day:"numeric",month:"short"}; try{ return d.toLocaleDateString(LANG,o); }catch(e){ return d.toLocaleDateString("en-GB",o); } }
+(function(){ var e=document.querySelectorAll("[data-t]"), i; document.documentElement.setAttribute("lang",LANG);
+  for(i=0;i<e.length;i++) e[i].textContent=T(e[i].textContent);
+  if(LANG==="ar"){ e=document.querySelectorAll(".ov"); for(i=0;i<e.length;i++) e[i].setAttribute("dir","rtl"); }
+  cv.setAttribute("aria-label",T("MYSTERIUM: fly a tone through the openings of the five Platonic solids, on the beat"));
+  $("wb").setAttribute("aria-label",T("Phase: switch between the two slices of the fourth dimension")); })();
+/* ---------- vectors ---------- */
+function dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+function crs(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
+function len(a){ return Math.sqrt(dot(a,a)); }
+function mul(M,v){ return [M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]]; }
+function align(n){ var t=[0,0,-1], v=crs(n,t), co=dot(n,t), s=len(v);   // rotation that turns the face normal n towards the player
+  if(s<1e-9) return co>0?[[1,0,0],[0,1,0],[0,0,1]]:[[1,0,0],[0,-1,0],[0,0,-1]];
+  var k=[v[0]/s,v[1]/s,v[2]/s], K=[[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]], R=[[1,0,0],[0,1,0],[0,0,1]], i, j, m;
+  for(i=0;i<3;i++) for(j=0;j<3;j++){ var k2=0; for(m=0;m<3;m++) k2+=K[i][m]*K[m][j]; R[i][j]+=s*K[i][j]+(1-co)*k2; } return R; }
+/* ---------- the five solids ---------- */
+function build(V,fd,name,el,col){ var r=len(V[0]), i, j; V=V.map(function(v){ return [v[0]/r,v[1]/r,v[2]/r]; });
+  var md=9; for(i=0;i<V.length;i++) for(j=i+1;j<V.length;j++){ var d=len([V[i][0]-V[j][0],V[i][1]-V[j][1],V[i][2]-V[j][2]]); if(d<md) md=d; }
+  var E=[]; for(i=0;i<V.length;i++) for(j=i+1;j<V.length;j++){ var d2=len([V[i][0]-V[j][0],V[i][1]-V[j][1],V[i][2]-V[j][2]]); if(d2<md*1.001) E.push([i,j]); }
+  var fn=fd.slice(), fl=len(fn); fn=[fn[0]/fl,fn[1]/fl,fn[2]/fl]; var best=-9; V.forEach(function(v){ best=Math.max(best,dot(v,fn)); });
+  var Fv=V.filter(function(v){ return dot(v,fn)>best-1e-6; }), R=align(fn), VR=V.map(function(v){ return mul(R,v); });
+  var P=Fv.map(function(v){ return mul(R,v); }).map(function(p){ return [p[0],p[1]]; }); P.sort(function(a,b){ return Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]); });
+  var ap=Math.sqrt(Math.pow((P[0][0]+P[1][0])/2,2)+Math.pow((P[0][1]+P[1][1])/2,2));
+  return {n:name,el:el,col:col,v:VR,e:E,poly:P,ap:ap,d:best,raw:V,sides:P.length}; }
+function cube(){ var a=[]; [-1,1].forEach(function(x){ [-1,1].forEach(function(y){ [-1,1].forEach(function(z){ a.push([x,y,z]); }); }); }); return a; }
+function perm3(a,b,c2){ var o=[]; [-1,1].forEach(function(s1){ [-1,1].forEach(function(s2){ [-1,1].forEach(function(s3){ var p=[a*s1,b*s2,c2*s3]; o.push(p,[p[2],p[0],p[1]],[p[1],p[2],p[0]]); }); }); });
+  var u={}, r=[]; o.forEach(function(p){ var k=p.map(function(x){ return x.toFixed(4); }).join(); if(!u[k]){ u[k]=1; r.push(p); } }); return r; }
+var SOL=[
+  build([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],[-1,-1,-1],"Tetrahedron","Fire","#ff7a3d"),
+  build(cube(),[0,0,1],"Cube","Earth","#ffd36b"),
+  build(perm3(1,0,0),[1,1,1],"Octahedron","Air","#9fd3ff"),
+  build(perm3(0,1,PHI),[1,1,1],"Icosahedron","Water","#7affc8"),
+  build(cube().concat(perm3(0,1/PHI,PHI)),[0,PHI,1],"Dodecahedron","Aether","#d7a8ff")];
+var BPM=[100,108,116,124,128], HYPER_BPM=132, ROOT=[73.42,82.41,98,110,123.47], PENT=[0,3,5,7,10,12,15,17,19,22,24];
+var SPH_GATES=16, ROMAN=["I","II","III","IV","V"];
+/* ---------- the tesseract and the 24-cell (4D) ---------- */
+var TV=[], TE=[], CV=[], CE=[];
+(function(){ var i, j, a, b; for(i=0;i<16;i++) TV.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+  for(i=0;i<16;i++) for(j=i+1;j<16;j++){ var d=0; for(a=0;a<4;a++) if(TV[i][a]!==TV[j][a]) d++; if(d===1) TE.push([i,j]); }
+  for(a=0;a<4;a++) for(b=a+1;b<4;b++) [-1,1].forEach(function(s1){ [-1,1].forEach(function(s2){ var p=[0,0,0,0]; p[a]=s1; p[b]=s2; CV.push(p); }); });
+  for(i=0;i<CV.length;i++) for(j=i+1;j<CV.length;j++){ var d2=0; for(a=0;a<4;a++) d2+=Math.pow(CV[i][a]-CV[j][a],2); if(Math.abs(d2-2)<1e-6) CE.push([i,j]); } })();
+function rot4(p,a,b){ var x=p[0]*Math.cos(a)-p[3]*Math.sin(a), w=p[0]*Math.sin(a)+p[3]*Math.cos(a), y=p[1]*Math.cos(b)-p[2]*Math.sin(b), z=p[1]*Math.sin(b)+p[2]*Math.cos(b); return [x,y,z,w]; }
+/* ---------- storage, seed ---------- */
+var KEY="ss-mysterium", ST={best:0,bestS:0,runs:0,adapt:1,unl:0};
+try{ var o0=JSON.parse(localStorage.getItem(KEY)||"{}"); for(var k0 in o0) ST[k0]=o0[k0]; }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(ST)); }catch(e){} }
+var seed=1;
+function rng(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+function today(){ var d=new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
+/* ---------- sound · upgraded 30 Nov, 04:45 (Martin: "upgrade the sounds · the synth is nice, more techy · the shapes should play fitting melodies") ---------- */
+var AC=window.AudioContext||window.webkitAudioContext, ac=null, out=null, mute=false, dly=null;
+var NM=[0,2,3,5,7,8,10,12,14,15,17,19,20,22,24,26,27];   // natural minor from the sphere's root
+var PROG=[[0,3,7],[8,12,15],[3,7,10],[10,14,17]];        // i · VI · III · VII, two bars each: the harmony every voice follows
+var MEL=[[0,2,4,2,5,4,2,1,0,2,4,6,5,4,2,4],[4,4,5,4,2,1,0,1,2,4,5,7,6,5,4,2],[7,6,4,5,4,2,4,0,7,9,8,7,6,4,5,4],[0,4,7,4,9,7,4,2,1,4,6,8,7,6,4,2],[7,9,11,9,7,6,4,6,7,4,2,4,6,7,9,7]];   // one motif per solid: each gate you pass plays its next note
+function audio(){ if(!AC) return null; if(!ac){ ac=new AC(); var comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; out=ac.createGain(); out.gain.value=mute?0:0.6; out.connect(comp); comp.connect(ac.destination);
+    dly=ac.createDelay(2); var fb=ac.createGain(), lp=ac.createBiquadFilter(), dg=ac.createGain(); lp.type="lowpass"; lp.frequency.value=3200; fb.gain.value=0.42; dg.gain.value=0.16; dly.delayTime.value=0.45; dly.connect(lp); lp.connect(fb); fb.connect(dly); dly.connect(dg); dg.connect(out); dly.wet=dg; }
+  if(ac.state==="suspended") ac.resume(); return ac; }
+function env(g,t,a,p,d){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(p,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
+function osc(f,t,d,type,p,f2,toDly){ if(!ac) return; var o=ac.createOscillator(), g=ac.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d*0.9);
+  env(g,t,0.008,p,d); o.connect(g); g.connect(out); if(toDly&&dly) g.connect(dly); o.start(t); o.stop(t+d+0.05); }
+var NB=null; function noise(t,d,p,fq,ft){ if(!ac) return; if(!NB){ NB=ac.createBuffer(1,ac.sampleRate*0.5,ac.sampleRate); var a=NB.getChannelData(0); for(var i=0;i<a.length;i++) a[i]=Math.random()*2-1; }
+  var s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=NB; f.type=ft||"highpass"; f.frequency.value=fq||7000; env(g,t,0.002,p,d); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t+d+0.05); }
+var pad=null;
+function duck(t){ if(!pad) return; var g=pad.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(pad.lv*0.22,t); g.linearRampToValueAtTime(pad.lv,t+S.spb*0.62); }   // the pad breathes with the kick
+function kick(t){ var o=ac.createOscillator(), g=ac.createGain(); o.type="sine"; o.frequency.setValueAtTime(165,t); o.frequency.exponentialRampToValueAtTime(43,t+0.11); env(g,t,0.003,0.95,0.3); o.connect(g); g.connect(out); o.start(t); o.stop(t+0.4); noise(t,0.012,0.14,3200,"bandpass"); duck(t); }
+function clap(t){ [0,0.011,0.023].forEach(function(o,i){ noise(t+o,i===2?0.11:0.03,0.08,1400,"bandpass"); }); }
+function bass(f,t,len,p){ var o=ac.createOscillator(), fl=ac.createBiquadFilter(), g=ac.createGain(); o.type="sawtooth"; o.frequency.value=f; fl.type="lowpass"; fl.Q.value=11; fl.frequency.setValueAtTime(f*10,t); fl.frequency.exponentialRampToValueAtTime(f*1.3,t+len*0.8); env(g,t,0.004,p,len); o.connect(fl); fl.connect(g); g.connect(out); o.start(t); o.stop(t+len+0.05); }
+function padSet(root,open){ if(!ac) return; var t=ac.currentTime, i;
+  if(!pad){ pad={f:ac.createBiquadFilter(),g:ac.createGain(),o:[],lv:0.05,lfo:ac.createOscillator(),lg:ac.createGain()}; pad.f.type="lowpass"; pad.f.Q.value=7; pad.g.gain.value=0.0001; pad.f.connect(pad.g); pad.g.connect(out);
+    for(i=0;i<4;i++){ var o=ac.createOscillator(); o.type=i===3?"square":"sawtooth"; o.detune.value=[-8,8,0,0][i]; o.connect(pad.f); o.start(); pad.o.push(o); }
+    pad.lfo.frequency.value=0.25; pad.lg.gain.value=420; pad.lfo.connect(pad.lg); pad.lg.connect(pad.f.frequency); pad.lfo.start(); }
+  pad.g.gain.cancelScheduledValues(t); pad.g.gain.setTargetAtTime(pad.lv,t,0.5);
+  pad.root=root; pad.f.frequency.setTargetAtTime(480+open*2400,t,0.4); padChord(0,t); }
+function padChord(ci,t){ if(!pad) return; var ch=PROG[ci%4], r=pad.root, fr=[ch[0],ch[0],ch[1],ch[2]+12]; pad.o.forEach(function(o,i){ o.frequency.setTargetAtTime(r*2*Math.pow(2,fr[i]/12),t,0.06); }); }
+function chordAt(tm){ var nb=Math.round((tm-S.t0)/S.spb); return PROG[((Math.floor(nb/8)%4)+4)%4]; }
+function snap(semi,ch){ var best=0, bd=99, o, i; for(o=-24;o<=36;o+=12) for(i=0;i<3;i++){ var c2=ch[i]%12+o, d=Math.abs(c2-semi); if(d<bd||(d===bd&&c2>best)){ bd=d; best=c2; } } return best; }   // 13:30: every note lands on a tone of the chord that sounds
+function below(semi,ch){ for(var x=semi-1;x>semi-13;x--) if(ch.some(function(cc){ return ((x-cc)%12+12)%12===0; })) return x; return semi-12; }
+function above(semi,ch){ for(var x=semi+1;x<semi+13;x++) if(ch.some(function(cc){ return ((x-cc)%12+12)%12===0; })) return x; return semi+12; }
+function lead(f,t,kind,p){ if(!ac) return; var g=ac.createGain(), fl=ac.createBiquadFilter(), d=0.42, oo=[]; fl.type="lowpass"; fl.Q.value=7; fl.connect(g); g.connect(out); if(dly) g.connect(dly);   // each solid has its own instrument
+  function O(type,fq,dt,dst){ var o=ac.createOscillator(); o.type=type; o.frequency.value=fq; if(dt) o.detune.value=dt; o.connect(dst||fl); oo.push(o); return o; }
+  if(kind===0){ O("sawtooth",f,0); O("sawtooth",f,-10); fl.frequency.setValueAtTime(f*9,t); fl.frequency.exponentialRampToValueAtTime(f*1.2,t+0.17); d=0.3; }          // Fire: a plucked saw
+  else if(kind===1){ var mg=ac.createGain(), m=O("sine",f*2,0,mg), c1=O("sine",f,0); mg.gain.setValueAtTime(f*3,t); mg.gain.exponentialRampToValueAtTime(f*0.15,t+0.45); mg.connect(c1.frequency); fl.frequency.value=f*10; d=0.75; }   // Earth: an FM bell
+  else if(kind===2){ O("square",f,-4); O("square",f,4); fl.frequency.setValueAtTime(f*3.2,t); fl.frequency.exponentialRampToValueAtTime(f*1.4,t+0.35); d=0.45; }   // Air: two soft squares
+  else if(kind===3){ [1,4,9.2].forEach(function(mm,j){ var og=ac.createGain(); og.connect(fl); O("sine",f*mm,0,og); og.gain.setValueAtTime(j?0.35/j:1,t); og.gain.exponentialRampToValueAtTime(0.001,t+(j?0.07:0.5)); }); fl.frequency.value=f*12; d=0.55; }   // Water: a mallet
+  else if(kind===4){ [1,2.76,5.4].forEach(function(mm,j){ var og=ac.createGain(); og.gain.value=[1,0.4,0.2][j]; og.connect(fl); O("sine",f*mm,0,og); }); fl.frequency.value=f*14; d=1.1; }   // Aether: glass
+  else { [-15,-5,5,15].forEach(function(dt){ O("sawtooth",f,dt); }); fl.frequency.setValueAtTime(f*10,t); fl.frequency.exponentialRampToValueAtTime(f*1.5,t+0.25); d=0.35; }   // Hyperspace: a supersaw stab
+  env(g,t,0.005,p,d); oo.forEach(function(o){ o.start(t); o.stop(t+d+0.1); }); }
+/* ---------- state ---------- */
+var S=null, st="title", last=0, travel=0, msgs=[], parts=[], trail=[], shake=0, paused=false, stars=[], rings=[], rays=0;
+var HARM=[
+  {k:"oct",n:"Octave",d:"2 : 1. The openings grow a little wider.",c:"#9fd3ff",r:2},
+  {k:"fif",n:"Fifth",d:"3 : 2. Your combo climbs twice as fast.",c:"#ffd36b",r:1.5},
+  {k:"fou",n:"Fourth",d:"4 : 3. Coherence comes back after every gate.",c:"#7affc8",r:4/3},
+  {k:"phi",n:"Golden ratio",d:"1.618… The centre counts more, and its zone is wider.",c:"#ffb347",r:PHI},
+  {k:"ovt",n:"Overtones",d:"2, 3, 4, 5. Every gate rings with its overtones and scores more.",c:"#F7C6DD",r:3},
+  {k:"res",n:"Resonance",d:"Eight in a row restore coherence. The echo opens.",c:"#ff5fb4",r:1},
+  {k:"lens",n:"Lens",d:"A thin line shows the way to the next opening.",c:"#d7a8ff",r:5/4,u:1},
+  {k:"att",n:"Attunement",d:"The openings drift towards you as they arrive.",c:"#b8ff6b",r:9/8,u:2}];
+function newRun(){ seed=today()%2147483646+1; ST.runs++; save();
+  S={sph:0,hyper:false,score:0,combo:0,best:0,coh:100,gates:[],passed:0,inSph:0,nextBeat:4,t0:0,spb:60/BPM[0],v:1,px:0,py:0,tx:0,ty:0,ph:0,harm:{},notes:[],echo:[],acc:[],adapt:Math.max(0.85,Math.min(1.3,ST.adapt||1)),lastX:0,lastY:0,perfect:0,flash:0,nest:[],beat:-1,chl:0,gn:0,hb:0,mi:0,chord:0};
+  parts=[]; trail=[]; msgs=[]; travel=0; }
+function rootNow(){ return S.fin?ROOT[0]:S.hyper?ROOT[4]:ROOT[S.sph]; }
+function clock(){ return ac?ac.currentTime:performance.now()/1000; }
+function sphereStart(){ var t=clock(); S.spb=60/(S.hyper?HYPER_BPM:BPM[S.sph]); S.t0=t+0.4; S.nextBeat=4; S.inSph=0; S.beat=-1; S.v=(9-ZP)/(4*S.spb); S.chl=0;
+  S.mi=0; padSet(S.hyper?ROOT[4]:ROOT[S.sph],S.hyper?0.55:0.12+S.sph*0.09); if(ac&&pad){ pad.lfo.frequency.setValueAtTime(1/(S.spb*4),ac.currentTime); dly.delayTime.setValueAtTime(S.spb*0.75,ac.currentTime); }
+  if(S.sph>0||S.hyper) JJ.moment("drop",W/2,H*0.4);
+  say(S.hyper?"HYPERSPACE":ROMAN[S.sph]+" · "+SOL[S.sph].el.toUpperCase(),S.hyper?"the fourth dimension · "+HYPER_BPM+" BPM":SOL[S.sph].n.toLowerCase()+" · "+BPM[S.sph]+" BPM",2.6);
+  if(S.sph===2&&!S.hyper) say("PHASE","from now some gates live in the other slice: press W",3.2,1.2); }
+function holeR(){ var base=S.hyper?0.2:[0.34,0.31,0.29,0.27,0.25][S.sph]; var ad=S.adapt; if(S.harm.oct) ad*=1+0.12*S.harm.oct; return base*ad; }
+function spawn(){ if(S.fin){ finSpawn(); return; } var b=S.nextBeat, tA=S.t0+b*S.spb, k=S.hyper?-1:S.sph, rh=holeR(), mr=PR-rh*0.9;
+  var step=Math.min(0.95,0.5+0.1*S.sph), a=rng()*Math.PI*2, d=rng()*step, x=S.lastX+Math.cos(a)*d, y=S.lastY+Math.sin(a)*d, r=Math.sqrt(x*x+y*y); if(r>mr){ x*=mr/r; y*=mr/r; } S.lastX=x; S.lastY=y;
+  var ph=0; if(S.hyper||S.sph>=2) ph=rng()<(S.hyper?0.4:0.28)?1:0;
+  var sd=k>=0?SOL[k]:null;
+  S.gates.push({k:k,tA:tA,x:x,y:y,tw:rng()*6.283,sp:(rng()-0.5)*0.6,rh:rh,s:sd?rh/sd.ap:rh,ph:ph,done:0,res:0,n:++S.gn,wa:rng()*6.283});
+  var gap=S.hyper?(rng()<0.35?1:2):(S.sph>=3&&rng()<0.25?1:2); S.nextBeat+=gap; }
+/* ---------- input ---------- */
+var keys={}, drag=null, mouse=null;
+function toWorld(mx,my){ return [(mx-CX)/F*ZP,(my-CY)/F*ZP]; }
+cv.addEventListener("pointerdown",function(e){ if(st!=="play") return; cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+  if(e.pointerType==="mouse"){ mouse=toWorld(e.clientX,e.clientY); } else drag={x:e.clientX,y:e.clientY,tx:S.tx,ty:S.ty}; });
+cv.addEventListener("pointermove",function(e){ if(st!=="play") return; if(e.pointerType==="mouse"){ mouse=toWorld(e.clientX,e.clientY); return; }
+  if(drag){ S.tx=drag.tx+(e.clientX-drag.x)/F*ZP*1.7; S.ty=drag.ty+(e.clientY-drag.y)/F*ZP*1.7; mouse=null; } });
+cv.addEventListener("pointerup",function(){ drag=null; }); cv.addEventListener("pointercancel",function(){ drag=null; });
+function phase(){ if(st!=="play"||!S||S.fin||(S.sph<2&&!S.hyper)) return; S.ph=1-S.ph; var wb=$("wb"); wb.className=S.ph?"w1":""; wb.textContent=S.ph?"W+":"W"; if(ac) osc(S.ph?660:440,ac.currentTime,0.12,"triangle",0.08); }
+$("wb").addEventListener("click",function(e){ e.preventDefault(); phase(); });
+document.addEventListener("keydown",function(e){ var k=e.key; keys[k.toLowerCase()]=1;
+  if(st==="pick"&&(k==="1"||k==="2"||k==="3")){ choose(+k-1); return; }
+  if(st==="play"){ if(k===" "||k==="q"||k==="Q"||k==="e"||k==="E"){ e.preventDefault(); if(!e.repeat) phase(); } else if(k==="p"||k==="P"||k==="Escape") pause(true); }
+  else if(st==="paused"&&(k==="p"||k==="P"||k==="Escape"||k==="Enter"||k===" ")){ e.preventDefault(); pause(false); }
+  if((st==="over"||st==="title"||st==="done")&&(k==="Enter"||k==="r"||k==="R")){ e.preventDefault(); if(st==="done"&&k==="Enter") endless(); else start(); }
+  if(k==="m"||k==="M"){ mute=!mute; if(out) out.gain.setTargetAtTime(mute?0:0.55,ac.currentTime,0.05); }
+  if(k.indexOf("Arrow")===0) e.preventDefault(); });
+document.addEventListener("keyup",function(e){ keys[e.key.toLowerCase()]=0; });
+document.addEventListener("visibilitychange",function(){ if(document.hidden&&st==="play") pause(true); });
+/* ---------- flow ---------- */
+function show(id){ ["oTitle","oPick","oPause","oOver","oEnd"].forEach(function(x){ $(x).hidden=x!==id; }); }
+function start(){ JJ.wake(); audio(); newRun(); st="play"; show(null); $("wb").hidden=true; sphereStart(); }
+function pause(on){ if(on&&st==="play"){ st="paused"; show("oPause"); if(ac) ac.suspend(); else S.pt=performance.now(); }
+  else if(!on&&st==="paused"){ st="play"; show(null); if(ac) ac.resume(); } }
+function say(a,b,d,delay){ msgs.push({a:a,b:b||"",t:-(delay||0),d:d||2}); }
+var offer=[];
+function pickOpen(){ st="pick"; var pool=HARM.filter(function(h){ return (!h.u||ST.unl>=h.u)&&(S.harm[h.k]||0)<2; }), i, j;
+  for(i=pool.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; } offer=pool.slice(0,3);
+  $("pK").textContent=S.hyper?T("Fold complete"):T("Sphere {0} complete · {1}").replace("{0}",ROMAN[S.sph]).replace("{1}",T(SOL[S.sph].el));
+  var row=$("pRow"); row.innerHTML=""; offer.forEach(function(h,n){ var b=document.createElement("button"); b.type="button"; b.className="card"; b.style.setProperty("--c",h.c);
+    b.innerHTML='<i>'+(n+1)+'</i>'+lissa(h.r)+'<b></b><span></span>'; b.querySelector("b").textContent=T(h.n)+((S.harm[h.k]||0)?" II":""); b.querySelector("span").textContent=T(h.d);
+    b.addEventListener("click",function(){ choose(n); }); row.appendChild(b); });
+  show("oPick"); if(!coarse) setTimeout(function(){ var f=row.querySelector("button"); if(f) f.focus(); },40);
+  if(ac){ var t=ac.currentTime; offer.forEach(function(h,n){ osc(ROOT[Math.min(4,S.sph)]*4*Math.pow(2,[0,3,7][n]/12),t+n*0.12,0.6,"sine",0.06,0,1); }); } }
+function lissa(r){ var p="", i; for(i=0;i<=120;i++){ var a=i/120*Math.PI*2; p+=(i?"L":"M")+(23+19*Math.sin(a*r+0.5)).toFixed(1)+" "+(23+19*Math.sin(a)).toFixed(1); } return '<svg viewBox="0 0 46 46" aria-hidden="true"><path d="'+p+'"/></svg>'; }
+function choose(i){ if(st!=="pick") return; var h=offer[i]; if(!h) return; S.harm[h.k]=(S.harm[h.k]||0)+1; show(null); st="play";
+  if(h.k==="res"&&dly) dly.wet.gain.setTargetAtTime(0.3,ac.currentTime,0.5);
+  if(S.hyper){ sphereStart(); return; } S.sph++; if(S.sph>=5){ S.hyper=true; S.sph=4; if(ST.unl<2){ ST.unl=2; save(); } say("THE FOURTH DIMENSION","the tesseract opens · endless",3.4); }
+  if(S.sph>=2) $("wb").hidden=!coarse;
+  if(S.sph>=3&&ST.unl<1){ ST.unl=1; save(); say("UNLOCKED","the Lens harmonic",2.4,2.8); }
+  sphereStart(); }
+function over(){ st="over"; var sc=Math.round(S.score); ST.best=Math.max(ST.best||0,sc); ST.bestS=Math.max(ST.bestS||0,S.hyper?6:S.sph+1);
+  var reach=S.hyper?6:S.sph+1; ST.adapt=Math.max(0.85,Math.min(1.3,(ST.adapt||1)+(reach<=1&&S.inSph<8?0.06:reach>=4?-0.04:0))); save();
+  if(pad&&ac){ pad.g.gain.setTargetAtTime(0.0001,ac.currentTime,0.6); } if(ac) osc(ROOT[0]*2,ac.currentTime,1.2,"sine",0.1,ROOT[0]);
+  $("oStat").innerHTML=TF("Score {0} · best {1}",[sc,ST.best])+"<br>"+TF("Reached: {0}",[S.hyper?"Hyperspace":ROMAN[S.sph]+" · "+T(SOL[S.sph].el)])+"<br>"+TF("Your flight played {0} notes · longest chain {1}",[S.notes.length,S.best]);
+  $("oHint").textContent=T(coarse?"Today's flight is the same for everyone. Tomorrow brings a new one.":"R or Enter to fly again · Today's flight is the same for everyone; tomorrow brings a new one.");
+  $("wb").hidden=true; setTimeout(function(){ if(st==="over"){ show("oOver"); try{ $("bAgain").focus({preventScroll:true}); }catch(e){} } },700); pad=pad; }
+$("bStart").addEventListener("click",start); $("bAgain2").addEventListener("click",start); $("bEndless").addEventListener("click",endless); $("bAgain").addEventListener("click",start); $("bRes").addEventListener("click",function(){ pause(false); });
+$("kHelp").textContent=T(coarse?"Drag anywhere to steer · W switches the phase from sphere III":"Mouse or arrows / WASD to steer · Space, Q or E switches the phase from sphere III · P pause · M sound · R again");
+$("tStat").innerHTML=ST.runs?TF("Best {0} · furthest {1}",[ST.best,ST.done?"Harmonices Mundi ✓":ST.bestS>=6?"Hyperspace":ROMAN[Math.max(0,ST.bestS-1)]]):TF("Headphones help. Today's flight: {0}",[day6()]);
+/* ---------- the finale: Harmonices Mundi (Martin, 13:42: "where is the end of the game, a highlight must come") ----------
+   Kepler's second book (1619) heard the planets as music. After Hyperspace the five solids come once more, twice each, along a spiral,
+   while the groove drops away and a riser builds; on the drop you fly into the centre of the whole nest, and your flight comes back as one chord. */
+function finaleStart(){ var t=clock(); S.fin={drop:30,n:0,hit:0,fg:0}; S.spb=60/128; S.t0=t+0.4; S.nextBeat=4; S.inSph=0; S.beat=-1; S.v=(9-ZP)/(4*S.spb); S.mi=0; S.ph=0; $("wb").hidden=true;
+  [0,1,2,3,4].forEach(function(k){ if(S.nest.indexOf(k)<0) S.nest.push(k); });
+  padSet(ROOT[0],0.75); if(ac&&pad){ pad.lfo.frequency.setValueAtTime(1/(S.spb*4),ac.currentTime); dly.delayTime.setValueAtTime(S.spb*0.75,ac.currentTime); }
+  say("HARMONICES MUNDI","the harmony of the worlds · fly into the centre",3.6); }
+function finSpawn(){ var F0=S.fin, tA=S.t0+S.nextBeat*S.spb;
+  if(F0.n<10){ var k=F0.n%5, sd=SOL[k], rh=0.31*Math.max(1,S.adapt), a=F0.n*0.95, rr=0.42; S.gates.push({k:k,tA:tA,x:Math.cos(a)*rr,y:Math.sin(a)*rr,tw:F0.n*0.7,sp:0.3,rh:rh,s:rh/sd.ap,ph:0,done:0,n:++S.gn,wa:0,roll:1}); F0.n++; S.nextBeat=F0.n<10?S.nextBeat+2:F0.drop; }   // the roll call: each solid twice, around a spiral
+  else if(!F0.fg){ var rh2=0.52; F0.fg=1; S.gates.push({k:4,tA:tA,x:0,y:0,tw:0,sp:0.18,rh:rh2,s:rh2/SOL[4].ap,ph:0,done:0,n:++S.gn,wa:0,fin:1}); S.nextBeat+=999; } }   // the centre of the nest, on the drop
+function finaleHit(g){ var t0=g.tA, i, r=ROOT[0]; S.fin.hit=1; st="end"; S.endT=0; S.endShown=0; S.flash=calm?0:0.9; rays=0.6; shake=calm?0:0.5; S.score+=5000; ST.done=1; save();
+  for(i=0;i<(calm?60:440);i++){ var a=Math.random()*6.283, v=0.3+Math.random()*2.8, l=1.2+Math.random()*1.8; parts.push({x:Math.cos(a)*0.05,y:Math.sin(a)*0.05,z:ZP+Math.random()*2.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:-(0.1+Math.random()*1.1),l:l,l0:l,col:[SOL[0].col,SOL[1].col,SOL[2].col,SOL[3].col,SOL[4].col,"#ffffff","#ffd36b"][i%7],tw:Math.random()<0.7}); }
+  SOL.forEach(function(sd,k){ rings.push({poly:sd.poly.map(function(q){ return [q[0]*0.45*(k+1),q[1]*0.45*(k+1)]; }),cx:0,cy:0,t:-k*0.14,col:sd.col}); });
+  say("HARMONICES MUNDI","the harmony of the worlds",5.5); JJ.moment("finale",W/2,H/2);
+  if(ac&&!mute){ [0,7,12,15,19,24,31].forEach(function(s2,j){ lead(r*2*Math.pow(2,s2/12),t0,j%5,0.07); });   // one chord from all five instruments
+    lead(r*4,t0,5,0.12); lead(r*4*Math.pow(2,7/12),t0,5,0.1); osc(r,t0,3.5,"sine",0.28,r*0.5); noise(t0,2.2,0.06,900,"lowpass");
+    var ns=S.notes, n=ns.length, span=Math.min(6,Math.max(2.5,n*0.05));   // then your whole flight, every note you played, as one cascade over the home chord
+    ns.forEach(function(no,j){ var ch=j/n<0.5?PROG[0]:PROG[(Math.floor(j/n*4)+0)%4]; lead(r*4*Math.pow(2,snap(no.s,PROG[0])/12),t0+1.1+j*span/n,no.k,0.045); });
+    var te=t0+1.3+span; [0,7,12,15,19,24].forEach(function(s2,j){ lead(r*2*Math.pow(2,s2/12),te,4,0.06); }); osc(r,te,4,"sine",0.22); } }
+function endUpdate(dt){ var i; S.endT+=dt; S.rt=(S.rt||0); beatTick(); travel+=S.v*dt; if(shake>0) shake-=dt; if(S.flash>0) S.flash-=dt; if(rays>0) rays-=dt; S.chl=Math.max(0,S.chl-dt*2.2);
+  for(i=parts.length-1;i>=0;i--){ var p=parts[i]; p.l-=dt; if(p.l<=0||p.z<0.3){ parts.splice(i,1); continue; } p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt; }
+  for(i=msgs.length-1;i>=0;i--){ msgs[i].t+=dt; if(msgs[i].t>msgs[i].d) msgs.splice(i,1); }
+  if(!calm&&Math.random()<dt*30){ var a=Math.random()*6.283, l=0.8+Math.random(); parts.push({x:Math.cos(a)*0.2,y:Math.sin(a)*0.2,z:2+Math.random()*4,vx:Math.cos(a)*0.4,vy:Math.sin(a)*0.4,vz:-1.2,l:l,l0:l,col:SOL[(Math.random()*5)|0].col,tw:true}); }
+  if(S.endT>(calm?5:9)&&!S.endShown){ S.endShown=1; endScreen(); } }
+function endScreen(){ st="done"; var sc=Math.round(S.score), m=Math.floor(S.rt/60), sec=Math.round(S.rt%60); ST.best=Math.max(ST.best||0,sc); ST.bestS=6; save();
+  if(pad&&ac) pad.g.gain.setTargetAtTime(0.0001,ac.currentTime+2,1.2);
+  $("eStat").innerHTML=TF("Score {0} · best {1}",[sc,ST.best])+"<br>"+TF("Flight {0} · {1} notes · {2} perfect · longest chain {3}",[m+":"+(sec<10?"0":"")+sec,S.notes.length,S.perfect,S.best])+"<br>"+TF("Badge: {0}",[T("Cosmographer")+" ✓"]);
+  show("oEnd"); try{ $("bEndless").focus({preventScroll:true}); }catch(e){} }
+function endless(){ st="play"; S.fin=null; S.endless=true; S.hyper=true; S.hb=1; S.gates=[]; show(null); if(pad&&ac) pad.g.gain.setTargetAtTime(pad.lv,ac.currentTime,0.5); if(coarse) $("wb").hidden=false; sphereStart(); }
+/* ---------- the beat ---------- */
+function beatTick(){ if(!S) return; var t=clock(), b=Math.floor((t-S.t0)/S.spb); if(b<=S.beat) return; S.beat=b; if(b<0) return;
+  var nb=b+1, at=S.t0+nb*S.spb, sp=S.spb, q=sp/4, s=S.fin?(S.fin.hit?5:-1):S.hyper?5:S.sph, h=S.harm, r=rootNow(), ci=Math.floor(nb/8)%4, ch=PROG[ci], cr=Math.pow(2,ch[0]/12), i;   // schedule the next beat a little ahead
+  S.chord=ci;
+  if(ac&&!mute){ if(nb%8===0) padChord(ci,at);
+    if(s<0){ var d0=S.fin.drop, rl=nb-(d0-8); if(rl>=0&&nb<d0){ noise(at,sp,0.02+0.012*rl,1800+rl*900,"bandpass"); var rn=nb>=d0-2?4:nb>=d0-4?2:1; for(i=0;i<rn;i++) noise(at+i*sp/rn,0.05,0.03+0.01*rl,1400,"bandpass"); } }   // the riser and the snare roll into the drop
+    else kick(at);
+    noise(at+sp/2,0.035,0.05,9500); if(s>=2) for(i=0;i<4;i++) if(i!==2) noise(at+i*q,0.02,i===0?0.012:0.028,10000);   // hats: offbeat from the start, sixteenths from III
+    if(s>=1){ noise(at+sp/2,0.12,0.04,8000); if(nb%2===1) clap(at); }   // open hat and clap from II
+    if(s>=0) bass(r*cr,at+sp/2,sp*0.42,0.17);                                   // the offbeat bass follows the chords
+    if(s>=3){ bass(r*cr,at+q*3,q*0.8,0.1); bass(r*cr*2,at+q,q*0.7,0.06); }   // rolling from IV
+    if(s>=2||s<0) for(i=0;i<4;i++){ var k=nb*4+i, semi=ch[k%3]+12*((k>>2)%2); osc(r*8*Math.pow(2,semi/12),at+i*q,q*0.8,"square",0.013); }   // an arpeggio of the chord from III
+    if(h.oct&&nb%4===0) lead(r*8*cr,at,4,0.035*h.oct);
+    if(h.fif&&nb%4===2) osc(r*3*cr,at,sp*1.8,"triangle",0.03*h.fif);
+    if(h.fou&&nb%2===1) osc(r*4*Math.pow(2,ch[1]/12),at,0.25,"triangle",0.03*h.fou);
+    if(h.phi&&nb%8===5){ osc(r*8*Math.pow(2,ch[2]/12),at,1.6,"sine",0.03*h.phi,0,1); osc(r*8*Math.pow(2,ch[1]/12),at+q,1.2,"sine",0.02*h.phi,0,1); }
+    if(S.echo.length) S.echo.forEach(function(n){ if(n.b===nb%16) lead(r*4*Math.pow(2,snap(n.s,ch)/12),at,n.k,0.045); }); }
+  S.chl=1; }
+/* ---------- update ---------- */
+function update(dt){ var t=clock(), i, s=S.sph; S.rt=(S.rt||0)+dt;
+  beatTick(); while(S.t0+S.nextBeat*S.spb-t<4*S.spb&&S.inSph+S.gates.filter(function(g){ return !g.done; }).length<(S.fin?1e9:S.hyper?24:SPH_GATES)) spawn();
+  var sp=1.6*dt, kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0), ky=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w&&!keys.shift?1:0);
+  if(kx||ky){ S.tx+=kx*sp; S.ty+=ky*sp; mouse=null; } else if(mouse){ S.tx=mouse[0]; S.ty=mouse[1]; }
+  var tr=Math.sqrt(S.tx*S.tx+S.ty*S.ty); if(tr>PR){ S.tx*=PR/tr; S.ty*=PR/tr; }
+  var lag=Math.min(1,dt*16); S.px+=(S.tx-S.px)*lag; S.py+=(S.ty-S.py)*lag;
+  trail.push([S.px,S.py]); if(trail.length>(calm?8:22)) trail.shift(); if(rays>0) rays-=dt;
+  S.spk=(S.spk||0)+dt*(calm?5:16+flow()*60); while(S.spk>=1){ S.spk--; var sa=Math.random()*6.283, sv=0.05+Math.random()*0.25, sl=0.5+Math.random()*0.6; parts.push({x:S.px,y:S.py,z:ZP-0.02,vx:Math.cos(sa)*sv,vy:Math.sin(sa)*sv,vz:-(0.25+Math.random()*0.5),l:sl,l0:sl,col:Math.random()<0.4?"#ffffff":(Math.random()<0.5?"#ffd36b":(S.ph?"#ff5fb4":"#7affc8")),tw:Math.random()<0.6}); }   // the tone sheds sparks; more as the chain grows
+  travel+=S.v*dt; if(shake>0) shake-=dt; if(S.flash>0) S.flash-=dt; S.chl=Math.max(0,S.chl-dt*2.2);
+  for(i=0;i<S.gates.length;i++){ var g=S.gates[i];
+    if(S.harm.att&&!g.done&&g.tA-t<S.spb*2){ var pull=dt*0.6*S.harm.att; g.x+=(S.px-g.x)*pull; g.y+=(S.py-g.y)*pull; }
+    if(!g.done&&t>=g.tA-0.06){ g.done=1; judge(g); } }
+  S.gates=S.gates.filter(function(g){ return t-g.tA<1.2; });
+  for(i=parts.length-1;i>=0;i--){ var p=parts[i]; p.l-=dt; if(p.l<=0||p.z<0.3){ parts.splice(i,1); continue; } p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt; }
+  for(i=msgs.length-1;i>=0;i--){ msgs[i].t+=dt; if(msgs[i].t>msgs[i].d) msgs.splice(i,1); }
+  S.score+=dt*2*(1+S.combo*0.02);
+  if(!S.hyper&&S.inSph>=SPH_GATES&&!S.gates.some(function(g){ return !g.done; })){ S.nest.push(S.sph); S.echo=S.notes.slice(-16).map(function(n,j){ return {b:(j*2+(j>7?1:0))%16,s:n.s,k:n.k}; }); pickOpen(); }
+  else if(S.hyper&&!S.fin&&!S.endless&&S.inSph>=24&&!S.gates.some(function(g){ return !g.done; })) finaleStart();
+  else if(S.hyper&&S.endless&&S.inSph>=24&&!S.gates.some(function(g){ return !g.done; })){ S.hb++; pickOpen(); }
+  if(S.coh<=0){ S.coh=0; over(); } }
+function inPoly(px,py,P){ var ins=false, i, j; for(i=0,j=P.length-1;i<P.length;j=i++){ var xi=P[i][0], yi=P[i][1], xj=P[j][0], yj=P[j][1]; if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
+function holePoly(g,t){ if(g.k<0){ var b=g.rh*(0.86+0.18*Math.sin(g.wa+t*1.7)), q=[], a; for(a=0;a<4;a++){ var an=g.tw+g.sp*t+Math.PI/4+a*Math.PI/2; q.push([g.x+Math.cos(an)*b*Math.SQRT2,g.y+Math.sin(an)*b*Math.SQRT2]); } return q; }
+  var sd=SOL[g.k], ca=Math.cos(g.tw+g.sp*t), sa=Math.sin(g.tw+g.sp*t); return sd.poly.map(function(p){ return [g.x+(p[0]*ca-p[1]*sa)*g.s,g.y+(p[0]*sa+p[1]*ca)*g.s]; }); }
+function judge(g){ var t=g.tA, P=holePoly(g,t), ok=inPoly(S.px,S.py,P)&&g.ph===S.ph, dx=S.px-g.x, dy=S.py-g.y, dc=Math.sqrt(dx*dx+dy*dy)/g.rh, h=S.harm;
+  S.inSph++; S.acc.push(ok?1:0); if(S.acc.length>8) S.acc.shift();
+  var a8=S.acc.reduce(function(x,y){ return x+y; },0)/S.acc.length; if(S.acc.length>=6){ if(a8<0.6) S.adapt=Math.min(1.35,S.adapt*1.05); else if(a8>0.95) S.adapt=Math.max(0.8,S.adapt*0.985); }
+  var r=rootNow(), when=ac?Math.max(ac.currentTime,t):0;
+  if(ok){ var perfect=dc<(h.phi?0.42:0.3); S.combo+=h.fif?2:1; S.best=Math.max(S.best,S.combo); var mult=1+Math.floor(S.combo/8);
+    var pts=(100+(perfect?(h.phi?100*PHI:60):0))*mult*(h.ovt?1+0.25*h.ovt:1)*(S.hyper?1.5:1); S.score+=pts; S.coh=Math.min(100,S.coh+(h.fou?3*h.fou:1)+(perfect?2:0));
+    if(h.res&&S.combo%8===0){ S.coh=Math.min(100,S.coh+15); say("RESONANCE","",1.2); }
+    var mel=S.hyper?null:MEL[S.sph], deg=mel?mel[S.mi%mel.length]:0, chd=chordAt(g.tA), up=S.py<-0.3?12:S.py>0.4?-12:0, kd=S.hyper?5:S.sph, raw=(mel?NM[deg]:chd[S.mi%3]+12*((S.mi>>2)%2))+up, semi=snap(raw,chd); if(semi===S.ls&&raw!==S.lr) semi=raw>S.lr?above(semi,chd):below(semi,chd); S.ls=semi; S.lr=raw; S.mi++;   // keep the motif moving: if the chord would repeat the note, step to the next chord tone in the motif's direction   // the gate plays the next note of the solid's motif; high in the tunnel an octave up
+    var f=r*4*Math.pow(2,semi/12); S.notes.push({s:semi,k:kd});
+    if(ac&&!mute){ lead(f,when,kd,0.17); if(perfect) lead(r*4*Math.pow(2,above(semi,chd)/12),when,kd,0.08);
+      if(h.ovt) [2,3,4,6].forEach(function(m,j){ if(j<2*h.ovt) osc(f*m,when,0.35,"sine",0.025/(j+1)); }); }
+    burst(g,perfect?"#fff3b0":(g.k>=0?SOL[g.k].col:"#d7a8ff"),calm?10:perfect?46:30); if(perfect){ S.perfect++; S.flash=0.18; rays=0.3; } JJ6(perfect?"pays":"catch"); if(g.fin) finaleHit(g);
+    if(S.combo===8||S.combo===16||S.combo===32||S.combo===64||(S.combo>64&&S.combo%32===0)){ say("FLOW","chain "+S.combo,1.3); JJ6("chain"); burst({x:S.px,y:S.py,tA:g.tA,k:g.k,tw:g.tw,sp:g.sp,s:g.s,rh:g.rh*1.6,wa:g.wa},"#ffd36b",calm?12:70); if(ac&&!mute){ noise(when,0.5,0.05,3000,"highpass"); var cc=chordAt(g.tA); lead(r*8*Math.pow(2,cc[0]/12),when,4,0.06); lead(r*8*Math.pow(2,cc[2]/12),when+0.08,4,0.05); } } }
+  else { S.combo=0; S.coh-=g.ph!==S.ph?14:18; if(!calm) shake=0.3; JJ6("hit"); if(g.fin){ S.coh=Math.max(12,S.coh); S.fin.fg=0; S.fin.drop=Math.round((g.tA-S.t0)/S.spb)+8; S.nextBeat=S.fin.drop; say("AGAIN","the centre waits for you",1.8); }
+    if(ac&&!mute){ osc(r*2,when,0.42,"sine",0.08,r*1.5); osc(r*2+4,when,0.42,"sine",0.05); noise(when,0.1,0.045,500,"bandpass"); }   // two tones 5 Hz apart: you hear them beat
+    say(g.ph!==S.ph?"WRONG PHASE":"","",0.8); } }
+function burst(g,col,n){ for(var i=0;i<n;i++){ var a=Math.random()*6.283, v=0.4+Math.random()*1.5, l=0.6+Math.random()*0.7; parts.push({x:g.x,y:g.y,z:ZP,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:-(0.15+Math.random()*0.8),l:l,l0:l,col:Math.random()<0.3?"#ffffff":col,tw:Math.random()<0.55}); }
+  rings.push({poly:holePoly(g,g.tA),cx:g.x,cy:g.y,t:0,col:col}); if(parts.length>460) parts.splice(0,parts.length-460); }
+function spark(x,y,r,a,col){ if(a<=0.01) return; c.globalAlpha=Math.min(1,a); c.fillStyle=col; c.fillRect(x-r*0.3,y-r*2.2,r*0.6,r*4.4); c.fillRect(x-r*2.2,y-r*0.3,r*4.4,r*0.6); c.beginPath(); c.arc(x,y,r*0.7,0,7); c.fill(); }
+function flow(){ return S?Math.min(1,S.combo/24):0; }
+function seedStars(){ stars=[]; for(var i=0;i<(calm?40:150);i++) stars.push({x:(Math.random()*2-1)*2.4,y:(Math.random()*2-1)*2.4,z:0.4+Math.random()*12,w:Math.random()<0.7}); }
+function stream(t,dt){ var fl=flow(), v=(S&&st==="play"?S.v:1.4)*(1+fl*0.8), cl=col(), ln=0.12+fl*0.9, i;   // star streaks: they stretch and brighten as the chain grows, the feeling of flow
+  c.globalCompositeOperation="lighter"; c.lineWidth=1.2;
+  for(i=0;i<stars.length;i++){ var sp=stars[i]; if(st!=="paused"&&st!=="pick") sp.z-=v*dt; if(sp.z<0.35){ sp.z+=12; sp.x=(Math.random()*2-1)*2.4; sp.y=(Math.random()*2-1)*2.4; }
+    var a=P3(sp.x,sp.y,sp.z), b=P3(sp.x,sp.y,sp.z+ln); if(!a||!b) continue; c.strokeStyle=rgba(sp.w?"#ffffff":cl,Math.min(1,(12-sp.z)/6)*(0.16+0.5*fl)); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); }
+  for(i=rings.length-1;i>=0;i--){ var rg=rings[i]; rg.t+=dt; if(rg.t>0.6){ rings.splice(i,1); continue; } if(rg.t<0) continue; var sc=1+rg.t*2.4, z=Math.max(0.4,ZP-rg.t*0.8), pts=rg.poly.map(function(q){ return P3(rg.cx+(q[0]-rg.cx)*sc,rg.cy+(q[1]-rg.cy)*sc,z); });   // the face you passed ripples outwards
+    if(pts.some(function(q){ return !q; })) continue; c.strokeStyle=rgba(rg.col,0.9*(1-rg.t/0.6)); c.lineWidth=2.4*(1-rg.t/0.6)+0.5; c.beginPath(); pts.forEach(function(q,j){ if(j) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }); c.closePath(); c.stroke(); }
+  c.globalCompositeOperation="source-over"; }
+function drawParts(t){ var k=MIN/600; c.globalCompositeOperation="lighter";
+  parts.forEach(function(p){ var q=P3(p.x,p.y,p.z); if(!q) return; var a=Math.min(1,p.l/(p.l0*0.45)), r=(p.tw?1.8:1.1)*ZP/p.z*k*1.6;
+    if(p.tw) spark(q[0],q[1],r,a*(calm?1:0.55+0.45*Math.sin(t*28+p.x*60)),p.col); else { c.globalAlpha=a; c.fillStyle=p.col; c.fillRect(q[0]-r,q[1]-r,r*2,r*2); } });
+  c.globalAlpha=1; c.globalCompositeOperation="source-over"; }
+/* ---------- drawing ---------- */
+function P3(x,y,z){ return z<0.06?null:[CX+x*F/z,CY+y*F/z]; }
+function rgba(hex,a){ var n=parseInt(hex.slice(1),16); return "rgba("+(n>>16)+","+(n>>8&255)+","+(n&255)+","+a.toFixed(3)+")"; }
+function col(){ return S&&S.fin?"#ffd36b":S&&!S.hyper?SOL[S.sph].col:"#d7a8ff"; }
+function bg(t){ var g=c.createRadialGradient(CX,CY,0,CX,CY,Math.max(W,H)*0.7); g.addColorStop(0,S&&S.hyper?"#170b2a":"#0d0a1c"); g.addColorStop(1,"#030208"); c.fillStyle=g; c.fillRect(0,0,W,H); }
+var CHL=null, CHLk="";
+function chladni(t){ var big=S&&(st==="end"||st==="done")?Math.min(1,S.endT/3):0, n=big?5:[1,2,3,3,4][S?Math.min(4,S.sph):0], m=big?8:[2,3,4,5,5][S?Math.min(4,S.sph):0], key=n+","+m, R=MIN*(0.16+0.3*big), i, j;
+  if(CHLk!==key){ CHLk=key; CHL=[]; for(i=0;i<70;i++) for(j=0;j<70;j++){ var x=i/69, y=j/69, f=Math.cos(n*Math.PI*x)*Math.cos(m*Math.PI*y)-Math.cos(m*Math.PI*x)*Math.cos(n*Math.PI*y); if(Math.abs(f)<0.06) CHL.push([x*2-1,y*2-1]); } }
+  var pul=S?Math.max(S.chl,big*0.6):0.3; c.fillStyle=rgba(col(),0.18+0.35*pul); var rot=calm?0:t*0.05, cr=Math.cos(rot), sr=Math.sin(rot);
+  for(i=0;i<CHL.length;i++){ var p=CHL[i], x=(p[0]*cr-p[1]*sr)*R, y=(p[0]*sr+p[1]*cr)*R; if(x*x+y*y<R*R) c.fillRect(CX+x-0.8,CY+y-0.8,1.6,1.6); } }
+var NEST_ORDER=[1,0,4,3,2], NEST_R=[1,1/Math.sqrt(3),1/3*0+0.3333,0.7947*0.3333,0.7947*0.7947*0.3333];
+function wire(sd,M,cx,cy,sc,alpha,color){ var pts=sd.raw.map(function(v){ var p=mul(M,v); return [cx+p[0]*sc,cy+p[1]*sc,p[2]]; }); c.strokeStyle=color; c.lineWidth=1;
+  sd.e.forEach(function(e){ var a=pts[e[0]], b=pts[e[1]], z=(a[2]+b[2])/2; c.globalAlpha=alpha*(0.45+0.55*(1-z)/2); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); }); c.globalAlpha=1; }
+function rotM(a,b){ var ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(b), sb=Math.sin(b); return [[ca,0,sa],[sa*sb,cb,-ca*sb],[-sa*cb,sb,ca*cb]]; }
+function nest(t){ if(!S||!S.nest.length) return; var big=(st==="end"||st==="done")?Math.min(1,S.endT/2.5):0, R0=MIN*(0.2+0.22*big), sp2=1+big*2.5, M=rotM(calm?0.6:t*0.12*sp2,calm?0.4:t*0.07*sp2), r=R0;   // Kepler's nest: cube, tetrahedron, dodecahedron, icosahedron, octahedron, spheres between
+  NEST_ORDER.forEach(function(k,i){ var has=S.nest.indexOf(k)>=0; c.strokeStyle="rgba(255,255,255,"+(has?0.12:0.04)+")"; c.beginPath(); c.arc(CX,CY,r,0,7); c.stroke();
+    if(has) wire(SOL[k],M,CX,CY,r,0.55,SOL[k].col); r*=[1/Math.sqrt(3),1/3,0.7947,0.7947,1/Math.sqrt(3)][i]; }); }
+function hyperBg(t){ var a=t*0.21, b=t*0.13, R=MIN*0.3; c.strokeStyle="rgba(215,168,255,.16)"; c.lineWidth=1;   // the 24-cell, turning in four dimensions
+  var P=CV.map(function(v){ var p=rot4(v,a,b), k=1/(2.6-p[3]*0.7); return [CX+p[0]*k*R,CY+p[1]*k*R]; }); c.beginPath(); CE.forEach(function(e){ c.moveTo(P[e[0]][0],P[e[0]][1]); c.lineTo(P[e[1]][0],P[e[1]][1]); }); c.stroke(); }
+function tunnel(t){ var i, cl=col(), ph=travel%1, pul=S?S.chl:0; c.lineWidth=1;
+  for(i=0;i<12;i++){ var z=0.55+i-ph; if(z<0.3) continue; var r=TUN*F/z, a=Math.max(0,Math.min(1,(12-z)/10))*(0.1+0.25*pul*(z<3?1:0.4)); c.strokeStyle=rgba(cl,a+0.05); c.beginPath(); c.arc(CX,CY,r,0,7); c.stroke(); }
+  c.strokeStyle=rgba(cl,0.07); c.beginPath(); for(i=0;i<12;i++){ var an=i/12*6.283+(calm?0:t*0.03); c.moveTo(CX+Math.cos(an)*TUN*F/0.6,CY+Math.sin(an)*TUN*F/0.6); c.lineTo(CX+Math.cos(an)*TUN*F/11,CY+Math.sin(an)*TUN*F/11); } c.stroke(); }
+function gateDraw(g,t){ var zf=ZP+S.v*(g.tA-t), cl=g.fin?"#ffd36b":g.ph?"#ff5fb4":(g.k>=0?SOL[g.k].col:"#d7a8ff"), near=Math.max(0,Math.min(1,(9-zf)/6)), i;
+  if(zf<0.25) return; var ang=g.tw+g.sp*Math.min(t,g.tA), ca=Math.cos(ang), sa=Math.sin(ang);
+  if(g.k>=0){ var sd=SOL[g.k], gz=zf+sd.d*g.s, pts=sd.v.map(function(v){ return P3(g.x+(v[0]*ca-v[1]*sa)*g.s,g.y+(v[0]*sa+v[1]*ca)*g.s,gz+v[2]*g.s); });
+    c.lineWidth=1.2; c.strokeStyle=rgba(cl,(g.fin?0.8:0.35)*near); c.beginPath(); sd.e.forEach(function(e){ var a=pts[e[0]], b=pts[e[1]]; if(a&&b){ c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); } }); c.stroke();
+    if(g.fin){ var M2=rotM(t*0.6,t*0.4); [1,0,4,3,2].forEach(function(kk,ii){ var sd3=SOL[kk], sc3=g.s*[0.62,0.36,0.29,0.23,0.13][ii]*1.5, p3=sd3.raw.map(function(v){ var q=mul(M2,v); return P3(g.x+q[0]*sc3,g.y+q[1]*sc3,gz+q[2]*sc3); }); c.strokeStyle=rgba(sd3.col,0.7*near); c.beginPath(); sd3.e.forEach(function(e){ var a=p3[e[0]], b=p3[e[1]]; if(a&&b){ c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); } }); c.stroke(); }); } }
+  else { var wa=g.wa+t*1.7, sc=g.rh*1.25;   // the tesseract: turns in the plane of x and w, so its inner cube breathes
+    var tp=TV.map(function(v){ var p=rot4(v,wa,0.3), k=1/(2.2-p[3]*0.8); return P3(g.x+(p[0]*ca-p[1]*sa)*k*sc,g.y+(p[0]*sa+p[1]*ca)*k*sc,zf+0.25+p[2]*k*sc); });
+    c.lineWidth=1.1; c.strokeStyle=rgba(cl,0.38*near); c.beginPath(); TE.forEach(function(e){ var a=tp[e[0]], b=tp[e[1]]; if(a&&b){ c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); } }); c.stroke(); }
+  var hp=holePoly(g,Math.min(t,g.tA)).map(function(p){ return P3(p[0],p[1],zf); }); if(hp.some(function(p){ return !p; })) return;
+  c.lineWidth=g.done?1:2.2; c.strokeStyle=rgba(g.done?(g.res?"#ffffff":"#ff3b3b"):cl,(g.done?0.5:0.95)*Math.max(0.15,near)); c.fillStyle=rgba(cl,0.05+0.07*near);
+  c.beginPath(); hp.forEach(function(p,j){ if(j) c.lineTo(p[0],p[1]); else c.moveTo(p[0],p[1]); }); c.closePath(); c.fill(); c.stroke();
+  if(!g.done&&g.tA-t<S.spb*1.2){ var q=P3(g.x,g.y,zf); c.fillStyle=rgba(cl,0.6); c.beginPath(); c.arc(q[0],q[1],2,0,7); c.fill(); } }
+function player(t){ var p=P3(S.px,S.py,ZP), i, cl=S.ph?"#ff5fb4":"#7affc8";
+  for(i=0;i<trail.length;i++){ var q=P3(trail[i][0],trail[i][1],ZP+(trail.length-i)*0.05); if(!q) continue; c.fillStyle=rgba(cl,0.05+0.25*i/trail.length); c.beginPath(); c.arc(q[0],q[1],2+4*i/trail.length,0,7); c.fill(); }
+  var r=8+3*(S?S.chl:0), g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r*3.2); g.addColorStop(0,"#fff"); g.addColorStop(0.25,cl); g.addColorStop(1,rgba(cl,0)); c.fillStyle=g; c.beginPath(); c.arc(p[0],p[1],r*3.2,0,7); c.fill();
+  c.strokeStyle=rgba(cl,0.85); c.lineWidth=2; c.beginPath(); c.arc(p[0],p[1],r+6,-Math.PI/2,-Math.PI/2+6.283*S.coh/100); c.stroke();
+  var fl=flow(), i2; if(fl>0.2){ c.globalCompositeOperation="lighter"; for(i2=0;i2<6;i2++){ var oa=t*(calm?0.5:3)+i2*1.047, orr=r+14+4*Math.sin(t*4+i2); spark(p[0]+Math.cos(oa)*orr,p[1]+Math.sin(oa)*orr,1.6+fl*1.4,fl,i2%2?"#ffd36b":cl); } c.globalCompositeOperation="source-over"; c.globalAlpha=1; }   // a halo of sparks while you are in flow
+  if(rays>0&&!calm){ c.globalCompositeOperation="lighter"; c.strokeStyle="rgba(255,243,176,"+(rays*2.4).toFixed(3)+")"; c.lineWidth=1.5; c.beginPath(); for(i2=0;i2<14;i2++){ var ra=i2/14*6.283+t, r1=r+10, r2=r+30+(0.3-rays)*260; c.moveTo(p[0]+Math.cos(ra)*r1,p[1]+Math.sin(ra)*r1); c.lineTo(p[0]+Math.cos(ra)*r2,p[1]+Math.sin(ra)*r2); } c.stroke(); c.globalCompositeOperation="source-over"; }   // coherence rings the tone
+  if(S.harm.lens){ var nx=null; S.gates.forEach(function(g){ if(!g.done&&(!nx||g.tA<nx.tA)) nx=g; }); if(nx){ var q2=P3(nx.x,nx.y,ZP); c.setLineDash([3,5]); c.strokeStyle="rgba(215,168,255,.55)"; c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(q2[0],q2[1]); c.stroke(); c.setLineDash([]); } } }
+function hud(t){ c.textAlign="left"; c.fillStyle="#fff"; var fs=Math.round(Math.max(12,MIN*0.032)), top=14+fs+(document.getElementById("tag").hidden?0:18); c.font="600 "+fs+"px ui-monospace,Menlo,monospace";
+  c.fillText(("0000000"+Math.round(S.score)).slice(-Math.max(7,String(Math.round(S.score)).length)),16,top); c.fillStyle="#E4007C"; c.font="600 12px ui-monospace,Menlo,monospace"; c.fillText("×"+(1+Math.floor(S.combo/8))+" · chain "+S.combo,16,top+18);
+  c.textAlign="right"; c.fillStyle=col(); c.fillText(S.fin?"FINALE · 128 BPM":S.hyper?"HYPERSPACE · "+HYPER_BPM+" BPM":ROMAN[S.sph]+" · "+SOL[S.sph].el.toUpperCase()+" · "+BPM[S.sph]+" BPM",W-16,top);
+  c.fillStyle="rgba(255,255,255,.55)"; c.font="500 10px ui-monospace,Menlo,monospace"; c.fillText(S.fin?"the harmony of the worlds":S.hyper?"fold "+(S.hb+1)+" · "+Math.min(24,S.inSph)+"/24":"gate "+Math.min(SPH_GATES,S.inSph)+"/"+SPH_GATES,W-16,top+16);
+  if((S.sph>=2||S.hyper)&&!S.fin){ c.fillStyle=S.ph?"#ff5fb4":"#7affc8"; c.fillText("phase W"+(S.ph?"+":"")+(coarse?"":" · space"),W-16,top+30); }
+  var nar=W<560, bw=nar?W-32:Math.min(240,W*0.4), by=nar?top+38:top-8; c.fillStyle="rgba(255,255,255,.12)"; c.fillRect(W/2-bw/2,by,bw,4); c.fillStyle=S.coh>40?"#7affc8":S.coh>20?"#ffd36b":"#ff3b3b"; c.fillRect(W/2-bw/2,by,bw*S.coh/100,4);
+  c.textAlign="center"; msgs.forEach(function(m){ if(m.t<0||!m.a) return; var a=Math.min(1,m.t/0.25,(m.d-m.t)/0.5); c.globalAlpha=Math.max(0,a); c.fillStyle="#fff"; c.font="600 "+Math.round(MIN*0.06)+"px ui-monospace,Menlo,monospace"; c.fillText(m.a,CX,CY-MIN*0.26);
+    if(m.b){ c.fillStyle=col(); c.font="500 12px ui-monospace,Menlo,monospace"; c.fillText(m.b,CX,CY-MIN*0.26+22); } c.globalAlpha=1; }); }
+function frame(ts){ requestAnimationFrame(frame); var t=ts/1000, dt=Math.min(0.05,last?t-last:0.016); last=t;
+  c.setTransform(DPR,0,0,DPR,0,0); c.save(); if(shake>0&&!calm) c.translate((Math.random()-0.5)*8*shake,(Math.random()-0.5)*8*shake);
+  JJ.update(dt); bg(t); if(st==="play") update(dt); else if(st==="end") endUpdate(dt); else if(st==="title"){ travel+=dt*1.5; }
+  if(S&&st==="play"&&!calm&&flow()>0.4){ c.fillStyle=rgba(col(),0.06*S.chl*flow()); c.fillRect(0,0,W,H); }   // in deep flow the whole room pulses on the beat
+  chladni(t); if(S&&S.hyper) hyperBg(t); nest(t); tunnel(t); stream(t,dt);
+  if(S&&st!=="title"){ if(st==="end"||st==="done") S.gates=S.gates.filter(function(g){ return !g.fin; }); var ct=clock(), gs=S.gates.slice().sort(function(a,b){ return b.tA-a.tA; }); gs.forEach(function(g){ gateDraw(g,ct); });
+    drawParts(t); JJ.draw(c,DPR);
+    if(st!=="over") player(t); hud(t); if(S.flash>0&&!calm){ c.fillStyle="rgba(255,243,176,"+(S.flash*0.5).toFixed(3)+")"; c.fillRect(0,0,W,H); } }
+  else titleArt(t);
+  c.restore(); }
+function titleArt(t){ var R=MIN*0.22, M=rotM(calm?0.5:t*0.25,calm?0.3:t*0.17); SOL.forEach(function(sd,i){ var a=i/5*6.283-Math.PI/2+(calm?0:t*0.08); wire(sd,M,CX+Math.cos(a)*R*1.6,CY+Math.sin(a)*R*1.6,R*0.42,0.5,sd.col); }); }
+function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=window.innerWidth; H=window.innerHeight; cv.width=W*DPR; cv.height=H*DPR; CX=W/2; CY=H/2; MIN=Math.min(W,H); F=MIN*0.55; JJ.size(W,H); JJ.unit(Math.max(1,Math.min(2,MIN/420))); }
+window.addEventListener("resize",resize); resize(); seedStars(); requestAnimationFrame(frame);
+window.__myst={state:function(){ return {st:st,S:S}; },choose:choose,start:start};   // for the test robot only
+})();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
+</body>
+</html>
