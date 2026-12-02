@@ -260,6 +260,7 @@ body.pro.dm .ptabs,body.pro.dp .ptabs{display:flex}
 .pads3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .pads4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .pads2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.pads2 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;min-width:0}
 .pads3 .pad,.pads4 .pad{padding-left:3px;padding-right:3px}
 .pads3.big .pad{min-height:36px;justify-content:center}
 .pads3.sm .pad,.pads2 .pad{justify-content:center;padding:4px 3px}
@@ -376,6 +377,67 @@ body.calib #mapEd{display:none!important}
 body.calScan.calOwn #calEd,body.calScan.calOwn #dock,body.calScan.calOwn #hud,body.calScan.calOwn #toast,body.calScan.calOwn #more{visibility:hidden!important}
 body.calScan.calOwn{cursor:none}
 @media (max-width:560px){ #calEd{padding:10px;gap:8px} #calEd .cview{height:42vh} #calEd .h{width:36px;height:36px;margin:-18px 0 0 -18px} }
+
+/* room mapping: the editor over the preview (or the camera picture) and a bar on top */
+#roomEd{position:fixed;inset:0;z-index:9;pointer-events:none;font-family:var(--f-data);font-size:11px}
+#roomEd[hidden]{display:none}
+#rmSurf{position:fixed;left:0;top:0;pointer-events:auto;touch-action:none;cursor:crosshair}
+#rmSurf[hidden],#rmCam[hidden]{display:none}
+#rmSurf svg,#rmCView svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#rmCam{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:120px;bottom:calc(var(--dockH) + 8px);pointer-events:auto;background:#000;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rcv{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.rcv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#roomEd .rp{fill:rgba(228,0,124,.12);stroke:rgba(244,241,243,.85);stroke-width:1.5}
+#roomEd .rp.m{stroke-dasharray:6 4}
+#roomEd .rp.sel{stroke:#fff;stroke-width:2.5;fill-opacity:1}
+#roomEd .rp.s.sel{fill:rgba(228,0,124,.26)}
+#roomEd .rq{fill:none;stroke:var(--pink-hot);stroke-width:1.5;stroke-dasharray:5 4}
+#roomEd .rn{fill:#fff;font:600 13px var(--f-data);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px}
+#roomEd .rn.sel{fill:var(--pink-hot)}
+#roomEd .rv{fill:#fff;stroke:var(--pink);stroke-width:2.5}
+#roomEd .rv.sel{fill:var(--pink);stroke:#fff}
+#roomEd .rv.first{fill:var(--pink);stroke:#fff;stroke-width:3}
+#roomEd .rmid{fill:rgba(5,4,5,.7);stroke:#fff;stroke-width:1.5;stroke-dasharray:2 2}
+#roomEd .rdraw{fill:rgba(228,0,124,.10);stroke:var(--pink-hot);stroke-width:2;stroke-dasharray:7 4}
+#rmPan{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(1240px,calc(100% - 20px));pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:7px;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 44px rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#rmPan.min .rbody{display:none}
+#rmPan .rrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
+#rmPan .rrow[hidden],#rmPan .rchips[hidden],#rmPan .btn2[hidden]{display:none}
+#rmPan .btn2{min-height:32px;padding:5px 9px;justify-content:center}
+#rmPan .btn2:disabled{opacity:.35;cursor:default}
+#rmPan .btn2.hot{border-color:var(--pink);background:rgba(228,0,124,.34)}
+#rmPan .btn2.hot[aria-pressed="true"],#rmPan #rmAddM[aria-pressed="true"]{background:var(--pink);color:#fff}
+#rmPan .rtop b{font-weight:500;letter-spacing:.18em;font-size:10.5px;color:var(--mute);text-transform:uppercase;padding:0 4px 0 2px}
+#rmPan .rsep{width:1px;height:22px;background:var(--line);margin:0 2px}
+#rmPan .rsp{flex:1 1 0}
+#rmPan .rmin{min-width:32px;padding:5px}
+#rmPan .rseg{flex:0 0 auto}
+#rmPan .rseg button{flex:0 0 auto;min-height:32px;padding:5px 8px;font-size:10px;letter-spacing:.06em}
+#rmPan .rlab{color:var(--mute);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-left:4px}
+#rmPan .rfd{grid-template-columns:auto minmax(64px,110px) 30px;gap:6px;min-height:32px;padding:0 4px}
+#rmPan .rcamrow .rfd{grid-template-columns:auto minmax(80px,160px) 30px}
+.rchips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:1px}
+.rchip{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 9px 3px 4px;border:1px solid var(--line);background:var(--panel-2);border-radius:14px;cursor:pointer;font-size:10.5px;letter-spacing:.04em;color:var(--paper)}
+.rchip i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(244,241,243,.14);font-size:10px}
+.rchip.s i{background:var(--pink-mid)}
+.rchip.m i{background:repeating-linear-gradient(45deg,rgba(244,241,243,.32) 0 2px,rgba(5,4,5,.8) 2px 5px)}
+.rchip[aria-selected="true"]{border-color:#fff;background:rgba(228,0,124,.3)}
+#rmPan .rst{margin:0;color:rgba(244,241,243,.78);line-height:1.45;font-size:11px}
+body.roomEd #mapEd{display:none!important}
+body.calScan.calOwn #roomEd{visibility:hidden!important}
+/* phone and short screens: the desk steps aside while the room is edited, the bar scrolls in itself */
+body.roomEd.dp #dock{display:none!important}
+@media (max-height:560px){ body.roomEd #dock{display:none!important} #rmPan{max-height:46vh;overflow-y:auto} }
+@media (max-width:700px){
+  #rmPan{padding:6px;gap:5px;max-height:36vh;overflow-y:auto;overscroll-behavior:contain}
+  #rmPan .rtop{flex-wrap:wrap} #rmPan .rtop b{display:none} #rmPan .rsp,#rmPan .rsep{display:none}
+  #rmPan .btn2{min-height:34px;flex:1 1 auto;padding:4px 7px}
+  #rmPan .rst{font-size:10.5px}
+  #rmPan .rlab{display:none}
+  #rmPan .rprops .rseg{flex:1 1 100%} #rmPan .rprops .rseg button{flex:1 1 0}
+  #rmPan .rfd{flex:1 1 100%;grid-template-columns:72px minmax(0,1fr) 30px}
+  #roomEd .rv{r:9}
+}
 .trl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .trl li{min-width:0}
 .trl button{display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line);background:var(--panel-2);border-radius:var(--r);cursor:pointer;color:inherit;font:inherit;transition:border-color .2s,background .2s}
@@ -442,6 +504,7 @@ body.calScan.calOwn{cursor:none}
 <div id="more" hidden role="dialog" aria-label="More"></div>
 <div id="mapEd" hidden></div>
 <div id="calEd" hidden role="dialog" aria-label="Kamera-Mapping"></div>
+<div id="roomEd" hidden role="dialog" aria-label="Room mapping"></div>
 
 <div id="help" hidden role="dialog" aria-label="Keys"></div>
 <div id="mgr" hidden role="dialog" aria-label="Library: pictures and videos of the show">
@@ -1310,7 +1373,7 @@ var FS_BLUR=GLSL_HEAD+"in vec2 vUv; out vec4 o; uniform sampler2D uT; uniform ve
 var FS_COMP=GLSL_HEAD+[
 "in vec2 vUv; out vec4 o;",
 "uniform sampler2D uAcc,uField,uB1,uB2,uMedA,uMedB; uniform vec2 uRes,uScale; uniform vec4 uMA,uMB; uniform float uMediaMix,uMediaFade,uMediaOn,uTime,uKick,uLevel,uScene,uGlow,uBlack,uTitle,uSpark,uLiquid,uKenA,uKenB,uTilt; uniform vec4 uCam,uFigM; uniform float uFigA; uniform float uDmt; uniform vec4 uDmtP,uDmtQ,uDmtD,uDmtE,uDmtH; uniform sampler2D uMem; uniform vec4 uHole,uHoleK,uSun; uniform vec2 uDia; uniform float uSpace,uSunH; uniform sampler2D uLvA,uLvB,uLvF; uniform vec4 uLv,uLvK,uLvM; uniform vec2 uLvT,uLvU;",
-"uniform vec3 uPink; uniform vec4 uV1,uV2,uV3,uCal; uniform sampler2D uB3;",
+"uniform vec3 uPink; uniform vec4 uV1,uV2,uV3,uCal,uRoom; uniform vec4 uSh[24]; uniform vec2 uRmS; uniform mat3 uRmH; uniform sampler2D uB3,uRmA,uRmI;",
 "float hsh(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5); }",
 "vec3 hueRot(vec3 c,float a){ vec3 k=vec3(.57735); float ca=cos(a), sa=sin(a); return c*ca+cross(k,c)*sa+k*dot(k,c)*(1.-ca); }",
 "float mir(float x){ return abs(fract(x*.5)*2.-1.); }",
@@ -1460,7 +1523,15 @@ var FS_COMP=GLSL_HEAD+[
 "    if(vUv.y>.10&&vUv.y<.16&&vUv.x>.2&&vUv.x<.8) t=vec3(floor((vUv.x-.2)/.6*9.)/8.);",
 "    if(vUv.y>.18&&vUv.y<.22&&vUv.x>.2&&vUv.x<.8) t=vUv.x<.4?vec3(0.):vUv.x<.6?uPink:vec3(1.);",
 "    col=t; }",
-"  if(uCal.w>.5){ col=vec3(0.); if(uCal.w>1.5){ vec2 cd=(vUv-uCal.xy)*vec2(asp,1.); col=vec3(1.-smoothstep(uCal.z*.88,uCal.z,length(cd))); } }",
+"  if(uRoom.x>.5){ vec3 rh=uRmH*vec3(vUv.x,1.-vUv.y,1.); vec2 rq=rh.xy/rh.z; float rin=step(0.,rq.x)*step(rq.x,1.)*step(0.,rq.y)*step(rq.y,1.);",
+"    vec4 ra=texture(uRmA,rq)*rin; vec4 ri=texelFetch(uRmI,ivec2(clamp(rq*uRmS,vec2(0.),uRmS-1.)),0)*255.*rin; int fi=int(ri.r+.5)-1, li=int(ri.g+.5)-1;",
+"    float gt=uV1.w*uV1.y*(1.-uBlack)*uRoom.w, sk=1.-uRoom.y; vec3 fc=vec3(0.);",
+"    if(fi>=0){ vec4 s=uSh[fi]; sk=mix(sk,s.w,ra.g); fc=mix(uPink*1.1,vec3(1.,.93,.97),s.z)*s.x*ra.g; }",
+"    col*=sk; col+=fc*gt*(1.-col*.6);",
+"    if(li>=0){ vec4 s=uSh[li]; vec3 lc=mix(uPink*1.25,vec3(1.,.95,.98),s.z); lc=mix(lc,vec3(1.),smoothstep(.75,1.,ra.b)*.55); col+=lc*s.y*ra.b*gt*(1.-col*.5); }",
+"    col*=1.-ra.r;",
+"    if(uRoom.z>.5){ float hz=step(.62,fract((gl_FragCoord.x+gl_FragCoord.y)/16.)); col=col*.5+uPink*.14*ra.g+vec3(.42)*hz*ra.r; col=mix(col,ra.a>.8?uPink*1.35:vec3(.95),smoothstep(.1,.42,ra.a)); } }",
+"  if(uCal.w>.5){ col=vec3(0.); if(uCal.w>2.5) col=vec3(1.); else if(uCal.w>1.5){ vec2 cd=(vUv-uCal.xy)*vec2(asp,1.); col=vec3(1.-smoothstep(uCal.z*.88,uCal.z,length(cd))); } }",
 "  o=vec4(pow(max(col,0.),vec3(1./1.08)),1.); }"].join("\n");
 
 var P={}, quad, T={}, F={}, W=0,H=0, DPR=1, renderScale=1, pDraw=PCOUNT;
@@ -1891,7 +1962,7 @@ function frame(t){
 
   // 6 composite
   gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,W,H); gl.useProgram(P.comp); var u=P.comp.u;
-  [[T.a0,"uAcc"],[T.field,"uField"],[T.b1,"uB1"],[T.b2,"uB2"],[T.medA,"uMedA"],[T.medB,"uMedB"],[T.mem,"uMem"],[T.lvA,"uLvA"],[T.lvB,"uLvB"],[T.lvF,"uLvF"],[T.b3,"uB3"]].forEach(function(x,i){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,x[0]); gl.uniform1i(u[x[1]],i); });
+  [[T.a0,"uAcc"],[T.field,"uField"],[T.b1,"uB1"],[T.b2,"uB2"],[T.medA,"uMedA"],[T.medB,"uMedB"],[T.mem,"uMem"],[T.lvA,"uLvA"],[T.lvB,"uLvB"],[T.lvF,"uLvF"],[T.b3,"uB3"],[T.rmA,"uRmA"],[T.rmI,"uRmI"]].forEach(function(x,i){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,x[0]); gl.uniform1i(u[x[1]],i); });
   gl.uniform2f(u.uRes,W,H); gl.uniform2f(u.uScale,sx,sy);
   gl.uniform4f(u.uMA,0,0,T.medA.w||1,T.medA.h||1); gl.uniform4f(u.uMB,0,0,T.medB.w||1,T.medB.h||1);
   var mm=mediaMix*(sc>=7?0.05:sc===1?0.95:sc===3?0.8:sc===2?0.6:sc===4?(world.has[world.slot]?1.1:0.2):sc===5?0.3:sc===6?0.22:0.85)*(1-0.6*journey.fig)*(1-0.8*te)*(1-0.5*dmt.amt)*(1-0.7*lcam.amt);
@@ -1952,6 +2023,19 @@ var TX={scn:["CHLADNI","BESSEL","FARADAY","SCHUMANN","DESERT","FLIGHT","COSMOS",
   calScan:"Pattern running, keep the camera still · ",calOk:"Measured: %n of 9 dots, accurate to ±%e px on the projector. AUTO makes the picture straight and as large as possible. Or drag the four corners in the camera picture onto the surface, the projector follows at once.",
   calFail:"The camera did not find the dots reliably. Get the whole projection into the picture, make the room darker, keep the camera still, then AGAIN",
   calNoCam:"No camera available. Allow the camera for this site in your browser settings",calSaved:"Mapping saved",
+  room:"ROOM",ramt:"Room",rmT:"Room",rmAddS:"+ SURFACE",rmAddM:"+ MASK",rmS:"Surface",rmM:"Mask",rmWinN:"Window",rmViews:["PROJECTOR","CAMERA"],rmScan:"MEASURE",rmRescan:"MEASURE AGAIN",
+  rmFind:"FIND WINDOWS",rmWand:"MAGIC WAND",rmOn:"ROOM ON",rmOut:"SURFACES ONLY",rmMinL:"Fold the bar in or out",rmType:["MASK","SURFACE"],rmShow:"SHOW",rmLight:"Light",rmFx:["OFF","STEADY","PULSE","CHASE","WAVE","KICK"],
+  rmFill:"FILL",rmLine:"OUTLINE",rmSoft:"Soft",rmGrow:"Edge",rmTol:"Tolerance",rmThr:"Windows darker than",rmPtDel:"CORNER −",rmDup:"COPY",rmDel:"DELETE",rmMax:"At most 24 shapes",
+  rmHint:"Room: + MASK for windows, doors, the DJ booth (stays dark), + SURFACE for walls, columns, beams (the show or a light of its own). The projector shows the shapes at once.",
+  rmEmpty:"No shapes yet. + MASK for windows, doors and the DJ booth, where it stays dark. + SURFACE for walls, columns and beams, with the show, an outline or a light of its own. Or CAMERA: let it find the windows.",
+  rmDrawH:"Click sets corners · click the first corner or Enter closes · drag draws a rectangle · Delete takes the last corner back · Esc cancels",
+  rmSelH:"Drag corners · drag the shape to move it · the plus on an edge adds a corner · double click on a corner removes it · arrow keys nudge · Tab next shape",
+  rmPick:"Tap a shape to edit it, or add a new one",
+  rmCamWait:"Camera starting …",rmCamNo:"For the camera view, measure once: camera still, the whole projection in the picture, the room as dark as you can, then MEASURE.",
+  rmCamOk:"Measured. Draw straight onto the camera picture now. FIND WINDOWS makes every dark area a mask, the MAGIC WAND takes the area you tap. Do not move the camera any more.",
+  rmFound:"%n windows found and masked. Tap a wrong one and delete it.",rmFound0:"No windows found. Turn »Windows darker than« up, or tap them one by one with the magic wand.",
+  rmWandH:"Magic wand: tap a window, a column or a wall panel in the camera picture",rmWandBig:"The area runs out. Turn the tolerance down and tap again.",rmWandSmall:"There is no connected area here. Turn the tolerance up.",
+  rmWandOut:"This point is outside the projection",rmWandOk:"%t made from the camera picture. Tap on, or Esc.",rmOutWarn:"SURFACES ONLY: everything outside the surfaces stays black. Add a surface first.",stRoom:" shapes in the room",stRoomOff:" · OFF",
   tQuant:"Launch on: ",tStrobeWarn:"Strobe: take care with a light-sensitive audience",
   helpT:"Keys",helpNote:"Pads: a tap latches, a long press acts only while you hold. MIDI controller: PRO, OUTPUT · MIDI, then LEARN, click a control and move it on the controller. MIDI clock from the mixer sets the tempo. Mapping and settings stay in this browser.",
   help:[["Playback",[["Space","Play / pause"],["Enter","Start the journey"],["← →","10 s back / forward"],["⇧ ← →","Previous / next track"],["L","Live input (microphone)"]]],
@@ -1960,7 +2044,7 @@ var TX={scn:["CHLADNI","BESSEL","FARADAY","SCHUMANN","DESERT","FLIGHT","COSMOS",
    ["Pictures",[["N","Next picture"],["M","Pictures on / off"],["X","Remove the picture that is showing"],["V","Library"]]],
    ["Performance",[["E","Flash (hold)"],["S","Strobe"],["B","Blackout"],["Z","Freeze"],["I","Negative"],["U","Punch"],["Y","Mirror"],["+ −","Energy"]]],
    ["Pro desk",[["J","Pro desk on / off"],["Q","Launch on: now · beat · bar · 4 · 8 bars"],["R","Tap tempo"],["⇧ R","Sync: this is the one"],["⇧ 1 … 8","Recall a snapshot"],["O","Text on the screen"]]],
-   ["Output",[["MAPPING · CAMERA","Measure the projector with a camera (Pro desk, OUTPUT)"],["P","Projector window"],["⇧ P","Only the visuals in this window"],["F","Full screen"],["H","HUD"],["?","This overview"]]]]};
+   ["Output",[["MAPPING · CAMERA","Measure the projector with a camera (Pro desk, OUTPUT)"],["ROOM","Windows, doors, columns, walls as masks and surfaces (OUTPUT)"],["Enter · Esc · Delete","in the room: close a shape · cancel · delete"],["P","Projector window"],["⇧ P","Only the visuals in this window"],["F","Full screen"],["H","HUD"],["?","This overview"]]]]};
 var ICO={share:'<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v8h14v-8"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',s0:'<rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 12c4-5.5 13-5.5 17 0M12 3.5c-5.5 4-5.5 13 0 17"/>',
   s1:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v17M3.5 12h17"/>',
   s2:'<path d="M3 7.5c3-3 6 3 9 0s6 3 9 0M3 12.5c3-3 6 3 9 0s6 3 9 0M3 17.5c3-3 6 3 9 0s6 3 9 0"/>',
@@ -2032,6 +2116,7 @@ prm("dim",TX.dim,0,1,1,function(){ return fx.dim; },function(v){ fx.dim=v; });
 prm("bass",TX.bass,0,2,1,function(){ return fx.bass; },function(v){ fx.bass=v; });
 prm("mid",TX.mid,0,2,1,function(){ return fx.mid; },function(v){ fx.mid=v; });
 prm("high",TX.high,0,2,1,function(){ return fx.high; },function(v){ fx.high=v; });
+prm("ramt",TX.ramt,0,1,1,function(){ return room.amt; },function(v){ room.amt=v; });
 prm("kickS",TX.kickS,0,1,.5,function(){ return fx.kickS; },function(v){ fx.kickS=v; });
 function fader(id,elId){ var p=PRM[id], w=E("div","fd"), lab=E("label",null,esc(p.lab)), inp=E("input"), out=E("output"); inp.type="range"; inp.min=p.min; inp.max=p.max; inp.step=p.step; inp.value=p.get(); inp.id=elId||("f_"+id+"_"+(++fdN)); lab.htmlFor=inp.id;
   inp.addEventListener("input",function(){ p.set(+inp.value); syncFd(); vjSave(); });
@@ -2100,10 +2185,10 @@ function boxFit(bw,bh){ var ca=W/Math.max(1,H), ba=bw/Math.max(1,bh), rw=bw, rh=
 function warpCss(bw,bh){ if(mapIdent()) return ""; var r=boxFit(bw,bh), s=[[r[0],r[1]],[r[0]+r[2],r[1]],[r[0]+r[2],r[1]+r[3]],[r[0],r[1]+r[3]]], d=mapq.p.map(function(q){ return [r[0]+q[0]*r[2],r[1]+q[1]*r[3]]; }), h=persp(s,d); if(!h) return "";
   return "matrix3d("+[h[0],h[3],0,h[6],h[1],h[4],0,h[7],0,0,1,0,h[2],h[5],0,1].map(function(v){ return +v.toFixed(9); }).join(",")+")"; }
 function setTr(key,el,t){ if(mapq.tr[key]===t) return; mapq.tr[key]=t; el.style.transform=t; el.style.transformOrigin="0 0"; }
-function mapApply(){ var here=beam.clean||mapq.on, t=here?warpCss(stage.clientWidth,stage.clientHeight):""; setTr("st",stage,t); setTr("hd",hud,here&&!mapq.on?t:"");
+function mapApply(){ var here=beam.clean||mapq.on||room.ed, t=here?warpCss(stage.clientWidth,stage.clientHeight):""; setTr("st",stage,t); setTr("hd",hud,here&&!mapq.on?t:"");
   if(beam.win){ try{ var v=beam.win.document.getElementById("v"); if(v) setTr("bw",v,warpCss(beam.win.innerWidth,beam.win.innerHeight)); }catch(e){} } else delete mapq.tr.bw;
-  if(mapq.on) mapDraw(); }
-function mapOpen(on){ mapq.on=on; var ed=$("mapEd"); ed.hidden=!on; if(on){ toast(TX.tMapOn,true,6000); mapBuild(); } mapApply(); syncPads(); vjSave(); }
+  if(mapq.on) mapDraw(); if(room.ed) rmLayout(); }
+function mapOpen(on){ if(on&&room.ed) rmOpen(false); mapq.on=on; var ed=$("mapEd"); ed.hidden=!on; if(on){ toast(TX.tMapOn,true,6000); mapBuild(); } mapApply(); syncPads(); vjSave(); }
 function mapBuild(){ var ed=$("mapEd"); ed.textContent=""; ed.appendChild(E("div",null,'<svg><polygon fill="rgba(228,0,124,.10)" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 4"/></svg>'));
   for(var i=0;i<4;i++)(function(i){ var h=E("div","h"); h.title=TX.tMapCorners+" "+(i+1); h.addEventListener("pointerdown",function(e){ e.preventDefault(); mapq.sel=i; h.setPointerCapture(e.pointerId); var r=boxFit(stage.clientWidth,stage.clientHeight);
       function mv(ev){ mapq.p[i]=[Math.max(-.5,Math.min(1.5,(ev.clientX-r[0])/r[2])),Math.max(-.5,Math.min(1.5,(ev.clientY-r[1])/r[3]))]; mapApply(); }
@@ -2123,7 +2208,7 @@ function drawVj(cx,w,h,d){ if(fx.test){ cx.save(); cx.fillStyle="#f4f1f3"; cx.te
 
 /* ---------------- every frame: clock, pending launches, momentary effects */
 var vjN=0, vjSubT=0;
-function vjUniforms(u){ gl.uniform4f(u.uV1,Math.min(1.5,fx.flash+fx.sflash),fx.gate,fx.negA,fx.dim); gl.uniform4f(u.uV2,fx.symN,fx.symA,fx.punch,fx.rgb); gl.uniform4f(u.uV3,fx.look,fx.contrast,fxGlow(),fx.test?1:0); calU(u); }
+function vjUniforms(u){ gl.uniform4f(u.uV1,Math.min(1.5,fx.flash+fx.sflash),fx.gate,fx.negA,fx.dim); gl.uniform4f(u.uV2,fx.symN,fx.symA,fx.punch,fx.rgb); gl.uniform4f(u.uV3,fx.look,fx.contrast,fxGlow(),fx.test?1:0); calU(u); roomU(u); }
 function vjAudioC(){ var c={echoCancellation:false,noiseSuppression:false,autoGainControl:false}; if(vj.dev) c.deviceId={exact:vj.dev}; return c; }
 function vjDevs(){ try{ navigator.mediaDevices.enumerateDevices().then(function(ds){ var s=$("pDev"); if(!s) return; var ins=ds.filter(function(d){ return d.kind==="audioinput"; }); s.textContent=""; ins.forEach(function(d,i){ var o=E("option",null,esc(d.label||(TX.inDev+" "+(i+1)))); o.value=d.deviceId; if(d.deviceId===vj.dev) o.selected=true; s.appendChild(o); }); s.hidden=ins.length<2; }).catch(function(){}); }catch(e){} }
 function vjTick(rdt,now){ if(vj.pend){ var q=qB()||1; if(vj.pend.at-clk.cur>q+0.5) vj.pend.at=Math.floor(clk.cur/q)*q+q; if(clk.cur>=vj.pend.at-0.03){ var f=vj.pend.fn; vj.pend=null; f(); syncPads(); } }
@@ -2158,7 +2243,7 @@ function vjStatus(){ var s=$("pStat"); if(!s) return; var fps=Math.round(1000/Ma
 function ticks(){ var T=$("dTicks"); T.textContent=""; if(!(cue.on&&mode==="file")) return; var n=CUE.bars;
   CUE.sec.forEach(function(sc){ if(!sc[0]) return; var i=E("i",sc[1]===2||sc[1]===7||sc[1]===8?"drop":""); i.style.left=(sc[0]/n*100).toFixed(2)+"%"; i.title=sc[2]; T.appendChild(i); });
   (CUE.dmt||[]).forEach(function(r){ var i=E("i","dmt"); i.style.left=(r[0]/n*100).toFixed(2)+"%"; i.title="DMT"; T.appendChild(i); }); }
-function setPro(on,quiet){ vj.pro=!!on; document.body.classList.toggle("pro",vj.pro); ["dProT","mPro"].forEach(function(id){ var b=$(id); if(b) b.setAttribute("aria-pressed",String(vj.pro)); }); var b2=$("mStd"); if(b2) b2.setAttribute("aria-pressed",String(!vj.pro));
+function setPro(on,quiet){ vj.pro=!!on; if(!vj.pro&&room.ed) rmOpen(false); document.body.classList.toggle("pro",vj.pro); ["dProT","mPro"].forEach(function(id){ var b=$(id); if(b) b.setAttribute("aria-pressed",String(vj.pro)); }); var b2=$("mStd"); if(b2) b2.setAttribute("aria-pressed",String(!vj.pro));
   var mn=$("modeNote"); if(mn) mn.textContent=vj.pro?"Beat clock, launches on the beat or the bar, flash, strobe, FX, snapshots, MIDI, mapping.":"Scenes, DMT trip and live cam, one tap each.";
   $("more").hidden=true; if(vj.pro) document.body.classList.remove("idle"); if(!quiet&&mode!=="none") toast(vj.pro?TX.tPro:TX.tStd); vjSave(); setTimeout(dockSize,30); }
 // three layouts: wide (all six columns), mid (two or three modules per tab), phone (one module per tab)
@@ -2209,7 +2294,7 @@ function buildDock(){
   // fx
   var m3=mod("mFx",TX.mFx), f3=E("div","fds"); m3.appendChild(f3); ["trails","sym","zoom","rgb","glow","grain","speed","contrast"].forEach(function(k){ f3.appendChild(fader(k)); });
   // layers
-  var m4=mod("mLay",TX.mLay), f4=E("div","fds"); m4.appendChild(f4); f4.appendChild(fader("mix")); f4.appendChild(fader("nrg")); f4.appendChild(fader("lvm")); var l4=E("div","pads4"); m4.appendChild(l4);
+  var m4=mod("mLay",TX.mLay), f4=E("div","fds"); m4.appendChild(f4); f4.appendChild(fader("mix")); f4.appendChild(fader("nrg")); f4.appendChild(fader("lvm")); f4.appendChild(fader("ramt")); var l4=E("div","pads4"); m4.appendChild(l4);
   l4.appendChild(pad("dmt",TX.dmt,{kind:"trig",cls:"wsub",get:function(){ return dmt.want(); },fn:function(){ dmt.toggle(); },sub:function(){ return dmt.amt>0.3?dmt.stage()+"/4":""; },title:"DMT Realm (D)"}));
   l4.appendChild(pad("deep",TX.deeper,{kind:"trig",fn:function(){ dmt.deeper(); },title:"⇧D"}));
   l4.appendChild(pad("col",TX.colour,{kind:"trig",cls:"wsub",fn:function(){ cycleSpec(); },sub:function(){ return TX.specV[dmt.spec>0.6?0:dmt.spec>0.1?1:2]; },title:"C"}));
@@ -2232,8 +2317,10 @@ function buildDock(){
   o2.appendChild(pad("clean",TX.clean,{kind:"trig",get:function(){ return beam.clean; },fn:function(){ beam.setClean(!beam.clean); },title:"⇧P"}));
   o2.appendChild(pad("test",TX.test,{kind:"tog",get:function(){ return fx.test; },set:function(v){ fx.test=v; }}));
   o2.appendChild(pad("map",TX.map,{kind:"trig",get:function(){ return mapq.on||!mapIdent(); },fn:function(){ mapOpen(!mapq.on); }}));
-  o2.appendChild(pad("midi",TX.midi,{kind:"trig",get:function(){ return !!midi.acc; },fn:function(){ midi.start(); }}));
-  o2.appendChild(pad("learn",TX.learn,{kind:"tog",get:function(){ return vj.learn; },set:function(v){ vj.learn=v; document.body.classList.toggle("learn",v); if(v){ if(!midi.acc) midi.start(); learnMarks(); toast(TX.stLearn,true,6000); } else { midi.sel=null; Array.prototype.forEach.call(document.querySelectorAll(".learnSel"),function(x){ x.classList.remove("learnSel"); }); } }}));
+  o2.appendChild(pad("room",TX.room,{kind:"trig",cls:"wsub",get:function(){ return room.ed||room.on&&room.s.length>0; },fn:function(){ rmOpen(!room.ed); },sub:function(){ return room.s.length?String(room.s.length):""; },title:TX.rmT}));
+  var o3=E("div","pair"); o2.appendChild(o3);          // MIDI and LEARN share one cell, so the output column keeps three rows
+  o3.appendChild(pad("midi",TX.midi,{kind:"trig",get:function(){ return !!midi.acc; },fn:function(){ midi.start(); }}));
+  o3.appendChild(pad("learn",TX.learn,{kind:"tog",get:function(){ return vj.learn; },set:function(v){ vj.learn=v; document.body.classList.toggle("learn",v); if(v){ if(!midi.acc) midi.start(); learnMarks(); toast(TX.stLearn,true,6000); } else { midi.sel=null; Array.prototype.forEach.call(document.querySelectorAll(".learnSel"),function(x){ x.classList.remove("learnSel"); }); } }}));
   var st=E("div","status"); st.id="pStat"; m6.appendChild(st);
   // help
   var hp=$("help"), hh=E("div","hhead",'<b>'+esc(TX.helpT)+'</b>'), hc=E("button","btn2","<span>ESC</span>"); hc.type="button"; hc.addEventListener("click",function(){ hp.hidden=true; }); hh.appendChild(hc); hp.appendChild(hh);
@@ -2251,13 +2338,14 @@ function buildDock(){
   vjLoad(); deskLayout(); addEventListener("resize",deskLayout); setPro(vj.pro,true); snapMarks(); learnMarks(); syncFd(); syncPads(); }
 
 /* ---------------- what stays in this browser: desk mode, start grid, strobe rate, look, text, audio sensitivity, master, mapping, MIDI map */
-function vjSave(){ clearTimeout(vjSave.t); vjSave.t=setTimeout(function(){ try{ localStorage.setItem("seth-vj",JSON.stringify({pro:vj.pro,quant:vj.quant,tab:vj.tab,side:vj.side,sdiv:fx.sdiv,look:fx.look,text:fx.text,bass:fx.bass,mid:fx.mid,high:fx.high,kickS:fx.kickS,dim:fx.dim,lvm:fx.lvm,map:mapq.p,midi:midi.map})); }catch(e){} },400); }
+function vjSave(){ clearTimeout(vjSave.t); vjSave.t=setTimeout(function(){ try{ localStorage.setItem("seth-vj",JSON.stringify({pro:vj.pro,quant:vj.quant,tab:vj.tab,side:vj.side,sdiv:fx.sdiv,look:fx.look,text:fx.text,bass:fx.bass,mid:fx.mid,high:fx.high,kickS:fx.kickS,dim:fx.dim,lvm:fx.lvm,map:mapq.p,midi:midi.map,room:{on:room.on,out:room.out,amt:room.amt,s:room.s.map(function(x){ var o={}; for(var k in x) o[k]=k==="p"?x.p.map(function(q){ return [+q[0].toFixed(5),+q[1].toFixed(5)]; }):x[k]; return o; })}})); }catch(e){} },400); }
 function vjLoad(){ try{ var s=JSON.parse(localStorage.getItem("seth-vj")||"null"); if(!s) return; vj.pro=!!s.pro; vj.quant=s.quant==null?2:s.quant; vj.tab=s.tab||0; vj.side=s.side||0;
-  ["sdiv","look","text","bass","mid","high","kickS","dim","lvm"].forEach(function(k){ if(s[k]!=null) fx[k]=s[k]; }); if(s.map&&s.map.length===4) mapq.p=s.map; if(s.midi) midi.map=s.midi; var ti=$("pText"); if(ti) ti.value=fx.text; }catch(e){} }
+  ["sdiv","look","text","bass","mid","high","kickS","dim","lvm"].forEach(function(k){ if(s[k]!=null) fx[k]=s[k]; }); if(s.map&&s.map.length===4) mapq.p=s.map; if(s.midi) midi.map=s.midi; if(s.room&&s.room.s){ room.on=s.room.on!==false; room.out=!!s.room.out; room.amt=s.room.amt==null?1:s.room.amt; room.s=s.room.s.filter(function(x){ return x&&x.p&&x.p.length>=3; }).slice(0,RMAX); room.dirty=true; } var ti=$("pText"); if(ti) ti.value=fx.text; }catch(e){} }
 
 /* ---------------- keys of the desk: momentary keys act while held */
 var KEYPAD={e:"flash",s:"strobe",z:"freeze",i:"neg"};
 function vjKey(e){ var k=(e.key||"").toLowerCase(); if(cal.ui){ if(k==="escape"){ calClose(false); return true; } }
+  if(room.ed&&rmKey(e)) return true;
   if(mapq.on&&/^Arrow/.test(e.key)){ e.preventDefault(); var st=e.shiftKey?10:1, r=boxFit(stage.clientWidth,stage.clientHeight), q=mapq.p[mapq.sel]; if(e.key==="ArrowLeft") q[0]-=st/r[2]; if(e.key==="ArrowRight") q[0]+=st/r[2]; if(e.key==="ArrowUp") q[1]-=st/r[3]; if(e.key==="ArrowDown") q[1]+=st/r[3]; mapApply(); vjSave(); return true; }
   if(mapq.on&&k==="tab"){ e.preventDefault(); mapq.sel=(mapq.sel+1)%4; mapDraw(); return true; }
   if(e.shiftKey&&/^Digit[1-8]$/.test(e.code||"")){ e.preventDefault(); if(!e.repeat) snapGo(+e.code.slice(5)-1); return true; }
@@ -2315,15 +2403,15 @@ function calAutoRect(){ var q=cal.qp, e=[q[1][0]-q[0][0],q[1][1]-q[0][1]], A=W/M
   return [0,1,2,3].map(function(i){ return R[(bo[0]+bo[1]*i+8)%4].slice(); }); }
 function calApply(){ if(!cal.Hi||!cal.hd) return; mapq.p=cal.hd.map(function(p){ var c=m3ap(cal.Hi,p); return [Math.max(-.5,Math.min(1.5,c[0])),Math.max(-.5,Math.min(1.5,c[1]))]; }); mapApply(); calDraw(); }
 function calU(u){ var m=cal.mk; if(m) gl.uniform4f(u.uCal,m.x||0,1-(m.y||0),m.r||0,m.m); else gl.uniform4f(u.uCal,0,0,0,0); }
-function calStat(t){ var s=$("calSt"); if(s) s.textContent=t; }
+function calStat(t){ var s=$("calSt"); if(s) s.textContent=t; if(room.ed&&room.view==="cam") rmStat(t); }
 function calGrab(){ var v=cal.vid, w=cal.pw, h=cal.ph; cal.cx.drawImage(v,0,0,w,h); var d=cal.cx.getImageData(0,0,w,h).data, L=new Float32Array(w*h); for(var i=0,j=0;i<L.length;i++,j+=4) L[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2]; return L; }
 function calFrames(n){ return new Promise(function(res){ var v=cal.vid, k=0; if(v&&v.requestVideoFrameCallback){ var to=setTimeout(res,n*120+400); (function f(){ v.requestVideoFrameCallback(function(){ if(++k>=n){ clearTimeout(to); res(); } else f(); }); })(); } else setTimeout(res,n*50); }); }
 function calRaf(n){ return new Promise(function(res){ var done=false, to=setTimeout(function(){ done=true; res(); },n*70+60); (function f(){ if(done) return; if(n--<=0){ clearTimeout(to); res(); } else requestAnimationFrame(f); })(); }); }   // a covered window gets no frames: the timer goes on
 function calSettle(ms){ return calRaf(2).then(function(){ return new Promise(function(r){ setTimeout(r,ms); }); }).then(function(){ return calFrames(3); }); }
 function calGrab2(){ var a=calGrab(); return calFrames(1).then(function(){ var b=calGrab(); for(var i=0;i<a.length;i++) a[i]=(a[i]+b[i])/2; return a; }); }
 function calRun(){ if(!cal.st||!cal.vid.videoWidth){ calStat(TX.calNoCam); return Promise.resolve(false); }
-  var tok=++cal.tok, F=[], b0=null, k=0;
-  if(!cal.prev) cal.prev=mapq.p.map(function(q){ return q.slice(); }); mapq.p=[[0,0],[1,0],[1,1],[0,1]]; fx.test=false; cal.own=!beam.win;
+  var tok=++cal.tok, F=[], b0=null, b1=null, LB=null, k=0, keep=!!cal.keep, wasTest=fx.test;          // keep: only measure (room mapping), the corner mapping stays as it is
+  if(!cal.prev||keep) cal.prev=mapq.p.map(function(q){ return q.slice(); }); mapq.p=[[0,0],[1,0],[1,1],[0,1]]; fx.test=false; cal.own=!beam.win;
   if(cal.own&&!beam.clean) beam.setClean(true);
   document.body.classList.add("calScan"); document.body.classList.toggle("calOwn",cal.own); cal.phase="scan"; calSync(); calStat(TX.calScan+"0/9"); mapApply();
   function dead(){ return tok!==cal.tok; }
@@ -2331,7 +2419,9 @@ function calRun(){ if(!cal.st||!cal.vid.videoWidth){ calStat(TX.calNoCam); retur
   return calSettle(900).then(function(){ if(dead()) throw 0; return calGrab2(); }).then(function(b){ b0=b;
     return (function next(){ if(dead()) throw 0; if(k>=CALP.length) return null; cal.mk={m:2,x:CALP[k][0],y:CALP[k][1],r:.045};
       return calSettle(320).then(calGrab2).then(function(f){ F.push(f); k++; calStat(TX.calScan+k+"/9"); return next(); }); })(); })
-  .then(function(){ cal.mk={m:1}; return calSettle(320).then(calGrab2); }).then(function(b1){ if(dead()) throw 0; cal.mk=null; document.body.classList.remove("calScan");
+  .then(function(){ cal.mk={m:1}; return calSettle(320).then(calGrab2); }).then(function(b){ if(dead()) throw 0; b1=b; return rmGrab(); })
+  .then(function(lb){ if(dead()) throw 0; LB=lb; cal.mk={m:3}; return calSettle(450).then(rmGrab); })            // one white frame: what the room looks like under the projector's own light
+  .then(function(lw){ if(dead()) throw 0; cal.mk=null; document.body.classList.remove("calScan");
     var src=[], dst=[], n=b1.length;
     F.forEach(function(f,i){ var t=(i+1)/(F.length+1), D=new Float32Array(n); for(var j=0;j<n;j++) D[j]=f[j]-(b0[j]*(1-t)+b1[j]*t); var p=calFind(D,cal.pw,cal.ph); if(p){ src.push(CALP[i]); dst.push([p[0],p[1]]); } });
     var Hm=null, res=[];
@@ -2339,10 +2429,12 @@ function calRun(){ if(!cal.st||!cal.vid.videoWidth){ calStat(TX.calNoCam); retur
       var srt=res.slice().sort(function(a,b){ return a-b; }), med=srt[srt.length>>1], wi=res.indexOf(srt[srt.length-1]);
       if(srt[srt.length-1]>Math.max(2.5,4*med)&&src.length>5){ src.splice(wi,1); dst.splice(wi,1); continue; } break; }
     var Hi=Hm&&m3inv(Hm);
-    if(!Hm||!Hi||src.length<5){ mapq.p=cal.prev.map(function(q){ return q.slice(); }); cal.phase="setup"; mapApply(); calSync(); calStat(TX.calFail+" ("+src.length+"/9)"); return false; }
+    if(!Hm||!Hi||src.length<5){ mapq.p=cal.prev.map(function(q){ return q.slice(); }); if(keep){ cal.prev=null; fx.test=wasTest; } cal.phase="setup"; mapApply(); calSync(); calStat(TX.calFail+" ("+src.length+"/9)"); return false; }
     // accuracy on the projector, in its own pixels
     var ep=0; src.forEach(function(c,i){ var b=m3ap(Hi,dst[i]); ep+=Math.pow((b[0]-c[0])*W,2)+Math.pow((b[1]-c[1])*H,2); }); ep=Math.sqrt(ep/src.length);
-    cal.H=Hm; cal.Hi=Hi; cal.n=src.length; cal.err=ep; cal.qp=[[0,0],[1,0],[1,1],[0,1]].map(function(c){ return m3ap(Hm,c); }); cal.hd=calAutoRect();
+    cal.H=Hm; cal.Hi=Hi; cal.n=src.length; cal.err=ep; cal.qp=[[0,0],[1,0],[1,1],[0,1]].map(function(c){ return m3ap(Hm,c); }); cal.lit={B:LB.L,W:lw.L,w:lw.w,h:lw.h};
+    if(keep){ mapq.p=cal.prev.map(function(q){ return q.slice(); }); cal.prev=null; fx.test=wasTest; cal.phase="room"; mapApply(); calStat(TX.rmCamOk); return true; }
+    cal.hd=calAutoRect();
     fx.test=true; cal.phase="adjust"; calApply(); calSync(); calStat(TX.calOk.replace("%n",src.length).replace("%e",ep<10?ep.toFixed(1).replace(".",TX.dec):Math.round(ep))); vjSave(); return true; })
   .catch(function(e){ if(e!==0) throw e; return false; }); }
 function calCam(){ calStopCam(); var c={audio:false,video:{width:{ideal:1280},height:{ideal:720}}};
@@ -2377,11 +2469,275 @@ function calDraw(){ if(!cal.ui) return; var r=calRect(), ox=r[0]-r[4], oy=r[1]-r
   for(var i=0;i<4;i++){ var on=cal.phase==="adjust"&&cal.hd; hs[i].hidden=!on; if(on){ var p=f(cal.hd[i]); hs[i].style.left=p[0]+"px"; hs[i].style.top=p[1]+"px"; hs[i].classList.toggle("sel",i===cal.sel); } } }
 function calSync(){ if(!$("calGo")) return; $("calGo").querySelector("span").textContent=cal.phase==="adjust"?TX.calAgain:TX.calStart; $("calGo").disabled=cal.phase==="scan"; $("calAuto").disabled=cal.phase!=="adjust";
   $("calTest").setAttribute("aria-pressed",String(!!fx.test)); $("calOk").disabled=cal.phase==="scan"; $("calEd").classList.toggle("own",!beam.win); }
-function calOpen(){ calBuild(); cal.ui=true; $("calEd").hidden=false; document.body.classList.add("calib"); cal.wasClean=beam.clean; cal.wasTest=fx.test; cal.prev=mapq.p.map(function(q){ return q.slice(); });
+function calOpen(){ if(room.ed) rmOpen(false); calBuild(); cal.vid=$("calVid"); cal.ui=true; $("calEd").hidden=false; document.body.classList.add("calib"); cal.wasClean=beam.clean; cal.wasTest=fx.test; cal.prev=mapq.p.map(function(q){ return q.slice(); });
   cal.phase="setup"; cal.qp=null; cal.hd=null; calSync(); calStat(TX.calIntro); calDraw(); calCam(); }
 function calClose(ok){ cal.tok++; cal.mk=null; if(!ok&&cal.prev) mapq.p=cal.prev; cal.prev=null; fx.test=cal.wasTest; cal.ui=false; cal.phase=""; calStopCam();
   document.body.classList.remove("calib","calScan","calOwn"); var ed=$("calEd"); if(ed) ed.hidden=true; if(beam.clean!==cal.wasClean) beam.setClean(cal.wasClean);
   mapApply(); syncPads(); vjSave(); if(ok) toast(TX.calSaved,false,3000); }
+
+/* ================================================================ room mapping
+   Windows, doors, the DJ booth, columns, beams, wall panels: each one becomes a shape in the projector's own space, so it stays put
+   when the corner mapping changes. A mask keeps the light off (glass, faces, a door). A surface carries the show, or only its own light,
+   or both: an outline that traces the architecture, a fill that pulses on the beat, a chase from window to window, a wave through the room,
+   a hit on every kick. "Surfaces only" keeps everything outside the surfaces black. Shapes are drawn on the preview, and the projector shows
+   them at once; or on the camera picture, once the camera has measured the projector: "find windows" takes every dark area as a mask
+   (glass sends the projector's light away), the magic wand takes the area under the finger. Everything is drawn into two small textures
+   when something changes; per frame the composite reads them and four numbers per shape. */
+var RMAX=24;
+var room={on:true,out:false,amt:1,s:[],ed:false,sel:-1,pt:-1,draw:null,view:"stage",wand:false,tol:.3,thr:.45,min:false,scan:false,wasClean:false,
+  dirty:true,key:"",last:0,tw:0,th:0,cv:null,cx:null,cv2:null,cx2:null,A:null,I:null,u:new Float32Array(RMAX*4),ms:0};
+function rmCen(s){ var x=0,y=0; s.p.forEach(function(q){ x+=q[0]; y+=q[1]; }); return [x/s.p.length,y/s.p.length]; }
+function rmClampP(p){ return [Math.max(-.25,Math.min(1.25,p[0])),Math.max(-.25,Math.min(1.25,p[1]))]; }
+function rmInPoly(P,x,y){ var c=false; for(var i=0,j=P.length-1;i<P.length;j=i++){ var a=P[i],b=P[j]; if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; }
+function rmArea(P){ var a=0; for(var i=0;i<P.length;i++){ var p=P[i],q=P[(i+1)%P.length]; a+=p[0]*q[1]-q[0]*p[1]; } return Math.abs(a)/2; }
+// a new shape: masks a little grown, so no light reaches the glass; surfaces with a pulsing outline, so they show at once
+function rmNew(t,p,o){ if(room.s.length>=RMAX){ toast(TX.rmMax); return null; }
+  var s={t:t,p:p.map(rmClampP),sh:1,e:t?2:0,fi:0,l:t?1:0,c:0,f:t?.05:.12,g:t?0:.18}; if(o) for(var k in o) s[k]=o[k];
+  room.s.push(s); room.sel=room.s.length-1; room.pt=-1; rmChanged(); return s; }
+function rmChanged(selOnly){ if(selOnly) room.dirtyEd=true; else room.dirty=true; rmPanel(); rmDraw(); if(!selOnly) vjSave(); }
+
+/* ---------------- the two textures: masks, surface coverage, outlines and the editing marks; per pixel the index of its surface and outline */
+function rmHq(){ if(mapIdent()) return null; var h=persp([[0,0],[1,0],[1,1],[0,1]],mapq.p); return h?[h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7],1]:null; }   // picture -> projector, for the composite
+function rmSize(){ var bs=PHONE?768:1024, tw=W>=H?bs:Math.max(2,Math.round(bs*W/Math.max(1,H))), th=W>=H?Math.max(2,Math.round(bs*H/Math.max(1,W))):bs; if(tw!==room.tw||th!==room.th){ room.tw=tw; room.th=th; room.dirty=true; } }
+function rmPath(cx,P){ cx.beginPath(); for(var i=0;i<P.length;i++){ if(i) cx.lineTo(P[i][0],P[i][1]); else cx.moveTo(P[i][0],P[i][1]); } cx.closePath(); }
+// each shape is rastered once and kept until it changes (moving one corner redraws one shape); then all of them are laid together
+var RMC=new Map();
+function rmRaster(s,tw,th,lw,glow){ var cx=room.cx, cx2=room.cx2, OFF=tw*3, P=s.p.map(function(q){ return [q[0]*tw,q[1]*th]; });
+  if(P.length<3||P.some(function(q){ return !isFinite(q[0])||!isFinite(q[1]); })) return null;
+  var fr=(s.f||0)*.035*th, gw=(s.g||0)*.02*th, pad=fr*2.5+Math.abs(gw)+glow*2.5+lw*3+4, x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  P.forEach(function(q){ x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[0]); y1=Math.max(y1,q[1]); });
+  x0=Math.max(0,Math.floor(x0-pad)); y0=Math.max(0,Math.floor(y0-pad)); x1=Math.min(tw,Math.ceil(x1+pad)); y1=Math.min(th,Math.ceil(y1+pad)); if(x1<=x0||y1<=y0) return null;
+  var b=[x0,y0,x1-x0,y1-y0], m=b[2]*b[3], i, j, d;
+  // the shape, grown or shrunk, then softened (a shadow cast from outside the canvas is a gaussian blur that every browser has)
+  cx.save(); cx.clearRect(b[0],b[1],b[2],b[3]); cx.beginPath(); cx.rect(b[0],b[1],b[2],b[3]); cx.clip(); rmPath(cx,P); cx.fillStyle="#fff"; cx.fill();
+  if(gw){ cx.lineJoin="round"; cx.lineWidth=Math.abs(gw)*2; cx.strokeStyle="#fff"; if(gw<0) cx.globalCompositeOperation="destination-out"; cx.stroke(); } cx.restore();
+  var src=cx; if(fr>.6){ cx2.save(); cx2.clearRect(b[0],b[1],b[2],b[3]); cx2.shadowColor="#fff"; cx2.shadowBlur=fr*2; cx2.shadowOffsetX=OFF; cx2.drawImage(room.cv,b[0],b[1],b[2],b[3],b[0]-OFF,b[1],b[2],b[3]); cx2.restore(); src=cx2; }
+  d=src.getImageData(b[0],b[1],b[2],b[3]).data; var C=new Uint8Array(m); for(i=0,j=3;i<m;i++,j+=4) C[i]=d[j];
+  // the outline with its glow; around a mask it runs just outside, where the light still lands
+  var Lc=null; if(s.l){ cx.save(); cx.clearRect(b[0],b[1],b[2],b[3]); cx.beginPath(); cx.rect(b[0],b[1],b[2],b[3]); cx.clip(); rmPath(cx,P); cx.lineJoin="round"; cx.strokeStyle="#fff";
+    cx.lineWidth=s.t?lw:2*(Math.max(0,gw)+fr*1.2+lw*1.6); cx.shadowColor="#fff"; cx.shadowBlur=glow; cx.stroke(); cx.stroke(); cx.restore();
+    d=cx.getImageData(b[0],b[1],b[2],b[3]).data; Lc=new Uint8Array(m); for(i=0,j=3;i<m;i++,j+=4) Lc[i]=d[j]; }
+  return {b:b,C:C,L:Lc,P:P}; }
+function rmBuild(edOnly){ var tw=room.tw, th=room.th, n=tw*th, k;
+  if(!room.cv){ room.cv=document.createElement("canvas"); room.cx=room.cv.getContext("2d",{willReadFrequently:true}); room.cv2=document.createElement("canvas"); room.cx2=room.cv2.getContext("2d",{willReadFrequently:true}); }
+  [room.cv,room.cv2].forEach(function(c){ if(c.width!==tw||c.height!==th){ c.width=tw; c.height=th; } });
+  if(edOnly&&room.A&&room.A.length===n*4){ rmEdit(); return; }
+  if(!room.A||room.A.length!==n*4){ room.A=new Uint8Array(n*4); room.I=new Uint8Array(n*4); room.G=new Uint8Array(n); room.L=new Uint8Array(n); } else { room.A.fill(0); room.I.fill(0); room.G.fill(0); room.L.fill(0); }
+  var A=room.A, I=room.I, G=room.G, L=room.L, lw=Math.max(1.4,th*.0032), glow=Math.max(3,th*.012), hk=room.key, seen=new Set();
+  for(k=0;k<room.s.length;k++){ var s=room.s[k], key=hk+JSON.stringify([s.t,s.p,s.f,s.g,s.l]), c=RMC.get(s); seen.add(s);
+    if(!c||c.key!==key){ c=rmRaster(s,tw,th,lw,glow)||{none:true}; c.key=key; RMC.set(s,c); } if(c.none) continue;
+    var b=c.b, C=c.C, Lc=c.L, bw=b[2], bh=b[3], x, y, o, i=0, v, id=k+1;
+    for(y=0;y<bh;y++){ o=(b[1]+y)*tw+b[0];
+      if(s.t===0){ for(x=0;x<bw;x++,i++){ v=C[i]; if(v>A[(o+x)<<2]) A[(o+x)<<2]=v; } }
+      else { for(x=0;x<bw;x++,i++){ v=C[i]; if(v>1&&(v>=128||v>G[o+x])){ G[o+x]=v; I[(o+x)<<2]=id; } } } }
+    if(Lc){ i=0; for(y=0;y<bh;y++){ o=(b[1]+y)*tw+b[0]; for(x=0;x<bw;x++,i++){ v=Lc[i]; if(v>L[o+x]){ L[o+x]=v; I[((o+x)<<2)+1]=id; } } } } }
+  RMC.forEach(function(v,s){ if(!seen.has(s)) RMC.delete(s); });
+  for(var q=0;q<n;q++){ A[(q<<2)+1]=G[q]; A[(q<<2)+2]=L[q]; }
+  rmEdit(); }
+// editing: thin lines on the projector too, the selected shape brighter with its corners, a shape being drawn
+function rmEdit(){ var tw=room.tw, th=room.th, n=tw*th, A=room.A, q, lw=Math.max(1.4,th*.0032); if(!room.ed){ if(room.edWas){ for(q=0;q<n;q++) A[(q<<2)+3]=0; room.edWas=false; } return; } room.edWas=true;
+  { var cx=room.cx; cx.save(); cx.clearRect(0,0,tw,th); cx.lineJoin="round"; var r=Math.max(2.5,th*.007), pr=function(P){ return P.map(function(q){ return [q[0]*tw,q[1]*th]; }); };
+    room.s.forEach(function(s,k){ var P=pr(s.p), on=k===room.sel; if(P.length<3) return; rmPath(cx,P); cx.lineWidth=lw*(on?1.2:.8); cx.strokeStyle=on?"#fff":"rgba(255,255,255,.55)"; cx.stroke();
+      if(on) P.forEach(function(q,i){ cx.beginPath(); cx.arc(q[0],q[1],r*(i===room.pt?1.6:1),0,7); cx.fillStyle="#fff"; cx.fill(); }); });
+    var D=room.draw; if(D){ var Q=pr(D.rect||D.p.concat(D.cur?[D.cur]:[]));
+      if(Q.length){ cx.beginPath(); Q.forEach(function(q,i){ if(i) cx.lineTo(q[0],q[1]); else cx.moveTo(q[0],q[1]); }); if(D.rect) cx.closePath(); cx.lineWidth=lw*1.2; cx.strokeStyle="#fff"; cx.stroke(); Q.forEach(function(q){ cx.beginPath(); cx.arc(q[0],q[1],r,0,7); cx.fillStyle="#fff"; cx.fill(); }); } }
+    cx.restore(); var d=cx.getImageData(0,0,tw,th).data; for(q=0;q<n;q++) A[(q<<2)+3]=d[(q<<2)+3]; } }
+function rmUpload(full){ var tw=room.tw, th=room.th;
+  [[11,"rmA",room.A,gl.LINEAR],[12,"rmI",room.I,gl.NEAREST]].slice(0,full||!T.rmI?2:1).forEach(function(x){ gl.activeTexture(gl.TEXTURE0+x[0]); var t=T[x[1]];
+    if(!t){ t=T[x[1]]=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,x[3]); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,x[3]); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); }
+    else gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,tw,th,0,gl.RGBA,gl.UNSIGNED_BYTE,x[2]); }); }
+// per frame: the light of each shape from the clock and the kick
+function rmVals(){ var b=clk.cur, fb=b-Math.floor(b), U=room.u, n=room.s.length, lauf=[], k, cen=room.s.map(rmCen);
+  for(k=0;k<n;k++) if(room.s[k].e===3) lauf.push(k);
+  lauf.sort(function(a,c){ return Math.abs(cen[a][0]-cen[c][0])>.03?cen[a][0]-cen[c][0]:cen[a][1]-cen[c][1]; });           // the chase runs left to right
+  var nl=lauf.length, step=nl?((Math.floor(b)%nl)+nl)%nl:0;
+  for(k=0;k<RMAX;k++){ var s=room.s[k], o=k*4; if(!s){ U[o]=U[o+1]=U[o+2]=0; U[o+3]=1; continue; } var v=0;
+    if(s.e===1) v=1; else if(s.e===2) v=.16+.84*Math.exp(-fb*4.5);
+    else if(s.e===3){ var d=((step-lauf.indexOf(k))%nl+nl)%nl; v=d===0?.3+.7*Math.exp(-fb*2.2):d===1?.35*Math.exp(-fb*5):0; }
+    else if(s.e===4) v=Math.pow(.5+.5*Math.cos(6.2832*(b/4-cen[k][0]*.9-cen[k][1]*.25)),2);
+    else if(s.e===5) v=Math.min(1,A.kick*1.35);
+    v*=room.amt; U[o]=s.t&&s.fi?v:0; U[o+1]=s.l?v:0; U[o+2]=s.c?1:0; U[o+3]=s.t&&!s.sh?0:1; } }
+function roomU(u){ if(!u.uRoom) return; if(!(room.ed||room.on&&room.s.length)){ gl.uniform4f(u.uRoom,0,0,0,0); return; }
+  rmSize(); var key=room.tw+"x"+room.th; if(key!==room.key){ room.key=key; room.dirty=true; }
+  var now=performance.now(); if((room.dirty||room.dirtyEd)&&now-room.last>30){ var t0=now, full=room.dirty; room.dirty=room.dirtyEd=false; rmBuild(!full); rmUpload(full); room.last=performance.now(); room.ms=room.last-t0; }
+  if(!T.rmA){ gl.uniform4f(u.uRoom,0,0,0,0); return; }
+  rmVals(); gl.uniform4fv(u.uSh,room.u); gl.uniform2f(u.uRmS,room.tw,room.th); var h=rmHq()||[1,0,0,0,1,0,0,0,1]; gl.uniformMatrix3fv(u.uRmH,false,[h[0],h[3],h[6],h[1],h[4],h[7],h[2],h[5],h[8]]); gl.uniform4f(u.uRoom,1,room.on&&room.out?1:0,room.ed?1:0,room.on?1:0); }
+
+/* ---------------- the editor: on the preview, or on the camera picture */
+function rmBtn(id,t,cls){ return '<button type="button" class="btn2'+(cls?" "+cls:"")+'" id="'+id+'"><span>'+esc(t)+'</span></button>'; }
+function rmSeg(id,opts,get,set){ var w=E("div","seg2 rseg"); w.id=id; w.setAttribute("role","group"); opts.forEach(function(t,i){ var b=E("button",null,esc(t)); b.type="button"; b.addEventListener("click",function(){ set(i); }); w.appendChild(b); }); w.upd=function(){ var v=get(); for(var i=0;i<w.children.length;i++) w.children[i].setAttribute("aria-pressed",String(v===i)); }; return w; }
+function rmFd(id,lab,min,max,get,set){ var w=E("div","fd rfd"), l=E("label",null,esc(lab)), i=E("input"), o=E("output"); i.type="range"; i.min=min; i.max=max; i.step=.01; i.id=id; l.htmlFor=id;
+  w.upd=function(){ var v=get(); if(document.activeElement!==i) i.value=v; i.style.setProperty("--p",((v-min)/(max-min)*100).toFixed(1)+"%"); o.textContent=(v>0&&min<0?"+":"")+Math.round(v*100); };
+  i.addEventListener("input",function(){ set(+i.value); w.upd(); }); i.addEventListener("change",function(){ vjSave(); }); w.appendChild(l); w.appendChild(i); w.appendChild(o); return w; }
+var RMS={};
+function rmUI(){ var ed=$("roomEd"); if(ed.firstChild) return;
+  ed.innerHTML='<div id="rmSurf"><svg id="rmSvg"><defs><pattern id="rmHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(5,4,5,.62)"/><rect width="3" height="9" fill="rgba(244,241,243,.22)"/></pattern></defs><g></g></svg></div>'+
+    '<div id="rmCam" hidden><div class="rcv" id="rmCView"><video id="rmVid" muted playsinline autoplay></video><svg id="rmCSvg"><g></g></svg></div></div>'+
+    '<div id="rmPan"><div class="rrow rtop"><b>'+esc(TX.rmT)+'</b>'+rmBtn("rmAddS",TX.rmAddS,"hot")+rmBtn("rmAddM",TX.rmAddM)+'<span class="rsep"></span><span id="rmViewW"></span>'+rmBtn("rmScan",TX.rmScan)+rmBtn("rmFind",TX.rmFind)+rmBtn("rmWand",TX.rmWand)+
+    '<span class="rsp"></span>'+rmBtn("rmOn",TX.rmOn)+rmBtn("rmOut",TX.rmOut)+rmBtn("rmTest",TX.test)+'<button type="button" class="btn2 rmin" id="rmMin" aria-label="'+esc(TX.rmMinL)+'"><span>▴</span></button>'+rmBtn("rmX",TX.tMapDone,"hot")+'</div>'+
+    '<div class="rbody"><div class="rchips" id="rmList" role="listbox" aria-label="'+esc(TX.rmT)+'"></div><div class="rrow rprops" id="rmProps"></div><div class="rrow rcamrow" id="rmCamRow"></div><p class="rst" id="rmSt" role="status"></p></div></div>';
+  RMS.view=rmSeg("rmView",TX.rmViews,function(){ return room.view==="cam"?1:0; },function(i){ rmView(i?"cam":"stage"); }); $("rmViewW").appendChild(RMS.view);
+  var pr=$("rmProps"), cur=function(){ return room.s[room.sel]||{}; }, setS=function(k,v){ var s=room.s[room.sel]; if(!s) return; s[k]=v; rmChanged(); };
+  RMS.type=rmSeg("rmType",TX.rmType,function(){ return cur().t; },function(i){ var s=room.s[room.sel]; if(!s) return; s.t=i; if(i===0){ s.fi=0; if(s.g<=0) s.g=.18; } else if(!s.e&&!s.l){ s.e=2; s.l=1; } rmChanged(); }); pr.appendChild(RMS.type);
+  pr.insertAdjacentHTML("beforeend",rmBtn("rmShow",TX.rmShow)); pr.appendChild(E("span","rlab",esc(TX.rmLight)));
+  RMS.fx=rmSeg("rmFx",TX.rmFx,function(){ return cur().e; },function(i){ var s=room.s[room.sel]; if(!s) return; s.e=i; if(i&&!s.l&&!s.fi) s.l=1; rmChanged(); }); pr.appendChild(RMS.fx);
+  pr.insertAdjacentHTML("beforeend",rmBtn("rmFill",TX.rmFill)+rmBtn("rmLine",TX.rmLine));
+  RMS.col=rmSeg("rmCol",TX.looks.slice(0,2),function(){ return cur().c?1:0; },function(i){ setS("c",i); }); pr.appendChild(RMS.col);
+  RMS.soft=rmFd("rmSoft",TX.rmSoft,0,1,function(){ return cur().f||0; },function(v){ var s=room.s[room.sel]; if(s){ s.f=v; room.dirty=true; } }); pr.appendChild(RMS.soft);
+  RMS.grow=rmFd("rmGrow",TX.rmGrow,-1,1,function(){ return cur().g||0; },function(v){ var s=room.s[room.sel]; if(s){ s.g=v; room.dirty=true; } }); pr.appendChild(RMS.grow);
+  pr.insertAdjacentHTML("beforeend",rmBtn("rmPtDel",TX.rmPtDel)+rmBtn("rmDup",TX.rmDup)+rmBtn("rmDel",TX.rmDel));
+  RMS.tol=rmFd("rmTol",TX.rmTol,.05,.8,function(){ return room.tol; },function(v){ room.tol=v; }); $("rmCamRow").appendChild(RMS.tol);
+  RMS.thr=rmFd("rmThr",TX.rmThr,.15,.8,function(){ return room.thr; },function(v){ room.thr=v; }); $("rmCamRow").appendChild(RMS.thr);
+  $("rmAddS").addEventListener("click",function(){ rmDrawStart(1); }); $("rmAddM").addEventListener("click",function(){ rmDrawStart(0); });
+  $("rmScan").addEventListener("click",rmScan); $("rmFind").addEventListener("click",function(){ rmFind(); });
+  $("rmWand").addEventListener("click",function(){ room.wand=!room.wand; if(room.wand) rmDrawEnd(true); rmPanel(); });
+  $("rmOn").addEventListener("click",function(){ room.on=!room.on; rmChanged(); syncPads(); }); $("rmOut").addEventListener("click",function(){ room.out=!room.out; if(room.out&&!room.s.some(function(s){ return s.t===1; })) toast(TX.rmOutWarn,true,5000); rmChanged(); });
+  $("rmTest").addEventListener("click",function(){ fx.test=!fx.test; rmPanel(); syncPads(); }); $("rmX").addEventListener("click",function(){ rmOpen(false); });
+  $("rmMin").addEventListener("click",function(){ room.min=!room.min; rmPanel(); rmLayout(); });
+  $("rmShow").addEventListener("click",function(){ setS("sh",cur().sh?0:1); }); $("rmFill").addEventListener("click",function(){ var s=room.s[room.sel]; if(!s) return; s.fi=s.fi?0:1; if(s.fi&&!s.e) s.e=1; rmChanged(); });
+  $("rmLine").addEventListener("click",function(){ var s=room.s[room.sel]; if(!s) return; s.l=s.l?0:1; if(s.l&&!s.e) s.e=1; rmChanged(); });
+  $("rmPtDel").addEventListener("click",rmPtDel); $("rmDup").addEventListener("click",rmDup); $("rmDel").addEventListener("click",rmDel);
+  ["rmSurf","rmCView"].forEach(function(id){ var el=$(id); el.addEventListener("pointerdown",rmDown); el.addEventListener("pointermove",rmHover); el.addEventListener("dblclick",rmDbl); el.addEventListener("contextmenu",function(e){ e.preventDefault(); }); });
+  $("rmPan").addEventListener("mousedown",function(e){ var t=e.target.closest("button"); if(t) e.preventDefault(); });
+  $("rmVid").addEventListener("loadedmetadata",function(){ rmLayout(); });
+  addEventListener("resize",function(){ if(room.ed) rmLayout(); }); }
+function rmOpen(on){ on=!!on; if(on===room.ed) return; if(on){ if(cal.ui) calClose(false); if(mapq.on) mapOpen(false); rmUI(); room.ed=true; $("roomEd").hidden=false; document.body.classList.add("roomEd"); room.sel=Math.min(room.sel,room.s.length-1); room.pt=-1; document.body.classList.remove("idle"); toast(TX.rmHint,true,7000); }
+  else { rmDrawEnd(true); room.wand=false; if(room.view==="cam") rmView("stage"); room.ed=false; $("roomEd").hidden=true; document.body.classList.remove("roomEd"); }
+  room.dirty=true; mapApply(); rmPanel(); rmLayout(); syncPads(); vjSave(); }
+function rmView(v){ if(room.scan) return; room.view=v; room.wand=v==="cam"&&room.wand; rmDrawEnd(true); $("rmCam").hidden=v!=="cam"; $("rmSurf").hidden=v==="cam";
+  if(v==="cam") rmCamOn(); else rmCamOff(); rmPanel(); rmLayout(); }
+function rmCamOn(){ calBuild(); cal.vid=$("rmVid"); rmStat(TX.rmCamWait); return calCam().then(function(ok){ if(!room.ed||room.view!=="cam") return; if(ok&&cal.H) rmStat(TX.rmCamOk); else if(ok) rmStat(TX.rmCamNo); rmPanel(); rmLayout(); }); }
+function rmCamOff(){ if(cal.vid&&cal.vid.id==="rmVid"){ calStopCam(); cal.vid=$("calVid"); } }
+function rmScan(){ if(!cal.st||room.scan) return; room.scan=true; room.wasClean=beam.clean; cal.keep=true; rmDrawEnd(true); room.wand=false; var wasEd=room.ed; room.ed=false; room.dirty=true; rmPanel();   // the pattern without the editing marks
+  calRun().then(function(ok){ cal.keep=false; room.scan=false; room.ed=wasEd; room.dirty=true; document.body.classList.remove("calOwn"); if(beam.clean!==room.wasClean) beam.setClean(room.wasClean);
+    if(ok){ rmStat(TX.rmCamOk); room.wand=true; } rmPanel(); rmLayout(); }); }
+function rmStat(t){ var s=$("rmSt"); if(s) s.textContent=t; room.msg=t; }
+// where the editing surface is on the screen, and how a point of the projector gets there and back
+function rmTf(){ if(room.view==="cam"&&cal.H&&cal.Hi){ var v=$("rmVid"), el=$("rmCView"), b=el.getBoundingClientRect(), vw=v.videoWidth||16, vh=v.videoHeight||9, sc=Math.min(b.width/vw,b.height/vh), rw=vw*sc, rh=vh*sc, ox=(b.width-rw)/2, oy=(b.height-rh)/2;
+    return {el:el,b:b,cam:true,to:function(p){ var c=m3ap(cal.H,p); return [ox+c[0]/cal.pw*rw,oy+c[1]/cal.ph*rh]; },from:function(x,y){ return m3ap(cal.Hi,[(x-ox)/rw*cal.pw,(y-oy)/rh*cal.ph]); },uv:function(x,y){ return [(x-ox)/rw,(y-oy)/rh]; }}; }
+  var el=$("rmSurf"), r=boxFit(stage.clientWidth,stage.clientHeight);
+  return {el:el,b:el.getBoundingClientRect(),cam:false,to:function(p){ return [r[0]+p[0]*r[2],r[1]+p[1]*r[3]]; },from:function(x,y){ return [(x-r[0])/r[2],(y-r[1])/r[3]]; }}; }
+function rmLayout(){ if(!room.ed) return; var s=$("rmSurf"); s.style.width=stage.clientWidth+"px"; s.style.height=stage.clientHeight+"px";
+  var pb=$("rmPan").getBoundingClientRect(), c=$("rmCam"); c.style.top=Math.round(pb.bottom+8)+"px"; c.style.bottom="calc(var(--dockH) + 8px)"; rmDraw(); }
+function svgEl(t,a){ var e=document.createElementNS("http://www.w3.org/2000/svg",t); for(var k in a) e.setAttribute(k,a[k]); return e; }
+function rmDraw(){ if(!room.ed) return; var T2=rmTf(), g=(T2.cam?$("rmCSvg"):$("rmSvg")).querySelector("g"); g.textContent=""; var pts=function(P){ return P.map(function(p){ var q=T2.to(p); return q[0].toFixed(1)+","+q[1].toFixed(1); }).join(" "); };
+  if(T2.cam) g.appendChild(svgEl("polygon",{"class":"rq",points:pts([[0,0],[1,0],[1,1],[0,1]])}));
+  room.s.forEach(function(s,k){ var on=k===room.sel; g.appendChild(svgEl("polygon",{"class":"rp "+(s.t?"s":"m")+(on?" sel":""),points:pts(s.p),fill:s.t?"":"url(#rmHatch)"}));
+    var c=T2.to(rmCen(s)), tx=svgEl("text",{"class":"rn"+(on?" sel":""),x:c[0].toFixed(1),y:c[1].toFixed(1)}); tx.textContent=String(k+1); g.appendChild(tx); });
+  var s=room.s[room.sel];
+  if(s&&!room.draw&&!room.wand){ var P=s.p.map(T2.to);
+    P.forEach(function(a,i){ var b=P[(i+1)%P.length]; if(P.length<16&&Math.hypot(b[0]-a[0],b[1]-a[1])>44) g.appendChild(svgEl("circle",{"class":"rmid",cx:((a[0]+b[0])/2).toFixed(1),cy:((a[1]+b[1])/2).toFixed(1),r:5})); });
+    P.forEach(function(a,i){ g.appendChild(svgEl("circle",{"class":"rv"+(i===room.pt?" sel":""),cx:a[0].toFixed(1),cy:a[1].toFixed(1),r:7})); }); }
+  var D=room.draw; if(D){ var Q=D.rect||D.p.concat(D.cur?[D.cur]:[]); if(Q.length>1) g.appendChild(svgEl(D.rect?"polygon":"polyline",{"class":"rdraw",points:pts(Q)}));
+    D.p.forEach(function(p,i){ var q=T2.to(p); g.appendChild(svgEl("circle",{"class":"rv"+(i===0&&D.p.length>=3?" first":""),cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:i===0&&D.p.length>=3?9:6})); }); } }
+function rmPanel(){ if(!$("rmPan")) return; var s=room.s[room.sel], cam=room.view==="cam", lit=!!(cal.lit&&cal.H), pr=function(id,v){ var b=$(id); if(b) b.setAttribute("aria-pressed",String(!!v)); }, dis=function(id,v){ var b=$(id); if(b) b.disabled=!!v; };
+  pr("rmAddS",room.draw&&room.draw.t===1); pr("rmAddM",room.draw&&room.draw.t===0); pr("rmOn",room.on); pr("rmOut",room.out); pr("rmTest",fx.test); pr("rmWand",room.wand);
+  RMS.view.upd(); $("rmScan").hidden=!cam; $("rmFind").hidden=!cam; $("rmWand").hidden=!cam; dis("rmScan",!cal.st||room.scan); dis("rmFind",!lit||room.scan); dis("rmWand",!lit||room.scan);
+  $("rmScan").querySelector("span").textContent=cal.H?TX.rmRescan:TX.rmScan; $("rmMin").querySelector("span").textContent=room.min?"▾":"▴"; $("rmPan").classList.toggle("min",room.min);
+  var L=$("rmList"); L.textContent=""; room.s.forEach(function(x,k){ var b=E("button","rchip "+(x.t?"s":"m"),'<i>'+(k+1)+'</i>'+esc(x.n||(x.t?TX.rmS:TX.rmM))); b.type="button"; b.setAttribute("role","option"); b.setAttribute("aria-selected",String(k===room.sel));
+    b.addEventListener("click",function(){ room.sel=k; room.pt=-1; rmDrawEnd(true); room.wand=false; rmChanged(true); }); L.appendChild(b); });
+  $("rmList").hidden=!room.s.length; $("rmProps").hidden=!s; $("rmCamRow").hidden=!cam;
+  if(s){ RMS.type.upd(); RMS.fx.upd(); RMS.col.upd(); RMS.soft.upd(); RMS.grow.upd(); pr("rmShow",s.sh); pr("rmFill",s.fi); pr("rmLine",s.l); $("rmShow").hidden=!s.t; $("rmFill").hidden=!s.t; dis("rmPtDel",room.pt<0||s.p.length<=3); }
+  RMS.tol.upd(); RMS.thr.upd();
+  var m=room.scan?room.msg:room.draw?TX.rmDrawH:room.wand?TX.rmWandH:cam&&!cal.H?(cal.st?TX.rmCamNo:room.msg||TX.rmCamWait):cam&&room.msg?room.msg:s?TX.rmSelH:room.s.length?TX.rmPick:TX.rmEmpty; var st=$("rmSt"); if(st&&st.textContent!==m) st.textContent=m; }
+function rmDrawStart(t){ room.draw={t:t,p:[],cur:null,rect:null}; room.sel=-1; room.pt=-1; room.wand=false; room.dirtyEd=true; rmPanel(); rmDraw(); }
+function rmDrawEnd(cancel){ var D=room.draw; if(!D) return; room.draw=null; room.dirtyEd=true; room.closedAt=performance.now(); if(!cancel&&D.p.length>=3) rmNew(D.t,D.p); else { rmPanel(); rmDraw(); } }
+function rmTrack(T2,el,id,mv,up){ function m(e){ if(e.pointerId!==id) return; mv(e.clientX-T2.b.left,e.clientY-T2.b.top); } function u(e){ if(e.pointerId!==id) return; el.removeEventListener("pointermove",m); el.removeEventListener("pointerup",u); el.removeEventListener("pointercancel",u); up(e.clientX-T2.b.left,e.clientY-T2.b.top); }
+  el.addEventListener("pointermove",m); el.addEventListener("pointerup",u); el.addEventListener("pointercancel",u); }
+function rmDown(e){ if(e.button>0||room.scan) return; var T2=rmTf(), el=T2.el, x=e.clientX-T2.b.left, y=e.clientY-T2.b.top, id=e.pointerId, tol=e.pointerType==="touch"?24:12, moved=false, i;
+  e.preventDefault(); try{ el.setPointerCapture(id); }catch(_){}
+  if(room.wand&&T2.cam){ var c=T2.uv(x,y); rmWandAt(c[0],c[1]); return; }
+  var D=room.draw;
+  if(D){ if(D.p.length>=3){ var f=T2.to(D.p[0]); if(Math.hypot(f[0]-x,f[1]-y)<tol){ rmDrawEnd(); return; } } var rect=!D.p.length;
+    rmTrack(T2,el,id,function(mx,my){ if(!moved&&Math.hypot(mx-x,my-y)>7) moved=true; if(moved&&rect) D.rect=[T2.from(x,y),T2.from(mx,y),T2.from(mx,my),T2.from(x,my)]; D.cur=T2.from(mx,my); room.dirtyEd=true; rmDraw(); },
+      function(mx,my){ if(moved&&rect&&D.rect){ D.p=D.rect; D.rect=null; rmDrawEnd(); } else if(!moved){ D.p.push(rmClampP(T2.from(mx,my))); room.dirtyEd=true; rmDraw(); rmPanel(); } });
+    return; }
+  var s=room.s[room.sel];
+  if(s){ var P=s.p.map(T2.to);
+    for(i=0;i<P.length;i++) if(Math.hypot(P[i][0]-x,P[i][1]-y)<tol){ rmDragPt(T2,el,id,i,x,y); return; }
+    if(P.length<16) for(i=0;i<P.length;i++){ var a=P[i], b=P[(i+1)%P.length]; if(Math.hypot(b[0]-a[0],b[1]-a[1])>44&&Math.hypot((a[0]+b[0])/2-x,(a[1]+b[1])/2-y)<tol){ s.p.splice(i+1,0,rmClampP(T2.from((a[0]+b[0])/2,(a[1]+b[1])/2))); rmDragPt(T2,el,id,i+1,x,y); return; } } }
+  var hit=-1; for(i=room.s.length-1;i>=0;i--) if(rmInPoly(room.s[i].p.map(T2.to),x,y)){ hit=i; break; }
+  if(s&&hit<0&&rmInPoly(s.p.map(T2.to),x,y)) hit=room.sel;
+  room.sel=hit; room.pt=-1; rmChanged(true); if(hit<0) return;
+  var sh=room.s[hit], orig=sh.p.map(T2.to);
+  rmTrack(T2,el,id,function(mx,my){ var dx=mx-x, dy=my-y; if(!moved&&Math.hypot(dx,dy)<4) return; moved=true; sh.p=orig.map(function(q){ return rmClampP(T2.from(q[0]+dx,q[1]+dy)); }); room.dirty=true; rmDraw(); },function(){ if(moved) rmChanged(); }); }
+function rmDragPt(T2,el,id,i,x,y){ var s=room.s[room.sel]; room.pt=i; rmChanged(true); var P0=T2.to(s.p[i]), dx=P0[0]-x, dy=P0[1]-y;
+  rmTrack(T2,el,id,function(mx,my){ s.p[i]=rmClampP(T2.from(mx+dx,my+dy)); room.dirty=true; rmDraw(); },function(){ rmChanged(); }); }
+function rmHover(e){ var D=room.draw; if(!D||!D.p.length||e.buttons) return; var T2=rmTf(); D.cur=T2.from(e.clientX-T2.b.left,e.clientY-T2.b.top); room.dirtyEd=true; rmDraw(); }
+function rmDbl(e){ if(performance.now()-(room.closedAt||0)<700&&!room.draw) return; var T2=rmTf(), x=e.clientX-T2.b.left, y=e.clientY-T2.b.top, D=room.draw;
+  if(D){ if(D.p.length>=4){ var a=T2.to(D.p[D.p.length-1]), b=T2.to(D.p[D.p.length-2]); if(Math.hypot(a[0]-b[0],a[1]-b[1])<8) D.p.pop(); } if(D.p.length>=3) rmDrawEnd(); return; }
+  var s=room.s[room.sel]; if(!s||s.p.length<=3) return; for(var i=0;i<s.p.length;i++){ var q=T2.to(s.p[i]); if(Math.hypot(q[0]-x,q[1]-y)<14){ room.pt=i; rmPtDel(); return; } } }
+function rmPtDel(){ var s=room.s[room.sel]; if(!s||room.pt<0||s.p.length<=3) return; s.p.splice(room.pt,1); room.pt=-1; rmChanged(); }
+function rmDup(){ var s=room.s[room.sel]; if(!s) return; var c=JSON.parse(JSON.stringify(s)); c.p=c.p.map(function(q){ return [q[0]+.03,q[1]+.03]; }); delete c.n; if(s.n) c.n=s.n; rmNew(c.t,c.p,c); }
+function rmDel(){ if(room.sel<0) return; room.s.splice(room.sel,1); room.sel=Math.min(room.sel,room.s.length-1); room.pt=-1; rmChanged(); }
+function rmKey(e){ var k=e.key;
+  if(k==="Escape"){ if(room.draw) rmDrawEnd(true); else if(room.wand){ room.wand=false; rmPanel(); rmDraw(); } else if(room.sel>=0){ room.sel=-1; room.pt=-1; rmChanged(true); } else rmOpen(false); return true; }
+  if(k==="Enter"){ if(room.draw) rmDrawEnd(); return true; }
+  if(k==="Backspace"||k==="Delete"){ e.preventDefault(); if(room.draw){ room.draw.p.pop(); room.dirtyEd=true; rmDraw(); rmPanel(); } else if(room.pt>=0&&room.s[room.sel]&&room.s[room.sel].p.length>3) rmPtDel(); else rmDel(); return true; }
+  if(k==="Tab"){ e.preventDefault(); if(room.s.length){ room.sel=(room.sel+(e.shiftKey?-1:1)+room.s.length)%room.s.length; room.pt=-1; rmChanged(true); } return true; }
+  if((e.metaKey||e.ctrlKey)&&(k==="d"||k==="D")){ e.preventDefault(); rmDup(); return true; }
+  if(/^Arrow/.test(k)){ e.preventDefault(); var s=room.s[room.sel]; if(!s) return true; var T2=rmTf(), st=e.shiftKey?10:1, dx=k==="ArrowLeft"?-st:k==="ArrowRight"?st:0, dy=k==="ArrowUp"?-st:k==="ArrowDown"?st:0;
+    s.p=s.p.map(function(q,i){ if(room.pt>=0&&i!==room.pt) return q; var a=T2.to(q); return rmClampP(T2.from(a[0]+dx,a[1]+dy)); }); rmChanged(); return true; }
+  return false; }
+
+/* ---------------- what the camera sees under the projector's own light: white minus black, so the room light drops out */
+function rmGrab(){ var v=cal.vid, w=Math.min(640,v.videoWidth||640), h=Math.max(2,Math.round(w*(v.videoHeight||9)/(v.videoWidth||16)));
+  if(!cal.lcv){ cal.lcv=document.createElement("canvas"); cal.lc=cal.lcv.getContext("2d",{willReadFrequently:true}); } if(cal.lcv.width!==w||cal.lcv.height!==h){ cal.lcv.width=w; cal.lcv.height=h; }
+  function one(){ cal.lc.drawImage(v,0,0,w,h); var d=cal.lc.getImageData(0,0,w,h).data, L=new Float32Array(w*h); for(var i=0,j=0;i<L.length;i++,j+=4) L[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2]; return L; }
+  var a=one(); return calFrames(1).then(function(){ var b=one(); for(var i=0;i<a.length;i++) a[i]=(a[i]+b[i])/2; return {L:a,w:w,h:h}; }); }
+function rmLit(){ var L=cal.lit; if(!L||!cal.qp||!cal.Hi) return null; if(L.R) return L; var w=L.w, h=L.h, n=w*h, R=new Float32Array(n), T2=new Float32Array(n), ins=new Uint8Array(n), k=w/cal.pw, i, x, y, it;
+  var q=cal.qp.map(function(p){ return [p[0]*k,p[1]*k]; }), cx=0, cy=0; q.forEach(function(p){ cx+=p[0]/4; cy+=p[1]/4; }); q=q.map(function(p){ return [cx+(p[0]-cx)*.975,cy+(p[1]-cy)*.975]; });   // the rim of the projection does not count
+  for(i=0;i<n;i++) R[i]=Math.max(0,L.W[i]-L.B[i]);
+  for(it=0;it<2;it++){ for(y=0;y<h;y++) for(x=0;x<w;x++){ var s=0,c=0; for(var dy=-1;dy<=1;dy++){ var yy=y+dy; if(yy<0||yy>=h) continue; for(var dx=-1;dx<=1;dx++){ var xx=x+dx; if(xx<0||xx>=w) continue; s+=R[yy*w+xx]; c++; } } T2[y*w+x]=s/c; } var t=R; R=T2; T2=t; }
+  var hist=new Uint32Array(256), cnt=0; for(y=0;y<h;y++) for(x=0;x<w;x++){ i=y*w+x; if(calInQ(q,x+.5,y+.5)){ ins[i]=1; cnt++; hist[Math.min(255,R[i]|0)]++; } }
+  var wall=1, acc=0; for(i=0;i<256;i++){ acc+=hist[i]; if(acc>=cnt*.7){ wall=Math.max(4,i+.5); break; } }        // the lit wall: 70th percentile of the projection
+  L.R=R; L.ins=ins; L.cnt=cnt; L.wall=wall; return L; }
+function rmMorph(M,w,h,dil){ var O=new Uint8Array(M.length), x, y; for(y=0;y<h;y++) for(x=0;x<w;x++){ var v=dil?0:1;
+    for(var dy=-1;dy<=1&&v===(dil?0:1);dy++){ var yy=y+dy; for(var dx=-1;dx<=1;dx++){ var xx=x+dx, m=yy<0||yy>=h||xx<0||xx>=w?0:M[yy*w+xx]; if(dil&&m){ v=1; break; } if(!dil&&!m){ v=0; break; } } } O[y*w+x]=v; } return O; }
+// the outline of one region (Moore neighbours, clockwise), then fewer points: four corners where four corners fit, else at most sixteen
+var RDX=[1,1,0,-1,-1,-1,0,1], RDY=[0,1,1,1,0,-1,-1,-1], RDI=[5,6,7,4,-1,0,3,2,1];
+function rmTrace(M,w,h,st){ var sx=st%w, sy=(st-sx)/w, x=sx, y=sy, dir=4, out=[], lim=w*h*2, fg=function(a,b){ return a>=0&&b>=0&&a<w&&b<h&&M[b*w+a]; };
+  do{ out.push([x,y]); var f=false; for(var i=1;i<=8;i++){ var d=(dir+i)%8, nx=x+RDX[d], ny=y+RDY[d]; if(fg(nx,ny)){ var pd=(dir+i+7)%8, bx=x+RDX[pd]-nx, by=y+RDY[pd]-ny; dir=RDI[(by+1)*3+bx+1]; if(dir<0) dir=4; x=nx; y=ny; f=true; break; } } if(!f) break; }
+  while(!(x===sx&&y===sy)&&out.length<lim); return out; }
+function rmDP(P,eps){ if(P.length<4) return P.slice(); var far=0, fd=-1, i; for(i=1;i<P.length;i++){ var d=Math.hypot(P[i][0]-P[0][0],P[i][1]-P[0][1]); if(d>fd){ fd=d; far=i; } }
+  var Q=P.concat([P[0]]);
+  function seg(a,b){ var A=Q[a], B=Q[b], bx=B[0]-A[0], by=B[1]-A[1], L=Math.hypot(bx,by)||1, md=-1, mi=-1; for(var j=a+1;j<b;j++){ var d=Math.abs((Q[j][0]-A[0])*by-(Q[j][1]-A[1])*bx)/L; if(d>md){ md=d; mi=j; } } return md>eps?seg(a,mi).concat(seg(mi,b).slice(1)):[A,B]; }
+  return seg(0,far).concat(seg(far,Q.length-1).slice(1,-1)); }
+function rmPoly(C,area){ var per=0, i; for(i=0;i<C.length;i++){ var a=C[i], b=C[(i+1)%C.length]; per+=Math.hypot(b[0]-a[0],b[1]-a[1]); }
+  var eps=Math.max(1.2,per*.006), P=rmDP(C,eps); while(P.length>16){ eps*=1.4; P=rmDP(C,eps); }
+  var e4=eps, Q=P; for(i=0;i<40&&Q.length>4;i++){ e4*=1.25; Q=rmDP(C,e4); }
+  if(Q.length===4){ var qa=rmArea(Q); if(qa>area*.86&&qa<area*1.18) return Q; }
+  return P.length>=3?P:null; }
+function rmLitToBox(L,P){ var k=cal.pw/L.w; return P.map(function(p){ return rmClampP(m3ap(cal.Hi,[(p[0]+.5)*k,(p[1]+.5)*k])); }); }
+// the outline sits on the outermost pixels of the region: half a pixel outward
+function rmOutset(P){ var c=[0,0]; P.forEach(function(p){ c[0]+=p[0]/P.length; c[1]+=p[1]/P.length; }); return P.map(function(p){ var dx=p[0]-c[0], dy=p[1]-c[1], d=Math.hypot(dx,dy)||1; return [p[0]+dx/d*.6,p[1]+dy/d*.6]; }); }
+function rmFind(){ var L=rmLit(); if(!L){ rmStat(TX.rmCamNo); return 0; } var w=L.w, h=L.h, n=w*h, t=room.thr*L.wall, D=new Uint8Array(n), i;
+  for(i=0;i<n;i++) D[i]=L.ins[i]&&L.R[i]<t?1:0;
+  D=rmMorph(rmMorph(D,w,h,true),w,h,false); D=rmMorph(rmMorph(D,w,h,false),w,h,true);
+  var lab=new Int32Array(n), id=0, found=0, minA=Math.max(14,L.cnt*.0012);
+  for(i=0;i<n;i++){ if(!D[i]||lab[i]) continue; id++; var st=[i], cnt=0, x0=w, y0=h, x1=0, y1=0; lab[i]=id;
+    while(st.length){ var j=st.pop(), x=j%w, y=(j-x)/w; cnt++; if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y;
+      if(x>0&&D[j-1]&&!lab[j-1]){ lab[j-1]=id; st.push(j-1); } if(x<w-1&&D[j+1]&&!lab[j+1]){ lab[j+1]=id; st.push(j+1); } if(y>0&&D[j-w]&&!lab[j-w]){ lab[j-w]=id; st.push(j-w); } if(y<h-1&&D[j+w]&&!lab[j+w]){ lab[j+w]=id; st.push(j+w); } }
+    if(cnt<minA||cnt>L.cnt*.3||cnt<(x1-x0+1)*(y1-y0+1)*.4) continue;
+    var M=new Uint8Array(n); for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++){ var o=y*w+x; if(lab[o]===id) M[o]=1; }
+    var P=rmPoly(rmOutset(rmTrace(M,w,h,i)),cnt); if(!P) continue; var B=rmLitToBox(L,P), c=rmCen({p:B});
+    if(room.s.some(function(s){ return s.t===0&&rmInPoly(s.p,c[0],c[1]); })) continue;                 // found before
+    if(!rmNew(0,B,{n:TX.rmWinN})) break; found++; }
+  rmStat(found?TX.rmFound.replace("%n",found):TX.rmFound0); room.wand=false; rmPanel(); rmDraw(); return found; }
+function rmWandAt(u,v){ var L=rmLit(); if(!L){ rmStat(TX.rmCamNo); return null; } var w=L.w, h=L.h, n=w*h, sx=Math.floor(u*w), sy=Math.floor(v*h), R=L.R, i;
+  if(sx<0||sy<0||sx>=w||sy>=h||!L.ins[sy*w+sx]){ rmStat(TX.rmWandOut); return null; }
+  var m=0, c=0; for(var dy=-2;dy<=2;dy++) for(var dx=-2;dx<=2;dx++){ var xx=sx+dx, yy=sy+dy; if(xx<0||yy<0||xx>=w||yy>=h||!L.ins[yy*w+xx]) continue; m+=R[yy*w+xx]; c++; } m/=c;
+  var tol=room.tol*Math.max(m,.15*L.wall), M=new Uint8Array(n), st=[sy*w+sx], cnt=0, lim=L.cnt*.6; M[st[0]]=1;
+  while(st.length){ var j=st.pop(), x=j%w; cnt++; if(cnt>lim){ rmStat(TX.rmWandBig); return null; }
+    [x>0?j-1:-1,x<w-1?j+1:-1,j-w,j+w].forEach(function(o){ if(o<0||o>=n||M[o]||!L.ins[o]||Math.abs(R[o]-m)>tol) return; M[o]=1; st.push(o); }); }
+  M=rmMorph(rmMorph(M,w,h,false),w,h,true);                                                     // a thin bridge into the next area is cut
+  var seed=sy*w+sx; if(!M[seed]){ for(i=0;i<n;i++) if(M[i]){ seed=i; break; } if(!M[seed]){ rmStat(TX.rmWandSmall); return null; } }
+  var S=new Uint8Array(n), q2=[seed], a=0; S[seed]=1; while(q2.length){ var j2=q2.pop(), x2=j2%w; a++; [x2>0?j2-1:-1,x2<w-1?j2+1:-1,j2-w,j2+w].forEach(function(o){ if(o<0||o>=n||S[o]||!M[o]) return; S[o]=1; q2.push(o); }); }
+  if(a<12){ rmStat(TX.rmWandSmall); return null; }
+  var top=0; for(i=0;i<n;i++) if(S[i]){ top=i; break; }
+  var P=rmPoly(rmOutset(rmTrace(S,w,h,top)),a); if(!P){ rmStat(TX.rmWandSmall); return null; }
+  var t=m<L.wall*.3?0:1, s=rmNew(t,rmLitToBox(L,P),t?null:{n:TX.rmWinN}); if(s) rmStat(TX.rmWandOk.replace("%t",t?TX.rmS:TX.rmM)); room.wand=true; rmPanel(); rmDraw(); return s; }
 
 /* ================================================================ UI wiring */
 buildDock();
@@ -2472,7 +2828,7 @@ function onKey(e){
 addEventListener("keydown",onKey);
 // hide the dock and cursor while the show runs
 var idleT=0, coarse=false; try{ coarse=matchMedia("(pointer:coarse)").matches; }catch(e){}
-function poke(){ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(function(){ if(mode!=="none"&&$("help").hidden&&$("mgr").hidden&&$("more").hidden&&!vj.pro&&!mapq.on) document.body.classList.add("idle"); },coarse?6000:2800); }
+function poke(){ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(function(){ if(mode!=="none"&&$("help").hidden&&$("mgr").hidden&&$("more").hidden&&!vj.pro&&!mapq.on&&!room.ed) document.body.classList.add("idle"); },coarse?6000:2800); }
 addEventListener("pointermove",poke); addEventListener("pointerdown",poke); addEventListener("touchstart",poke,{passive:true}); addEventListener("touchmove",poke,{passive:true});
 
 /* ================================================================ boot */
@@ -2497,7 +2853,7 @@ $("dPrev").addEventListener("click",function(){ playTrack(trk.on&&audioEl&&audio
 $("dShare").addEventListener("click",share); $("dFs").addEventListener("click",fullscreen);
 (function(){ var el=document.documentElement; if(!(el.requestFullscreen||el.webkitRequestFullscreen)) $("dFs").hidden=true; })();
 addEventListener("hashchange",function(){ var i=hashIdx(); if(i>=0&&i!==trk.i&&mode!=="none") playTrack(i); });
-window.__show={trk:trk,TRACKS:TRACKS,cal:cal,calOpen:calOpen,calRun:calRun,calClose:calClose,calApply:calApply,calAutoRect:calAutoRect,homFit:homFit,m3ap:m3ap,m3inv:m3inv,vj:vj,fx:fx,clk:clk,midi:midi,mapq:mapq,setPro:setPro,launch:launch,snapSave:snapSave,snapGo:snapGo,PRM:PRM,PHONE:PHONE,bufMode:bufMode,cfeed:cfeed,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
+window.__show={trk:trk,TRACKS:TRACKS,cal:cal,room:room,rmOpen:rmOpen,rmView:rmView,rmScan:rmScan,rmFind:rmFind,rmWandAt:rmWandAt,rmNew:rmNew,rmDrawStart:rmDrawStart,rmTf:rmTf,rmBuild:rmBuild,rmVals:rmVals,calOpen:calOpen,calRun:calRun,calClose:calClose,calApply:calApply,calAutoRect:calAutoRect,homFit:homFit,m3ap:m3ap,m3inv:m3inv,vj:vj,fx:fx,clk:clk,midi:midi,mapq:mapq,setPro:setPro,launch:launch,snapSave:snapSave,snapGo:snapGo,PRM:PRM,PHONE:PHONE,bufMode:bufMode,cfeed:cfeed,an:function(){return [srcNode,analyser];},aw:aw,zeroRun:zeroRun,relieve:relieve,ac:function(){return ac;},pd:function(){return [pDraw,pCap,renderScale];},rewire:rewire,rateCheck:rateCheck,rw:rw,lcam:lcam,plat:plat,beam:beam,hyp:hyp,dmt:dmt,journey:journey,A:A,media:media,world:world,cue:cue,cam:cam,fig:fig,audio:function(){return audioEl;}};
 rafOn=true; requestAnimationFrame(rafLoop);
 })();
 </script>

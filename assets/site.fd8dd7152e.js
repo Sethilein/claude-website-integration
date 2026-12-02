@@ -648,6 +648,7 @@
       setTimeout(function(){ if(rec===me&&!me.went){ me.went=1; recGo(); } },1250); setTimeout(function(){ if(rec===me) recEnd(Date.now()); },1700); } });
   function drawRecord(now,W,dpr){
     if(reduce) return;
+    if(window.ssOpen&&!window.ssOpen("goldrec")) return;   // rollout303: from door 9
     var R=W/2*0.9*Z, cx=W/2, cy=W/2, m=recMoon(W,now), i;
     if(!rec){
       if(now<recNext||!visible) return;
