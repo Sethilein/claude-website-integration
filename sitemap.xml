@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sethschwarz.com/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sethschwarz.com/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://sethschwarz.com/day/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://sethschwarz.com/night/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://sethschwarz.com/advent/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://sethschwarz.com/impressum/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://sethschwarz.com/datenschutz/</loc><lastmod>2026-11-29</lastmod></url>
