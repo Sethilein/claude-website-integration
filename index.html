@@ -58,6 +58,9 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
 .ss-lockd{position:relative}
 .ss-lock{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .ss-lock-card{max-width:420px}
+#nApps .ss-lock{padding:18px}
+#nApps .ss-lock-t{font-size:21px}
+#nApps .ss-lock-p{font-size:14px;margin-bottom:14px}
 .ss-lock-eye{margin:0 0 10px;font:500 11px/1.4 var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62)}
 .ss-lock-t{margin:0 0 10px;font-family:var(--display,Chivo,sans-serif);font-weight:600;font-size:26px;line-height:1.2;letter-spacing:-.01em;color:#fff}
 .ss-lock-p{margin:0 0 18px;font-family:var(--body,Inter,sans-serif);font-size:15px;line-height:1.5;color:rgba(255,255,255,.86)}
@@ -74,9 +77,10 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
 (function(){
   if(window.ssOpen) return;
   // the day each game opens (December 2026, 07:00 Berlin = 06:00 UTC) and the calendar door that opens it
-  var DAYS={g1:3, g2:6, goldrec:9, g3:10, g4:13, g6:17, zone5:19, sweatheart:20, phoenix:26};
+  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:22, phoenix:26};   // dcc, strlab, chladni: the instruments of #nApps (item 309)
   var NAME={g1:"The Frequency Arcade", g2:"The Playa Runner", goldrec:"The golden record", g3:"The Quest for the Golden Violin", g4:"Elves of Karoo",
-            g6:"Canon in Gold", zone5:"One Light-Day", sweatheart:"Sweat Heartz", phoenix:"Phoenix Rising"};
+            g6:"Canon in Gold", zone5:"One Light-Day", sweatheart:"Sweat Heartz", phoenix:"Phoenix Rising",
+            dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab"};
   var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   function now(){ var m=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search); if(m) return Date.UTC(2026,11,+m[1],12,0); return new Date().getTime(); }   // ?day=N: the page as on N December (tests)
   function opensAt(k){ return Date.UTC(2026,11,DAYS[k],6,0); }
@@ -130,7 +134,21 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
   // Game 04 and Game 06 are built when they scroll into view: cover them as they appear
   function lounge(){ cover(document.getElementById("nElves"),"g4","Elves of Karoo opens "+when("g4")+".","Ten animals, one boat, the music video as the scene.");
     cover(document.getElementById("nCanon"),"g6","Canon in Gold opens "+when("g6")+".","Pachelbel, your own canon, then mine."); }
-  function all(){ cabinet(); lounge(); }
+  // item 309: the three instruments of #nApps open with their doors (7, 14, 22)
+  var INSTR={"5iGZqoGb5HPrYgyzdDVBtu":"dcc","6h3HonUGbqEm2WpdqhMKwr":"strlab","Qq2corNwga8ksgfmBHHWkD":"chladni"};
+  function instrKey(c){ var a=c.querySelector("a[href*='claude.ai/artifact/']"), h=a?a.getAttribute("href"):"", m=/artifact\/([A-Za-z0-9]+)/.exec(h);
+    if(m&&INSTR[m[1]]) return INSTR[m[1]]; var t=c.querySelector("h3"); t=t?t.textContent:"";
+    return /Drum Chop/i.test(t)?"dcc":(/String Lab/i.test(t)?"strlab":(/Klangfigur|Chladni/i.test(t)?"chladni":null)); }
+  function instruments(){ var cs=document.querySelectorAll("#nApps .ap201-card"), i;
+    for(i=0;i<cs.length;i++){ var c=cs[i], k=instrKey(c); if(!k||ssOpen(k)||c.getAttribute("data-ss-lock")) continue;
+      cover(c,k,NAME[k],"An instrument in your browser.");
+      var as=c.querySelectorAll("a[href]"), j; for(j=0;j<as.length;j++){ if(as[j].className.indexOf("ss-lock-a")>=0) continue;
+        as[j].setAttribute("data-ss-href",as[j].getAttribute("href")); as[j].removeAttribute("href"); as[j].setAttribute("tabindex","-1"); as[j].setAttribute("aria-disabled","true"); } } }
+  function instrOpen(){ var cs=document.querySelectorAll("#nApps [data-ss-href]"), i;
+    for(i=0;i<cs.length;i++){ var a=cs[i], c=parentWith(a,"ap201-card"), k=c?instrKey(c):null; if(k&&!ssOpen(k)) continue;
+      a.setAttribute("href",a.getAttribute("data-ss-href")); a.removeAttribute("data-ss-href"); a.removeAttribute("aria-disabled");
+      if(a.className.indexOf("ap201-fig")<0) a.removeAttribute("tabindex"); } }
+  function all(){ cabinet(); lounge(); instruments(); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",all); else all();
   if(window.MutationObserver&&(!ssOpen("g4")||!ssOpen("g6"))){ var mo=new MutationObserver(function(){ lounge(); if(ssOpen("g4")&&ssOpen("g6")) mo.disconnect(); });
     var start=function(){ mo.observe(document.body,{childList:true,subtree:true}); }; if(document.body) start(); else document.addEventListener("DOMContentLoaded",start); }
@@ -147,7 +165,7 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
     for(i=0;i<cs.length;i++){ var c=cs[i], pb=c.querySelector(".lg-b"); if(!ssOpen("g"+c.getAttribute("data-lg"))||!pb) continue; c.className=c.className.replace(/\s*ss-locked/,""); pb.removeAttribute("aria-disabled"); pb.textContent=pb.getAttribute("data-ss-was")||"Play now"; }
     var bs=document.querySelectorAll("#nArcade .ac-game.ss-locked");
     for(i=0;i<bs.length;i++){ var b=bs[i]; if(!ssOpen("g"+b.getAttribute("data-game"))) continue; b.className=b.className.replace(/\s*ss-locked/,""); b.removeAttribute("aria-disabled"); var e=b.querySelector(".ss-opens"); if(e) b.removeChild(e); }
-    if(ssOpen("sweatheart")) H.className=H.className.replace(/\s*ss-lock-sweatheart/,""); if(ssOpen("phoenix")) H.className=H.className.replace(/\s*ss-lock-phoenix/,""); },60000);
+    instrOpen(); if(ssOpen("sweatheart")) H.className=H.className.replace(/\s*ss-lock-sweatheart/,""); if(ssOpen("phoenix")) H.className=H.className.replace(/\s*ss-lock-phoenix/,""); },60000);
   window.__ssRollout={DAYS:DAYS, open:ssOpen, when:when, now:now};
 })();
 
