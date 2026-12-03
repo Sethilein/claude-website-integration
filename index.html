@@ -3287,7 +3287,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script><!-- map310:end -->
 <script defer src="assets/site.300cc64d1a.js"></script>
-<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.79bf27f6e9.js"></script>
+<script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.7f7888b15a.js"></script>
 
 <!-- site modules: start -->
 <style>
@@ -4302,6 +4302,24 @@ html[lang=ar] #nf *:not(.nf-t),html[lang=hi] #nf *:not(.nf-t){letter-spacing:0!i
   var SIV=Element.prototype.scrollIntoView; if(!SIV) return;
   var SEL=".panel > section.blk,#nWatch,#book,#nStems,#nWorld .gpanel";
   var job=null, quiet=0, idle=window.requestIdleCallback||function(f){ return setTimeout(f,80); };
+  /* item 313: the pass below (prime) draws each section once and so changes the height of the page above what the
+     visitor looks at. Safari does not keep the view still by itself, and the holder of item 300 lets go while a finger
+     moves: in a game that is all the time. So the pass waits while a finger is on the screen, while the page is still
+     moving and while a game is played, and what a step shifts is put right in the same frame, before it is painted. */
+  var d313=0, t313=0, s313=0, p313=0, idle313=idle;
+  window.addEventListener("touchstart",function(e){ d313=e.touches?e.touches.length:1; t313=Date.now(); },{passive:true,capture:true});
+  ["touchend","touchcancel"].forEach(function(n){ window.addEventListener(n,function(e){ d313=e.touches?e.touches.length:0; t313=Date.now(); },{passive:true,capture:true}); });
+  window.addEventListener("scroll",function(){ var n=Date.now(); if(n-p313<250||(hold&&Math.abs(window.pageYOffset-hold.y)<=1)) return; s313=n; },{passive:true});
+  function game313(){ try{ return !!document.querySelector("#acScreen.playing,.g4-ov.hide,.g6-ov.hide,#shg:not([hidden]),#phx:not([hidden])"); }catch(e){ return false; } }
+  function busy313(){ var n=Date.now(); return (d313>0&&n-Math.max(t313,userT)<8000)||n-t313<600||n-userT<600||n-s313<300||game313(); }
+  idle=function(f,o){ return idle313(function w313(){ if(busy313()){ if(hold&&!hold.end) holdEnd(); setTimeout(w313,400); return; } p313=Date.now(); f(); },o); };
+  function fix313(){ var k=hold, d; if(!k||!k.a||!k.a.isConnected||Date.now()-userT<400||Math.abs(window.pageYOffset-k.y)>1) return;
+    d=k.a.getBoundingClientRect().top-k.t; if(Math.abs(d)>=1){ window.scrollBy(0,d); k.y=window.pageYOffset; } }
+  if(window.ResizeObserver&&document.body){ try{ new ResizeObserver(fix313).observe(document.body); }catch(e){} }
+  /* and what the holder of item 300 holds is the section under the eyes, not one line in it: the start screen of the
+     cabinet changes its picture by itself, and the page followed a line of it by 36 px */
+  var anchor313=anchor; anchor=function(){ var n=anchor313(), s=null; if(!n||(job&&n===job.el)) return n;
+    try{ s=n.closest?(n.closest(SEL)||n.closest("section")):null; }catch(e){} return s||n; };
   function off(j){ var r=j.el.getBoundingClientRect(), h=window.innerHeight||document.documentElement.clientHeight;
     if(j.b==="center") return r.height<h ? Math.abs((r.top+r.bottom)/2-h/2) : 0;
     if(j.b==="end") return Math.abs(r.bottom-h);
@@ -5279,6 +5297,153 @@ html[data-side="day"] #led164{display:none}
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
 <!-- sign162:end -->
+<!-- playlock314:start -->
+<style>
+/* Item 314 · While a game runs on a phone or tablet the page stands still; a grip at the right edge pauses the game
+   and scrolls on. Source: source/playlock314/ */
+html.ss-pl314,html.ss-pl314 body{overscroll-behavior-y:none}
+html.ss-pl314 .pl314-zone{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.ss-pl314 #led164{display:none}
+html.ss-pl314 #nArcade .ac-cab.pl314-zone details > summary{pointer-events:none}
+.pl314-rail{position:fixed;z-index:61;display:none;align-items:center;justify-content:center;margin:0;padding:0;border:0;background:none;color:#fff;
+  touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.ss-pl314 .pl314-rail{display:flex}
+.pl314-grip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:24px;height:100%;box-sizing:border-box;padding:10px 0;
+  border:1px solid rgba(255,255,255,.45);border-radius:12px;background:rgba(0,0,0,.78);box-shadow:0 0 0 1px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.6)}
+.pl314-grip b{font-family:var(--mono,"IBM Plex Mono",monospace);font-weight:500;font-size:9px;line-height:1;letter-spacing:.26em;text-transform:uppercase;
+  -webkit-writing-mode:vertical-rl;writing-mode:vertical-rl;color:rgba(255,255,255,.92);margin:2px 0 4px}
+.pl314-grip i{display:block;width:7px;height:7px;margin-top:-3px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;
+  -webkit-transform:rotate(45deg);transform:rotate(45deg);opacity:.3;-webkit-animation:pl314c 1.8s linear infinite;animation:pl314c 1.8s linear infinite}
+.pl314-grip i:nth-of-type(2){-webkit-animation-delay:.22s;animation-delay:.22s}
+.pl314-grip i:nth-of-type(3){-webkit-animation-delay:.44s;animation-delay:.44s}
+@-webkit-keyframes pl314c{0%,70%,100%{opacity:.3}30%{opacity:1}}
+@keyframes pl314c{0%,70%,100%{opacity:.3}30%{opacity:1}}
+.pl314-rail.pl314-nudge .pl314-grip{border-color:#fff;-webkit-animation:pl314n .5s ease-out;animation:pl314n .5s ease-out}
+@-webkit-keyframes pl314n{0%,100%{-webkit-transform:translateX(0)}25%{-webkit-transform:translateX(-6px)}60%{-webkit-transform:translateX(2px)}}
+@keyframes pl314n{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}60%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.pl314-grip i{-webkit-animation:none;animation:none;opacity:.85}.pl314-rail.pl314-nudge .pl314-grip{-webkit-animation:none;animation:none}}
+@media print{.pl314-rail{display:none!important}}
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
+<script>
+/* Item 314 (Martin, 3 Dec 2026, 16:08, with a screen recording from his phone: "den Screen besser locken fürs Game
+   und … eine Art Scrollbar … eher rechts für Rechtshänder … sodass man weiter runter scrollen kann und das auch
+   sichtbar ist"). On devices with a coarse pointer (phones, tablets); with a mouse nothing changes.
+   1. The lock: while a game runs (the cabinet, Game 04, Game 06) the page does not move, whatever is touched and
+      whatever changes its height above the game. A touch that begins on the cabinet beside the screen steers
+      Game 01 and Game 02 too.
+   2. The grip at the right edge: drag it and the game pauses and the page scrolls with the finger; a tap pauses and
+      moves on.
+   The lock ends with every pause and every game over. Nothing is stored, nothing leaves the browser.
+   (What made the page jump in the recording is repaired by item 313, in the block of item 79.) */
+(function(){
+  if(window.ssPL314) return;
+  var H=document.documentElement, mm=window.matchMedia;
+  var coarse=!!(mm&&mm("(pointer: coarse)").matches), calm=!!(mm&&mm("(prefers-reduced-motion: reduce)").matches);
+  var cur=null, on=false, pinTop=0, railT=null, rail=null, raf=0, fw=null, wait=false, tch=null, frame=0, nudgeT=0;
+  var OPT={passive:false,capture:true}, PAS={passive:true,capture:true};
+  function has(el,c){ return !!el&&(" "+el.className+" ").indexOf(" "+c+" ")>=0; }
+  function byId(id){ return document.getElementById(id); }
+  function inside(t,sel){ return !!(t&&t.closest&&t.closest(sel)); }
+  function ov(id,p){ var s=byId(id); return s?s.querySelector('[data-'+p+'="ov"]'):null; }
+  function evt(n,d){ try{ document.dispatchEvent(new CustomEvent(n,{detail:d})); }catch(e){} }
+  /* the three games that stand in the page; each: what to hold still, where its touches belong, how to pause it */
+  var ST=[
+    {k:"cab", sel:"#nArcade .ac-cab",
+     run:function(){ return has(byId("acScreen"),"playing"); },
+     pin:function(){ return byId("acScreen"); }, zone:function(){ return document.querySelector("#nArcade .ac-cab"); },
+     foot:function(){ return document.querySelector("#nArcade .ac-deck"); }, watch:function(){ return byId("acScreen"); },
+     pause:function(){ var s=null; try{ s=window.__ssArcade.state().st; }catch(e){} if(s!=="play") return;
+       try{ document.dispatchEvent(new KeyboardEvent("keydown",{key:"p",bubbles:true})); }catch(e){} }},
+    {k:"g4", sel:"#nElves",
+     run:function(){ return has(ov("nElves","g4"),"hide"); },
+     pin:function(){ var o=ov("nElves","g4"); return o?o.parentNode:null; }, zone:function(){ var o=ov("nElves","g4"); return o&&o.parentNode?o.parentNode.parentNode:null; },
+     foot:function(){ var s=byId("nElves"); return s?s.querySelector('[data-g4="deck"]'):null; }, watch:function(){ return ov("nElves","g4"); },
+     pause:function(){ evt("ss:audio","pause160"); }},
+    {k:"g6", sel:"#nCanon",
+     run:function(){ return has(ov("nCanon","g6"),"hide"); },
+     pin:function(){ var o=ov("nCanon","g6"); return o?o.parentNode:null; }, zone:function(){ var o=ov("nCanon","g6"); return o&&o.parentNode?o.parentNode.parentNode:null; },
+     foot:function(){ var s=byId("nCanon"); return s?s.querySelector('[data-g6="deck"]'):null; }, watch:function(){ return ov("nCanon","g6"); },
+     pause:function(){ evt("ss:audio","pause160"); }}
+  ];
+  function active(){ var i; for(i=0;i<ST.length;i++){ try{ if(ST[i].run()) return ST[i]; }catch(e){} } return null; }
+
+  /* 1 · the lock */
+  function target(){ var hb=document.querySelector("header.bar"); return (hb?Math.max(0,hb.getBoundingClientRect().bottom):0)+8; }
+  function place(){ var P=cur&&cur.pin(); if(!P) return;
+    var a=P.getBoundingClientRect(), f=cur.foot(), b=(f&&f.offsetHeight)?f.getBoundingClientRect():a, top=target(), vh=window.innerHeight, bot=Math.max(a.bottom,b.bottom)+10, dy=0;
+    if(window.innerWidth<=700||a.top<top) dy=a.top-top; else if(bot>vh) dy=Math.min(a.top-top,bot-vh);
+    if(Math.abs(dy)>=1) window.scrollBy(0,dy);
+    pinTop=P.getBoundingClientRect().top; railPlace(); }
+  function hold(){ var P=cur&&cur.pin(), d; if(!on||railT||!P) return; d=P.getBoundingClientRect().top-pinTop; if(Math.abs(d)>=1) window.scrollBy(0,d); }
+  function loop(){ raf=0; if(!on) return; hold(); if(++frame%20===0) sync(); if(on) raf=requestAnimationFrame(loop); }
+  function mark(z,yes){ if(!z) return; if(yes){ if(!has(z,"pl314-zone")) z.className+=" pl314-zone"; } else z.className=z.className.replace(/\s*pl314-zone/g,""); }
+  function engage(s){ if(on||!coarse||!s||!s.pin()) return; cur=s; on=true; fw=null; tch=null;
+    if(!has(H,"ss-pl314")) H.className+=" ss-pl314"; mark(s.zone(),true); mkRail(); place();
+    document.addEventListener("touchmove",block,OPT);
+    if(!raf) raf=requestAnimationFrame(loop); }
+  function unclass(){ H.className=H.className.replace(/\s*ss-pl314/g,""); }
+  function release(){ if(!on) return; on=false; document.removeEventListener("touchmove",block,OPT);
+    if(cur) mark(cur.zone(),false); if(fw!==null){ fwd("pointerup",fw.ev); fw=null; } if(!railT) unclass(); }
+  /* after the grip there is no new lock until the game has really stopped */
+  function sync(){ var s=active(); if(!s) wait=false; if(on&&(!s||s!==cur)) release(); if(!on&&s&&!wait) engage(s); }
+  /* nothing but the grip moves the page while the lock holds */
+  function block(ev){ if(!on||railT) return; if(ev.cancelable) ev.preventDefault();
+    var t=ev.touches&&ev.touches[0]; if(!t||!tch||tch.game||tch.said) return;
+    if(Math.abs(t.clientY-tch.y)>30&&Math.abs(t.clientY-tch.y)>Math.abs(t.clientX-tch.x)){ tch.said=1; nudge(); } }
+  function nudge(){ if(!rail) return; clearTimeout(nudgeT); rail.className="pl314-rail pl314-nudge"; nudgeT=setTimeout(function(){ if(rail) rail.className="pl314-rail"; },600); }
+  document.addEventListener("touchstart",function(ev){ if(!on) return; var t=ev.target, p=ev.touches&&ev.touches[0];
+    tch=p?{x:p.clientX,y:p.clientY,game:inside(t,"canvas"),said:0}:null;
+    /* a touch beside the game belongs to nobody: the swipe that changes sides must not see it */
+    if(!inside(t,".pl314-rail")&&!inside(t,"header.bar")&&!(cur&&inside(t,cur.sel))) ev.stopPropagation(); },PAS);
+  window.addEventListener("wheel",function(){ if(on) leave(); },{passive:true});
+  function again(){ if(on) setTimeout(function(){ if(on) place(); },60); }
+  window.addEventListener("resize",again); window.addEventListener("orientationchange",again);
+  if(window.ResizeObserver){ try{ new ResizeObserver(function(){ hold(); }).observe(document.body); }catch(e){} }
+
+  /* the cabinet: a touch that begins on it beside the screen steers Game 01 and Game 02 as if it were on the screen */
+  function fwd(type,ev){ var cv=byId("acCv"), r; if(!cv||typeof window.PointerEvent!=="function") return;
+    try{ r=cv.getBoundingClientRect();
+      cv.dispatchEvent(new PointerEvent(type,{bubbles:false,cancelable:true,pointerId:31413,pointerType:"touch",isPrimary:true,buttons:type==="pointerup"?0:1,
+        clientX:ev.clientX,clientY:Math.max(r.top+1,Math.min(r.bottom-1,ev.clientY))})); }catch(e){} }
+  document.addEventListener("pointerdown",function(ev){ var t=ev.target, s=null;
+    if(!on||!cur||cur.k!=="cab"||fw!==null||ev.pointerType==="mouse"||ev.pointerId===31413) return;
+    if(!inside(t,"#nArcade .ac-cab")||inside(t,"#acScreen,button,a,input,select,textarea,label")) return;
+    try{ s=window.__ssArcade.state(); }catch(e){} if(!s||s.st!=="play"||s.game===3) return;
+    fw={id:ev.pointerId,ev:ev}; fwd("pointerdown",ev); },true);
+  document.addEventListener("pointermove",function(ev){ if(fw!==null&&fw.id===ev.pointerId&&on){ fw.ev=ev; fwd("pointermove",ev); } },true);
+  function fwEnd(ev){ if(fw!==null&&fw.id===ev.pointerId){ fw=null; fwd("pointerup",ev); } }
+  document.addEventListener("pointerup",fwEnd,true); document.addEventListener("pointercancel",fwEnd,true);
+
+  /* 2 · the grip */
+  function railPlace(){ var P=cur&&cur.pin(), Z=cur&&cur.zone(); if(!rail||!P) return;
+    var a=P.getBoundingClientRect(), c=Z?Z.getBoundingClientRect():a, vw=window.innerWidth, w=Math.max(30,Math.min(44,vw-a.right-2)),
+      left=Math.min(vw-w,Math.max(a.right+2,c.right-18)), h=Math.round(Math.max(110,Math.min(190,a.height*0.46))), top=Math.round(a.top+a.height*0.46);
+    rail.style.left=Math.round(left)+"px"; rail.style.width=Math.round(w)+"px"; rail.style.top=top+"px"; rail.style.height=h+"px"; }
+  function glide(){ var dy=Math.round(window.innerHeight*0.7);
+    try{ window.scrollBy({top:dy,left:0,behavior:calm?"auto":"smooth"}); }catch(e){ window.scrollBy(0,dy); } }
+  function leave(){ var s=cur; wait=true; try{ if(s) s.pause(); }catch(e){} release(); }
+  function mkRail(){ if(rail) return;
+    rail=document.createElement("button"); rail.type="button"; rail.className="pl314-rail"; rail.setAttribute("aria-label","Pause the game and scroll on");
+    rail.innerHTML='<span class="pl314-grip" aria-hidden="true"><b>Scroll</b><i></i><i></i><i></i></span>';
+    document.body.appendChild(rail);
+    rail.addEventListener("touchstart",function(ev){ var p=ev.touches&&ev.touches[0]; if(!on||!p) return; railT={x:p.clientX,y:p.clientY,moved:0}; },{passive:true});
+    rail.addEventListener("touchmove",function(ev){ var p=ev.touches&&ev.touches[0]; if(!railT||railT.moved||!p) return;
+      if(Math.abs(p.clientY-railT.y)>12&&Math.abs(p.clientY-railT.y)>Math.abs(p.clientX-railT.x)){ railT.moved=1; leave(); } },{passive:true});
+    function end(){ if(!railT) return; var tap=!railT.moved; railT=null; if(tap&&on){ leave(); glide(); } if(!on) unclass(); }
+    rail.addEventListener("touchend",end); rail.addEventListener("touchcancel",end);
+    rail.addEventListener("click",function(){ if(on&&!railT){ leave(); unclass(); glide(); } }); }
+
+  /* Game 04 and Game 06 are built when the arcade comes near: their overlays are watched from then on */
+  function hook(){ var i, w; if(!window.MutationObserver) return;
+    for(i=0;i<ST.length;i++){ w=ST[i].watch(); if(w&&ST[i].w!==w){ ST[i].w=w; try{ new MutationObserver(sync).observe(w,{attributes:true,attributeFilter:["class"]}); }catch(e){} } } }
+  function start(){ hook(); setInterval(function(){ if(document.hidden) return; hook(); sync(); },400); sync(); }
+  if(coarse){ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start(); }
+  window.ssPL314={on:function(){ return on; },game:function(){ return on&&cur?cur.k:null; },leave:leave,coarse:coarse};
+})();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
+<!-- playlock314:end -->
 <!-- i18n:start -->
 <style>
 /* language switcher (i18n block, 18 Nov 2026) */
