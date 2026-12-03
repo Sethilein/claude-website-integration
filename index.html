@@ -3306,7 +3306,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     curZ=Z; PL.length=0; var al=fade(Z); if(al<=0) return; askIdx(); if(!IDX) return;
     var rad=view(W,R), lod=Z>=24?"b":"a", ks=keysFor(lod,lam0,phi0,rad), l0=lam0*RAD, f0=phi0*RAD,
         cl=Math.cos(l0), sl=Math.sin(l0), cf=Math.cos(f0), sf=Math.sin(f0), pts=0, nt=0, stp=Z<6?3:Z<12?2:1;
-    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip(); ctx.lineJoin="round"; ctx.lineCap="round";
+    ctx.save(); if(R<W*2){ ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip(); } ctx.lineJoin="round";   /* item 310b */ ctx.lineCap="round";
     for(var i=0;i<ks.length;i++){ var t=tile(lod,ks[i]);
       if(!t&&lod==="b"){ var T=TILE.a, xy=ks[i].split("_"), ka=(Math.floor(+xy[0]/T)*T)+"_"+(Math.floor(+xy[1]/T)*T); t=tile("a",ka); }   // the coarse tile while the fine one loads
       if(!t) continue; nt++;
@@ -3358,7 +3358,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 })();
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script><!-- map310:end -->
-<script defer src="assets/site.300cc64d1a.js"></script>
+<script defer src="assets/site.f1a5b20f2b.js"></script>
 <script type="text/plain" id="lazy-arcade" data-src="lazy/arcade.bfa2fd1ba1.js"></script>
 
 <!-- site modules: start -->
