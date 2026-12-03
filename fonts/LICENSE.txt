@@ -8,3 +8,8 @@ and no visitor's address goes to a font service:
   Bodoni Moda      The Bodoni Moda Project Authors  https://github.com/indestructible-type/Bodoni
 
 Licence text: https://openfontlicense.org
+
+2 Dec 2026 (item 203): the Chivo, Inter and Bodoni Moda files were trimmed with fontTools (pyftsubset):
+every character is kept; only OpenType features the site never uses (fractions, numerators/denominators,
+proportional figures) and glyph names were removed. None of these three declares a Reserved Font Name.
+The IBM Plex Mono files are left exactly as published, because "Plex" is a Reserved Font Name.
