@@ -77,17 +77,17 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
 (function(){
   if(window.ssOpen) return;
   // the day each game opens (December 2026, 07:00 Berlin = 06:00 UTC) and the calendar door that opens it
-  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:22, phoenix:26};   // dcc, strlab, chladni: the instruments of #nApps (item 309)
+  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:22, g7:25, phoenix:26};   // g7: Lead Line, Game 07 (item 176), door 25   // dcc, strlab, chladni: the instruments of #nApps (item 309)
   var NAME={g1:"The Frequency Arcade", g2:"The Playa Runner", goldrec:"The golden record", g3:"The Quest for the Golden Violin", g4:"Elves of Karoo",
             g6:"Canon in Gold", zone5:"One Light-Day", sweatheart:"Sweat Heartz", phoenix:"Phoenix Rising",
-            dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab"};
+            dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab", g7:"Lead Line"};
   var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   function now(){ var m=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search); if(m) return Date.UTC(2026,11,+m[1],12,0); return new Date().getTime(); }   // ?day=N: the page as on N December (tests)
   function opensAt(k){ return Date.UTC(2026,11,DAYS[k],6,0); }
   function ssOpen(k){ return !DAYS.hasOwnProperty(k)||now()>=opensAt(k); }
   function when(k){ var d=new Date(opensAt(k)); return WD[d.getUTCDay()]+" "+DAYS[k]+" Dec"; }
   function two(n){ return n<10?"0"+n:String(n); }
-  function cal(k){ return "advent/"+(DAYS[k]<=24?"#d"+two(DAYS[k]):""); }
+  function cal(k){ return "advent/"+(DAYS[k]<=26?"#d"+two(DAYS[k]):""); }   // item 176: the Advent page has doors 25 and 26
   window.ssOpen=ssOpen; window.ssOpens=when;
   var H=document.documentElement;
   if(!ssOpen("sweatheart")) H.className+=" ss-lock-sweatheart";
@@ -106,7 +106,7 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
   window.addEventListener("hashchange",function(ev){ if(strip(true)&&ev.stopImmediatePropagation) ev.stopImmediatePropagation(); });
   window.addEventListener("load",function(){ var said=false; setTimeout(function(){ if(strip(true)) said=true; },60); setTimeout(function(){ strip(!said); },250); });
 
-  function card(k,title,lead){ return '<div class="ss-lock-card"><p class="ss-lock-eye">Advent calendar'+(DAYS[k]<=24?' · door '+DAYS[k]:' · after Christmas')+'</p>'+
+  function card(k,title,lead){ return '<div class="ss-lock-card"><p class="ss-lock-eye">Advent calendar'+(DAYS[k]<=26?' · door '+DAYS[k]:' · after Christmas')+'</p>'+
     '<p class="ss-lock-t">'+title+'</p><p class="ss-lock-p">'+lead+' Opens '+when(k)+', 07:00 Berlin time.</p>'+
     '<a class="ss-lock-a" href="'+cal(k)+'">Open the calendar</a></div>'; }
   function cover(el,k,title,lead){ if(!el||ssOpen(k)||el.getAttribute("data-ss-lock")) return; el.setAttribute("data-ss-lock",k);
@@ -2782,7 +2782,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 <style id="lounge160-css">
 .lg160{margin:22px 0 26px;min-width:0;max-width:100%;overflow:hidden}
 .lg160 .lg-h{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0 0 12px}
-.lg160 .lg-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lg160 .lg-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .lg160 .lg-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px;border-radius:10px;background:linear-gradient(180deg,#141416,#08080a);border:1px solid rgba(255,255,255,.08);min-height:178px;overflow:hidden}
 .lg160 .lg-c::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent,#E4007C),transparent);opacity:.5}
 .lg160 .lg-c.lg-last{border-color:rgba(228,0,124,.55);box-shadow:0 0 0 1px rgba(228,0,124,.25),0 8px 30px -12px rgba(228,0,124,.55)}
@@ -2802,6 +2802,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 .p160b{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8);background:none;border:1px solid rgba(255,255,255,.25);padding:7px 10px;cursor:pointer;min-height:40px}
 .p160b[hidden]{display:none}
 .g4-mq .p160b,.g6-mq .p160b{margin-left:auto;margin-right:10px}
+.lg160 a.lg-b{display:inline-flex;align-items:center;text-decoration:none}
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
 <div class="lg160" id="lg160" role="group" aria-labelledby="lg160h">
@@ -2812,11 +2813,14 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     <li class="lg-c" data-lg="3"><i class="lg-n">Game 03</i><b class="lg-t">The Quest for the Golden Violin</b><span class="lg-l">Fly the violin.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="3">Play now</button></li>
     <li class="lg-c" data-lg="4"><i class="lg-n">Game 04</i><b class="lg-t">Elves of Karoo</b><span class="lg-l">Sing back to the animals.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="4">Play now</button></li>
     <li class="lg-c" data-lg="6"><i class="lg-n">Game 06</i><b class="lg-t">Canon in Gold</b><span class="lg-l">Play a canon in three voices.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="6">Play now</button></li>
+    <li class="lg-c" data-lg="7"><i class="lg-n">Game 07</i><b class="lg-t">Lead Line</b><span class="lg-l">Ride the violin through the chords.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="leadline/" data-lg-go="7">Play now</a></li>
   </ul>
   <p class="lg-f"><span class="lg-sec" data-lg-sec></span><span>Saved only in this browser. Nothing is sent.</span></p>
 </div>
 <script id="lounge160-js">
-/* Item 160 b and c (Martin, 29 Nov 2026: "go 160 a-c", "arcad lounge ist doch geil!", "c ja!").
+/* Item 176 (3 Dec 2026, Martin: "go 176"): a sixth card, Game 07 Lead Line, a link to its own page leadline/;
+   its best comes from "ss176", "last played" from ss-lounge t[7], which the game writes itself.
+   Item 160 b and c (Martin, 29 Nov 2026: "go 160 a-c", "arcad lounge ist doch geil!", "c ja!").
    b · The lounge: every visible game in one row, with the visitor's best and when it was last played.
        It only reads what the games already keep in this browser (ss-meta, ss-elves, ss-canon) and keeps one
        small record of its own (ss-lounge). Nothing is sent anywhere. The hidden games are counted, never named.
@@ -2826,7 +2830,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
    Source: source/lounge160/ · written into the page by source/lounge160/apply.py */
 (function(){
   var root=document.getElementById("lg160"); if(!root) return;
-  var KEY="ss-lounge", GAMES=[1,2,3,4,6], each=Array.prototype.forEach;
+  var KEY="ss-lounge", GAMES=[1,2,3,4,6,7], each=Array.prototype.forEach;
   function T(s){ var L=window.ssLang,t=s; try{ if(L&&L.t) t=L.t(s); }catch(e){} return t||s; }
   function rd(k){ try{ var v=localStorage.getItem(k); return v===null?null:JSON.parse(v); }catch(e){ return null; } }
   function has(k){ try{ return localStorage.getItem(k)!==null; }catch(e){ return false; } }
@@ -2835,7 +2839,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
   function best(g){ var o;
     if(g<=3){ o=rd("ss-meta"); return (o&&o.best&&+o.best[g])||0; }
-    o=rd(g===4?"ss-elves":"ss-canon"); return (o&&+o.best)||0; }
+    o=rd(g===4?"ss-elves":g===7?"ss176":"ss-canon"); return (o&&+o.best)||0; }   // 7: Lead Line, its own page (item 176)
   function ago(t){ var a=new Date(), b=new Date(t); a.setHours(0,0,0,0); b.setHours(0,0,0,0);
     var n=Math.round((a-b)/864e5); return n<=0?T("today"):n===1?T("yesterday"):T("{x} days ago").replace("{x}",n); }
   function found(){ var o=rec(), n=0;
@@ -2873,6 +2877,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   each.call(root.querySelectorAll("[data-lg-go]"),function(btn){
     btn.addEventListener("click",function(){
       var g=+btn.getAttribute("data-lg-go");
+      if(g===7) return;   // Lead Line (item 176) is a link to its own page, leadline/
       if(g<=3){
         var api=window.__ssArcade, st=null; try{ st=api&&api.state?api.state().st:null; }catch(e){}
         if(api&&api.game&&st!=="play"&&st!=="paused") api.game(g);

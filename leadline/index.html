@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<!-- © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved · sethschwarz.com · SSDR-A440 -->
+<!-- © 2026 Zschornak Entertainment · All rights reserved. Lead Line (item 176), a Schwarz Arcade game (the name: item 177, Martin, 1 Dec 2026: "Schwarz Arcade it is"). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="copyright" content="© 2026 Zschornak Entertainment · All rights reserved">
+<title>Lead Line · Schwarz Arcade</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Lead Line, a Schwarz Arcade game: ride the violin through the chords, from the first set to sunrise.">
+<link rel="icon" href="../favicon.png">
+<style>
+@font-face{font-family:"Chivo";font-style:normal;font-weight:100 900;font-display:swap;src:url("../fonts/chivo-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Chivo";font-style:normal;font-weight:100 900;font-display:swap;src:url("../fonts/chivo-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Chivo";font-style:italic;font-weight:100 900;font-display:swap;src:url("../fonts/chivo-latin-wght-italic.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500 700;font-display:swap;src:url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2")}
+#lock{z-index:30}
+#lock .card{text-align:center}
+#lock .eye{font:500 11px/1.4 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin:0 0 12px}
+.back{display:inline-block;margin-top:14px;color:inherit;opacity:.8;font:500 11px/1.4 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.back:hover,.back:focus-visible{opacity:1;text-decoration:underline}
+.foot a{color:inherit}
+[dir="rtl"] .card{text-align:right}
+.ssdr-a440{--o:"Lead Line · © 2026 Zschornak Entertainment · sethschwarz.com"}
+
+/* VOICE: a club at three in the morning; few words, confident
+   IDEA: the score scrolls past the bow; every chord voice is a line of light, the violin rides on top
+   PICTURE: the live game itself: voice lines, the pink melody, the bow at the playhead, keys and pedals below
+   COLOUR and TYPE: black ground, white voices, night pink #E4007C for the line, gold #DFC166 for gold notes; Chivo and IBM Plex Mono
+   LAYOUT: full screen; score and chord on top, play field in the middle, keyboard and pedalboard at the bottom */
+:root{color-scheme:dark;--bg:#07060a;--ink:#f4f1f6;--dim:rgba(244,241,246,.62);--pink:#E4007C;--gold:#DFC166;--line:rgba(244,241,246,.14);
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.5 Chivo,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(var(--st) + 10px) calc(var(--sr) + 16px) 0 calc(var(--sl) + 16px);pointer-events:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px}
+#score{font:600 22px/1 "IBM Plex Mono",monospace;letter-spacing:-.02em}
+#scoreSub{font:400 12px/1.4 "IBM Plex Mono",monospace;color:var(--dim);margin-top:4px}
+#chord{font:900 clamp(28px,7vw,44px)/1 Chivo,sans-serif;text-align:center;min-width:3ch}
+#sect{font:400 12px/1.4 "IBM Plex Mono",monospace;color:var(--dim);text-align:center;margin-top:4px;white-space:nowrap}
+#mult{justify-self:end;text-align:right;font:900 26px/1 Chivo,sans-serif;color:var(--pink)}
+#combo{font:400 12px/1.4 "IBM Plex Mono",monospace;color:var(--dim);margin-top:4px;text-align:right}
+#energy{position:fixed;left:calc(var(--sl) + 16px);right:calc(var(--sr) + 16px);top:calc(var(--st) + 74px);height:4px;background:var(--line);border-radius:2px;overflow:hidden;pointer-events:none}
+#energy i{display:block;height:100%;width:100%;background:var(--pink);border-radius:2px;transition:width .12s linear}
+#energy.low i{animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+#pedals{position:fixed;left:0;right:0;bottom:0;padding:8px calc(var(--sr) + 12px) calc(var(--sb) + 10px) calc(var(--sl) + 12px);display:flex;gap:8px;justify-content:center;pointer-events:none;flex-wrap:wrap}
+.ped{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#110f15;font:600 11px/1 "IBM Plex Mono",monospace;letter-spacing:.02em}
+.ped b{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink)}
+.ped.empty{color:var(--dim);border-style:dashed}
+.ov{position:fixed;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 20px) calc(var(--sr) + 20px) calc(var(--sb) + 20px) calc(var(--sl) + 20px);background:rgba(7,6,10,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5}
+.ov.on{display:flex}
+.card{width:min(460px,100%);text-align:left;margin:auto}
+/* item 177: the house line above the game's own name. The name stays English in every language. */
+.house{margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font:600 12px/1.2 "IBM Plex Mono",monospace}
+.house b{font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--ink)}
+.house span{font-weight:400;color:var(--dim)}
+h1{font:900 clamp(40px,11vw,60px)/1.02 Chivo,sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--pink)}
+h2{font:900 clamp(28px,7vw,40px)/1.05 Chivo,sans-serif;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--dim);margin:0 0 18px;font-size:17px}
+.how{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px}
+.how li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px;line-height:1.4}
+.how li span{color:var(--pink);font:600 14px/1.4 "IBM Plex Mono",monospace}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--pink);color:#fff;font:700 18px/1 Chivo,sans-serif;padding:16px 30px;min-height:52px;cursor:pointer;box-shadow:0 0 0 0 rgba(228,0,124,.5);animation:pulse 2.2s ease-out infinite}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(228,0,124,.45)}80%,100%{box-shadow:0 0 0 18px rgba(228,0,124,0)}}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.meta{font:400 13px/1.5 "IBM Plex Mono",monospace;color:var(--dim)}
+.unl{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:4px;font:400 13px/1.5 "IBM Plex Mono",monospace;color:var(--dim)}
+.unl li.ok{color:var(--gold)}
+.picks{display:grid;gap:10px;margin-top:14px}
+.pick{appearance:none;text-align:left;display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(244,241,246,.18);background:#120f17;color:var(--ink);cursor:pointer;min-height:72px;font:inherit}
+.pick:hover,.pick:focus-visible{border-color:var(--pink);outline:none;background:#1a1220}
+.pick .box{width:54px;height:54px;border-radius:9px;background:linear-gradient(#1d1a22,#0d0b10);border:1px solid rgba(244,241,246,.2);position:relative}
+.pick .box::before{content:"";position:absolute;left:50%;top:9px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.pick .box::after{content:"";position:absolute;left:50%;bottom:9px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3b3542,#141118);border:1px solid rgba(244,241,246,.25)}
+.pick b{font:900 18px/1.1 Chivo,sans-serif;display:block}
+.pick small{display:block;color:var(--dim);font-size:14px;line-height:1.35;margin-top:3px}
+.pick i{font:600 11px/1 "IBM Plex Mono",monospace;color:var(--gold);font-style:normal}
+#banner{position:fixed;left:0;right:0;top:38%;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;z-index:3;padding:0 20px}
+#banner.on{opacity:1}
+#banner b{display:block;font:900 clamp(30px,8vw,52px)/1.05 Chivo,sans-serif}
+#banner span{display:block;font:400 14px/1.5 "IBM Plex Mono",monospace;color:var(--dim);margin-top:6px}
+.big{font:900 clamp(44px,12vw,72px)/1 Chivo,sans-serif;letter-spacing:-.02em}
+.near{color:var(--gold);font:600 14px/1.5 "IBM Plex Mono",monospace;margin:10px 0 18px}
+.foot{margin:22px 0 0;font:400 11px/1.5 "IBM Plex Mono",monospace;color:rgba(244,241,246,.45)}
+#start{background:rgba(7,6,10,.6)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font:700 15px/1.4 Chivo,sans-serif;min-height:44px;display:flex;align-items:center}
+summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+textarea{width:100%;min-height:84px;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(244,241,246,.22);background:#120f17;color:var(--ink);font:400 16px/1.45 "IBM Plex Mono",monospace;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
+.btn2{appearance:none;border:1px solid var(--pink);background:transparent;color:var(--ink);border-radius:999px;font:700 15px/1 Chivo,sans-serif;padding:12px 20px;min-height:44px;cursor:pointer}
+.btn2:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.err{color:var(--gold);font:400 13px/1.5 "IBM Plex Mono",monospace;margin-top:8px;min-height:1em}
+@media (max-height:620px){.how{display:none}}
+@media (max-height:760px){.how li:nth-child(n+3){display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Lead Line game field"></canvas>
+
+<div id="hud" aria-live="off">
+  <div><div id="score">0</div><div id="scoreSub">best 0</div></div>
+  <div><div id="chord">Am7</div><div id="sect">Set 1 · Warehouse</div></div>
+  <div><div id="mult">×1</div><div id="combo">combo 0</div></div>
+</div>
+<div id="energy"><i></i></div>
+<div id="pedals"></div>
+<div id="banner"><b></b><span></span></div>
+
+<section class="ov" id="lock" role="dialog" aria-labelledby="tl" hidden>
+  <div class="card">
+    <p class="eye">Advent calendar · door 25</p>
+    <h1 id="tl">Lead <em>Line</em></h1>
+    <p class="lead">A new game behind the Christmas door.</p>
+    <p class="meta">Lead Line opens on Fri 25 Dec, 07:00 Berlin time.</p>
+    <div class="row" style="justify-content:center"><a class="btn" href="../advent/#d25">Open the calendar</a></div>
+    <a class="back" href="../#nArcade">← <span>Back to the arcade</span></a>
+  </div>
+</section>
+
+<section class="ov on" id="start" role="dialog" aria-labelledby="t1">
+  <div class="card">
+    <p class="house"><b>Schwarz Arcade</b><span>Play it by ear.</span></p>
+    <h1 id="t1">Lead <em>Line</em></h1>
+    <p class="lead">Ride the violin through the chords, from the first set to sunrise.</p>
+    <ul class="how">
+      <li><span>↕</span>Drag up and down anywhere, or use ↑ ↓.</li>
+      <li><span>—</span>Stay on the pink line. On the line the violin plays in tune and the floor stays with you.</li>
+      <li><span>◆</span>Gold notes count extra. Catch the golden record for a sunrise burst.</li>
+      <li><span>⏻</span>Every half minute, pick a pedal. They stack, and you hear every one.</li>
+    </ul>
+    <div class="row"><button class="btn" id="play">Play</button><span class="meta" id="bestLine">Sound on · best 0</span></div>
+    <ul class="unl" id="unl"></ul>
+    <details id="own">
+      <summary>Play your own chords</summary>
+      <textarea id="song" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Chord progression">Am7^E5_A2*4 Fmaj7^C5_F2*4 Cmaj7^G5_C3*4 G^D5_G2*4
+Dm7^F5_D3*4 Fmaj7^A5_F2*4 Esus4^A5_E2*4 E7^G#5_E2*4</textarea>
+      <p class="meta">One chord per bar: chord^top_bass*beats. Top note and bass are optional, beats count in fours. The violin starts each chord on its top note.</p>
+      <button class="btn2" id="playSong">Play these chords</button>
+      <div class="err" id="songErr" role="status"></div>
+    </details>
+    <p class="foot">Schwarz Arcade · © 2026 Zschornak Entertainment · <a href="../impressum/" translate="no">Impressum</a> · <a href="../datenschutz/" translate="no">Datenschutz</a></p>
+    <a class="back" href="../#nArcade">← <span>Back to the arcade</span></a>
+  </div>
+</section>
+
+<section class="ov" id="choice" role="dialog" aria-labelledby="t2">
+  <div class="card">
+    <h2 id="t2">Pick a pedal</h2>
+    <p class="meta" id="choiceSub">The drop comes back when you choose.</p>
+    <div class="picks" id="picks"></div>
+  </div>
+</section>
+
+<section class="ov" id="over" role="dialog" aria-labelledby="t3">
+  <div class="card">
+    <h2 id="t3">The floor cleared.</h2>
+    <div class="big mono" id="final">0</div>
+    <div class="meta" id="finalSub">best 0</div>
+    <div class="near" id="nearLine"></div>
+    <button class="btn" id="again">Play again</button>
+    <p class="meta" style="margin-top:12px">Tap anywhere or press space.</p>
+  </div>
+</section>
+
+<section class="ov" id="pause" role="dialog" aria-labelledby="t4">
+  <div class="card" style="text-align:center"><h2 id="t4">Paused</h2><button class="btn" id="resume">Continue</button></div>
+</section>
+
+<script>
+(function(){
+var EN=["Lead Line game field", "Ride the violin through the chords, from the first set to sunrise.", "Drag up and down anywhere, or use ↑ ↓.", "Stay on the pink line. On the line the violin plays in tune and the floor stays with you.", "Gold notes count extra. Catch the golden record for a sunrise burst.", "Every half minute, pick a pedal. They stack, and you hear every one.", "Play", "Play your own chords", "Chord progression", "One chord per bar: chord^top_bass*beats. Top note and bass are optional, beats count in fours. The violin starts each chord on its top note.", "Play these chords", "Pick a pedal", "The drop comes back when you choose.", "The floor cleared.", "Play again", "Tap anywhere or press space.", "Paused", "Continue", "Pedalboard empty", "Sound on · best {x}", "Reach set 3: start every run with a pedal", "Reach set 5: the golden bow", "Reach sunrise: afterhours, the endless set", "The next set starts when you choose.", "level {x}", "new", "Your chords", "Your opening pedal", "Unlocked by reaching set 3. Pick one to start with.", "New best", "best {x}", "{x} points short of your best.", "{x} bars from set {y}.", "1 bar from set {y}.", "Set {x} of 8. Sunrise is set 8.", "No chords found. Try: Am^C5_A2*4 F^C5_F2*4", "Skipped: {x}", "You played the whole night. Afterhours begins after this set.", "Set {x}", "afterhours", "Sunrise burst · points ×3", "Golden record", "Halo saved it", "Combo lost", "combo {x}", "Wider sweet spot, softer slides.", "Gold notes score double.", "One missed note forgiven per section.", "The floor refills faster.", "Your combo climbs twice as fast.", "Points ×1.5, but a tighter line.", "Multiplier cap +2.", "Back to the arcade", "Advent calendar · door 25", "Lead Line opens on Fri 25 Dec, 07:00 Berlin time.", "A new game behind the Christmas door.", "Open the calendar"];
+var TR={"de": ["Spielfeld von Lead Line", "Reite mit der Geige durch die Akkorde, vom ersten Set bis zum Sonnenaufgang.", "Zieh irgendwo nach oben und unten, oder nimm ↑ ↓.", "Bleib auf der pinken Linie. Auf der Linie spielt die Geige sauber, und der Floor bleibt bei dir.", "Goldene Noten zählen extra. Fang die goldene Schallplatte für einen Sunrise-Burst.", "Jede halbe Minute wählst du ein Pedal. Sie stapeln sich, und du hörst jedes einzelne.", "Spielen", "Spiel deine eigenen Akkorde", "Akkordfolge", "Ein Akkord pro Takt: Akkord^Oberton_Bass*Schläge. Oberton und Bass sind freiwillig, Schläge zählen in Vierern. Die Geige beginnt jeden Akkord auf seinem obersten Ton.", "Diese Akkorde spielen", "Wähl ein Pedal", "Der Drop kommt zurück, sobald du wählst.", "Der Floor ist leer.", "Noch einmal", "Tipp irgendwohin oder drück die Leertaste.", "Pause", "Weiter", "Pedalboard leer", "Ton an · Bestwert {x}", "Erreiche Set 3: jede Runde mit einem Pedal beginnen", "Erreiche Set 5: der goldene Bogen", "Erreiche den Sonnenaufgang: Afterhours, das endlose Set", "Das nächste Set beginnt, sobald du wählst.", "Stufe {x}", "neu", "Deine Akkorde", "Dein erstes Pedal", "Freigeschaltet mit Set 3. Wähl eins für den Start.", "Neuer Bestwert", "Bestwert {x}", "{x} Punkte unter deinem Bestwert.", "{x} Takte bis Set {y}.", "1 Takt bis Set {y}.", "Set {x} von 8. Sunrise ist Set 8.", "Keine Akkorde gefunden. Versuch: Am^C5_A2*4 F^C5_F2*4", "Übersprungen: {x}", "Du hast die ganze Nacht gespielt. Nach diesem Set beginnt Afterhours.", "Set {x}", "Afterhours", "Sunrise-Burst · Punkte ×3", "Goldene Schallplatte", "Halo hat es gerettet", "Combo verloren", "Combo {x}", "Breitere Zone, weichere Übergänge.", "Goldene Noten zählen doppelt.", "Ein verpasster Ton pro Abschnitt wird verziehen.", "Der Floor füllt sich schneller.", "Deine Combo steigt doppelt so schnell.", "Punkte ×1,5, aber eine engere Linie.", "Multiplikator bis +2 höher.", "Zurück zur Arcade", "Adventskalender · Türchen 25", "Lead Line öffnet am Fr 25. Dez, 07:00 Uhr Berliner Zeit.", "Ein neues Spiel hinter der Weihnachtstür.", "Kalender öffnen"], "es": ["Campo de juego de Lead Line", "Recorre los acordes con el violín, del primer set hasta el amanecer.", "Arrastra hacia arriba y hacia abajo en cualquier parte, o usa ↑ ↓.", "Quédate en la línea rosa. En la línea el violín suena afinado y la pista sigue contigo.", "Las notas doradas cuentan extra. Atrapa el disco dorado para un estallido de amanecer.", "Cada medio minuto eliges un pedal. Se acumulan y oyes cada uno.", "Jugar", "Toca tus propios acordes", "Progresión de acordes", "Un acorde por compás: acorde^nota alta_bajo*tiempos. Nota alta y bajo son opcionales, los tiempos cuentan de cuatro en cuatro. El violín empieza cada acorde en su nota más alta.", "Tocar estos acordes", "Elige un pedal", "El drop vuelve cuando eliges.", "La pista se vació.", "Jugar otra vez", "Toca en cualquier parte o pulsa espacio.", "En pausa", "Seguir", "Pedalera vacía", "Sonido activado · récord {x}", "Llega al set 3: empieza cada partida con un pedal", "Llega al set 5: el arco dorado", "Llega al amanecer: afterhours, el set sin fin", "El siguiente set empieza cuando eliges.", "nivel {x}", "nuevo", "Tus acordes", "Tu primer pedal", "Desbloqueado al llegar al set 3. Elige uno para empezar.", "Nuevo récord", "récord {x}", "A {x} puntos de tu récord.", "A {x} compases del set {y}.", "A 1 compás del set {y}.", "Set {x} de 8. El amanecer es el set 8.", "No hay acordes. Prueba: Am^C5_A2*4 F^C5_F2*4", "Omitidos: {x}", "Has tocado toda la noche. Tras este set empieza el afterhours.", "Set {x}", "afterhours", "Estallido de amanecer · puntos ×3", "Disco dorado", "Halo lo salvó", "Combo perdido", "combo {x}", "Zona más ancha, transiciones más suaves.", "Las notas doradas valen el doble.", "Se perdona una nota fallada por sección.", "La pista se recarga más rápido.", "Tu combo sube el doble de rápido.", "Puntos ×1,5, pero una línea más estrecha.", "Tope del multiplicador +2.", "Volver al arcade", "Calendario de Adviento · puerta 25", "Lead Line abre el vie 25 dic, a las 07:00 hora de Berlín.", "Un juego nuevo tras la puerta de Navidad.", "Abrir el calendario"], "fr": ["Terrain de jeu de Lead Line", "Suis les accords au violon, du premier set jusqu’au lever du soleil.", "Glisse vers le haut et vers le bas n’importe où, ou utilise ↑ ↓.", "Reste sur la ligne rose. Sur la ligne, le violon joue juste et la piste reste avec toi.", "Les notes dorées comptent en plus. Attrape le disque d’or pour un éclat de lever du soleil.", "Toutes les trente secondes, choisis une pédale. Elles s’empilent et tu entends chacune.", "Jouer", "Joue tes propres accords", "Suite d’accords", "Un accord par mesure : accord^note du haut_basse*temps. Note du haut et basse sont facultatives, les temps se comptent par quatre. Le violon commence chaque accord sur sa note la plus haute.", "Jouer ces accords", "Choisis une pédale", "Le drop revient dès que tu choisis.", "La piste s’est vidée.", "Rejouer", "Touche n’importe où ou appuie sur espace.", "En pause", "Continuer", "Pédalier vide", "Son activé · record {x}", "Atteins le set 3 : chaque partie commence avec une pédale", "Atteins le set 5 : l’archet doré", "Atteins le lever du soleil : afterhours, le set sans fin", "Le set suivant commence dès que tu choisis.", "niveau {x}", "nouveau", "Tes accords", "Ta première pédale", "Débloqué en atteignant le set 3. Choisis-en une pour commencer.", "Nouveau record", "record {x}", "À {x} points de ton record.", "À {x} mesures du set {y}.", "À 1 mesure du set {y}.", "Set {x} sur 8. Le lever du soleil est le set 8.", "Aucun accord trouvé. Essaie : Am^C5_A2*4 F^C5_F2*4", "Ignorés : {x}", "Tu as joué toute la nuit. L’afterhours commence après ce set.", "Set {x}", "afterhours", "Éclat de lever du soleil · points ×3", "Disque d’or", "Halo l’a sauvé", "Combo perdu", "combo {x}", "Zone plus large, glissés plus doux.", "Les notes dorées comptent double.", "Une note manquée pardonnée par section.", "La piste se remplit plus vite.", "Ton combo monte deux fois plus vite.", "Points ×1,5, mais une ligne plus étroite.", "Plafond du multiplicateur +2.", "Retour à l’arcade", "Calendrier de l’Avent · porte 25", "Lead Line ouvre le ven. 25 déc., à 07:00, heure de Berlin.", "Un nouveau jeu derrière la porte de Noël.", "Ouvrir le calendrier"], "it": ["Campo di gioco di Lead Line", "Cavalca gli accordi con il violino, dal primo set fino all’alba.", "Trascina su e giù ovunque, oppure usa ↑ ↓.", "Resta sulla linea rosa. Sulla linea il violino suona intonato e la pista resta con te.", "Le note d’oro valgono di più. Prendi il disco d’oro per un’esplosione d’alba.", "Ogni mezzo minuto scegli un pedale. Si sommano, e li senti tutti.", "Gioca", "Suona i tuoi accordi", "Giro di accordi", "Un accordo per battuta: accordo^nota alta_basso*battiti. Nota alta e basso sono facoltativi, i battiti si contano a quattro. Il violino inizia ogni accordo dalla sua nota più alta.", "Suona questi accordi", "Scegli un pedale", "Il drop torna quando scegli.", "La pista si è svuotata.", "Gioca ancora", "Tocca ovunque o premi spazio.", "In pausa", "Continua", "Pedaliera vuota", "Audio attivo · record {x}", "Arriva al set 3: ogni partita inizia con un pedale", "Arriva al set 5: l’archetto d’oro", "Arriva all’alba: afterhours, il set senza fine", "Il set successivo inizia quando scegli.", "livello {x}", "nuovo", "I tuoi accordi", "Il tuo primo pedale", "Sbloccato arrivando al set 3. Scegline uno per iniziare.", "Nuovo record", "record {x}", "A {x} punti dal tuo record.", "A {x} battute dal set {y}.", "A 1 battuta dal set {y}.", "Set {x} di 8. L’alba è il set 8.", "Nessun accordo trovato. Prova: Am^C5_A2*4 F^C5_F2*4", "Saltati: {x}", "Hai suonato tutta la notte. Dopo questo set inizia l’afterhours.", "Set {x}", "afterhours", "Esplosione d’alba · punti ×3", "Disco d’oro", "Halo l’ha salvata", "Combo persa", "combo {x}", "Zona più ampia, passaggi più morbidi.", "Le note d’oro valgono doppio.", "Una nota mancata perdonata per sezione.", "La pista si ricarica più in fretta.", "La tua combo sale due volte più veloce.", "Punti ×1,5, ma una linea più stretta.", "Limite del moltiplicatore +2.", "Torna all’arcade", "Calendario dell’Avvento · porta 25", "Lead Line apre ven 25 dic, alle 07:00 ora di Berlino.", "Un nuovo gioco dietro la porta di Natale.", "Apri il calendario"], "pt": ["Campo de jogo de Lead Line", "Percorre os acordes com o violino, do primeiro set até ao nascer do sol.", "Arrasta para cima e para baixo em qualquer lado, ou usa ↑ ↓.", "Fica na linha rosa. Na linha o violino toca afinado e a pista fica contigo.", "As notas douradas contam a dobrar. Apanha o disco de ouro para uma explosão de nascer do sol.", "A cada meio minuto escolhes um pedal. Somam-se, e ouves cada um.", "Jogar", "Toca os teus próprios acordes", "Sequência de acordes", "Um acorde por compasso: acorde^nota de cima_baixo*tempos. Nota de cima e baixo são opcionais, os tempos contam-se de quatro em quatro. O violino começa cada acorde na nota mais alta.", "Tocar estes acordes", "Escolhe um pedal", "O drop volta quando escolheres.", "A pista esvaziou.", "Jogar outra vez", "Toca em qualquer lado ou carrega em espaço.", "Em pausa", "Continuar", "Pedaleira vazia", "Som ligado · recorde {x}", "Chega ao set 3: começa cada jogo com um pedal", "Chega ao set 5: o arco dourado", "Chega ao nascer do sol: afterhours, o set sem fim", "O set seguinte começa quando escolheres.", "nível {x}", "novo", "Os teus acordes", "O teu primeiro pedal", "Desbloqueado ao chegar ao set 3. Escolhe um para começar.", "Novo recorde", "recorde {x}", "A {x} pontos do teu recorde.", "A {x} compassos do set {y}.", "A 1 compasso do set {y}.", "Set {x} de 8. O nascer do sol é o set 8.", "Nenhum acorde encontrado. Experimenta: Am^C5_A2*4 F^C5_F2*4", "Ignorados: {x}", "Tocaste a noite toda. O afterhours começa depois deste set.", "Set {x}", "afterhours", "Explosão de nascer do sol · pontos ×3", "Disco de ouro", "Halo salvou", "Combo perdido", "combo {x}", "Zona mais larga, deslizes mais suaves.", "As notas douradas valem o dobro.", "Uma nota falhada perdoada por secção.", "A pista recarrega mais depressa.", "O teu combo sobe duas vezes mais depressa.", "Pontos ×1,5, mas uma linha mais estreita.", "Limite do multiplicador +2.", "Voltar ao arcade", "Calendário do Advento · porta 25", "Lead Line abre sex 25 dez, às 07:00, hora de Berlim.", "Um jogo novo atrás da porta de Natal.", "Abrir o calendário"], "ru": ["Игровое поле Lead Line", "Веди скрипку по аккордам, от первого сета до рассвета.", "Тяни вверх и вниз где угодно или жми ↑ ↓.", "Держись розовой линии. На линии скрипка играет чисто, и танцпол остаётся с тобой.", "Золотые ноты дают больше очков. Поймай золотую пластинку — будет вспышка рассвета.", "Каждые полминуты выбирай педаль. Они складываются, и каждую слышно.", "Играть", "Сыграй свои аккорды", "Последовательность аккордов", "Один аккорд на такт: аккорд^верхняя нота_бас*доли. Верхняя нота и бас — по желанию, доли считаются по четыре. Скрипка начинает каждый аккорд с его верхней ноты.", "Сыграть эти аккорды", "Выбери педаль", "Дроп вернётся, как только выберешь.", "Танцпол опустел.", "Ещё раз", "Коснись где угодно или нажми пробел.", "Пауза", "Дальше", "Педалборд пуст", "Звук включён · рекорд {x}", "Дойди до сета 3: каждая игра начинается с педали", "Дойди до сета 5: золотой смычок", "Дойди до рассвета: afterhours, бесконечный сет", "Следующий сет начнётся, как только выберешь.", "уровень {x}", "новая", "Твои аккорды", "Твоя первая педаль", "Открыто на сете 3. Выбери одну для старта.", "Новый рекорд", "рекорд {x}", "До твоего рекорда {x} очков.", "До сета {y}: тактов {x}.", "До сета {y}: 1 такт.", "Сет {x} из 8. Рассвет — сет 8.", "Аккорды не найдены. Попробуй: Am^C5_A2*4 F^C5_F2*4", "Пропущено: {x}", "Ты отыграл всю ночь. После этого сета начнётся afterhours.", "Сет {x}", "afterhours", "Вспышка рассвета · очки ×3", "Золотая пластинка", "Halo спас", "Комбо потеряно", "комбо {x}", "Шире зона, мягче переходы.", "Золотые ноты считаются вдвойне.", "Одна пропущенная нота за секцию прощается.", "Танцпол восполняется быстрее.", "Комбо растёт вдвое быстрее.", "Очки ×1,5, но линия уже.", "Предел множителя +2.", "Назад в аркаду", "Адвент-календарь · окошко 25", "Lead Line откроется в пт, 25 дек., в 07:00 по Берлину.", "Новая игра за рождественским окошком.", "Открыть календарь"], "tr": ["Lead Line oyun alanı", "Kemanla akorların üzerinden geç, ilk setten gün doğumuna kadar.", "Herhangi bir yerde yukarı aşağı sürükle ya da ↑ ↓ kullan.", "Pembe çizgide kal. Çizgide keman temiz çalar ve pist seninle kalır.", "Altın notalar ekstra sayılır. Gün doğumu patlaması için altın plağı yakala.", "Her yarım dakikada bir pedal seç. Üst üste eklenirler ve her birini duyarsın.", "Oyna", "Kendi akorlarını çal", "Akor dizisi", "Her ölçüye bir akor: akor^üst nota_bas*vuruş. Üst nota ve bas isteğe bağlı, vuruşlar dörder sayılır. Keman her akora en üst notasından başlar.", "Bu akorları çal", "Bir pedal seç", "Seçince drop geri gelir.", "Pist boşaldı.", "Tekrar oyna", "Herhangi bir yere dokun ya da boşluğa bas.", "Duraklatıldı", "Devam", "Pedal panosu boş", "Ses açık · rekor {x}", "Set 3’e ulaş: her oyuna bir pedalla başla", "Set 5’e ulaş: altın yay", "Gün doğumuna ulaş: afterhours, sonsuz set", "Seçince sonraki set başlar.", "seviye {x}", "yeni", "Senin akorların", "İlk pedalın", "Set 3’e ulaşınca açıldı. Başlamak için birini seç.", "Yeni rekor", "rekor {x}", "Rekorunun {x} puan gerisinde.", "Set {y}’e {x} ölçü kaldı.", "Set {y}’e 1 ölçü kaldı.", "Set {x} / 8. Gün doğumu set 8.", "Akor bulunamadı. Dene: Am^C5_A2*4 F^C5_F2*4", "Atlandı: {x}", "Bütün gece çaldın. Bu setten sonra afterhours başlıyor.", "Set {x}", "afterhours", "Gün doğumu patlaması · puan ×3", "Altın plak", "Halo kurtardı", "Kombo kaybedildi", "kombo {x}", "Daha geniş alan, daha yumuşak geçişler.", "Altın notalar iki kat sayılır.", "Her bölümde bir kaçırılan nota affedilir.", "Pist daha hızlı dolar.", "Kombon iki kat hızlı artar.", "Puan ×1,5, ama daha dar bir çizgi.", "Çarpan sınırı +2.", "Arcade’e dön", "Advent takvimi · kapı 25", "Lead Line 25 Ara Cum, Berlin saatiyle 07:00’de açılıyor.", "Noel kapısının ardında yeni bir oyun.", "Takvimi aç"], "zh": ["Lead Line 游戏区域", "用小提琴穿过和弦，从第一场演出一直到日出。", "在任意位置上下拖动，或使用 ↑ ↓。", "沿着粉色的线走。在线上小提琴音准，舞池也跟着你。", "金色音符额外加分。接住金唱片，触发日出爆发。", "每半分钟选一个效果器。它们可以叠加，每一个都听得到。", "开始", "弹你自己的和弦", "和弦进行", "每小节一个和弦：和弦^最高音_低音*拍数。最高音和低音可省略，拍数按四拍计。小提琴从每个和弦的最高音开始。", "弹这些和弦", "选一个效果器", "选好后，Drop 就回来。", "舞池空了。", "再玩一次", "点击任意位置或按空格键。", "已暂停", "继续", "效果器板是空的", "声音已开 · 最佳 {x}", "到达第 3 场：每局都带一个效果器开局", "到达第 5 场：金色琴弓", "到达日出：afterhours，无尽的一场", "选好后，下一场就开始。", "等级 {x}", "新", "你的和弦", "你的开局效果器", "到达第 3 场后解锁。选一个开局。", "新纪录", "最佳 {x}", "离你的最佳成绩还差 {x} 分。", "离第 {y} 场还有 {x} 小节。", "离第 {y} 场还有 1 小节。", "第 {x} 场，共 8 场。日出是第 8 场。", "没有找到和弦。试试：Am^C5_A2*4 F^C5_F2*4", "已跳过：{x}", "你演奏了一整夜。这场之后进入 afterhours。", "第 {x} 场", "afterhours", "日出爆发 · 分数 ×3", "金唱片", "Halo 救了一次", "连击中断", "连击 {x}", "更宽的甜区，更柔和的滑音。", "金色音符得分翻倍。", "每段原谅一个漏掉的音。", "舞池恢复得更快。", "连击涨得快一倍。", "分数 ×1.5，但线更窄。", "倍数上限 +2。", "回到游戏厅", "降临节日历 · 第 25 扇门", "Lead Line 将于 12 月 25 日（周五）柏林时间 07:00 开放。", "圣诞之门后的新游戏。", "打开日历"], "hi": ["Lead Line का खेल का मैदान", "वायलिन के साथ कॉर्ड्स पर चलो, पहले सेट से सूर्योदय तक।", "कहीं भी ऊपर-नीचे खींचो, या ↑ ↓ दबाओ।", "गुलाबी रेखा पर रहो। रेखा पर वायलिन सुर में बजता है और फ़्लोर तुम्हारे साथ रहता है।", "सुनहरे सुर ज़्यादा अंक देते हैं। सूर्योदय-धमाके के लिए सुनहरा रिकॉर्ड पकड़ो।", "हर आधे मिनट में एक पेडल चुनो। वे जुड़ते जाते हैं, और हर एक सुनाई देता है।", "खेलें", "अपने कॉर्ड्स बजाओ", "कॉर्ड क्रम", "हर बार में एक कॉर्ड: कॉर्ड^ऊपरी सुर_बेस*बीट। ऊपरी सुर और बेस वैकल्पिक हैं, बीट चार-चार में गिनी जाती हैं। वायलिन हर कॉर्ड अपने सबसे ऊँचे सुर से शुरू करता है।", "ये कॉर्ड्स बजाओ", "एक पेडल चुनो", "चुनते ही ड्रॉप लौट आता है।", "फ़्लोर ख़ाली हो गया।", "फिर से खेलें", "कहीं भी टैप करो या स्पेस दबाओ।", "रुका हुआ", "जारी रखें", "पेडलबोर्ड ख़ाली", "आवाज़ चालू · सर्वश्रेष्ठ {x}", "सेट 3 तक पहुँचो: हर खेल एक पेडल के साथ शुरू करो", "सेट 5 तक पहुँचो: सुनहरा गज़", "सूर्योदय तक पहुँचो: आफ़्टरआवर्स, अंतहीन सेट", "चुनते ही अगला सेट शुरू होता है।", "स्तर {x}", "नया", "तुम्हारे कॉर्ड्स", "तुम्हारा पहला पेडल", "सेट 3 तक पहुँचने पर खुला। शुरुआत के लिए एक चुनो।", "नया सर्वश्रेष्ठ", "सर्वश्रेष्ठ {x}", "अपने सर्वश्रेष्ठ से {x} अंक कम।", "सेट {y} से {x} बार दूर।", "सेट {y} से 1 बार दूर।", "8 में से सेट {x}। सूर्योदय सेट 8 है।", "कोई कॉर्ड नहीं मिला। आज़माओ: Am^C5_A2*4 F^C5_F2*4", "छोड़े गए: {x}", "तुमने पूरी रात बजाया। इस सेट के बाद आफ़्टरआवर्स शुरू होता है।", "सेट {x}", "आफ़्टरआवर्स", "सूर्योदय-धमाका · अंक ×3", "सुनहरा रिकॉर्ड", "Halo ने बचा लिया", "कॉम्बो टूट गया", "कॉम्बो {x}", "चौड़ा सही क्षेत्र, नरम फिसलन।", "सुनहरे सुर दोगुने अंक देते हैं।", "हर हिस्से में एक छूटा सुर माफ़।", "फ़्लोर जल्दी भरता है।", "तुम्हारा कॉम्बो दोगुनी तेज़ी से बढ़ता है।", "अंक ×1.5, पर रेखा संकरी।", "गुणक की सीमा +2।", "आर्केड पर वापस", "एडवेंट कैलेंडर · दरवाज़ा 25", "Lead Line शुक्र 25 दिसंबर को बर्लिन समय 07:00 बजे खुलेगा।", "क्रिसमस के दरवाज़े के पीछे एक नया खेल।", "कैलेंडर खोलो"], "ar": ["ساحة لعب Lead Line", "اركب الكمان عبر الأوتار، من الفقرة الأولى حتى الشروق.", "اسحب لأعلى ولأسفل في أي مكان، أو استخدم ↑ ↓.", "ابقَ على الخط الوردي. على الخط يعزف الكمان بنغمة صحيحة وتبقى الحلبة معك.", "النوتات الذهبية تُحسب إضافيًا. التقط الأسطوانة الذهبية لانفجار الشروق.", "كل نصف دقيقة اختر دوّاسة. تتراكم، وتسمع كل واحدة منها.", "العب", "اعزف أوتارك الخاصة", "تسلسل الأوتار", "وتر واحد لكل مازورة: الوتر^النغمة العليا_الباص*الضربات. النغمة العليا والباص اختياريان، والضربات تُعدّ أربعًا أربعًا. يبدأ الكمان كل وتر من نغمته العليا.", "اعزف هذه الأوتار", "اختر دوّاسة", "يعود الـ Drop حين تختار.", "خلت الحلبة.", "العب مرة أخرى", "انقر في أي مكان أو اضغط المسافة.", "متوقف مؤقتًا", "متابعة", "لوحة الدوّاسات فارغة", "الصوت مفعّل · الأفضل {x}", "بلوغ الفقرة 3: ابدأ كل جولة بدوّاسة", "بلوغ الفقرة 5: القوس الذهبي", "بلوغ الشروق: afterhours، الفقرة التي لا تنتهي", "تبدأ الفقرة التالية حين تختار.", "المستوى {x}", "جديد", "أوتارك", "دوّاستك الأولى", "فُتحت ببلوغ الفقرة 3. اختر واحدة للبداية.", "رقم قياسي جديد", "الأفضل {x}", "ينقصك {x} نقطة عن أفضل نتيجة لك.", "{x} مازورة حتى الفقرة {y}.", "مازورة واحدة حتى الفقرة {y}.", "الفقرة {x} من 8. الشروق هو الفقرة 8.", "لم يُعثر على أوتار. جرّب: Am^C5_A2*4 F^C5_F2*4", "تم تخطي: {x}", "عزفت الليل كله. بعد هذه الفقرة يبدأ afterhours.", "الفقرة {x}", "afterhours", "انفجار الشروق · النقاط ×3", "الأسطوانة الذهبية", "Halo أنقذها", "ضاع التتابع", "تتابع {x}", "منطقة أوسع، انزلاقات أنعم.", "النوتات الذهبية تُحسب مضاعفة.", "تُغتفر نوتة فائتة واحدة في كل مقطع.", "تمتلئ الحلبة أسرع.", "يرتفع تتابعك بضعف السرعة.", "النقاط ×1.5، لكن الخط أضيق.", "حد المضاعف +2.", "العودة إلى الأركيد", "تقويم المجيء · الباب 25", "تُفتح Lead Line يوم الجمعة 25 ديسمبر، الساعة 07:00 بتوقيت برلين.", "لعبة جديدة خلف باب عيد الميلاد.", "افتح التقويم"], "af": ["Lead Line se speelveld", "Ry met die viool deur die akkoorde, van die eerste stel tot sonop.", "Sleep enige plek op en af, of gebruik ↑ ↓.", "Bly op die pienk lyn. Op die lyn speel die viool suiwer en die vloer bly by jou.", "Goue note tel ekstra. Vang die goue plaat vir ’n sonop-uitbarsting.", "Elke halwe minuut kies jy ’n pedaal. Hulle stapel op, en jy hoor elkeen.", "Speel", "Speel jou eie akkoorde", "Akkoordreeks", "Een akkoord per maat: akkoord^boonste noot_bas*slae. Boonste noot en bas is opsioneel, slae tel in viere. Die viool begin elke akkoord op sy boonste noot.", "Speel hierdie akkoorde", "Kies ’n pedaal", "Die drop kom terug sodra jy kies.", "Die vloer is leeg.", "Speel weer", "Tik enige plek of druk spasie.", "Gepouseer", "Gaan voort", "Pedaalbord leeg", "Klank aan · beste {x}", "Bereik stel 3: begin elke rondte met ’n pedaal", "Bereik stel 5: die goue strykstok", "Bereik sonop: afterhours, die eindelose stel", "Die volgende stel begin sodra jy kies.", "vlak {x}", "nuut", "Jou akkoorde", "Jou eerste pedaal", "Oopgesluit deur stel 3 te bereik. Kies een om mee te begin.", "Nuwe beste", "beste {x}", "{x} punte kort van jou beste.", "{x} mate van stel {y}.", "1 maat van stel {y}.", "Stel {x} van 8. Sonop is stel 8.", "Geen akkoorde gevind nie. Probeer: Am^C5_A2*4 F^C5_F2*4", "Oorgeslaan: {x}", "Jy het die hele nag gespeel. Afterhours begin ná hierdie stel.", "Stel {x}", "afterhours", "Sonop-uitbarsting · punte ×3", "Goue plaat", "Halo het dit gered", "Kombo verloor", "kombo {x}", "Wyer soet kol, sagter glyers.", "Goue note tel dubbel.", "Een gemiste noot per seksie word vergewe.", "Die vloer vul vinniger.", "Jou kombo klim twee keer so vinnig.", "Punte ×1,5, maar ’n nouer lyn.", "Vermenigvuldiger-plafon +2.", "Terug na die arcade", "Adventskalender · deur 25", "Lead Line maak oop op Vr 25 Des, 07:00 Berlyn-tyd.", "’n Nuwe speletjie agter die Kersdeur.", "Maak die kalender oop"], "hsb": ["Hrajne polo Lead Line", "Jěž ze skrzipcami přez akordy, wot prěnjeho seta hač do schadźenja słónca.", "Ćehń hdźežkuli horje a dele, abo wužij ↑ ↓.", "Wostań na róžowej liniji. Na liniji hraje skrzipc čisće a parket wostanje z tobu.", "Złote noty liča wjace. Popadń złotu tačel za błysk schadźenja słónca.", "Kóždu połmjeńšinu wubjerješ pedal. Woni so zestajeja a słyšiš kóždy.", "Hrać", "Hraj swójske akordy", "Slěd akordow", "Jedyn akord na takt: akord^horni tón_bas*bity. Horni tón a bas staj dobrowólnej, bity so po štyrjoch liča. Skrzipc započnje kóždy akord na swojim najwyšim tónje.", "Tute akordy hrać", "Wubjer pedal", "Drop so wróći, hdyž wubjerješ.", "Parket je prózdny.", "Hišće raz", "Dótkń so hdźežkuli abo tłóč mjezeru.", "Přestawka", "Dale", "Pedalboard prózdny", "Zwuk zapinjeny · najlěpši {x}", "Docpěj set 3: kóžde kolo z pedalom započeć", "Docpěj set 5: złoty smyčk", "Docpěj schadźenje słónca: afterhours, njekónčny set", "Přichodny set započnje, hdyž wubjerješ.", "runina {x}", "nowy", "Twoje akordy", "Twój prěni pedal", "Wotewrjene ze setom 3. Wubjer jedyn za start.", "Nowy najlěpši", "najlěpši {x}", "{x} dypkow pod twojim najlěpšim.", "{x} taktow hač do seta {y}.", "1 takt hač do seta {y}.", "Set {x} z 8. Schadźenje słónca je set 8.", "Žane akordy namakane. Spytaj: Am^C5_A2*4 F^C5_F2*4", "Přeskočene: {x}", "Sy cyłu nóc hrał. Po tutym seće započnje afterhours.", "Set {x}", "afterhours", "Błysk schadźenja słónca · dypki ×3", "Złota tačel", "Halo je to wuchował", "Combo zhubjene", "combo {x}", "Šěrša cona, mjechše přechody.", "Złote noty liča dwójce.", "Jedyn zmyleny tón na wotrězk so wodawa.", "Parket so spěšnišo napjelni.", "Twoje combo stupa dwójce tak spěšnje.", "Dypki ×1,5, ale wuša linija.", "Mjeza multiplikatora +2.", "Wróćo do arcade", "Adwentny kalender · durjički 25", "Lead Line so wotewri pj 25. dec., 07:00 berlinskeho časa.", "Nowa hra za hodownymi durjemi.", "Kalender wočinić"]};
+var L='en', m=/[?&]lang=([a-z]{2,3})/.exec(location.search), s=null;
+try{ s=localStorage.getItem('ss_lang'); }catch(e){}
+if(m&&TR[m[1]]) L=m[1]; else if(s&&TR[s]) L=s; else { var nl=(navigator.languages&&navigator.languages[0])||navigator.language||''; nl=nl.toLowerCase().split('-')[0]; if(TR[nl]) L=nl; }
+var MAP={}, i; if(L!=='en'){ for(i=0;i<EN.length;i++) MAP[EN[i]]=TR[L][i]; }
+window.T=function(t){ return MAP.hasOwnProperty(t)?MAP[t]:t; };
+var H=document.documentElement; H.lang=L; if(L==='ar'){ var cs=document.querySelectorAll('.card'); for(i=0;i<cs.length;i++) cs[i].setAttribute('dir','rtl'); }
+function walk(n){ var c=n.firstChild; while(c){ if(c.nodeType===3){ var t=c.nodeValue, k=t.replace(/^\s+|\s+$/g,''); if(k&&MAP.hasOwnProperty(k)) c.nodeValue=t.replace(k,MAP[k]); }
+  else if(c.nodeType===1&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE'&&c.tagName!=='TEXTAREA'){ var a=c.getAttribute('aria-label'); if(a&&MAP.hasOwnProperty(a)) c.setAttribute('aria-label',MAP[a]); walk(c); } c=c.nextSibling; } }
+if(L!=='en') walk(document.body);
+// shut before door 25 (07:00 Berlin = 06:00 UTC); ?day=N: the page as on N December (tests)
+var d=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search), now=d?Date.UTC(2026,11,+d[1],12,0):new Date().getTime();
+window.__llOpen=now>=Date.UTC(2026,11,25,6,0);
+if(!window.__llOpen){ document.getElementById('lock').hidden=false; document.getElementById('lock').className+=' on'; document.getElementById('start').className=document.getElementById('start').className.replace(/\s*\bon\b/,''); }
+})();
+</script>
+<script>
+(function () {
+  {
+    var $ = function $(s) {
+      return document.querySelector(s);
+    };
+    var cv = $('#c'),
+      g = cv.getContext('2d');
+    var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W = 0,
+      H = 0,
+      DPR = 1,
+      TOP = 96,
+      KB = 58,
+      PED = 58,
+      BOT = 0,
+      PX = 0,
+      PPB = 90;
+    var store = {
+      get: function get() {
+        try {
+          return JSON.parse(localStorage.getItem('ss176') || '{}');
+        } catch (e) {
+          return {};
+        }
+      },
+      set: function set(o) {
+        try {
+          localStorage.setItem('ss176', JSON.stringify(o));
+        } catch (e) {}
+      }
+    };
+    var save = Object.assign({
+      best: 0,
+      bestSet: 0,
+      runs: 0,
+      sunrise: false
+    }, store.get());
+    var rnd = function rnd(n) {
+      return Math.floor(Math.random() * n);
+    };
+    var pickW = function pickW(arr) {
+      var s = 0;
+      for (var _i2 = 0; _i2 < arr.length; _i2++) {
+        var a = arr[_i2];
+        s += a.w;
+      }
+      var r = Math.random() * s;
+      for (var _i4 = 0; _i4 < arr.length; _i4++) {
+        var _a = arr[_i4];
+        if ((r -= _a.w) <= 0) return _a;
+      }
+      return arr[arr.length - 1];
+    };
+    var clamp = function clamp(x, a, b) {
+      return Math.max(a, Math.min(b, x));
+    };
+    var smooth = function smooth(t) {
+      return t * t * (3 - 2 * t);
+    };
+    var fmt = function fmt(n) {
+      return Math.floor(n).toLocaleString('en-US');
+    };
+    var NN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    var pc = function pc(m) {
+      return (m % 12 + 12) % 12;
+    };
+    var nname = function nname(m) {
+      return NN[pc(m)] + (Math.floor(m / 12) - 1);
+    };
+    var mtof = function mtof(m) {
+      return 440 * Math.pow(2, (m - 69) / 12);
+    };
+    var DEG = {
+      i: [0, [0, 3, 7, 10], 'm7'],
+      iv: [5, [0, 3, 7, 10], 'm7'],
+      III: [3, [0, 4, 7, 11], 'maj7'],
+      VI: [8, [0, 4, 7, 11], 'maj7'],
+      VII: [10, [0, 4, 7, 2], 'add9'],
+      V: [7, [0, 4, 7, 10], '7']
+    };
+    var PROGS = [['i', 'VI', 'III', 'VII'], ['i', 'iv', 'VI', 'V'], ['VI', 'VII', 'i', 'i'], ['i', 'VII', 'VI', 'VII'], ['iv', 'VI', 'i', 'V'], ['i', 'VI', 'iv', 'V']];
+    var KEYS = [9, 0, 2, 5, 7, 4, 11, 9];
+    var SETS = ['Warehouse', 'Canyon', 'Art car', 'Rooftop', 'Deep dust', 'Lighthouse', 'First light', 'Sunrise'];
+    var LO = 50,
+      HI = 88,
+      MEL_LO = 66,
+      MEL_HI = 86;
+    var LET = 'CDEFGAB',
+      NAT = [0, 2, 4, 5, 7, 9, 11];
+    function spellMap(keyPc) {
+      var map = {},
+        li = NAT.indexOf(keyPc),
+        iv = [0, 2, 3, 5, 7, 8, 10];
+      if (li < 0) return null;
+      var put = function put(d, pcT) {
+        var L = (li + d) % 7,
+          acc = (pcT - NAT[L] + 12) % 12;
+        map[pcT] = LET[L] + (acc === 1 ? '#' : acc === 11 ? 'b' : '');
+      };
+      iv.forEach(function (x, d) {
+        return put(d, (keyPc + x) % 12);
+      });
+      put(6, (keyPc + 11) % 12);
+      return map;
+    }
+    var SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    var SPELL = null,
+      FLATS = false;
+    var pname = function pname(m) {
+      return SPELL && SPELL[pc(m)] || (FLATS ? NN : SHARP)[pc(m)];
+    };
+    var nm = function nm(m) {
+      return pname(m) + (Math.floor(m / 12) - 1);
+    };
+    var QUAL = {
+      '': [0, 4, 7],
+      'maj': [0, 4, 7],
+      'M': [0, 4, 7],
+      'm': [0, 3, 7],
+      'min': [0, 3, 7],
+      '-': [0, 3, 7],
+      '7': [0, 4, 7, 10],
+      'maj7': [0, 4, 7, 11],
+      'M7': [0, 4, 7, 11],
+      'm7': [0, 3, 7, 10],
+      'min7': [0, 3, 7, 10],
+      '-7': [0, 3, 7, 10],
+      'm9': [0, 3, 10, 2],
+      '9': [0, 4, 10, 2],
+      'maj9': [0, 4, 11, 2],
+      'add9': [0, 4, 7, 2],
+      'madd9': [0, 3, 7, 2],
+      'sus2': [0, 2, 7],
+      'sus4': [0, 5, 7],
+      'sus': [0, 5, 7],
+      '7sus4': [0, 5, 7, 10],
+      'dim': [0, 3, 6],
+      'dim7': [0, 3, 6, 9],
+      'm7b5': [0, 3, 6, 10],
+      'aug': [0, 4, 8],
+      '+': [0, 4, 8],
+      '6': [0, 4, 7, 9],
+      'm6': [0, 3, 7, 9],
+      '5': [0, 7],
+      'mmaj7': [0, 3, 7, 11]
+    };
+    var pcOf = function pcOf(s) {
+      var i = LET.indexOf(s[0].toUpperCase());
+      if (i < 0) return null;
+      var p = NAT[i];
+      if (s[1] === '#') p++;
+      if (s[1] === 'b') p--;
+      return (p + 12) % 12;
+    };
+    var midiOf = function midiOf(s) {
+      var m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(s);
+      if (!m) return null;
+      return pcOf(m[1] + m[2]) + (parseInt(m[3], 10) + 1) * 12;
+    };
+    function parseSong(txt) {
+      var toks = txt.replace(/[|,;]+/g, ' ').split(/\s+/).filter(Boolean),
+        out = [],
+        bad = [];
+      var _loop = function _loop() {
+        var t = toks[_i6];
+        var m = /^([A-G][#b]?)([^\^_*\/]*)(?:\/([A-G][#b]?))?(?:\^([A-Ga-g][#b]?-?\d))?(?:_([A-Ga-g][#b]?-?\d))?(?:\*(\d+(?:\.\d+)?))?$/.exec(t);
+        if (!m) {
+          bad.push(t);
+          return 1;
+        }
+        var q = QUAL[m[2]];
+        if (!q) {
+          q = /^m(?!aj)/.test(m[2]) ? QUAL[m[2].includes('7') ? 'm7' : 'm'] : QUAL[m[2].includes('7') ? '7' : ''];
+        }
+        var root = pcOf(m[1]);
+        var tones = q.map(function (x) {
+          return (root + x) % 12;
+        });
+        if (m[3]) tones = [pcOf(m[3])].concat(tones.filter(function (x) {
+          return x !== pcOf(m[3]);
+        }));
+        while (tones.length < 4) {
+          var _tones;
+          tones.push((_tones = tones[tones.length % Math.max(1, q.length)]) != null ? _tones : root);
+        }
+        tones = tones.slice(0, 4);
+        var top = m[4] ? midiOf(m[4]) : null,
+          bass = m[5] ? midiOf(m[5]) : m[3] ? pcOf(m[3]) + 36 : null;
+        var beats = m[6] ? parseFloat(m[6]) : 4;
+        var bars = Math.max(1, Math.min(4, Math.round(beats / 4)));
+        for (var k = 0; k < bars; k++) out.push({
+          name: m[1] + m[2] + (m[3] ? '/' + m[3] : ''),
+          root: root,
+          tones: tones,
+          top: k === 0 ? top : null,
+          bass: bass
+        });
+      };
+      for (var _i6 = 0; _i6 < toks.length; _i6++) {
+        if (_loop()) continue;
+      }
+      return {
+        chords: out,
+        bad: bad,
+        flats: /[A-G]b/.test(txt)
+      };
+    }
+    function guessKey(chords) {
+      var best = 9,
+        bs = -1;
+      var _loop2 = function _loop2(k) {
+        var sc = [0, 2, 3, 5, 7, 8, 10].map(function (x) {
+          return (k + x) % 12;
+        });
+        var s = 0;
+        for (var _i8 = 0; _i8 < chords.length; _i8++) {
+          var c = chords[_i8];
+          for (var _i0 = 0, _c$tones2 = c.tones; _i0 < _c$tones2.length; _i0++) {
+            var t = _c$tones2[_i0];
+            if (sc.includes(t)) s++;
+          }
+        }
+        if (s > bs) {
+          bs = s;
+          best = k;
+        }
+      };
+      for (var k = 0; k < 12; k++) {
+        _loop2(k);
+      }
+      return best;
+    }
+    function voicing(pcs, prev) {
+      var opts = pcs.map(function (p) {
+        var a = [];
+        for (var m = 50; m <= 74; m++) if (pc(m) === p) a.push(m);
+        return a;
+      });
+      var best = null,
+        bc = 1e9;
+      for (var _i10 = 0, _opts$2 = opts[0]; _i10 < _opts$2.length; _i10++) {
+        var a = _opts$2[_i10];
+        for (var _i12 = 0, _opts$4 = opts[1]; _i12 < _opts$4.length; _i12++) {
+          var b = _opts$4[_i12];
+          for (var _i14 = 0, _opts$6 = opts[2]; _i14 < _opts$6.length; _i14++) {
+            var c = _opts$6[_i14];
+            for (var _i16 = 0, _opts$8 = opts[3]; _i16 < _opts$8.length; _i16++) {
+              var d = _opts$8[_i16];
+              var v = [a, b, c, d].sort(function (x, y) {
+                return x - y;
+              });
+              if (v[3] - v[0] > 19) continue;
+              var cost = 0;
+              for (var k = 1; k < 4; k++) if (v[k] - v[k - 1] < 2) cost += 6;
+              cost += prev ? v.reduce(function (s, x, k) {
+                return s + Math.abs(x - prev[k]);
+              }, 0) : 0;
+              cost += Math.abs((v[0] + v[3]) / 2 - 62) * 0.6;
+              if (cost < bc) {
+                bc = cost;
+                best = v;
+              }
+            }
+          }
+        }
+      }
+      return best;
+    }
+    var PEDALS = [{
+      id: 'glide',
+      name: 'Glide',
+      fx: T('Wider sweet spot, softer slides.')
+    }, {
+      id: 'echo',
+      name: 'Echo',
+      fx: T('Gold notes score double.')
+    }, {
+      id: 'halo',
+      name: 'Halo',
+      fx: T('One missed note forgiven per section.')
+    }, {
+      id: 'choir',
+      name: 'Choir',
+      fx: T('The floor refills faster.')
+    }, {
+      id: 'octave',
+      name: 'Octave',
+      fx: T('Your combo climbs twice as fast.')
+    }, {
+      id: 'fuzz',
+      name: 'Fuzz',
+      fx: T('Points ×1.5, but a tighter line.')
+    }, {
+      id: 'arp',
+      name: 'Arp',
+      fx: T('Multiplier cap +2.')
+    }];
+    var lvl = function lvl(id) {
+      return R && R.ped[id] || 0;
+    };
+    var ctx = null,
+      master = null,
+      verb = null,
+      noiseBuf = null,
+      silent = null;
+    function audioInit() {
+      if (ctx) return;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC({
+        latencyHint: 'interactive'
+      });
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      } catch (e) {}
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -12;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.2;
+      master = ctx.createGain();
+      master.gain.value = 0.85;
+      master.connect(comp);
+      comp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var len = Math.floor(ctx.sampleRate * 2.4),
+        ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var x = ir.getChannelData(ch);
+        for (var _i17 = 0; _i17 < len; _i17++) x[_i17] = (Math.random() * 2 - 1) * Math.pow(1 - _i17 / len, 3.2);
+      }
+      verb = ctx.createConvolver();
+      verb.buffer = ir;
+      var vg = ctx.createGain();
+      vg.gain.value = 0.55;
+      verb.connect(vg);
+      vg.connect(master);
+      try {
+        var sr = 8000,
+          n = sr / 2,
+          buf = new ArrayBuffer(44 + n * 2),
+          v = new DataView(buf);
+        var w = function w(o, s) {
+          for (var _i18 = 0; _i18 < s.length; _i18++) v.setUint8(o + _i18, s.charCodeAt(_i18));
+        };
+        w(0, 'RIFF');
+        v.setUint32(4, 36 + n * 2, true);
+        w(8, 'WAVE');
+        w(12, 'fmt ');
+        v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true);
+        v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true);
+        v.setUint32(28, sr * 2, true);
+        v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true);
+        w(36, 'data');
+        v.setUint32(40, n * 2, true);
+        silent = new Audio(URL.createObjectURL(new Blob([buf], {
+          type: 'audio/wav'
+        })));
+        silent.loop = true;
+        silent.setAttribute('playsinline', '');
+      } catch (e) {}
+    }
+    function noise(t, dur, type, f, q, gain, bus, decay) {
+      var s = ctx.createBufferSource();
+      s.buffer = noiseBuf;
+      var fl = ctx.createBiquadFilter();
+      fl.type = type;
+      fl.frequency.value = f;
+      fl.Q.value = q || 0.7;
+      var gn = ctx.createGain();
+      gn.gain.setValueAtTime(gain, t);
+      gn.gain.exponentialRampToValueAtTime(0.0008, t + (decay || dur));
+      s.connect(fl);
+      fl.connect(gn);
+      gn.connect(bus);
+      s.start(t, Math.random() * 0.5);
+      s.stop(t + dur + 0.05);
+    }
+    function kick(t, bus) {
+      var o = ctx.createOscillator(),
+        gn = ctx.createGain();
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(44, t + 0.13);
+      gn.gain.setValueAtTime(1.0, t);
+      gn.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+      o.connect(gn);
+      gn.connect(bus);
+      o.start(t);
+      o.stop(t + 0.4);
+    }
+    function tone(t, dur, f, type, gain, bus, att, cut) {
+      var o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.value = f;
+      var gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.linearRampToValueAtTime(gain, t + (att || 0.005));
+      gn.gain.setTargetAtTime(0.0001, t + dur, 0.06);
+      if (cut) {
+        var fl = ctx.createBiquadFilter();
+        fl.type = 'lowpass';
+        fl.frequency.value = cut;
+        o.connect(fl);
+        fl.connect(gn);
+      } else o.connect(gn);
+      gn.connect(bus);
+      o.start(t);
+      o.stop(t + dur + 0.4);
+    }
+    function buildRunAudio() {
+      var A = {};
+      A.run = ctx.createGain();
+      A.run.gain.value = 1;
+      A.run.connect(master);
+      A.duck = ctx.createGain();
+      A.duck.connect(A.run);
+      A.padF = ctx.createBiquadFilter();
+      A.padF.type = 'lowpass';
+      A.padF.frequency.value = 1200;
+      A.padF.Q.value = 0.6;
+      A.pad = ctx.createGain();
+      A.pad.gain.value = 0.11;
+      A.pad.connect(A.padF);
+      A.padF.connect(A.duck);
+      A.padVerb = ctx.createGain();
+      A.padVerb.gain.value = 0.35;
+      A.padF.connect(A.padVerb);
+      A.padVerb.connect(verb);
+      A.bass = ctx.createGain();
+      A.bass.gain.value = 0.22;
+      A.bass.connect(A.duck);
+      A.drums = ctx.createGain();
+      A.drums.gain.value = 0.62;
+      A.drums.connect(A.run);
+      A.arp = ctx.createGain();
+      A.arp.gain.value = 0.05;
+      A.arp.connect(A.duck);
+      A.lf = ctx.createBiquadFilter();
+      A.lf.type = 'lowpass';
+      A.lf.frequency.value = 3400;
+      A.lf.Q.value = 0.9;
+      A.body = ctx.createBiquadFilter();
+      A.body.type = 'peaking';
+      A.body.frequency.value = 1100;
+      A.body.gain.value = 4;
+      A.body.Q.value = 1.2;
+      A.lead = ctx.createGain();
+      A.lead.gain.value = 0;
+      A.lf.connect(A.body);
+      A.body.connect(A.lead);
+      A.lead.connect(A.run);
+      A.oscs = [];
+      var mk = function mk(type, det, gain) {
+        var o = ctx.createOscillator();
+        o.type = type;
+        o.detune.value = det;
+        var gn = ctx.createGain();
+        gn.gain.value = gain;
+        o.connect(gn);
+        gn.connect(A.lf);
+        o.frequency.value = 440;
+        o.start();
+        A.oscs.push({
+          o: o,
+          gn: gn,
+          mul: 1
+        });
+        return gn;
+      };
+      mk('sawtooth', -4, 0.5);
+      mk('sawtooth', 5, 0.42);
+      A.choirG = [mk('sawtooth', -14, 0), mk('sawtooth', 15, 0)];
+      var sub = ctx.createOscillator();
+      sub.type = 'square';
+      sub.frequency.value = 220;
+      A.subG = ctx.createGain();
+      A.subG.gain.value = 0;
+      sub.connect(A.subG);
+      A.subG.connect(A.lf);
+      sub.start();
+      A.oscs.push({
+        o: sub,
+        gn: A.subG,
+        mul: 0.5
+      });
+      A.vib = ctx.createOscillator();
+      A.vib.frequency.value = 5.6;
+      A.vibG = ctx.createGain();
+      A.vibG.gain.value = 0;
+      A.vib.connect(A.vibG);
+      for (var _i20 = 0, _A$oscs2 = A.oscs; _i20 < _A$oscs2.length; _i20++) {
+        var x = _A$oscs2[_i20];
+        A.vibG.connect(x.o.detune);
+      }
+      A.vib.start();
+      A.shaper = ctx.createWaveShaper();
+      var cu = new Float32Array(1024);
+      for (var i = 0; i < 1024; i++) {
+        var _x = i / 511.5 - 1;
+        cu[i] = Math.tanh(_x * 6);
+      }
+      A.shaper.curve = cu;
+      A.fuzz = ctx.createGain();
+      A.fuzz.gain.value = 0;
+      A.body.connect(A.shaper);
+      A.shaper.connect(A.fuzz);
+      A.fuzz.connect(A.lead);
+      A.dl = ctx.createDelay(2);
+      A.dl.delayTime.value = 0.36;
+      A.fb = ctx.createGain();
+      A.fb.gain.value = 0.38;
+      A.echo = ctx.createGain();
+      A.echo.gain.value = 0;
+      A.lead.connect(A.dl);
+      A.dl.connect(A.fb);
+      A.fb.connect(A.dl);
+      A.dl.connect(A.echo);
+      A.echo.connect(A.run);
+      A.halo = ctx.createGain();
+      A.halo.gain.value = 0.08;
+      A.lead.connect(A.halo);
+      A.halo.connect(verb);
+      return A;
+    }
+    function pedalAudio() {
+      var A = R.A,
+        t = ctx.currentTime;
+      A.echo.gain.setTargetAtTime(0.24 * lvl('echo'), t, 0.1);
+      A.dl.delayTime.setTargetAtTime(0.75 * 60 / R.bpm, t, 0.05);
+      A.halo.gain.setTargetAtTime(0.08 + 0.16 * lvl('halo'), t, 0.1);
+      for (var _i22 = 0, _A$choirG2 = A.choirG; _i22 < _A$choirG2.length; _i22++) {
+        var gn = _A$choirG2[_i22];
+        gn.gain.setTargetAtTime(0.16 * lvl('choir'), t, 0.1);
+      }
+      A.subG.gain.setTargetAtTime(0.12 * lvl('octave'), t, 0.1);
+      A.fuzz.gain.setTargetAtTime(0.07 * lvl('fuzz'), t, 0.1);
+      A.arp.gain.setTargetAtTime(0.035 + 0.012 * lvl('arp'), t, 0.1);
+    }
+    function stopRunAudio(A, fade) {
+      var t = ctx.currentTime;
+      A.run.gain.cancelScheduledValues(t);
+      A.run.gain.setValueAtTime(A.run.gain.value, t);
+      A.run.gain.linearRampToValueAtTime(0.0001, t + fade);
+      setTimeout(function () {
+        try {
+          for (var _i24 = 0, _A$oscs4 = A.oscs; _i24 < _A$oscs4.length; _i24++) {
+            var x = _A$oscs4[_i24];
+            x.o.stop();
+          }
+          A.vib.stop();
+          A.run.disconnect();
+          A.halo.disconnect();
+          A.padVerb.disconnect();
+        } catch (e) {}
+      }, fade * 1000 + 3000);
+    }
+    var R = null;
+    function newRun() {
+      return {
+        on: false,
+        paused: false,
+        score: 0,
+        combo: 0,
+        energy: 100,
+        set: 0,
+        bpm: 123,
+        key: KEYS[0],
+        prog: PROGS[0],
+        progI: 0,
+        ped: {},
+        shields: 0,
+        bars: [],
+        notes: [],
+        nextBar: 0,
+        voicing: null,
+        melPrev: 76,
+        queue: [],
+        secKind: 'intro',
+        secLeft: 0,
+        secTotal: 0,
+        choiceOpen: false,
+        choicePending: false,
+        bow: 74,
+        bowV: 0,
+        lastLocked: false,
+        hist: [],
+        fx: [],
+        parts: [],
+        sunriseUntil: -1,
+        bestSetThisRun: 0,
+        notesHit: 0,
+        startT: 0,
+        A: null,
+        lastB: 0,
+        recordThisSet: false,
+        afterhours: false,
+        custom: null,
+        ci: 0
+      };
+    }
+    function planSet() {
+      var s = R.set;
+      if (s === 0) R.queue.push({
+        kind: 'intro',
+        n: 4
+      });
+      R.queue.push({
+        kind: 'build',
+        n: 8
+      }, {
+        kind: 'drop',
+        n: 8
+      }, {
+        kind: 'choice',
+        n: 1
+      });
+    }
+    function startSetIfNeeded(kind) {
+      if (kind === 'build') {
+        R.key = R.custom ? R.customKey : KEYS[R.set % 8];
+        SPELL = R.custom ? null : spellMap(R.key);
+        FLATS = R.custom ? R.customFlats : false;
+        R.bpm = Math.min(123 + R.set * 1.5, 134);
+        R.prog = PROGS[(R.set * 2 + rnd(2)) % PROGS.length];
+        R.progI = 0;
+        R.recordThisSet = false;
+      }
+    }
+    function nextSection() {
+      if (!R.queue.length) {
+        R.set++;
+        planSet();
+      }
+      var s = R.queue.shift();
+      if (s.kind === 'build') startSetIfNeeded('build');
+      R.secKind = s.kind;
+      R.secLeft = s.n;
+      R.secTotal = s.n;
+      if (s.kind === 'choice') R.choiceIssued = false;
+      if (s.kind === 'build' || s.kind === 'drop') R.shields = lvl('halo');
+    }
+    function genBar() {
+      if (R.secLeft <= 0 && !(R.secKind === 'choice' && R.choicePending)) nextSection();
+      var kind = R.secKind === 'choice' ? 'break' : R.secKind;
+      var openC = false;
+      if (R.secKind === 'choice' && !R.choiceIssued) {
+        R.choiceIssued = true;
+        R.choicePending = true;
+        openC = true;
+      }
+      var i = R.nextBar++,
+        prev = R.bars[R.bars.length - 1];
+      var dur = 4 * 60 / R.bpm;
+      var start = prev ? prev.start + prev.dur : R.startT;
+      var deg,
+        root,
+        tones,
+        name,
+        top = null,
+        bassIn = null;
+      if (R.custom) {
+        var c = R.custom[R.ci++ % R.custom.length];
+        deg = 'x';
+        root = c.root;
+        tones = c.tones.slice();
+        name = c.name;
+        top = c.top;
+        bassIn = c.bass;
+      } else {
+        deg = R.prog[R.progI++ % 4];
+        var D = DEG[deg];
+        root = (R.key + D[0]) % 12;
+        tones = D[1].map(function (x) {
+          return (root + x) % 12;
+        });
+        name = pname(root) + D[2];
+      }
+      var v = voicing(tones, R.voicing);
+      R.voicing = v;
+      var scale = [0, 2, 3, 5, 7, 8, deg === 'V' ? 11 : 10].map(function (x) {
+        return (R.key + x) % 12;
+      }).concat(tones).filter(function (v, i, a) {
+        return a.indexOf(v) === i;
+      });
+      var bar = {
+        i: i,
+        b0: i * 4,
+        start: start,
+        dur: dur,
+        bpm: R.bpm,
+        kind: kind,
+        set: R.set,
+        deg: deg,
+        name: name,
+        root: root,
+        voi: v,
+        scale: scale,
+        tones: tones,
+        top: top,
+        bassIn: bassIn,
+        secLeft: R.secLeft,
+        secTotal: R.secTotal,
+        last: R.secLeft === 1,
+        openChoice: openC,
+        first: R.secLeft === R.secTotal
+      };
+      if (kind === 'build' || kind === 'drop' || kind === 'intro') genMelody(bar);
+      R.bars.push(bar);
+      if (R.secKind !== 'choice') R.secLeft--;
+      scheduleBar(bar);
+      return bar;
+    }
+    function genMelody(bar) {
+      var s = bar.set,
+        kind = bar.kind;
+      var P = kind === 'intro' ? [[4], [2, 2]] : kind === 'build' ? [[1, 1, 1, 1], [2, 1, 1], [1.5, 1.5, 1], [1, 1, 2], [2, 2]] : s < 2 ? [[1, 0.5, 0.5, 1, 1], [0.5, 0.5, 1, 0.5, 0.5, 1], [1.5, 0.5, 1, 1], [1, 1, 0.5, 0.5, 1]] : [[0.5, 0.5, 1, 0.5, 0.5, 1], [0.75, 0.75, 0.5, 1, 1], [0.5, 1, 0.5, 0.5, 0.5, 1], [1.5, 0.5, 0.5, 0.5, 1], [0.5, 0.5, 0.5, 0.5, 1, 1]];
+      var pat = P[rnd(P.length)];
+      var phraseEnd = (bar.secTotal - bar.secLeft) % 4 === 3;
+      var maxLeap = kind === 'drop' ? 5 + Math.min(s, 5) : 4 + Math.min(s, 2);
+      var b = bar.b0,
+        lastGold = false;
+      var rec = kind === 'drop' && !R.recordThisSet && s >= 0 && bar.secLeft <= 6 && bar.secLeft >= 3 && Math.random() < (s === 0 ? 0.5 : 0.3);
+      if (bar.top != null) {
+        var t = bar.top;
+        while (t < MEL_LO) t += 12;
+        while (t > MEL_HI) t -= 12;
+        R.melPrev = t;
+      }
+      pat.forEach(function (len, k) {
+        var first = k === 0;
+        if (first && bar.top != null) {
+          var m0 = R.melPrev;
+          var e0 = b + len;
+          if (phraseEnd && pat.length === 1) e0 -= 0.5;
+          R.notes.push({
+            s: b,
+            e: e0,
+            m: m0,
+            gold: false,
+            rec: false,
+            held: 0,
+            done: false
+          });
+          b += len;
+          return;
+        }
+        var cand = [];
+        for (var _m = MEL_LO; _m <= MEL_HI; _m++) {
+          if (!bar.scale.includes(pc(_m))) continue;
+          var d = Math.abs(_m - R.melPrev);
+          if (d > maxLeap) continue;
+          var w = bar.tones.includes(pc(_m)) ? first ? 6 : 3 : first ? 0.3 : 1;
+          w *= d === 0 ? 0.45 : d <= 2 ? 3 : d <= 4 ? 1.6 : 1;
+          w *= 1 / (1 + Math.abs(_m - 76) / 9);
+          cand.push({
+            m: _m,
+            w: w
+          });
+        }
+        var m = cand.length ? pickW(cand).m : R.melPrev;
+        var e = b + len;
+        if (phraseEnd && k === pat.length - 1 && len >= 1) e -= 0.5;
+        var goldP = kind === 'drop' ? 0.17 : kind === 'build' ? 0.08 : 0;
+        var gold = !lastGold && len >= 0.75 && Math.random() < goldP;
+        var n = {
+          s: b,
+          e: e,
+          m: m,
+          gold: gold,
+          rec: false,
+          held: 0,
+          done: false
+        };
+        if (rec && k === pat.length - 1 - (pat.length > 2 ? 1 : 0)) {
+          n.rec = true;
+          n.gold = false;
+          R.recordThisSet = true;
+        }
+        R.notes.push(n);
+        lastGold = gold;
+        R.melPrev = m;
+        b += len;
+      });
+    }
+    function scheduleBar(bar) {
+      var A = R.A,
+        t0 = bar.start,
+        bd = bar.dur / 4,
+        k = bar.kind;
+      var padEnd = t0 + bar.dur + 0.12;
+      var cut = k === 'intro' ? 900 : k === 'build' ? 1100 + 1400 * (1 - bar.secLeft / bar.secTotal) : k === 'drop' ? 2600 : 750;
+      A.padF.frequency.setTargetAtTime(cut, t0, 0.3);
+      for (var _i26 = 0, _bar$voi2 = bar.voi; _i26 < _bar$voi2.length; _i26++) {
+        var m = _bar$voi2[_i26];
+        for (var _i28 = 0, _ref2 = [-6, 6]; _i28 < _ref2.length; _i28++) {
+          var det = _ref2[_i28];
+          var o = ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.value = mtof(m);
+          o.detune.value = det;
+          var gn = ctx.createGain();
+          gn.gain.setValueAtTime(0.0001, t0);
+          gn.gain.linearRampToValueAtTime(0.5, t0 + 0.09);
+          gn.gain.setValueAtTime(0.5, padEnd - 0.05);
+          gn.gain.linearRampToValueAtTime(0.0001, padEnd + 0.25);
+          o.connect(gn);
+          gn.connect(A.pad);
+          o.start(t0);
+          o.stop(padEnd + 0.3);
+        }
+      }
+      var bassM = 36 + bar.root + (bar.root < 4 ? 12 : 0);
+      if (bar.bassIn != null) {
+        bassM = bar.bassIn;
+        while (bassM < 36) bassM += 12;
+        while (bassM > 52) bassM -= 12;
+      }
+      for (var q = 0; q < 4; q++) {
+        var t = t0 + q * bd;
+        var kickOn = k === 'build' && !(bar.last && q >= 2) || k === 'drop' || k === 'intro' && bar.secLeft <= 2;
+        if (kickOn) {
+          kick(t, A.drums);
+          A.duck.gain.setValueAtTime(0.35, t);
+          A.duck.gain.linearRampToValueAtTime(1, t + 0.2);
+        }
+        if (k === 'drop' || k === 'build') noise(t + bd / 2, 0.2, 'highpass', 7500, 0.7, k === 'drop' ? 0.28 : 0.16, A.drums, k === 'drop' ? 0.16 : 0.05);
+        if (k === 'drop' && (q === 1 || q === 3)) {
+          noise(t, 0.2, 'bandpass', 1600, 1.2, 0.5, A.drums, 0.16);
+          noise(t + 0.012, 0.15, 'bandpass', 1300, 1.4, 0.3, A.drums, 0.12);
+        }
+        if (k === 'drop') for (var _i30 = 0, _ref4 = [0.25, 0.75]; _i30 < _ref4.length; _i30++) {
+          var s16 = _ref4[_i30];
+          noise(t + bd * s16, 0.05, 'highpass', 9000, 0.7, 0.07, A.drums, 0.03);
+        }
+        if (k === 'drop' || k === 'build' && bar.secLeft <= bar.secTotal - 2) tone(t + bd / 2, bd * 0.42, mtof(bassM), 'sawtooth', 0.55, A.bass, 0.004, 420);
+        if (k === 'intro' || k === 'break') if (q === 0) tone(t, bar.dur * 0.95, mtof(bassM), 'sine', 0.35, A.bass, 0.08);
+      }
+      if (k === 'drop' && bar.first) noise(t0, 1.6, 'highpass', 4200, 0.6, 0.35, A.drums, 1.5);
+      if (k === 'build' && bar.last) {
+        for (var _s = 0; _s < 16; _s++) noise(t0 + _s * bd / 4, 0.06, 'bandpass', 1500, 1.1, 0.06 + 0.3 * _s / 16, A.drums, 0.06);
+        var s = ctx.createBufferSource();
+        s.buffer = noiseBuf;
+        s.loop = true;
+        var fl = ctx.createBiquadFilter();
+        fl.type = 'bandpass';
+        fl.Q.value = 2;
+        fl.frequency.setValueAtTime(400, t0);
+        fl.frequency.exponentialRampToValueAtTime(7000, t0 + bar.dur);
+        var _gn = ctx.createGain();
+        _gn.gain.setValueAtTime(0.001, t0);
+        _gn.gain.exponentialRampToValueAtTime(0.35, t0 + bar.dur);
+        s.connect(fl);
+        fl.connect(_gn);
+        _gn.connect(A.drums);
+        s.start(t0);
+        s.stop(t0 + bar.dur + 0.02);
+      }
+      if (lvl('arp') && (k === 'drop' || k === 'build')) {
+        var ns = bar.voi.map(function (m) {
+          return m + 12;
+        });
+        for (var _s2 = 0; _s2 < 16; _s2++) {
+          var _m2 = ns[[0, 1, 2, 3, 2, 1, 3, 2][_s2 % 8]];
+          tone(t0 + _s2 * bd / 4, bd / 4 * 0.8, mtof(_m2), 'triangle', 0.6, A.arp, 0.003);
+        }
+      }
+    }
+    function barAtTime(t) {
+      for (var k = R.bars.length - 1; k >= 0; k--) {
+        var b = R.bars[k];
+        if (t >= b.start) return b;
+      }
+      return R.bars[0];
+    }
+    function beatAt(t) {
+      var b = barAtTime(t);
+      return b.b0 + (t - b.start) / b.dur * 4;
+    }
+    function barAtBeat(B) {
+      for (var k = R.bars.length - 1; k >= 0; k--) {
+        if (B >= R.bars[k].b0) return R.bars[k];
+      }
+      return R.bars[0];
+    }
+    function noteAt(B) {
+      for (var k = 0; k < R.notes.length; k++) {
+        var n = R.notes[k];
+        if (n.s <= B && B < n.e) return {
+          n: n,
+          k: k
+        };
+        if (n.s > B) break;
+      }
+      return null;
+    }
+    function glideLen(n) {
+      return Math.min(0.22, (n.e - n.s) * 0.4);
+    }
+    function targetAt(B) {
+      var f = noteAt(B);
+      if (!f) return null;
+      var n = f.n,
+        nx = R.notes[f.k + 1],
+        gl = glideLen(n);
+      if (nx && Math.abs(nx.s - n.e) < 1e-6 && B > n.e - gl) {
+        var u = smooth((B - (n.e - gl)) / gl);
+        return {
+          m: n.m + (nx.m - n.m) * u,
+          n: n
+        };
+      }
+      return {
+        m: n.m,
+        n: n
+      };
+    }
+    function voiceAt(v, B) {
+      var b = barAtBeat(B),
+        u = B - b.b0;
+      var nb = R.bars[R.bars.indexOf(b) + 1];
+      if (nb && u > 3.75) return b.voi[v] + (nb.voi[v] - b.voi[v]) * smooth((u - 3.75) / 0.25);
+      return b.voi[v];
+    }
+    function resize() {
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      W = innerWidth;
+      H = innerHeight;
+      cv.width = Math.round(W * DPR);
+      cv.height = Math.round(H * DPR);
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var cs = getComputedStyle(document.documentElement);
+      var st = parseFloat(cs.getPropertyValue('--st')) || 0;
+      TOP = 92 + st;
+      PED = $('#pedals').offsetHeight || 54;
+      KB = Math.max(44, Math.min(66, H * 0.075));
+      BOT = H - PED - KB - 10;
+      PX = Math.round(W * (W < 600 ? 0.3 : 0.32));
+      PPB = Math.max(64, Math.min(150, W * 0.2));
+    }
+    addEventListener('resize', resize);
+    var yOf = function yOf(m) {
+      return BOT - (m - LO) / (HI - LO) * (BOT - TOP - 14) - 4;
+    };
+    var mOfY = function mOfY(y) {
+      return LO + (BOT - 4 - y) / (BOT - TOP - 14) * (HI - LO);
+    };
+    var pps = function pps() {
+      return (BOT - TOP - 14) / (HI - LO);
+    };
+    var xOf = function xOf(B, cur) {
+      return PX + (B - cur) * PPB;
+    };
+    var drag = null,
+      lastPtr = 'touch';
+    var keys = {};
+    cv.addEventListener('pointerdown', function (e) {
+      lastPtr = e.pointerType;
+      if (!R || !R.on) return;
+      drag = {
+        id: e.pointerId,
+        y0: e.clientY,
+        m0: R.bow,
+        mouse: e.pointerType === 'mouse'
+      };
+      try {
+        cv.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      if (drag.mouse) R.bow = clamp(mOfY(e.clientY), LO + 6, HI);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      lastPtr = e.pointerType;
+      if (!R || !R.on) return;
+      if (e.pointerType === 'mouse' && !drag) {
+        R.bow = clamp(mOfY(e.clientY), LO + 6, HI);
+        return;
+      }
+      if (!drag || drag.id !== e.pointerId) return;
+      if (drag.mouse) R.bow = clamp(mOfY(e.clientY), LO + 6, HI);else R.bow = clamp(drag.m0 - (e.clientY - drag.y0) / pps() * 1.1, LO + 6, HI);
+    });
+    var endDrag = function endDrag(e) {
+      if (drag && drag.id === e.pointerId) drag = null;
+    };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+    addEventListener('keydown', function (e) {
+      keys[e.key] = true;
+      if ((e.key === ' ' || e.key === 'Enter') && $('#over').classList.contains('on') && overReady) {
+        e.preventDefault();
+        startRun();
+      }
+      if (e.key === 'Escape' || e.key === 'p') {
+        if (R && R.on) togglePause();
+      }
+      if ($('#choice').classList.contains('on') && /^[123]$/.test(e.key)) {
+        var b = $('#picks').children[+e.key - 1];
+        if (b) b.click();
+      }
+    });
+    addEventListener('keyup', function (e) {
+      keys[e.key] = false;
+    });
+    function banner(big, small, ms) {
+      var el = $('#banner');
+      el.querySelector('b').textContent = big;
+      el.querySelector('span').textContent = small || '';
+      el.classList.add('on');
+      clearTimeout(banner.t);
+      banner.t = setTimeout(function () {
+        return el.classList.remove('on');
+      }, ms || 1800);
+    }
+    function renderPedals() {
+      var el = $('#pedals');
+      var have = PEDALS.filter(function (p) {
+        return lvl(p.id);
+      });
+      el.innerHTML = have.length ? have.map(function (p) {
+        return "<span class=\"ped\"><b></b>".concat(p.name).concat(lvl(p.id) > 1 ? ' ' + '·'.repeat(lvl(p.id)) : '', "</span>");
+      }).join('') : '<span class="ped empty">' + T('Pedalboard empty') + '</span>';
+      resize();
+    }
+    function renderStart() {
+      $('#bestLine').textContent = T('Sound on · best {x}').replace('{x}', fmt(save.best));
+      var U = [{
+        ok: save.bestSet >= 2,
+        t: T('Reach set 3: start every run with a pedal')
+      }, {
+        ok: save.bestSet >= 4,
+        t: T('Reach set 5: the golden bow')
+      }, {
+        ok: save.sunrise,
+        t: T('Reach sunrise: afterhours, the endless set')
+      }];
+      $('#unl').innerHTML = U.map(function (u) {
+        return "<li class=\"".concat(u.ok ? 'ok' : '', "\">").concat(u.ok ? '✓' : '○', " ").concat(u.t, "</li>");
+      }).join('');
+    }
+    var onPick = null;
+    function openChoice(title, sub) {
+      if (!R) return;
+      R.choiceOpen = true;
+      var avail = PEDALS.filter(function (p) {
+        return lvl(p.id) < 3;
+      });
+      var three = [];
+      var pool = avail.slice();
+      while (three.length < 3 && pool.length) three.push(pool.splice(rnd(pool.length), 1)[0]);
+      $('#t2').textContent = title || T('Pick a pedal');
+      $('#choiceSub').textContent = sub || T('The next set starts when you choose.');
+      $('#picks').innerHTML = three.map(function (p, k) {
+        return "<button class=\"pick\" data-id=\"".concat(p.id, "\"><span class=\"box\"></span><span><b>").concat(p.name, " <i>").concat(lvl(p.id) ? T('level {x}').replace('{x}', lvl(p.id) + 1) : T('new'), "</i></b><small>").concat(p.fx, "</small></span></button>");
+      }).join('');
+      Array.prototype.slice.call($('#picks').children).forEach(function (b) {
+        return b.addEventListener('click', function () {
+          R.ped[b.dataset.id] = lvl(b.dataset.id) + 1;
+          $('#choice').classList.remove('on');
+          R.choiceOpen = false;
+          R.choicePending = false;
+          R.secLeft = 0;
+          pedalAudio();
+          renderPedals();
+          if (onPick) {
+            var _f = onPick;
+            onPick = null;
+            _f();
+          }
+        }, {
+          once: true
+        });
+      });
+      $('#choice').classList.add('on');
+      var f = $('#picks').firstElementChild;
+      if (f) setTimeout(function () {
+        try {
+          f.focus({
+            preventScroll: true
+          });
+        } catch (e) {}
+      }, 50);
+    }
+    function togglePause(force) {
+      if (!R || !R.on) return;
+      var p = force !== undefined ? force : !R.paused;
+      R.paused = p;
+      $('#pause').classList.toggle('on', p);
+      if (p) ctx.suspend();else ctx.resume();
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && R && R.on && !R.paused) togglePause(true);
+    });
+    $('#resume').addEventListener('click', function () {
+      return togglePause(false);
+    });
+    var overReady = false;
+    var customSong = null;
+    function startRun() {
+      audioInit();
+      try {
+        ctx.resume();
+      } catch (e) {}
+      try {
+        silent && silent.play().catch(function () {});
+      } catch (e) {}
+      if (R && R.A) stopRunAudio(R.A, 0.2);
+      $('#start').classList.remove('on');
+      $('#over').classList.remove('on');
+      overReady = false;
+      R = newRun();
+      R.A = buildRunAudio();
+      if (customSong) {
+        R.custom = customSong.chords;
+        R.customKey = guessKey(customSong.chords);
+        R.customFlats = customSong.flats;
+      }
+      R.key = R.custom ? R.customKey : KEYS[0];
+      SPELL = R.custom ? null : spellMap(R.key);
+      FLATS = R.custom ? R.customFlats : false;
+      save.runs++;
+      store.set(save);
+      try {
+        var lg = JSON.parse(localStorage.getItem('ss-lounge') || '{}') || {};
+        lg.t = lg.t || {};
+        lg.s = lg.s || {};
+        lg.t[7] = Date.now();
+        localStorage.setItem('ss-lounge', JSON.stringify(lg));
+      } catch (e) {}
+      renderPedals();
+      resize();
+      var go = function go() {
+        R.startT = ctx.currentTime + 0.25;
+        R.on = true;
+        planSet();
+        nextSection();
+        genBar();
+        genBar();
+        pedalAudio();
+        banner('Set 1', R.custom ? T('Your chords') : SETS[0], 1600);
+      };
+      if (save.bestSet >= 2) {
+        R.on = false;
+        onPick = go;
+        openChoice(T('Your opening pedal'), T('Unlocked by reaching set 3. Pick one to start with.'));
+      } else go();
+    }
+    function endRun() {
+      R.on = false;
+      stopRunAudio(R.A, 1.4);
+      var cb = R.curBar || R.bars[0];
+      var reached = cb ? cb.set : 0;
+      var newBest = R.score > save.best;
+      save.best = Math.max(save.best, Math.floor(R.score));
+      save.bestSet = Math.max(save.bestSet, reached);
+      store.set(save);
+      $('#final').textContent = fmt(R.score);
+      $('#finalSub').textContent = newBest ? T('New best') : T('best {x}').replace('{x}', fmt(save.best));
+      var near = '';
+      var left = cb ? cb.secLeft + (cb.kind === 'build' ? 8 : cb.kind === 'intro' ? 16 : 0) : 99;
+      if (!newBest && save.best > 0 && R.score > save.best * 0.8) near = T('{x} points short of your best.').replace('{x}', fmt(save.best - R.score));else if (cb && cb.kind !== 'break' && left <= 6) near = (left > 1 ? T('{x} bars from set {y}.') : T('1 bar from set {y}.')).replace('{x}', left).replace('{y}', reached + 2);else if (reached < 7) near = T('Set {x} of 8. Sunrise is set 8.').replace('{x}', reached + 1);
+      $('#nearLine').textContent = near;
+      $('#over').classList.add('on');
+      setTimeout(function () {
+        overReady = true;
+      }, 650);
+      renderStart();
+    }
+    $('#play').addEventListener('click', function () {
+      if (!window.__llOpen) return;
+      customSong = null;
+      startRun();
+    });
+    $('#playSong').addEventListener('click', function () {
+      var r = parseSong($('#song').value);
+      if (!r.chords.length) {
+        $('#songErr').textContent = T('No chords found. Try: Am^C5_A2*4 F^C5_F2*4');
+        return;
+      }
+      $('#songErr').textContent = r.bad.length ? T('Skipped: {x}').replace('{x}', r.bad.slice(0, 4).join(' ')) : '';
+      try {
+        localStorage.setItem('ss176song', $('#song').value);
+      } catch (e) {}
+      customSong = r;
+      startRun();
+    });
+    try {
+      var sv = localStorage.getItem('ss176song');
+      if (sv) $('#song').value = sv;
+    } catch (e) {}
+    $('#again').addEventListener('click', function (e) {
+      e.stopPropagation();
+      startRun();
+    });
+    $('#over').addEventListener('pointerdown', function (e) {
+      if (overReady && e.target === $('#over')) startRun();
+    });
+    var last = performance.now();
+    function addFx(text, col, y) {
+      R.fx.push({
+        text: text,
+        col: col,
+        y: y,
+        t: 0
+      });
+    }
+    function burst(x, y, col, n) {
+      if (RM) n = Math.min(n, 4);
+      for (var k = 0; k < n; k++) {
+        var a = Math.random() * Math.PI * 2,
+          s = 40 + Math.random() * 160;
+        R.parts.push({
+          x: x,
+          y: y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s,
+          t: 0,
+          col: col
+        });
+      }
+    }
+    function update(dt) {
+      var lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+      var tv = ctx.currentTime - lat;
+      while (!R.bars.length || R.bars[R.bars.length - 1].start < ctx.currentTime + 2.4) genBar();
+      if (tv < R.startT) {
+        R.lastB = 0;
+        return 0;
+      }
+      var B = beatAt(tv),
+        dB = Math.max(0, B - R.lastB);
+      R.lastB = B;
+      var bar = barAtBeat(B);
+      if (bar !== R.curBar) {
+        R.curBar = bar;
+        if (bar.kind === 'build' && bar.first) {
+          R.bestSetThisRun = bar.set;
+          if (bar.set > 0) {
+            if (bar.set === 7 && !R.afterhours) {
+              banner('Sunrise', T('You played the whole night. Afterhours begins after this set.'), 3200);
+              save.sunrise = true;
+              store.set(save);
+            } else banner(T('Set {x}').replace('{x}', bar.set + 1), SETS[bar.set % 8] + (bar.set >= 8 ? ' · ' + T('afterhours') : ''), 1700);
+            if (bar.set >= 8) R.afterhours = true;
+          }
+        }
+        if (bar.kind === 'drop' && bar.first) banner('Drop', '', 700);
+        if (bar.openChoice && !R.choiceOpen) openChoice();
+        pedalAudio();
+      }
+      var ks = (keys.ArrowUp || keys.w || keys.W ? 1 : 0) - (keys.ArrowDown || keys.s || keys.S ? 1 : 0);
+      if (ks) R.bow = clamp(R.bow + ks * 16 * dt, LO + 6, HI);
+      if (window.__ll && window.__ll.auto) {
+        var _tg = targetAt(B);
+        if (_tg) R.bow += (_tg.m - R.bow) * Math.min(1, dt * 18);
+      }
+      var tg = targetAt(B);
+      var tol = Math.max(18, pps() * 0.9) * (1 + 0.35 * lvl('glide')) * Math.pow(0.85, lvl('fuzz'));
+      var locked = false;
+      if (tg) {
+        var err = Math.abs(yOf(R.bow) - yOf(tg.m));
+        var mouseCtl = drag ? drag.mouse : lastPtr === 'mouse';
+        if (err < tol * 1.7 && !ks && !mouseCtl) {
+          var d = (tg.m - R.bow) * Math.min(1, dt * (2.5 + 3 * lvl('glide')));
+          R.bow += d;
+          if (drag) drag.m0 += d;
+        }
+        locked = Math.abs(yOf(R.bow) - yOf(tg.m)) < tol;
+        var mult = curMult();
+        if (locked) {
+          tg.n.held += dB;
+          R.score += dB * 30 * mult * scoreMul();
+          R.energy = Math.min(100, R.energy + dt * 9 * (1 + 0.5 * lvl('choir')));
+        } else if (bar.kind === 'build' || bar.kind === 'drop') {
+          R.energy -= dt * (15 + 3 * Math.min(bar.set, 8));
+        }
+      }
+      R.lastLocked = locked;
+      for (var _i32 = 0, _R$notes2 = R.notes; _i32 < _R$notes2.length; _i32++) {
+        var n = _R$notes2[_i32];
+        if (n.s > B) break;
+        if (n.done || n.e > B) continue;
+        n.done = true;
+        var ok = n.held / (n.e - n.s) >= 0.6;
+        var y = yOf(n.m);
+        if (ok) {
+          R.combo += 1 + lvl('octave');
+          R.notesHit++;
+          var _mult = curMult();
+          R.score += 100 * _mult * scoreMul();
+          R.energy = Math.min(100, R.energy + 2);
+          if (n.gold) {
+            R.score += 400 * _mult * (1 + lvl('echo')) * scoreMul();
+            R.energy = Math.min(100, R.energy + 10);
+            addFx("+".concat(fmt(400 * _mult * (1 + lvl('echo')) * scoreMul())), '#DFC166', y);
+            burst(PX, y, '#DFC166', 18);
+          }
+          if (n.rec) {
+            R.sunriseUntil = B + 16;
+            R.energy = 100;
+            addFx(T('Golden record'), '#DFC166', y);
+            burst(PX, y, '#DFC166', 40);
+            banner(T('Golden record'), T('Sunrise burst · points ×3'), 1500);
+          }
+        } else if (bar.kind !== 'intro' && bar.kind !== 'break') {
+          if (R.shields > 0) {
+            R.shields--;
+            addFx(T('Halo saved it'), '#f4f1f6', y);
+          } else {
+            if (R.combo >= 6) addFx(T('Combo lost'), 'rgba(244,241,246,.7)', y);
+            R.combo = 0;
+          }
+        }
+      }
+      while (R.notes.length && R.notes[0].e < B - 12) R.notes.shift();
+      while (R.bars.length > 3 && R.bars[1].b0 + 4 < B - 10) R.bars.shift();
+      R.hist.push({
+        B: B,
+        m: R.bow,
+        l: locked
+      });
+      while (R.hist.length && R.hist[0].B < B - PX / PPB - 1) R.hist.shift();
+      var A = R.A,
+        now = ctx.currentTime;
+      var playM = locked ? tg.m : R.bow;
+      var f = mtof(playM),
+        tau = 0.018 + 0.03 * lvl('glide');
+      for (var _i34 = 0, _A$oscs6 = A.oscs; _i34 < _A$oscs6.length; _i34++) {
+        var x = _A$oscs6[_i34];
+        x.o.frequency.setTargetAtTime(f * x.mul, now, tau);
+      }
+      var lg = !tg ? 0.04 : locked ? 0.2 : 0.07;
+      A.lead.gain.setTargetAtTime(bar.kind === 'break' ? 0.03 : lg, now, 0.04);
+      A.vibG.gain.setTargetAtTime(locked ? 9 : 2, now, 0.15);
+      A.lf.frequency.setTargetAtTime(locked ? 4200 : 2200, now, 0.08);
+      if (locked && !RM && Math.random() < dt * 14) R.parts.push({
+        x: PX,
+        y: yOf(R.bow),
+        vx: -60 - Math.random() * 60,
+        vy: (Math.random() - 0.5) * 30,
+        t: 0,
+        col: R.sunriseUntil > B ? '#DFC166' : '#E4007C'
+      });
+      if (R.energy <= 0) {
+        R.energy = 0;
+        endRun();
+      }
+      return B;
+    }
+    function curMult() {
+      var cap = 4 + 2 * lvl('arp');
+      return Math.min(cap, 1 + Math.floor(R.combo / 6)) * (R.sunriseUntil > R.lastB ? 3 : 1);
+    }
+    function scoreMul() {
+      return 1 + 0.5 * lvl('fuzz');
+    }
+    function draw(B, ts) {
+      g.clearRect(0, 0, W, H);
+      var gold = R && R.sunriseUntil > B;
+      var night = !R || !R.afterhours;
+      var gr = g.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, '#0b0910');
+      gr.addColorStop(0.55, '#07060a');
+      gr.addColorStop(1, gold ? '#1a1406' : '#100612');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, W, H);
+      if (!R || !R.bars.length) {
+        drawIdle(ts);
+        return;
+      }
+      var cur = B;
+      var b0 = cur - PX / PPB - 0.5,
+        b1 = cur + (W - PX) / PPB + 0.5;
+      for (var b = Math.floor(b0); b <= b1; b++) {
+        var x = xOf(b, cur);
+        var bar = b % 4 === 0;
+        g.strokeStyle = bar ? 'rgba(244,241,246,.09)' : 'rgba(244,241,246,.035)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(x, TOP);
+        g.lineTo(x, BOT);
+        g.stroke();
+      }
+      for (var v = 0; v < 4; v++) {
+        g.beginPath();
+        var started = false;
+        for (var B2 = b0; B2 <= b1; B2 += 1 / 12) {
+          if (B2 < R.bars[0].b0) continue;
+          var y = yOf(voiceAt(v, B2)),
+            _x2 = xOf(B2, cur);
+          if (!started) {
+            g.moveTo(_x2, y);
+            started = true;
+          } else g.lineTo(_x2, y);
+        }
+        g.strokeStyle = 'rgba(190,150,220,.12)';
+        g.lineWidth = 7;
+        g.stroke();
+        g.strokeStyle = "rgba(244,241,246,".concat(0.22 + v * 0.06, ")");
+        g.lineWidth = 1.6;
+        g.stroke();
+      }
+      var accent = gold ? '#DFC166' : '#E4007C';
+      for (var k = 0; k < R.notes.length; k++) {
+        var n = R.notes[k];
+        if (n.e < cur - 0.01 || n.s > b1) continue;
+        var nx = R.notes[k + 1],
+          gl = glideLen(n),
+          cont = nx && Math.abs(nx.s - n.e) < 1e-6;
+        var sB = Math.max(n.s, cur),
+          eB = cont ? n.e - gl : n.e;
+        var col = n.gold ? '#DFC166' : n.rec ? '#DFC166' : accent;
+        g.beginPath();
+        if (eB > sB) {
+          g.moveTo(xOf(sB, cur), yOf(n.m));
+          g.lineTo(xOf(eB, cur), yOf(n.m));
+        }
+        if (cont) {
+          for (var u = 0; u <= 1.0001; u += 1 / 8) {
+            var BB = n.e - gl + gl * u;
+            if (BB < cur) continue;
+            var mm = n.m + (nx.m - n.m) * smooth(u);
+            g.lineTo(xOf(BB, cur), yOf(mm));
+          }
+        }
+        g.lineCap = 'round';
+        g.strokeStyle = n.gold || n.rec ? 'rgba(223,193,102,.22)' : gold ? 'rgba(223,193,102,.22)' : 'rgba(228,0,124,.25)';
+        g.lineWidth = 12;
+        g.stroke();
+        g.strokeStyle = col;
+        g.lineWidth = 3.2;
+        g.stroke();
+        if (n.s >= cur) {
+          var _x3 = xOf(n.s, cur),
+            _y = yOf(n.m);
+          if (n.gold) {
+            g.fillStyle = '#DFC166';
+            g.beginPath();
+            g.moveTo(_x3, _y - 8);
+            g.lineTo(_x3 + 8, _y);
+            g.lineTo(_x3, _y + 8);
+            g.lineTo(_x3 - 8, _y);
+            g.closePath();
+            g.fill();
+          } else if (n.rec) {
+            drawRecord(xOf((n.s + n.e) / 2, cur), _y, ts);
+          } else {
+            g.fillStyle = col;
+            g.beginPath();
+            g.arc(_x3, _y, 3.2, 0, 7);
+            g.fill();
+          }
+        }
+      }
+      if (R.hist.length > 1) {
+        for (var _k = 1; _k < R.hist.length; _k++) {
+          var a = R.hist[_k - 1],
+            _b = R.hist[_k];
+          g.strokeStyle = _b.l ? gold ? 'rgba(223,193,102,.85)' : 'rgba(228,0,124,.85)' : 'rgba(244,241,246,.28)';
+          g.lineWidth = _b.l ? 3 : 1.6;
+          g.beginPath();
+          g.moveTo(xOf(a.B, cur), yOf(a.m));
+          g.lineTo(xOf(_b.B, cur), yOf(_b.m));
+          g.stroke();
+        }
+      }
+      g.strokeStyle = 'rgba(244,241,246,.16)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(PX, TOP);
+      g.lineTo(PX, BOT);
+      g.stroke();
+      g.font = '600 11px "IBM Plex Mono", monospace';
+      g.textBaseline = 'middle';
+      for (var _v = 0; _v < 4; _v++) {
+        var m = voiceAt(_v, cur),
+          _y2 = yOf(m);
+        g.fillStyle = 'rgba(244,241,246,.85)';
+        g.beginPath();
+        g.arc(PX, _y2, 3, 0, 7);
+        g.fill();
+        g.fillStyle = 'rgba(244,241,246,.5)';
+        g.fillText(nm(Math.round(m)), PX + 8, _y2);
+      }
+      var tg = targetAt(cur);
+      var tol = Math.max(18, pps() * 0.9) * (1 + 0.35 * lvl('glide')) * Math.pow(0.85, lvl('fuzz'));
+      if (tg) {
+        g.fillStyle = gold ? 'rgba(223,193,102,.10)' : 'rgba(228,0,124,.10)';
+        g.fillRect(PX - 14, yOf(tg.m) - tol, 28, tol * 2);
+      }
+      var by = yOf(R.bow),
+        beatPh = cur % 1,
+        pulse = RM ? 0 : Math.pow(1 - beatPh, 3);
+      var goldBow = save.bestSet >= 4 || gold;
+      var halo = g.createRadialGradient(PX, by, 0, PX, by, 34 + pulse * 10);
+      halo.addColorStop(0, R.lastLocked ? goldBow ? 'rgba(223,193,102,.75)' : 'rgba(228,0,124,.75)' : 'rgba(244,241,246,.35)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = halo;
+      g.beginPath();
+      g.arc(PX, by, 34 + pulse * 10, 0, 7);
+      g.fill();
+      g.fillStyle = goldBow ? '#f6e7b6' : '#ffffff';
+      g.beginPath();
+      g.arc(PX, by, 7 + pulse * 2, 0, 7);
+      g.fill();
+      g.font = '600 12px "IBM Plex Mono", monospace';
+      g.fillStyle = R.lastLocked ? goldBow ? '#DFC166' : '#ff4fae' : 'rgba(244,241,246,.7)';
+      g.textAlign = 'right';
+      g.fillText(nm(Math.round(tg && R.lastLocked ? tg.m : R.bow)), PX - 16, by);
+      g.textAlign = 'left';
+      for (var _i36 = 0, _R$parts2 = R.parts; _i36 < _R$parts2.length; _i36++) {
+        var p = _R$parts2[_i36];
+        p.t += 1 / 60;
+        p.x += p.vx / 60;
+        p.y += p.vy / 60;
+        p.vy += 30 / 60;
+        g.globalAlpha = Math.max(0, 1 - p.t * 1.6);
+        g.fillStyle = p.col;
+        g.fillRect(p.x, p.y, 2.4, 2.4);
+      }
+      g.globalAlpha = 1;
+      R.parts = R.parts.filter(function (p) {
+        return p.t < 0.65;
+      });
+      g.font = '700 15px Chivo, sans-serif';
+      g.textAlign = 'center';
+      for (var _i38 = 0, _R$fx2 = R.fx; _i38 < _R$fx2.length; _i38++) {
+        var f = _R$fx2[_i38];
+        f.t += 1 / 60;
+        g.globalAlpha = Math.max(0, 1 - f.t / 1.1);
+        g.fillStyle = f.col;
+        g.fillText(f.text, PX + 60, f.y - 14 - f.t * 30);
+      }
+      g.globalAlpha = 1;
+      g.textAlign = 'left';
+      R.fx = R.fx.filter(function (f) {
+        return f.t < 1.1;
+      });
+      drawKeys(cur, tg);
+      var lf = g.createLinearGradient(0, 0, 60, 0);
+      lf.addColorStop(0, '#07060a');
+      lf.addColorStop(1, 'rgba(7,6,10,0)');
+      g.fillStyle = lf;
+      g.fillRect(0, TOP - 6, 60, BOT - TOP + 12);
+      var rf = g.createLinearGradient(W - 70, 0, W, 0);
+      rf.addColorStop(0, 'rgba(7,6,10,0)');
+      rf.addColorStop(1, '#07060a');
+      g.fillStyle = rf;
+      g.fillRect(W - 70, TOP - 6, 70, BOT - TOP + 12);
+    }
+    function drawRecord(x, y, ts) {
+      g.save();
+      g.translate(x, y);
+      g.rotate((ts || 0) / 300);
+      g.fillStyle = '#111';
+      g.beginPath();
+      g.arc(0, 0, 13, 0, 7);
+      g.fill();
+      g.strokeStyle = '#DFC166';
+      g.lineWidth = 2;
+      g.stroke();
+      g.strokeStyle = 'rgba(223,193,102,.35)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(0, 0, 8.5, 0, 5);
+      g.stroke();
+      g.fillStyle = '#DFC166';
+      g.beginPath();
+      g.arc(0, 0, 3.5, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    function drawKeys(cur, tg) {
+      var lo = 48,
+        hi = 88,
+        whites = [];
+      for (var m = lo; m <= hi; m++) if (![1, 3, 6, 8, 10].includes(pc(m))) whites.push(m);
+      var x0 = 12,
+        w = (W - 24) / whites.length,
+        y0 = BOT + 6,
+        h = KB;
+      var bar = barAtBeat(cur);
+      var lit = new Set(bar ? [0, 1, 2, 3].map(function (v) {
+        return Math.round(voiceAt(v, cur));
+      }) : []);
+      var melM = tg && R.lastLocked ? Math.round(tg.m) : -1;
+      var pos = {};
+      whites.forEach(function (m, k) {
+        var x = x0 + k * w;
+        pos[m] = x;
+        g.fillStyle = m === melM ? '#DFC166' : lit.has(m) ? 'rgba(228,0,124,.85)' : 'rgba(244,241,246,.82)';
+        g.fillRect(x + 0.5, y0, w - 1, h);
+      });
+      for (var _m3 = lo; _m3 <= hi; _m3++) {
+        if (![1, 3, 6, 8, 10].includes(pc(_m3))) continue;
+        var x = pos[_m3 - 1] + w * 0.68;
+        g.fillStyle = _m3 === melM ? '#DFC166' : lit.has(_m3) ? '#E4007C' : '#141118';
+        g.fillRect(x, y0, w * 0.64, h * 0.6);
+      }
+    }
+    function drawIdle(ts) {
+      var t = (ts || 0) / 1000;
+      for (var v = 0; v < 5; v++) {
+        g.beginPath();
+        for (var x = 0; x <= W; x += 8) {
+          var y = H * 0.25 + v * H * 0.11 + Math.sin(x / 140 + t * 0.6 + v) * 10 + Math.floor(x / 240 + t * 0.25 + v * 0.3) % 2 * 14;
+          x ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.strokeStyle = v === 0 ? 'rgba(228,0,124,.55)' : 'rgba(244,241,246,.14)';
+        g.lineWidth = v === 0 ? 2.5 : 1.4;
+        g.stroke();
+      }
+    }
+    function hud() {
+      if (!R) return;
+      $('#score').textContent = fmt(R.score);
+      $('#scoreSub').textContent = T('best {x}').replace('{x}', fmt(Math.max(save.best, R.score)));
+      var bar = R.curBar || R.bars[0];
+      if (bar) {
+        $('#chord').textContent = bar.kind === 'break' ? '—' : bar.name;
+        $('#sect').textContent = T('Set {x}').replace('{x}', bar.set + 1) + " \xB7 ".concat(SETS[bar.set % 8], " \xB7 ").concat({
+          intro: 'Intro',
+          build: 'Build',
+          drop: 'Drop',
+          break: 'Break'
+        }[bar.kind]);
+      }
+      var m = curMult();
+      $('#mult').textContent = '×' + m;
+      $('#mult').style.color = R.sunriseUntil > R.lastB ? '#DFC166' : '';
+      $('#combo').textContent = T('combo {x}').replace('{x}', R.combo);
+      $('#energy i').style.width = R.energy + '%';
+      $('#energy').classList.toggle('low', R.energy < 25);
+    }
+    function frame(ts) {
+      var dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+      var B = 0;
+      if (R && R.on && !R.paused && ctx && R.bars.length) {
+        B = update(dt);
+        hud();
+      } else if (R && R.bars.length) B = R.lastB;
+      draw(B, ts);
+      requestAnimationFrame(frame);
+    }
+    resize();
+    renderStart();
+    renderPedals();
+    $('#hud').style.visibility = 'visible';
+    requestAnimationFrame(frame);
+    window.__ll = {
+      get R() {
+        return R;
+      },
+      auto: false
+    };
+  }
+})();
+window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved · SSDR-A440 */
+</script>
+</body>
+</html>
