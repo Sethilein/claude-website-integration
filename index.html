@@ -67,6 +67,7 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
 .ss-lock-a{display:inline-block;padding:13px 20px;background:#E4007C;color:#fff!important;text-decoration:none!important;font:600 12px/1 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase}
 .ss-lock-a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ac-game.ss-locked,.lg-c.ss-locked{opacity:.55}
+html.ss-hide-xmas .lg-c[data-lg="5"],html.ss-hide-xmas .lg-c[data-lg="7"]{display:none}
 .lg-c.ss-locked .lg-b{border-color:rgba(247,198,221,.5);color:#F7C6DD;cursor:default}
 .ac-game .ss-opens{display:block;font-style:normal;font:500 10px/1.3 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#F7C6DD;margin-top:3px}
 .ss-toast{position:fixed;left:50%;bottom:22px;z-index:2147483000;max-width:min(92vw,440px);transform:translateX(-50%);padding:12px 16px;background:#000;border:1px solid rgba(255,255,255,.22);color:#fff;font:500 12px/1.45 var(--mono,monospace);letter-spacing:.06em;text-align:center}
@@ -77,10 +78,10 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
 (function(){
   if(window.ssOpen) return;
   // the day each game opens (December 2026, 07:00 Berlin = 06:00 UTC) and the calendar door that opens it
-  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:22, g7:25, phoenix:26};   // g7: Lead Line, Game 07 (item 176), door 25   // dcc, strlab, chladni: the instruments of #nApps (item 309)
+  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:22, g7:25, g5:26, phoenix:26};   // g7: Lead Line, Game 07 (item 176), door 25   // dcc, strlab, chladni: the instruments of #nApps (item 309)
   var NAME={g1:"The Frequency Arcade", g2:"The Playa Runner", goldrec:"The golden record", g3:"The Quest for the Golden Violin", g4:"Elves of Karoo",
             g6:"Canon in Gold", zone5:"One Light-Day", sweatheart:"Sweat Heartz", phoenix:"Phoenix Rising",
-            dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab", g7:"Lead Line"};
+            dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab", g7:"Lead Line", g5:"Phoenix Rising"};
   var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   function now(){ var m=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search); if(m) return Date.UTC(2026,11,+m[1],12,0); return new Date().getTime(); }   // ?day=N: the page as on N December (tests)
   function opensAt(k){ return Date.UTC(2026,11,DAYS[k],6,0); }
@@ -92,6 +93,8 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
   var H=document.documentElement;
   if(!ssOpen("sweatheart")) H.className+=" ss-lock-sweatheart";
   if(!ssOpen("phoenix")) H.className+=" ss-lock-phoenix";
+  // item 316 (Martin, 3 Dec 2026, 23:42: "wird erst am 20. angekündigt"): the two extra doors (25, 26) and their games stay unseen until 20 Dec, 07:00
+  if(now()<Date.UTC(2026,11,20,6,0)) H.className+=" ss-hide-xmas";
 
   function toast(k){ var t=document.createElement("div"); t.className="ss-toast"; t.setAttribute("role","status");
     t.innerHTML=NAME[k]+" opens "+when(k)+", 07:00. <a href=\""+cal(k)+"\">Advent calendar</a>";
@@ -2770,19 +2773,19 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 <!-- apps201:end -->
   <!-- arcade161:start --><style id="arcade161-css">.ac-board li.house{color:rgba(255,255,255,.42)}.ac-board li.house b{color:rgba(255,255,255,.5)}.ac-board li.house:first-child{color:rgba(255,211,107,.55)}.ac-house{margin:8px 0 0;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.45)}
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style><!-- arcade161:end -->
-  <section class="arcade" id="nArcade" aria-label="The Seth Schwarz arcade lounge: five games"><div class="col">
+  <section class="arcade" id="nArcade" aria-label="Arcade lounge · Seth Schwarz"><div class="col">
     <div class="ac-head">
       <!-- arcade177:start --><style id="arcade177-css">.sa177{margin:0 0 clamp(22px,3.4vw,36px);padding:0 0 clamp(18px,2.8vw,28px);border-bottom:1px solid rgba(255,255,255,.12)}.sa177 .sa-n{margin:0;font-family:var(--wordmark);font-weight:600;font-size:clamp(34px,8.4vw,92px);line-height:.92;letter-spacing:.005em;text-transform:uppercase;color:#fff}.sa177 .sa-t{margin:12px 0 0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(17px,2vw,22px);letter-spacing:-.01em;color:rgba(255,255,255,.88)}.sa177 .sa-s{margin:12px 0 0;max-width:46ch;font-size:clamp(15.5px,1.5vw,17px);line-height:1.5;color:rgba(255,255,255,.76)}
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style><div class="sa177"><p class="sa-n">Schwarz Arcade</p><p class="sa-t">Play it by ear.</p><p class="sa-s">By day he studies what sound does to people. By night he plays it. Here, it is your turn.</p></div><!-- arcade177:end -->
       <div class="eyebrow">Arcade lounge</div>
-      <h2>Five games. One lounge.</h2>
+      <h2>Always one more track.</h2>
       <p class="sub">The Frequency Arcade, The Playa Runner and The Quest for the Golden Violin. Every level plays one of his tracks. What you catch, jump and fly lands on its beat and sounds in its key.</p>
     </div>
     <!-- lounge160:start -->
 <style id="lounge160-css">
 .lg160{margin:22px 0 26px;min-width:0;max-width:100%;overflow:hidden}
 .lg160 .lg-h{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0 0 12px}
-.lg160 .lg-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.lg160 .lg-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .lg160 .lg-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 12px;border-radius:10px;background:linear-gradient(180deg,#141416,#08080a);border:1px solid rgba(255,255,255,.08);min-height:178px;overflow:hidden}
 .lg160 .lg-c::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent,#E4007C),transparent);opacity:.5}
 .lg160 .lg-c.lg-last{border-color:rgba(228,0,124,.55);box-shadow:0 0 0 1px rgba(228,0,124,.25),0 8px 30px -12px rgba(228,0,124,.55)}
@@ -2808,12 +2811,13 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 <div class="lg160" id="lg160" role="group" aria-labelledby="lg160h">
   <p class="lg-h" id="lg160h">Pick a game.</p>
   <ul class="lg-list">
-    <li class="lg-c" data-lg="1"><i class="lg-n">Game 01</i><b class="lg-t">The Frequency Arcade</b><span class="lg-l">Catch the frequencies.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="1">Play now</button></li>
-    <li class="lg-c" data-lg="2"><i class="lg-n">Game 02</i><b class="lg-t">The Playa Runner</b><span class="lg-l">Run the playa.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="2">Play now</button></li>
-    <li class="lg-c" data-lg="3"><i class="lg-n">Game 03</i><b class="lg-t">The Quest for the Golden Violin</b><span class="lg-l">Fly the violin.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="3">Play now</button></li>
-    <li class="lg-c" data-lg="4"><i class="lg-n">Game 04</i><b class="lg-t">Elves of Karoo</b><span class="lg-l">Sing back to the animals.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="4">Play now</button></li>
-    <li class="lg-c" data-lg="6"><i class="lg-n">Game 06</i><b class="lg-t">Canon in Gold</b><span class="lg-l">Play a canon in three voices.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="6">Play now</button></li>
-    <li class="lg-c" data-lg="7"><i class="lg-n">Game 07</i><b class="lg-t">Lead Line</b><span class="lg-l">Ride the violin through the chords.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="leadline/" data-lg-go="7">Play now</a></li>
+    <li class="lg-c" data-lg="1"><i class="lg-n">SA-001</i><b class="lg-t">The Frequency Arcade</b><span class="lg-l">Catch the frequencies.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="1">Play now</button></li>
+    <li class="lg-c" data-lg="2"><i class="lg-n">SA-002</i><b class="lg-t">The Playa Runner</b><span class="lg-l">Run the playa.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="2">Play now</button></li>
+    <li class="lg-c" data-lg="3"><i class="lg-n">SA-003</i><b class="lg-t">The Quest for the Golden Violin</b><span class="lg-l">Fly the violin.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="3">Play now</button></li>
+    <li class="lg-c" data-lg="4"><i class="lg-n">SA-004</i><b class="lg-t">Elves of Karoo</b><span class="lg-l">Sing back to the animals.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="4">Play now</button></li>
+    <li class="lg-c" data-lg="5"><i class="lg-n">SA-005</i><b class="lg-t">Phoenix Rising</b><span class="lg-l">Fly the blue phoenix.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="5">Play now</button></li>
+    <li class="lg-c" data-lg="6"><i class="lg-n">SA-006</i><b class="lg-t">Canon in Gold</b><span class="lg-l">Play a canon in three voices.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="6">Play now</button></li>
+    <li class="lg-c" data-lg="7"><i class="lg-n">SA-007</i><b class="lg-t">Lead Line</b><span class="lg-l">Ride the violin through the chords.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="leadline/" data-lg-go="7">Play now</a></li>
   </ul>
   <p class="lg-f"><span class="lg-sec" data-lg-sec></span><span>Saved only in this browser. Nothing is sent.</span></p>
 </div>
@@ -2830,7 +2834,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
    Source: source/lounge160/ · written into the page by source/lounge160/apply.py */
 (function(){
   var root=document.getElementById("lg160"); if(!root) return;
-  var KEY="ss-lounge", GAMES=[1,2,3,4,6,7], each=Array.prototype.forEach;
+  var KEY="ss-lounge", GAMES=[1,2,3,4,5,6,7], each=Array.prototype.forEach;
   function T(s){ var L=window.ssLang,t=s; try{ if(L&&L.t) t=L.t(s); }catch(e){} return t||s; }
   function rd(k){ try{ var v=localStorage.getItem(k); return v===null?null:JSON.parse(v); }catch(e){ return null; } }
   function has(k){ try{ return localStorage.getItem(k)!==null; }catch(e){ return false; } }
@@ -2839,6 +2843,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
   function best(g){ var o;
     if(g<=3){ o=rd("ss-meta"); return (o&&o.best&&+o.best[g])||0; }
+    if(g===5){ o=rd("ss-phoenix-best"); return +o||0; }   // 5: Phoenix Rising (item 316)
     o=rd(g===4?"ss-elves":g===7?"ss176":"ss-canon"); return (o&&+o.best)||0; }   // 7: Lead Line, its own page (item 176)
   function ago(t){ var a=new Date(), b=new Date(t); a.setHours(0,0,0,0); b.setHours(0,0,0,0);
     var n=Math.round((a-b)/864e5); return n<=0?T("today"):n===1?T("yesterday"):T("{x} days ago").replace("{x}",n); }
@@ -2868,7 +2873,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   // ---------- what the games already announce ----------
   document.addEventListener("ss:arcade",function(ev){ var d=ev.detail||{}; if(d.type==="start"&&d.game) mark(+d.game); else if(d.type==="over") draw(); });
   document.addEventListener("ss:audio",function(ev){ var d=ev.detail;
-    if(d==="game4") mark(4); else if(d==="game6") mark(6); else if(d==="phoenix") secret("phoenix"); });
+    if(d==="game4") mark(4); else if(d==="game6") mark(6); else if(d==="phoenix"){ secret("phoenix"); mark(5); } });
   window.addEventListener("storage",draw);
   if(window.MutationObserver) new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 
@@ -2878,6 +2883,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     btn.addEventListener("click",function(){
       var g=+btn.getAttribute("data-lg-go");
       if(g===7) return;   // Lead Line (item 176) is a link to its own page, leadline/
+      if(g===5){ if(window.__ssPhoenix) window.__ssPhoenix(); else location.hash="#phoenix"; return; }   // Phoenix Rising (item 316)
       if(g<=3){
         var api=window.__ssArcade, st=null; try{ st=api&&api.state?api.state().st:null; }catch(e){}
         if(api&&api.game&&st!=="play"&&st!=="paused") api.game(g);
@@ -2944,9 +2950,9 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
           <div class="ac-ov" id="acOv">
             <div class="ac-panel" data-s="attract">
               <div class="ac-games" role="group" aria-label="Choose a game">
-                <button type="button" class="ac-game" data-game="1" aria-pressed="true"><i>Game 01</i>The Frequency Arcade</button>
-                <button type="button" class="ac-game" data-game="2" aria-pressed="false"><i>Game 02</i>The Playa Runner</button>
-                <button type="button" class="ac-game" data-game="3" aria-pressed="false"><i>Game 03</i>The Quest for the Golden Violin</button>
+                <button type="button" class="ac-game" data-game="1" aria-pressed="true"><i>SA-001</i>The Frequency Arcade</button>
+                <button type="button" class="ac-game" data-game="2" aria-pressed="false"><i>SA-002</i>The Playa Runner</button>
+                <button type="button" class="ac-game" data-game="3" aria-pressed="false"><i>SA-003</i>The Quest for the Golden Violin</button>
               </div>
               <div class="ac-title-v" data-g="2" hidden>
                 <p class="ac-blink">Insert coin</p>
@@ -3787,7 +3793,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
 <template id="g4Tpl"><section class="arcade g4sec" id="nElves" aria-label="Game 04, Elves of Karoo: a call and response rhythm game"><div class="col">
     <div class="ac-head">
-      <div class="eyebrow">Arcade lounge · Game 04</div>
+      <div class="eyebrow">Arcade lounge · SA-004</div>
       <h2>Elves of Karoo.</h2>
       <p class="sub">Seth's nutshell boat crosses the ocean from Europe to South Africa, the voyage of his music video, to the song itself. On the way the animals sing to you: their notes drop towards the boat. Tap them as they land, on the beat, and the animal comes aboard. The fuller the boat, the fuller the song.</p>
     </div>
@@ -3887,7 +3893,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
 <template id="g6Tpl"><section class="arcade g6sec" id="nCanon" aria-label="Game 06, Canon in Gold: play a melody and hear it come back as a canon"><div class="col">
     <div class="ac-head">
-      <div class="eyebrow">Arcade lounge · Game 06</div>
+      <div class="eyebrow">Arcade lounge · SA-006</div>
       <h2 aria-level="3">Canon in Gold.</h2>
       <p class="sub">One melody, three voices. You play it; eight beats later it comes back in blue, sixteen later in rosé, and the three meet in a triangle. From Pachelbel's Canon to Seth's own track.</p>
     </div>
