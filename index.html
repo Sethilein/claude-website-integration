@@ -3176,6 +3176,83 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     <div class="vstrip"><div><b>151</b><span>Discogs wantlists for The Bar Tender, ADID009: single-sided 12″, pressed 2016 and again in 2019</span></div><div><b>2012</b><span>His debut record, the Magnolia EP. Its release night is where the violin first went through the pedals</span></div><div><b>~70</b><span>violin takes layered on Elysium, side A of the Jabel EP</span></div></div>
     <p class="raline">Wantlist counts from Discogs, November 2026.</p>
   </section>
+<!-- vinyl330:start -->
+<style>
+/* item 330 · Advent door 5: the shelf you can play. A tap pulls the record out of its sleeve;
+   four of them drop the needle and play 28 seconds. The wantlist count opens Discogs. */
+#nVinyl .vy .sl{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+#nVinyl .vy .sl:focus-visible{outline:2px solid var(--n-hot,#E4007C);outline-offset:4px}
+#nVinyl .vy.out{position:relative;z-index:3}
+#nVinyl .vy.out .disc{transform:translateX(30%) rotate(200deg)}
+#nVinyl .vy.spin .disc{animation:vy330 1.8s linear infinite;transition:none}
+@keyframes vy330{from{transform:translateX(30%) rotate(0deg)}to{transform:translateX(30%) rotate(360deg)}}
+#nVinyl .vy .vz{position:absolute;left:8px;bottom:8px;z-index:4;display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(0,0,0,.74);color:#fff;font:500 9.5px/1 var(--mono,"IBM Plex Mono",monospace);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+#nVinyl .vy .vz i{display:block;width:0;height:0;border-left:7px solid var(--n-hot,#E4007C);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+#nVinyl .vy.spin .vz i{width:7px;height:9px;border:0;border-left:2.5px solid var(--n-hot,#E4007C);border-right:2.5px solid var(--n-hot,#E4007C)}
+#nVinyl .vy .vbar{display:block;height:2px;margin-top:10px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;transition:opacity .3s}
+#nVinyl .vy .vbar b{display:block;height:100%;width:0;background:var(--n-hot,#E4007C)}
+#nVinyl .vy.spin .vbar,#nVinyl .vy.out .vbar{opacity:1}
+#nVinyl .vy .vm span:last-child{white-space:nowrap;flex:none}
+#nVinyl .vy .vm a{color:var(--n-accent,inherit);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+#nVinyl .vy .vm a:hover{color:#fff}
+#nVinyl .crate{margin-top:34px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+#nVinyl .crate b{font-family:var(--display);font-weight:500;font-size:22px;color:#fff}
+#nVinyl .crate a{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--n-hot,#E4007C);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+@media (prefers-reduced-motion:reduce){#nVinyl .vy.spin .disc{animation:none;transform:translateX(30%)}}
+</style>
+<script>
+(function(){
+  "use strict";
+  var sec=document.getElementById("nVinyl"); if(!sec||sec.__vy330) return; sec.__vy330=1;
+  /* which records have a clip on the site (needle crackle + 28 s) */
+  var CLIP={"5822061":["vinyl-elysium","Elysium"],"6627613":["vinyl-flybar","Fly Bar"],"8326715":["vinyl-bartender","The Bar Tender"],"29888038":["vinyl-createuniverse","Create The Universe"]};
+  var au=new Audio(); au.preload="none"; var cur=null;
+  function ev(){ try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"vinyl330"})); }catch(e){} }
+  function stop(card,keepOut){ if(!card) return; card.classList.remove("spin"); if(!keepOut) card.classList.remove("out");
+    var z=card.querySelector(".vz"); if(z&&z.__t) z.lastChild.nodeValue=z.__t; var b=card.querySelector(".vbar b"); if(b) b.style.width="0"; }
+  function stopAll(){ if(!au.paused) au.pause(); if(cur) stop(cur); cur=null; }
+  au.addEventListener("timeupdate",function(){ if(cur&&au.duration){ var b=cur.querySelector(".vbar b"); if(b) b.style.width=(100*au.currentTime/au.duration).toFixed(1)+"%"; }});
+  au.addEventListener("ended",function(){ if(cur) stop(cur); cur=null; });
+  au.addEventListener("pause",function(){ if(cur&&au.paused) stop(cur,true); });
+  au.addEventListener("play",function(){ ev(); if(cur) cur.classList.add("spin"); });
+  au.addEventListener("playing",function(){ if(cur) cur.classList.add("spin"); });
+  document.addEventListener("ss:audio",function(e){ if(e&&e.detail!=="vinyl330"&&!au.paused) au.pause(); });
+  function tap(card){
+    var id=card.getAttribute("data-rel"), c=CLIP[id], z=card.querySelector(".vz");
+    if(cur===card && card.classList.contains("out")){ stopAll(); return; }   /* second tap: back into the sleeve */
+    if(cur&&cur!==card) stopAll();
+    cur=card; card.classList.add("out");
+    if(c){ au.src="audio/"+c[0]+".mp3"; try{ au.currentTime=0; }catch(e){}
+      var p=au.play(); if(p&&p.catch) p.catch(function(){ if(z) z.lastChild.nodeValue="Sound is off"; });
+      if(z) z.lastChild.nodeValue="Playing"; }
+  }
+  var vys=sec.querySelectorAll("a.vy");
+  for(var i=0;i<vys.length;i++){ (function(a){
+    var href=a.getAttribute("href"), id=(href.match(/release\/(\d+)/)||[])[1]||"", d=document.createElement("div");
+    d.className="vy"; d.setAttribute("data-rel",id);
+    while(a.firstChild) d.appendChild(a.firstChild);
+    a.parentNode.replaceChild(d,a);
+    var sl=d.querySelector(".sl"), t=d.querySelector(".slv .t"), name=t?t.textContent:"this record", c=CLIP[id];
+    sl.setAttribute("role","button"); sl.setAttribute("tabindex","0");
+    sl.setAttribute("aria-label",c?("Pull out "+name+" and play "+c[1]):("Pull out "+name));
+    if(c){ var z=document.createElement("span"); z.className="vz"; z.setAttribute("aria-hidden","true");
+    z.appendChild(document.createElement("i")); z.__t="Play"; z.appendChild(document.createTextNode(z.__t)); sl.appendChild(z); }
+    var bar=document.createElement("span"); bar.className="vbar"; bar.appendChild(document.createElement("b")); sl.parentNode.insertBefore(bar,sl.nextSibling);
+    var vm=d.querySelector(".vm"), last=vm&&vm.lastElementChild;
+    if(last){ var l=document.createElement("a"); l.href=href; l.target="_blank"; l.rel="noopener";
+      var w=last.textContent; l.textContent=/wantlist/.test(w)?w.replace("wantlists","want it")+" ↗":"Discogs ↗"; l.setAttribute("aria-label",w+", open "+name+" on Discogs"); last.textContent=""; last.appendChild(l); }
+    sl.addEventListener("click",function(e){ e.preventDefault(); tap(d); });
+    sl.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tap(d); } });
+  })(vys[i]); }
+  var sub=sec.querySelector(".sub");
+  if(sub) sub.textContent="His own EPs on What! What! and Acker Records, the single-sided All Day I Dream 12″, and the records where his violin plays on friends' tracks. Tap a sleeve and the record slides out. Four of them drop the needle.";
+  var grid=sec.querySelector(".vinyl"), cr=document.createElement("p"); cr.className="crate";
+  cr.innerHTML='<b>Which one is in your crate?</b><a href="https://ig.me/m/seth_schwarz" target="_blank" rel="noopener">Send Seth a photo ↗</a>';
+  if(grid) grid.parentNode.insertBefore(cr,grid.nextSibling);
+})();
+</script>
+<!-- vinyl330:end -->
+
 
   <section class="blk col" id="nStory">
     <div class="eyebrow">The story</div>
