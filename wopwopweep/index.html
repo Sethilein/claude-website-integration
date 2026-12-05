@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wop Wop Weep · Schwarz Arcade</title>
+<style>
+@font-face{font-family:"Ballet";src:url(fonts/ballet.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Chivo";src:url(fonts/chivo-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Chivo";src:url(fonts/chivo-latin-wght-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;height:100%}
+body{font-family:"Inter",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+.ww{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:#000;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ww-top{display:flex;align-items:center;gap:10px;padding:8px 12px;font:500 11px/1 "Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.ww-top .ww-name{font:600 20px/1 "Ballet","Chivo",Georgia,serif;letter-spacing:0;text-transform:none;margin-right:auto}
+.ww-top button{background:none;border:1px solid #fff;color:#fff;font:inherit;padding:7px 10px;border-radius:999px;cursor:pointer}
+.ww-mid{position:relative;flex:1;min-height:0}
+#wwCanvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none}
+.ww-stage.ww-dim #wwCanvas{filter:none}
+.ww-panel{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:flex-start;justify-content:center;padding:14px;background:rgba(0,0,0,.62);overflow:auto}
+.ww-card{margin:auto;background:#000;border:1px solid rgba(255,255,255,.25);border-radius:14px;max-width:520px;width:100%;padding:18px 18px 16px;text-align:center}
+.ww-card img{width:100%;max-width:360px;max-height:28vh;object-fit:cover;border-radius:8px;display:block;margin:0 auto 12px}
+.ww-eye{font:500 11px/1.3 "Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#F7C6DD;margin:0 0 6px}
+.ww-h{font:600 40px/1 "Ballet","Chivo",Georgia,serif;margin:0 0 8px}
+.ww-q{font:italic 500 16px/1.35 "Chivo",Georgia,serif;margin:0 0 12px}
+.ww-how{font:400 13px/1.45 "Inter",system-ui,sans-serif;color:#ddd;margin:8px 0 12px;text-align:left}
+.ww-how b{color:#FFD36B;font-weight:600}
+.ww-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.ww-lab{font:500 11px/1 "Plex Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;align-self:center;margin-right:4px}
+.ww-chip{min-width:44px;height:44px;border-radius:999px;border:1px solid #fff;background:#000;color:#fff;font:500 15px/1 "Plex Mono",ui-monospace,monospace;cursor:pointer}
+.ww-chip[aria-pressed="true"]{background:#fff;color:#000}
+.ww-go{background:#E4007C;color:#fff;border:0;border-radius:999px;padding:14px 30px;font:600 16px/1 "Chivo",system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;min-height:48px}
+.ww-sec{background:none;color:#fff;border:1px solid #fff;border-radius:999px;padding:12px 18px;font:500 13px/1 "Plex Mono",ui-monospace,monospace;cursor:pointer;min-height:44px}
+.ww-small{font:400 12px/1.4 "Inter",system-ui,sans-serif;color:#bbb;margin:8px 0 0}
+.ww-ch{background:#111;border-left:3px solid #E4007C;padding:10px 12px;margin:0 0 12px;text-align:left;font:400 14px/1.4 "Inter",system-ui,sans-serif;border-radius:6px}
+.ww-pads{display:flex;gap:6px;padding:6px;height:clamp(96px,22vh,190px)}
+.ww-pad{flex:1;position:relative;border:0;border-radius:14px;background:var(--c);color:#000;cursor:pointer;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ww-pad b{font:600 34px/1 "Ballet","Chivo",Georgia,serif}
+.ww-pad i{font:500 11px/1 "Plex Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.1em}
+.ww-pad em{font:500 10px/1 "Plex Mono",ui-monospace,monospace;font-style:normal;opacity:.65}
+.ww-pad{transition:filter .07s ease-out,transform .07s ease-out}
+.ww-pad.ww-on{filter:brightness(.72);transform:translateY(2px) scale(.985)}
+.ww-j{position:absolute;top:8px;left:0;right:0;font:600 12px/1 "Plex Mono",ui-monospace,monospace;opacity:0}
+.ww-j.ww-pop{animation:wwpop .6s ease-out}
+@keyframes wwpop{0%{opacity:1;transform:translateY(4px)}70%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+.ww-hold{position:absolute;left:0;bottom:0;height:6px;width:0;background:#000}
+.ww-rank{list-style:none;margin:6px 0 10px;padding:0;text-align:left}
+.ww-rank li{display:grid;grid-template-columns:22px 28px 1fr auto;align-items:baseline;gap:6px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.ww-r{font:500 12px/1 "Plex Mono",ui-monospace,monospace;color:#aaa}
+.ww-s{font:600 24px/1 "Ballet","Chivo",Georgia,serif;color:var(--c)}
+.ww-n{font:500 13px/1 "Plex Mono",ui-monospace,monospace}
+.ww-d{font:500 15px/1 "Plex Mono",ui-monospace,monospace}
+.ww-x{grid-column:3/5;font:400 12px/1.3 "Inter",system-ui,sans-serif;color:#bbb}
+.ww-aw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+.ww-aw span{font:500 11px/1 "Plex Mono",ui-monospace,monospace;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:6px 9px}
+.ww-ini{width:84px;height:44px;text-align:center;font:500 18px/1 "Plex Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #fff;border-radius:10px}
+.ww-links{font:500 11px/1.4 "Plex Mono",ui-monospace,monospace;letter-spacing:.08em;margin:8px 0 0;color:#bbb}.ww-links a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+.ww-locked #wwLock{background:#000}.ww-locked #wwCanvas,.ww-locked .ww-name,.ww-locked #wwMute,.ww-locked #wwPauseBtn{visibility:hidden}
+.ww-credit{font:500 10px/1.4 "Plex Mono",ui-monospace,monospace;color:#999;margin:12px 0 0}
+@media (prefers-reduced-motion: reduce){.ww-j.ww-pop{animation:none;opacity:1}.ww-pad.ww-on{transform:none}}
+@media (max-width:520px){.ww-top .ww-arc{display:none}.ww-top .ww-name{font-size:18px}.ww-top button{padding:6px 9px}}
+@media (max-height:520px){.ww-pads{height:84px}.ww-card img{display:none}.ww-h{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="ww">
+  <div class="ww-top"><span class="ww-name">Wop Wop Weep</span><span class="ww-arc">Schwarz Arcade</span><button type="button" id="wwMute" aria-pressed="false">Sound on</button><button type="button" id="wwPauseBtn" data-t="pause">Pause</button></div>
+  <div class="ww-mid ww-stage" id="wwStage">
+    <canvas id="wwCanvas" aria-label="Wop Wop Weep game"></canvas>
+
+    <div class="ww-panel" id="wwTitle"><div class="ww-card">
+      <img src="cover.jpg" alt="Cover of Wop Wop Weep: a cloud-headed creature walks through a yellow desert">
+      <p class="ww-eye" data-t="eye">Couch game · up to five · one screen</p>
+      <h1 class="ww-h">Wop Wop Weep</h1>
+      <p class="ww-q" data-t="tag">Five strings. Five friends. One desert.</p>
+      <div class="ww-ch" id="wwChallenge" style="display:none"></div>
+      <div class="ww-how" id="wwHow"></div>
+      <div class="ww-row"><span class="ww-lab" data-t="players">Players</span><button type="button" class="ww-chip" data-n="1">1</button><button type="button" class="ww-chip" data-n="2">2</button><button type="button" class="ww-chip" data-n="3">3</button><button type="button" class="ww-chip" data-n="4">4</button><button type="button" class="ww-chip" data-n="5">5</button></div>
+      <p class="ww-small" id="wwKeys"></p>
+      <div class="ww-row"><button type="button" class="ww-go" id="wwStart" data-t="start">Start</button></div>
+      <p class="ww-small" id="wwNote" data-t="note">Sound on. One round is one minute.</p>
+      <p class="ww-credit" data-t="credit">Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover art: Johannes.</p>
+      <p class="ww-links"><a href="../#nArcade" data-t="back">Back to the arcade</a> · <a href="../impressum/" data-t="imprint">Imprint</a> · <a href="../datenschutz/" data-t="privacy">Privacy</a></p>
+    </div></div>
+
+    <div class="ww-panel" id="wwLock" style="display:none"><div class="ww-card">
+      <p class="ww-eye" data-t="lockeye">Advent calendar · door 23</p>
+      <p class="ww-h" style="font-size:120px;line-height:1;margin:6px 0 10px">23</p>
+      <p class="ww-how" data-t="lockline" style="text-align:center">Opens on 23 December at 07:00 Berlin time.</p>
+      <div class="ww-row"><a class="ww-go" href="../advent/#d23" data-t="lockbtn" style="text-decoration:none;display:inline-flex;align-items:center">Open the calendar</a></div>
+      <p class="ww-links"><a href="../#nArcade" data-t="back">Back to the arcade</a> · <a href="../impressum/" data-t="imprint">Imprint</a> · <a href="../datenschutz/" data-t="privacy">Privacy</a></p>
+    </div></div>
+
+    <div class="ww-panel" id="wwLoading" style="display:none"><div class="ww-card"><p class="ww-eye" data-t="tuning">Tuning the strings</p><p class="ww-q" data-t="moment">One moment.</p></div></div>
+
+    <div class="ww-panel" id="wwPause" style="display:none"><div class="ww-card"><p class="ww-eye" data-t="paused">Paused</p><h2 class="ww-h">Wop. Wop.</h2><div class="ww-row"><button type="button" class="ww-go" id="wwCont" data-t="cont">Continue</button><button type="button" class="ww-sec" id="wwQuit" data-t="quit">Quit round</button></div></div></div>
+
+    <div class="ww-panel" id="wwEnd" style="display:none"><div class="ww-card">
+      <p class="ww-eye" id="wwEndEye">Round over</p>
+      <h2 class="ww-h" id="wwEndHead"></h2>
+      <p class="ww-q" id="wwEndSub"></p>
+      <ol class="ww-rank" id="wwRank"></ol>
+      <div class="ww-aw" id="wwAwards"></div>
+      <div class="ww-row"><button type="button" class="ww-go" id="wwAgain" data-t="again">Play again</button><button type="button" class="ww-sec" id="wwNew" data-t="newnotes">New notes</button><button type="button" class="ww-sec" id="wwMenu" data-t="players">Players</button></div>
+      <p class="ww-eye" style="margin-top:14px" data-t="chal">Challenge a friend with the winner’s ghost</p>
+      <div class="ww-row"><input class="ww-ini" id="wwIni" maxlength="3" aria-label="Your initials" placeholder="AAA" autocomplete="off"><button type="button" class="ww-sec" id="wwMail" data-t="email">Email</button><button type="button" class="ww-sec" id="wwShare" style="display:none" data-t="share">Share</button><button type="button" class="ww-sec" id="wwCopy" data-t="copy">Copy link</button></div>
+      <p class="ww-small" id="wwCopied" data-t="mailhint">Email opens your mail app with subject and text ready.</p>
+    </div></div>
+  </div>
+  <div class="ww-pads" id="wwPads"></div>
+</div>
+<script>
+window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five strings. Five friends. One desert.", "how": "Notes slide to the white line. {w}: tap your pad on it. {h}: hold it to the end. Every hit walks your creature on. Eight in a row throws an orange cloud at whoever is ahead of you. Hold your next weep and you float over it; let go and you are stuck. When all of you hold the same weep, it is a full chord.", "players": "Players", "keys": "Phone: one pad each. Laptop: {x}.", "start": "Start", "note": "Sound on. One round is one minute.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover art: Johannes.", "ghostbanner": "{x} walked {y} m and left a ghost for you. Same song, same notes. Walk past it.", "tuning": "Tuning the strings", "moment": "One moment.", "paused": "Paused", "cont": "Continue", "quit": "Quit round", "over": "Round over", "wins": "Player {x} walks it", "heat": "A dead heat", "by": "By {x} m. Rematch?", "blink": "Nobody blinked.", "perfect": "A perfect walk on these notes: {x} m.", "newbest": "New best on this device.", "beatghost": "You beat {x}’s ghost by {y} m.", "levelghost": "Level with {x}’s ghost. Again.", "ghostwins": "{x}’s ghost wins by {y} m. Rematch?", "player": "Player {x}", "stats": "{x}% perfect · best ×{y} · {z} weeps", "aw1": "Cloud thrower", "aw2": "Longest weeper", "aw3": "On the beat", "aw4": "Rained on", "again": "Play again", "newnotes": "New notes", "chal": "Challenge a friend with the winner’s ghost", "email": "Email", "share": "Share", "copy": "Copy link", "copied": "Copied. Paste it anywhere.", "mailhint": "Email opens your mail app with subject and text ready.", "soundon": "Sound on", "soundoff": "Sound off", "pause": "Pause", "subj1": "Can you out-walk me in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: I beat your {x} m. Your move.", "hey": "Hey,", "walked": "I just walked {x} m in Wop Wop Weep, the new couch game in Seth Schwarz’s arcade.", "beat": "I just beat your ghost in Wop Wop Weep: {x} m against your {y}.", "desc": "A cloud-headed creature crosses a yellow desert to his track Wop Wop Weep: tap the wops, hold the weeps, and every streak of eight throws an orange cloud at whoever is ahead of you.", "ghostlink": "My ghost is waiting in this link. Same song, same notes. Bring up to four friends to the same screen and try to walk past it:", "runs": "It runs right in your browser, on your phone too. No download, no sign-up. Sound on.", "lockeye": "Advent calendar · door 23", "lockline": "Opens on 23 December at 07:00 Berlin time.", "lockbtn": "Open the calendar", "back": "Back to the arcade", "imprint": "Imprint", "privacy": "Privacy", "loaderr": "The track did not load ({x}). Try again.", "padlabel": "Player {x}, string {y}"};window.WOP_TR={"de": {"eye": "Sofaspiel · bis zu fünf · ein Bildschirm", "tag": "Fünf Saiten. Fünf Freunde. Eine Wüste.", "how": "Die Noten gleiten auf die weiße Linie. {w}: Tippe genau dann auf dein Feld. {h}: Halte bis zum Ende. Jeder Treffer trägt deine Kreatur weiter. Acht in Folge werfen eine orange Wolke auf die Person vor dir. Halte deinen nächsten Weep, dann schwebst du darüber; lässt du los, steckst du fest. Halten alle denselben Weep, klingt ein voller Akkord.", "players": "Spieler", "keys": "Handy: ein Feld pro Person. Laptop: {x}.", "start": "Start", "note": "Ton an. Eine Runde dauert eine Minute.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover: Johannes.", "ghostbanner": "{x} ist {y} m gelaufen und hat dir einen Geist dagelassen. Gleicher Song, gleiche Noten. Lauf an ihm vorbei.", "tuning": "Die Saiten werden gestimmt", "moment": "Einen Moment.", "paused": "Pause", "cont": "Weiter", "quit": "Runde beenden", "over": "Runde vorbei", "wins": "Spieler {x} gewinnt", "heat": "Totes Rennen", "by": "Mit {x} m. Revanche?", "blink": "Niemand hat geblinzelt.", "perfect": "Ein perfekter Lauf mit diesen Noten: {x} m.", "newbest": "Neuer Bestwert auf diesem Gerät.", "beatghost": "Du hast {x}s Geist um {y} m geschlagen.", "levelghost": "Gleichauf mit {x}s Geist. Noch mal.", "ghostwins": "{x}s Geist gewinnt mit {y} m. Revanche?", "player": "Spieler {x}", "stats": "{x} % perfekt · beste ×{y} · {z} Weeps", "aw1": "Wolkenwerfer", "aw2": "Längster Weep", "aw3": "Auf dem Beat", "aw4": "Verregnet", "again": "Noch mal", "newnotes": "Neue Noten", "chal": "Fordere jemanden mit dem Geist des Siegers heraus", "email": "E-Mail", "share": "Teilen", "copy": "Link kopieren", "copied": "Kopiert. Füge es irgendwo ein.", "mailhint": "E-Mail öffnet dein Mailprogramm mit Betreff und Text.", "soundon": "Ton an", "soundoff": "Ton aus", "pause": "Pause", "subj1": "Läufst du weiter als ich in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: Deine {x} m sind geschlagen. Du bist dran.", "hey": "Hey,", "walked": "Ich bin gerade {x} m in Wop Wop Weep gelaufen, dem neuen Sofaspiel in Seth Schwarz’ Arcade.", "beat": "Ich habe gerade deinen Geist in Wop Wop Weep geschlagen: {x} m gegen deine {y}.", "desc": "Eine Kreatur mit einem Wolkenkopf durchquert eine gelbe Wüste zu seinem Track Wop Wop Weep: Tippe die Wops, halte die Weeps, und jede Serie von acht wirft eine orange Wolke auf die Person vor dir.", "ghostlink": "Mein Geist wartet in diesem Link. Gleicher Song, gleiche Noten. Hol bis zu vier Freunde vor denselben Bildschirm und versucht, an ihm vorbeizulaufen:", "runs": "Es läuft direkt im Browser, auch auf dem Handy. Kein Download, keine Anmeldung. Ton an.", "lockeye": "Adventskalender · Türchen 23", "lockline": "Öffnet am 23. Dezember um 7:00 Uhr Berliner Zeit.", "lockbtn": "Zum Kalender", "back": "Zurück zur Arcade", "imprint": "Impressum", "privacy": "Datenschutz", "loaderr": "Der Track wurde nicht geladen ({x}). Versuch es noch einmal.", "padlabel": "Spieler {x}, Saite {y}"}, "es": {"eye": "Juego de sofá · hasta cinco · una pantalla", "tag": "Cinco cuerdas. Cinco amigos. Un desierto.", "how": "Las notas se deslizan hasta la línea blanca. {w}: toca tu botón justo ahí. {h}: mantenlo hasta el final. Cada acierto hace avanzar a tu criatura. Ocho seguidos lanzan una nube naranja a quien vaya delante de ti. Mantén tu siguiente weep y flotas por encima; si sueltas, te quedas atascado. Si todos mantienen el mismo weep, suena un acorde completo.", "players": "Jugadores", "keys": "Móvil: un botón por persona. Portátil: {x}.", "start": "Empezar", "note": "Con sonido. Una ronda dura un minuto.", "credit": "Tema: Wop Wop Weep, Seth Schwarz (KDB Records). Portada: Johannes.", "ghostbanner": "{x} caminó {y} m y te dejó un fantasma. La misma canción, las mismas notas. Pásalo.", "tuning": "Afinando las cuerdas", "moment": "Un momento.", "paused": "En pausa", "cont": "Seguir", "quit": "Salir de la ronda", "over": "Fin de la ronda", "wins": "Gana el jugador {x}", "heat": "Empate total", "by": "Por {x} m. ¿Revancha?", "blink": "Nadie parpadeó.", "perfect": "Un recorrido perfecto con estas notas: {x} m.", "newbest": "Nuevo récord en este dispositivo.", "beatghost": "Has ganado al fantasma de {x} por {y} m.", "levelghost": "Empate con el fantasma de {x}. Otra vez.", "ghostwins": "El fantasma de {x} gana por {y} m. ¿Revancha?", "player": "Jugador {x}", "stats": "{x} % perfecto · mejor ×{y} · {z} weeps", "aw1": "Lanzanubes", "aw2": "El weep más largo", "aw3": "Al compás", "aw4": "Pasado por agua", "again": "Jugar otra vez", "newnotes": "Notas nuevas", "chal": "Reta a alguien con el fantasma del ganador", "email": "Correo", "share": "Compartir", "copy": "Copiar enlace", "copied": "Copiado. Pégalo donde quieras.", "mailhint": "Correo abre tu aplicación de correo con asunto y texto listos.", "soundon": "Sonido sí", "soundoff": "Sonido no", "pause": "Pausa", "subj1": "¿Llegas más lejos que yo en Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: he superado tus {x} m. Te toca.", "hey": "¡Hola!", "walked": "Acabo de recorrer {x} m en Wop Wop Weep, el nuevo juego de sofá del arcade de Seth Schwarz.", "beat": "Acabo de ganar a tu fantasma en Wop Wop Weep: {x} m contra tus {y}.", "desc": "Una criatura con cabeza de nube cruza un desierto amarillo al ritmo de su tema Wop Wop Weep: toca los wops, mantén los weeps, y cada racha de ocho lanza una nube naranja a quien vaya delante.", "ghostlink": "Mi fantasma te espera en este enlace. La misma canción, las mismas notas. Reúne hasta cuatro amigos frente a la misma pantalla e intentad pasarlo:", "runs": "Funciona en el navegador, también en el móvil. Sin descargas ni registro. Con sonido.", "lockeye": "Calendario de Adviento · puerta 23", "lockline": "Se abre el 23 de diciembre a las 07:00, hora de Berlín.", "lockbtn": "Abrir el calendario", "back": "Volver al arcade", "imprint": "Aviso legal", "privacy": "Privacidad", "loaderr": "El tema no se ha cargado ({x}). Inténtalo de nuevo.", "padlabel": "Jugador {x}, cuerda {y}"}, "fr": {"eye": "Jeu de canapé · jusqu’à cinq · un écran", "tag": "Cinq cordes. Cinq amis. Un désert.", "how": "Les notes glissent vers la ligne blanche. {w} : touche ton bouton pile à ce moment. {h} : tiens jusqu’au bout. Chaque note réussie fait avancer ta créature. Huit d’affilée lancent un nuage orange sur la personne devant toi. Tiens ton prochain weep et tu flottes au-dessus ; lâche et tu restes coincé. Si tout le monde tient le même weep, c’est un accord complet.", "players": "Joueurs", "keys": "Téléphone : un bouton par personne. Ordinateur : {x}.", "start": "Jouer", "note": "Son activé. Une manche dure une minute.", "credit": "Morceau : Wop Wop Weep, Seth Schwarz (KDB Records). Pochette : Johannes.", "ghostbanner": "{x} a marché {y} m et t’a laissé un fantôme. Même morceau, mêmes notes. Dépasse-le.", "tuning": "On accorde les cordes", "moment": "Un instant.", "paused": "En pause", "cont": "Continuer", "quit": "Quitter la manche", "over": "Manche terminée", "wins": "Le joueur {x} l’emporte", "heat": "Égalité parfaite", "by": "De {x} m. Revanche ?", "blink": "Personne n’a cillé.", "perfect": "Une marche parfaite sur ces notes : {x} m.", "newbest": "Nouveau record sur cet appareil.", "beatghost": "Tu as battu le fantôme de {x} de {y} m.", "levelghost": "À égalité avec le fantôme de {x}. Encore.", "ghostwins": "Le fantôme de {x} gagne de {y} m. Revanche ?", "player": "Joueur {x}", "stats": "{x} % parfait · meilleure série ×{y} · {z} weeps", "aw1": "Lanceur de nuages", "aw2": "Le plus long weep", "aw3": "Dans le tempo", "aw4": "Sous la pluie", "again": "Rejouer", "newnotes": "Nouvelles notes", "chal": "Défie quelqu’un avec le fantôme du gagnant", "email": "E-mail", "share": "Partager", "copy": "Copier le lien", "copied": "Copié. Colle-le où tu veux.", "mailhint": "E-mail ouvre ta messagerie avec objet et texte prêts.", "soundon": "Son activé", "soundoff": "Son coupé", "pause": "Pause", "subj1": "Tu marches plus loin que moi dans Wop Wop Weep ? ({x} m)", "subj2": "Wop Wop Weep : j’ai battu tes {x} m. À toi.", "hey": "Salut,", "walked": "Je viens de marcher {x} m dans Wop Wop Weep, le nouveau jeu de canapé de l’arcade de Seth Schwarz.", "beat": "Je viens de battre ton fantôme dans Wop Wop Weep : {x} m contre tes {y}.", "desc": "Une créature à tête de nuage traverse un désert jaune sur son morceau Wop Wop Weep : touche les wops, tiens les weeps, et chaque série de huit lance un nuage orange sur la personne devant toi.", "ghostlink": "Mon fantôme t’attend dans ce lien. Même morceau, mêmes notes. Réunis jusqu’à quatre amis devant le même écran et essayez de le dépasser :", "runs": "Ça marche directement dans le navigateur, sur téléphone aussi. Rien à télécharger, pas d’inscription. Son activé.", "lockeye": "Calendrier de l’Avent · porte 23", "lockline": "Ouvre le 23 décembre à 7 h 00, heure de Berlin.", "lockbtn": "Ouvrir le calendrier", "back": "Retour à l’arcade", "imprint": "Mentions légales", "privacy": "Confidentialité", "loaderr": "Le morceau ne s’est pas chargé ({x}). Réessaie.", "padlabel": "Joueur {x}, corde {y}"}, "it": {"eye": "Gioco da divano · fino a cinque · uno schermo", "tag": "Cinque corde. Cinque amici. Un deserto.", "how": "Le note scivolano fino alla linea bianca. {w}: tocca il tuo pulsante proprio lì. {h}: tienilo fino alla fine. Ogni colpo fa avanzare la tua creatura. Otto di fila lanciano una nuvola arancione su chi ti sta davanti. Tieni il prossimo weep e ci voli sopra; se molli, resti bloccato. Se tutti tengono lo stesso weep, è un accordo pieno.", "players": "Giocatori", "keys": "Telefono: un pulsante a testa. Portatile: {x}.", "start": "Inizia", "note": "Audio acceso. Un round dura un minuto.", "credit": "Brano: Wop Wop Weep, Seth Schwarz (KDB Records). Copertina: Johannes.", "ghostbanner": "{x} ha camminato {y} m e ti ha lasciato un fantasma. Stessa canzone, stesse note. Superalo.", "tuning": "Accordiamo le corde", "moment": "Un attimo.", "paused": "In pausa", "cont": "Continua", "quit": "Esci dal round", "over": "Round finito", "wins": "Vince il giocatore {x}", "heat": "Pari assoluto", "by": "Di {x} m. Rivincita?", "blink": "Nessuno ha battuto ciglio.", "perfect": "Una camminata perfetta su queste note: {x} m.", "newbest": "Nuovo record su questo dispositivo.", "beatghost": "Hai battuto il fantasma di {x} di {y} m.", "levelghost": "Pari con il fantasma di {x}. Ancora.", "ghostwins": "Il fantasma di {x} vince di {y} m. Rivincita?", "player": "Giocatore {x}", "stats": "{x}% perfetto · serie migliore ×{y} · {z} weep", "aw1": "Lanciatore di nuvole", "aw2": "Il weep più lungo", "aw3": "A tempo", "aw4": "Sotto la pioggia", "again": "Gioca ancora", "newnotes": "Nuove note", "chal": "Sfida qualcuno con il fantasma del vincitore", "email": "E-mail", "share": "Condividi", "copy": "Copia link", "copied": "Copiato. Incollalo dove vuoi.", "mailhint": "E-mail apre la tua posta con oggetto e testo già pronti.", "soundon": "Audio sì", "soundoff": "Audio no", "pause": "Pausa", "subj1": "Riesci a camminare più lontano di me in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: ho battuto i tuoi {x} m. Tocca a te.", "hey": "Ciao,", "walked": "Ho appena camminato {x} m in Wop Wop Weep, il nuovo gioco da divano dell’arcade di Seth Schwarz.", "beat": "Ho appena battuto il tuo fantasma in Wop Wop Weep: {x} m contro i tuoi {y}.", "desc": "Una creatura con la testa di nuvola attraversa un deserto giallo sul suo brano Wop Wop Weep: tocca i wop, tieni i weep, e ogni serie di otto lancia una nuvola arancione su chi ti sta davanti.", "ghostlink": "Il mio fantasma ti aspetta in questo link. Stessa canzone, stesse note. Porta fino a quattro amici davanti allo stesso schermo e provate a superarlo:", "runs": "Funziona nel browser, anche sul telefono. Niente download, niente registrazione. Audio acceso.", "lockeye": "Calendario dell’Avvento · porta 23", "lockline": "Si apre il 23 dicembre alle 7:00, ora di Berlino.", "lockbtn": "Apri il calendario", "back": "Torna all’arcade", "imprint": "Note legali", "privacy": "Privacy", "loaderr": "Il brano non si è caricato ({x}). Riprova.", "padlabel": "Giocatore {x}, corda {y}"}, "pt": {"eye": "Jogo de sofá · até cinco · um ecrã", "tag": "Cinco cordas. Cinco amigos. Um deserto.", "how": "As notas deslizam até à linha branca. {w}: toca no teu botão nesse momento. {h}: segura até ao fim. Cada acerto faz a tua criatura avançar. Oito seguidos atiram uma nuvem laranja a quem estiver à tua frente. Segura o próximo weep e flutuas por cima; se largares, ficas preso. Se todos segurarem o mesmo weep, é um acorde completo.", "players": "Jogadores", "keys": "Telemóvel: um botão por pessoa. Portátil: {x}.", "start": "Começar", "note": "Som ligado. Uma ronda dura um minuto.", "credit": "Faixa: Wop Wop Weep, Seth Schwarz (KDB Records). Capa: Johannes.", "ghostbanner": "{x} caminhou {y} m e deixou-te um fantasma. A mesma música, as mesmas notas. Passa-lhe à frente.", "tuning": "A afinar as cordas", "moment": "Um momento.", "paused": "Em pausa", "cont": "Continuar", "quit": "Sair da ronda", "over": "Fim da ronda", "wins": "Ganha o jogador {x}", "heat": "Empate total", "by": "Por {x} m. Desforra?", "blink": "Ninguém pestanejou.", "perfect": "Uma caminhada perfeita nestas notas: {x} m.", "newbest": "Novo recorde neste dispositivo.", "beatghost": "Venceste o fantasma de {x} por {y} m.", "levelghost": "Empatado com o fantasma de {x}. Outra vez.", "ghostwins": "O fantasma de {x} ganha por {y} m. Desforra?", "player": "Jogador {x}", "stats": "{x}% perfeito · melhor ×{y} · {z} weeps", "aw1": "Atirador de nuvens", "aw2": "O weep mais longo", "aw3": "No ritmo", "aw4": "Molhado", "again": "Jogar outra vez", "newnotes": "Notas novas", "chal": "Desafia alguém com o fantasma do vencedor", "email": "E-mail", "share": "Partilhar", "copy": "Copiar link", "copied": "Copiado. Cola onde quiseres.", "mailhint": "E-mail abre a tua aplicação de correio com assunto e texto prontos.", "soundon": "Som ligado", "soundoff": "Som desligado", "pause": "Pausa", "subj1": "Consegues caminhar mais longe do que eu em Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: bati os teus {x} m. É a tua vez.", "hey": "Olá,", "walked": "Acabei de caminhar {x} m em Wop Wop Weep, o novo jogo de sofá da arcada de Seth Schwarz.", "beat": "Acabei de vencer o teu fantasma em Wop Wop Weep: {x} m contra os teus {y}.", "desc": "Uma criatura com cabeça de nuvem atravessa um deserto amarelo ao som da sua faixa Wop Wop Weep: toca os wops, segura os weeps, e cada série de oito atira uma nuvem laranja a quem estiver à tua frente.", "ghostlink": "O meu fantasma está à tua espera neste link. A mesma música, as mesmas notas. Junta até quatro amigos no mesmo ecrã e tentem passar-lhe à frente:", "runs": "Funciona no navegador, também no telemóvel. Sem download, sem registo. Som ligado.", "lockeye": "Calendário do Advento · porta 23", "lockline": "Abre a 23 de dezembro às 07:00, hora de Berlim.", "lockbtn": "Abrir o calendário", "back": "Voltar à arcada", "imprint": "Ficha técnica", "privacy": "Privacidade", "loaderr": "A faixa não carregou ({x}). Tenta de novo.", "padlabel": "Jogador {x}, corda {y}"}, "ru": {"eye": "Игра для дивана · до пяти игроков · один экран", "tag": "Пять струн. Пять друзей. Одна пустыня.", "how": "Ноты скользят к белой линии. {w}: нажми свою кнопку точно в этот момент. {h}: держи до конца. Каждое попадание продвигает твоё существо. Восемь подряд бросают оранжевое облако в того, кто впереди тебя. Удержи следующий weep — и ты пролетишь над ним; отпустишь — застрянешь. Если все держат один и тот же weep, звучит полный аккорд.", "players": "Игроки", "keys": "Телефон: по кнопке на каждого. Ноутбук: {x}.", "start": "Старт", "note": "Включи звук. Раунд длится минуту.", "credit": "Трек: Wop Wop Weep, Seth Schwarz (KDB Records). Обложка: Johannes.", "ghostbanner": "{x} прошёл {y} м и оставил тебе призрака. Та же песня, те же ноты. Обгони его.", "tuning": "Настраиваем струны", "moment": "Минутку.", "paused": "Пауза", "cont": "Дальше", "quit": "Выйти из раунда", "over": "Раунд окончен", "wins": "Побеждает игрок {x}", "heat": "Ничья", "by": "На {x} м. Реванш?", "blink": "Никто не моргнул.", "perfect": "Идеальный проход по этим нотам: {x} м.", "newbest": "Новый рекорд на этом устройстве.", "beatghost": "Ты обогнал призрака {x} на {y} м.", "levelghost": "Наравне с призраком {x}. Ещё раз.", "ghostwins": "Призрак {x} впереди на {y} м. Реванш?", "player": "Игрок {x}", "stats": "{x}% идеально · лучшая серия ×{y} · weep: {z}", "aw1": "Метатель облаков", "aw2": "Самый долгий weep", "aw3": "В ритме", "aw4": "Под дождём", "again": "Ещё раз", "newnotes": "Новые ноты", "chal": "Брось вызов другу с призраком победителя", "email": "Почта", "share": "Поделиться", "copy": "Копировать ссылку", "copied": "Скопировано. Вставь куда угодно.", "mailhint": "«Почта» откроет почтовую программу с готовой темой и текстом.", "soundon": "Звук вкл.", "soundoff": "Звук выкл.", "pause": "Пауза", "subj1": "Пройдёшь дальше меня в Wop Wop Weep? ({x} м)", "subj2": "Wop Wop Weep: твои {x} м побиты. Твой ход.", "hey": "Привет!", "walked": "Я только что прошёл {x} м в Wop Wop Weep, новой игре для дивана в аркаде Seth Schwarz.", "beat": "Я только что обогнал твоего призрака в Wop Wop Weep: {x} м против твоих {y}.", "desc": "Существо с головой-облаком пересекает жёлтую пустыню под его трек Wop Wop Weep: нажимай wop, держи weep, и каждая серия из восьми бросает оранжевое облако в того, кто впереди.", "ghostlink": "Мой призрак ждёт тебя по этой ссылке. Та же песня, те же ноты. Собери до четырёх друзей у одного экрана и попробуйте его обогнать:", "runs": "Работает прямо в браузере, и на телефоне тоже. Без загрузки и регистрации. Включи звук.", "lockeye": "Адвент-календарь · дверца 23", "lockline": "Откроется 23 декабря в 07:00 по берлинскому времени.", "lockbtn": "Открыть календарь", "back": "Назад в аркаду", "imprint": "Выходные данные", "privacy": "Конфиденциальность", "loaderr": "Трек не загрузился ({x}). Попробуй ещё раз.", "padlabel": "Игрок {x}, струна {y}"}, "tr": {"eye": "Kanepe oyunu · beş kişiye kadar · tek ekran", "tag": "Beş tel. Beş arkadaş. Tek çöl.", "how": "Notalar beyaz çizgiye kayar. {w}: tam o anda kendi düğmene dokun. {h}: sonuna kadar basılı tut. Her isabet yaratığını ileri yürütür. Art arda sekiz isabet, önündeki kişiye turuncu bir bulut fırlatır. Sonraki weep’i tutarsan bulutun üstünden süzülürsün; bırakırsan takılırsın. Herkes aynı weep’i tutarsa tam bir akor çalar.", "players": "Oyuncular", "keys": "Telefon: kişi başı bir düğme. Dizüstü: {x}.", "start": "Başla", "note": "Ses açık. Bir tur bir dakika sürer.", "credit": "Parça: Wop Wop Weep, Seth Schwarz (KDB Records). Kapak: Johannes.", "ghostbanner": "{x} {y} m yürüdü ve sana bir hayalet bıraktı. Aynı şarkı, aynı notalar. Onu geç.", "tuning": "Teller akort ediliyor", "moment": "Bir saniye.", "paused": "Duraklatıldı", "cont": "Devam", "quit": "Turdan çık", "over": "Tur bitti", "wins": "{x}. oyuncu kazandı", "heat": "Tam beraberlik", "by": "{x} m farkla. Rövanş?", "blink": "Kimse göz kırpmadı.", "perfect": "Bu notalarla kusursuz yürüyüş: {x} m.", "newbest": "Bu cihazda yeni rekor.", "beatghost": "{x} adlı oyuncunun hayaletini {y} m geçtin.", "levelghost": "{x} adlı oyuncunun hayaletiyle başa baş. Bir daha.", "ghostwins": "{x} adlı oyuncunun hayaleti {y} m farkla kazandı. Rövanş?", "player": "Oyuncu {x}", "stats": "%{x} kusursuz · en iyi ×{y} · {z} weep", "aw1": "Bulut fırlatan", "aw2": "En uzun weep", "aw3": "Ritimde", "aw4": "Islanan", "again": "Tekrar oyna", "newnotes": "Yeni notalar", "chal": "Kazananın hayaletiyle bir arkadaşına meydan oku", "email": "E-posta", "share": "Paylaş", "copy": "Bağlantıyı kopyala", "copied": "Kopyalandı. İstediğin yere yapıştır.", "mailhint": "E-posta, konu ve metni hazır olarak posta uygulamanı açar.", "soundon": "Ses açık", "soundoff": "Ses kapalı", "pause": "Duraklat", "subj1": "Wop Wop Weep’te benden uzağa yürüyebilir misin? ({x} m)", "subj2": "Wop Wop Weep: {x} m’ni geçtim. Sıra sende.", "hey": "Selam,", "walked": "Seth Schwarz’ın arcade’indeki yeni kanepe oyunu Wop Wop Weep’te az önce {x} m yürüdüm.", "beat": "Wop Wop Weep’te hayaletini az önce geçtim: senin {y} m’ne karşı {x} m.", "desc": "Bulut kafalı bir yaratık, onun parçası Wop Wop Weep eşliğinde sarı bir çölü geçiyor: wop’lara dokun, weep’leri tut; her sekizli seri önündeki kişiye turuncu bir bulut fırlatır.", "ghostlink": "Hayaletim bu bağlantıda seni bekliyor. Aynı şarkı, aynı notalar. Dört arkadaşını aynı ekranın başına topla ve onu geçmeye çalışın:", "runs": "Doğrudan tarayıcıda, telefonda da çalışır. İndirme yok, kayıt yok. Ses açık.", "lockeye": "Advent takvimi · kapı 23", "lockline": "23 Aralık’ta Berlin saatiyle 07:00’de açılır.", "lockbtn": "Takvimi aç", "back": "Arcade’e dön", "imprint": "Künye", "privacy": "Gizlilik", "loaderr": "Parça yüklenmedi ({x}). Tekrar dene.", "padlabel": "Oyuncu {x}, tel {y}"}, "zh": {"eye": "沙发游戏 · 最多五人 · 同一块屏幕", "tag": "五根弦。五个朋友。一片沙漠。", "how": "音符滑向白线。{w}：音符到线时点按你的按键。{h}：一直按住到结束。每次命中都会让你的生物向前走。连续八次命中会向你前面的人扔一朵橙色的云。按住下一个 weep 就能从云上飘过去；松手就会被卡住。如果所有人都按住同一个 weep，就是一个完整的和弦。", "players": "玩家", "keys": "手机：每人一个按键。电脑：{x}。", "start": "开始", "note": "请打开声音。一局一分钟。", "credit": "曲目：Wop Wop Weep，Seth Schwarz（KDB Records）。封面：Johannes。", "ghostbanner": "{x} 走了 {y} 米，给你留下了一个幽灵。同一首歌，同样的音符。超过它。", "tuning": "正在调弦", "moment": "请稍候。", "paused": "已暂停", "cont": "继续", "quit": "退出本局", "over": "本局结束", "wins": "玩家 {x} 获胜", "heat": "完全平局", "by": "领先 {x} 米。再来一局？", "blink": "谁都没有眨眼。", "perfect": "这些音符的完美成绩：{x} 米。", "newbest": "本设备的新纪录。", "beatghost": "你比 {x} 的幽灵多走了 {y} 米。", "levelghost": "与 {x} 的幽灵打平。再来。", "ghostwins": "{x} 的幽灵领先 {y} 米。再来一局？", "player": "玩家 {x}", "stats": "完美 {x}% · 最高连击 ×{y} · weep {z} 次", "aw1": "扔云高手", "aw2": "最长的 weep", "aw3": "踩准节拍", "aw4": "被淋湿了", "again": "再玩一次", "newnotes": "新音符", "chal": "用获胜者的幽灵挑战朋友", "email": "邮件", "share": "分享", "copy": "复制链接", "copied": "已复制。粘贴到任何地方。", "mailhint": "“邮件”会打开你的邮件应用，主题和正文都已写好。", "soundon": "声音开", "soundoff": "声音关", "pause": "暂停", "subj1": "你在 Wop Wop Weep 里能走得比我远吗？（{x} 米）", "subj2": "Wop Wop Weep：我超过了你的 {x} 米。轮到你了。", "hey": "嗨，", "walked": "我刚在 Wop Wop Weep 里走了 {x} 米，这是 Seth Schwarz 街机厅里的新沙发游戏。", "beat": "我刚在 Wop Wop Weep 里超过了你的幽灵：{x} 米对你的 {y} 米。", "desc": "一个云朵脑袋的生物随着他的曲目 Wop Wop Weep 穿越黄色沙漠：点按 wop，按住 weep，每连续八次就会向前面的人扔一朵橙色的云。", "ghostlink": "我的幽灵在这个链接里等你。同一首歌，同样的音符。叫上最多四个朋友在同一块屏幕前，试着超过它：", "runs": "直接在浏览器里运行，手机也可以。无需下载，无需注册。请打开声音。", "lockeye": "降临节日历 · 第 23 扇门", "lockline": "柏林时间 12 月 23 日 07:00 开启。", "lockbtn": "打开日历", "back": "返回街机厅", "imprint": "版本说明", "privacy": "隐私", "loaderr": "曲目未能加载（{x}）。请再试一次。", "padlabel": "玩家 {x}，第 {y} 弦"}, "hi": {"eye": "सोफ़ा गेम · पाँच तक खिलाड़ी · एक स्क्रीन", "tag": "पाँच तार। पाँच दोस्त। एक रेगिस्तान।", "how": "नोट्स सफ़ेद रेखा तक फिसलते हैं। {w}: ठीक उसी पल अपना बटन टैप करो। {h}: अंत तक दबाए रखो। हर हिट तुम्हारे जीव को आगे बढ़ाता है। लगातार आठ हिट तुम्हारे आगे वाले पर एक नारंगी बादल फेंकते हैं। अगला weep पूरा थामो तो उसके ऊपर से तैर जाओगे; छोड़ा तो अटक जाओगे। अगर सब एक ही weep थामें, तो पूरा कॉर्ड बजता है।", "players": "खिलाड़ी", "keys": "फ़ोन: हर व्यक्ति का एक बटन। लैपटॉप: {x}।", "start": "शुरू", "note": "आवाज़ चालू रखें। एक राउंड एक मिनट का है।", "credit": "ट्रैक: Wop Wop Weep, Seth Schwarz (KDB Records)। कवर: Johannes।", "ghostbanner": "{x} {y} मीटर चला और तुम्हारे लिए एक भूत छोड़ गया। वही गाना, वही नोट्स। उससे आगे निकलो।", "tuning": "तार मिलाए जा रहे हैं", "moment": "एक पल।", "paused": "रुका हुआ", "cont": "जारी रखें", "quit": "राउंड छोड़ें", "over": "राउंड ख़त्म", "wins": "खिलाड़ी {x} जीता", "heat": "बिल्कुल बराबरी", "by": "{x} मीटर से। फिर से?", "blink": "किसी ने पलक नहीं झपकाई।", "perfect": "इन नोट्स पर परफ़ेक्ट चाल: {x} मीटर।", "newbest": "इस डिवाइस पर नया रिकॉर्ड।", "beatghost": "तुमने {x} के भूत को {y} मीटर से हराया।", "levelghost": "{x} के भूत के बराबर। फिर से।", "ghostwins": "{x} का भूत {y} मीटर से जीता। फिर से?", "player": "खिलाड़ी {x}", "stats": "{x}% परफ़ेक्ट · सबसे अच्छी लय ×{y} · {z} weep", "aw1": "बादल फेंकने वाला", "aw2": "सबसे लंबा weep", "aw3": "ताल पर", "aw4": "भीगा हुआ", "again": "फिर से खेलें", "newnotes": "नए नोट्स", "chal": "विजेता के भूत से किसी दोस्त को चुनौती दो", "email": "ईमेल", "share": "शेयर", "copy": "लिंक कॉपी करें", "copied": "कॉपी हो गया। कहीं भी पेस्ट करो।", "mailhint": "ईमेल तुम्हारा मेल ऐप विषय और टेक्स्ट के साथ खोलता है।", "soundon": "आवाज़ चालू", "soundoff": "आवाज़ बंद", "pause": "रोकें", "subj1": "क्या तुम Wop Wop Weep में मुझसे आगे चल सकते हो? ({x} मीटर)", "subj2": "Wop Wop Weep: तुम्हारे {x} मीटर पार। अब तुम्हारी बारी।", "hey": "हाय,", "walked": "मैं अभी Wop Wop Weep में {x} मीटर चला, Seth Schwarz के आर्केड का नया सोफ़ा गेम।", "beat": "मैंने अभी Wop Wop Weep में तुम्हारे भूत को हराया: तुम्हारे {y} के मुक़ाबले {x} मीटर।", "desc": "बादल जैसे सिर वाला एक जीव उसके ट्रैक Wop Wop Weep पर पीले रेगिस्तान को पार करता है: wop टैप करो, weep थामो, और हर आठ की लय आगे वाले पर एक नारंगी बादल फेंकती है।", "ghostlink": "मेरा भूत इस लिंक में तुम्हारा इंतज़ार कर रहा है। वही गाना, वही नोट्स। चार दोस्तों तक को एक ही स्क्रीन के सामने लाओ और उससे आगे निकलने की कोशिश करो:", "runs": "यह सीधे ब्राउज़र में चलता है, फ़ोन पर भी। कोई डाउनलोड नहीं, कोई साइन-अप नहीं। आवाज़ चालू रखें।", "lockeye": "एडवेंट कैलेंडर · दरवाज़ा 23", "lockline": "23 दिसंबर को बर्लिन समय सुबह 07:00 बजे खुलेगा।", "lockbtn": "कैलेंडर खोलें", "back": "आर्केड पर वापस", "imprint": "इंप्रिंट", "privacy": "गोपनीयता", "loaderr": "ट्रैक लोड नहीं हुआ ({x})। फिर से कोशिश करो।", "padlabel": "खिलाड़ी {x}, तार {y}"}, "ar": {"eye": "لعبة أريكة · حتى خمسة لاعبين · شاشة واحدة", "tag": "خمسة أوتار. خمسة أصدقاء. صحراء واحدة.", "how": "تنزلق النوتات نحو الخط الأبيض. {w}: انقر على زرك في تلك اللحظة. {h}: اضغط حتى النهاية. كل إصابة تُقدّم مخلوقك إلى الأمام. ثماني إصابات متتالية ترمي غيمة برتقالية على من يسبقك. إن ضغطت على الـ weep التالي حتى نهايته تطفو فوقها، وإن أفلتّ تعلق. وإن ضغط الجميع على الـ weep نفسه، يُعزف وتر كامل.", "players": "اللاعبون", "keys": "الهاتف: زر لكل شخص. الحاسوب: {x}.", "start": "ابدأ", "note": "شغّل الصوت. الجولة دقيقة واحدة.", "credit": "المقطوعة: Wop Wop Weep، Seth Schwarz (KDB Records). الغلاف: Johannes.", "ghostbanner": "مشى {x} مسافة {y} م وترك لك شبحًا. الأغنية نفسها، النوتات نفسها. تجاوزه.", "tuning": "نضبط الأوتار", "moment": "لحظة.", "paused": "متوقف", "cont": "تابع", "quit": "اخرج من الجولة", "over": "انتهت الجولة", "wins": "فاز اللاعب {x}", "heat": "تعادل تام", "by": "بفارق {x} م. مباراة ثأر؟", "blink": "لم يرمش أحد.", "perfect": "مشية مثالية على هذه النوتات: {x} م.", "newbest": "رقم قياسي جديد على هذا الجهاز.", "beatghost": "تفوقت على شبح {x} بفارق {y} م.", "levelghost": "متعادل مع شبح {x}. مرة أخرى.", "ghostwins": "شبح {x} يفوز بفارق {y} م. مباراة ثأر؟", "player": "اللاعب {x}", "stats": "{x}٪ مثالي · أفضل سلسلة ×{y} · {z} weep", "aw1": "رامي الغيوم", "aw2": "أطول weep", "aw3": "على الإيقاع", "aw4": "تحت المطر", "again": "العب مجددًا", "newnotes": "نوتات جديدة", "chal": "تحدَّ صديقًا بشبح الفائز", "email": "بريد", "share": "مشاركة", "copy": "نسخ الرابط", "copied": "تم النسخ. الصقه أينما شئت.", "mailhint": "يفتح «بريد» تطبيق البريد لديك مع العنوان والنص جاهزين.", "soundon": "الصوت يعمل", "soundoff": "الصوت مغلق", "pause": "إيقاف مؤقت", "subj1": "هل تستطيع أن تمشي أبعد مني في Wop Wop Weep؟ ({x} م)", "subj2": "Wop Wop Weep: تجاوزت مسافتك {x} م. دورك.", "hey": "مرحبًا،", "walked": "مشيت للتو {x} م في Wop Wop Weep، لعبة الأريكة الجديدة في صالة ألعاب Seth Schwarz.", "beat": "تفوقت للتو على شبحك في Wop Wop Weep: {x} م مقابل {y} لك.", "desc": "مخلوق رأسه غيمة يعبر صحراء صفراء على إيقاع مقطوعته Wop Wop Weep: انقر على الـ wop، واضغط على الـ weep، وكل سلسلة من ثمانية ترمي غيمة برتقالية على من يسبقك.", "ghostlink": "شبحي ينتظرك في هذا الرابط. الأغنية نفسها، النوتات نفسها. اجمع حتى أربعة أصدقاء أمام الشاشة نفسها وحاولوا تجاوزه:", "runs": "تعمل مباشرة في المتصفح، وعلى الهاتف أيضًا. بلا تنزيل وبلا تسجيل. شغّل الصوت.", "lockeye": "تقويم المجيء · الباب 23", "lockline": "يُفتح في 23 ديسمبر الساعة 07:00 بتوقيت برلين.", "lockbtn": "افتح التقويم", "back": "العودة إلى صالة الألعاب", "imprint": "بيانات النشر", "privacy": "الخصوصية", "loaderr": "لم يُحمَّل المقطع ({x}). حاول مجددًا.", "padlabel": "اللاعب {x}، الوتر {y}"}, "af": {"eye": "Rusbankspeletjie · tot vyf · een skerm", "tag": "Vyf snare. Vyf vriende. Een woestyn.", "how": "Die note gly na die wit lyn. {w}: tik jou knoppie presies dan. {h}: hou dit tot die einde. Elke treffer laat jou wese verder loop. Agt agtereen gooi ’n oranje wolk na wie ook al voor jou is. Hou jou volgende weep en jy sweef daaroor; laat los en jy sit vas. As julle almal dieselfde weep hou, klink ’n volle akkoord.", "players": "Spelers", "keys": "Foon: een knoppie elk. Skootrekenaar: {x}.", "start": "Begin", "note": "Klank aan. ’n Rondte duur een minuut.", "credit": "Snit: Wop Wop Weep, Seth Schwarz (KDB Records). Omslag: Johannes.", "ghostbanner": "{x} het {y} m geloop en ’n spook vir jou gelos. Dieselfde liedjie, dieselfde note. Loop verby hom.", "tuning": "Die snare word gestem", "moment": "Net ’n oomblik.", "paused": "Gestop", "cont": "Gaan voort", "quit": "Verlaat rondte", "over": "Rondte verby", "wins": "Speler {x} wen", "heat": "Doodgelyk", "by": "Met {x} m. Wraakspel?", "blink": "Niemand het geknipper nie.", "perfect": "’n Perfekte loop op hierdie note: {x} m.", "newbest": "Nuwe beste op hierdie toestel.", "beatghost": "Jy het {x} se spook met {y} m geklop.", "levelghost": "Gelyk met {x} se spook. Weer.", "ghostwins": "{x} se spook wen met {y} m. Wraakspel?", "player": "Speler {x}", "stats": "{x}% perfek · beste ×{y} · {z} weeps", "aw1": "Wolkgooier", "aw2": "Langste weep", "aw3": "Op die maat", "aw4": "Natgereën", "again": "Speel weer", "newnotes": "Nuwe note", "chal": "Daag ’n vriend uit met die wenner se spook", "email": "E-pos", "share": "Deel", "copy": "Kopieer skakel", "copied": "Gekopieer. Plak dit enige plek.", "mailhint": "E-pos maak jou posprogram oop met onderwerp en teks gereed.", "soundon": "Klank aan", "soundoff": "Klank af", "pause": "Pouse", "subj1": "Kan jy verder as ek loop in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: ek het jou {x} m geklop. Jou beurt.", "hey": "Haai,", "walked": "Ek het pas {x} m geloop in Wop Wop Weep, die nuwe rusbankspeletjie in Seth Schwarz se arcade.", "beat": "Ek het pas jou spook in Wop Wop Weep geklop: {x} m teen jou {y}.", "desc": "’n Wese met ’n wolkkop stap oor ’n geel woestyn op sy snit Wop Wop Weep: tik die wops, hou die weeps, en elke reeks van agt gooi ’n oranje wolk na wie ook al voor jou is.", "ghostlink": "My spook wag vir jou in hierdie skakel. Dieselfde liedjie, dieselfde note. Bring tot vier vriende voor dieselfde skerm en probeer om verby hom te loop:", "runs": "Dit loop reg in jou blaaier, ook op jou foon. Geen aflaai, geen registrasie. Klank aan.", "lockeye": "Adventskalender · deur 23", "lockline": "Gaan oop op 23 Desember om 07:00 Berlynse tyd.", "lockbtn": "Maak die kalender oop", "back": "Terug na die arcade", "imprint": "Impressum", "privacy": "Privaatheid", "loaderr": "Die snit het nie gelaai nie ({x}). Probeer weer.", "padlabel": "Speler {x}, snaar {y}"}, "hsb": {"eye": "Hra za kanapej · hač do pjeć · jedna wobrazowka", "tag": "Pjeć strunow. Pjeć přećelow. Jedna pusćina.", "how": "Noty so k běłej liniji suwaja. {w}: tłóč runje tehdy na swoje polo. {h}: dźerž hač do kónca. Kóždy trjechi twoju bytosć dale nosy. Wosom za sobu ćisnje oranžowu mróčel na tu wosobu před tobu. Dźerž swój přichodny weep, potom nad njej płuwaš; pušćiš-li, wotwisnješ. Dźerža-li wšitcy samsny weep, zazni połny akord.", "players": "Hrajerjo", "keys": "Handy: jedne polo na wosobu. Laptop: {x}.", "start": "Start", "note": "Zwuk zaswěćić. Jedne kolo traje mjeńšinu.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Wobalka: Johannes.", "ghostbanner": "{x} je {y} m chodźił a ći ducha wostajił. Samsny song, samsne noty. Dóńdź nimo njeho.", "tuning": "Struny so přihotuja", "moment": "Wokomik.", "paused": "Přestawka", "cont": "Dale", "quit": "Kolo skónčić", "over": "Kolo je nimo", "wins": "Hrajer {x} dobudźe", "heat": "Runjewaha", "by": "Z {x} m. Rewanša?", "blink": "Nichtó njeje mikał.", "perfect": "Perfektny puć z tutymi notami: {x} m.", "newbest": "Nowy rekord na tutym graće.", "beatghost": "Sy ducha {x} wo {y} m přewinył.", "levelghost": "Runje z duchom {x}. Hišće raz.", "ghostwins": "Duch {x} dobudźe wo {y} m. Rewanša?", "player": "Hrajer {x}", "stats": "{x} % perfektnje · najlěpša rjad ×{y} · {z} weepow", "aw1": "Mróčelomjetak", "aw2": "Najdlěši weep", "aw3": "Na beaće", "aw4": "Zmokły", "again": "Hišće raz", "newnotes": "Nowe noty", "chal": "Wužadaj někoho z duchom dobywarja", "email": "E-mejl", "share": "Dźělić", "copy": "Wotkaz kopěrować", "copied": "Kopěrowane. Zasadź to, hdźež chceš.", "mailhint": "E-mejl wočini twój mejlowy program z hłowu a tekstom.", "soundon": "Zwuk zaswěćeny", "soundoff": "Zwuk wotpinjeny", "pause": "Přestawka", "subj1": "Chodźiš we Wop Wop Weep dale hač ja? ({x} m)", "subj2": "Wop Wop Weep: twoje {x} m su přewinjene. Ty sy na rjedźe.", "hey": "Halo,", "walked": "Sym runje {x} m we Wop Wop Weep chodźił, nowej hrě za kanapej w arcade Setha Schwarza.", "beat": "Sym runje twojeho ducha we Wop Wop Weep přewinył: {x} m napřećo twojim {y}.", "desc": "Bytosć z mróčelowej hłowu přeńdźe žołtu pusćinu k jeho tracku Wop Wop Weep: tłóč wopy, dźerž weepy, a kóžda rjad wosom ćisnje oranžowu mróčel na tu wosobu před tobu.", "ghostlink": "Mój duch na tebje w tutym wotkazu čaka. Samsny song, samsne noty. Přiwjedź hač do štyrjoch přećelow před samsnu wobrazowku a spytajće nimo njeho dóńć:", "runs": "Běži direktnje we wobhladowaku, tež na handyju. Žane sćehnjenje, žane přizjewjenje. Zwuk zaswěćić.", "lockeye": "Adwentny protyka · dućko 23", "lockline": "Wočini so 23. decembra w 7:00 hodź. po berlinskim času.", "lockbtn": "K protyce", "back": "Wróćo do arcade", "imprint": "Impresum", "privacy": "Škit datow", "loaderr": "Track njeje so začitał ({x}). Spytaj hišće raz.", "padlabel": "Hrajer {x}, struna {y}"}};
+</script>
+<script>
+/* Wop Wop Weep — a couch game for up to five, plus a ghost by link.
+   Seth Schwarz arcade prototype. Strict ES5, Web Audio only, nothing from another server.
+   Track: "Wop Wop Weep" (Seth Schwarz, KDB Records, 2014), a 24 s local excerpt. */
+(function () {
+  'use strict';
+
+  /* ---------- settings: every number of the game lives here ---------- */
+  var CFG = {
+    BPM: 124,
+    OFF: 0.015,          // where file beat 0 sits in the decoded excerpt (s), measured
+    REF: 0.0884,         // the alignment measure on the reference decode (s)
+    LOOP_A: 17,          // file beat where the drop (and the loop) starts
+    LOOP_B: 49,          // file beat where the loop ends (8 bars)
+    ROUND: 120,          // game beats in a round (30 bars, about a minute)
+    PERFECT: 0.070,      // s either side
+    GOOD: 0.140,
+    STRAY: 0.26,         // a press this far from any note is a stray
+    WOBBLE_N: 3,         // strays within WOBBLE_T seconds make you wobble
+    WOBBLE_T: 1.0,
+    STEP_PERFECT: 3, STEP_GOOD: 2,
+    WEEP_PRESS_PERFECT: 2, WEEP_PRESS_GOOD: 1,
+    WEEP_PER_BEAT: 2, WEEP_FULL_BONUS: 1, WEEP_FULL: 0.9,
+    STREAK_CLOUD: 8,     // every 8 in a row throws a cloud at whoever is ahead
+    TAILWIND: 3, TAILWIND_STREAK: 16, STUCK: 3, FLOAT: 1, CHORD: 2,
+    MAX_CLOUDS: 2,
+    TRACK_GAIN: 0.82, FX_GAIN: 0.55,
+    LOOK_WIDE: 8, LOOK_NARROW: 6,
+    STORE: 'ss-wopwopweep',
+    DOOR: 23,            // the Advent door that opens the game
+    SHARE_BASE: ''   // prototype; empty on the site
+  };
+  var B = 60 / CFG.BPM;
+
+  /* the five strings of his electric violin; players take them in this order */
+  var STRINGS = [   // player 1 keeps the cover's own blue
+    { s: 'A', col: '#6FD0FF', f: 466.16, pan: -0.45, key: 'A' },
+    { s: 'G', col: '#FFD36B', f: 392.00, pan: 0.45, key: 'L' },
+    { s: 'D', col: '#7AFFC8', f: 622.25, pan: -0.15, key: 'Space' },
+    { s: 'E', col: '#F7C6DD', f: 783.99, pan: 0.2, key: 'J' },
+    { s: 'C', col: '#FFFFFF', f: 523.25, pan: -0.25, key: 'F' }
+  ];
+  var KEYMAP = {            // players -> key codes, left to right on the keyboard
+    1: [[65, 70, 32, 74, 76]],
+    2: [[65, 83, 68, 70], [74, 75, 76, 186]],
+    3: [[65], [32], [76]],
+    4: [[65], [70], [74], [76]],
+    5: [[65], [70], [32], [74], [76]]
+  };
+  var KEYNAME = { 65: 'A', 70: 'F', 32: 'Space', 74: 'J', 76: 'L' };
+  var INK = '#000000', PAPER = '#FFFFFF', PINK = '#E4007C', GOLD = '#FFD36B', RED = '#FF3B3B';
+  var SKY = '#F3EC6C', BLUE = '#6FA6C2', ORANGE = '#E2781E';
+
+  /* ---------- small helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  function eOut(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function eBack(t) { t = clamp(t, 0, 1); var c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul ? Math.imul(t ^ (t >>> 15), t | 1) : (t ^ (t >>> 15)) * (t | 1); t ^= t + ((Math.imul ? Math.imul(t ^ (t >>> 7), t | 61) : (t ^ (t >>> 7)) * (t | 61))); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function load() { try { return JSON.parse(localStorage.getItem(CFG.STORE)) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(CFG.STORE, JSON.stringify(store)); } catch (e) {} }
+  function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }); var n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : 0; }
+  function fmt(n) { return String(Math.round(n)); }
+  var store = load();
+  /* the texts: English here, the twelve other languages are put in by build.py as window.WOP_TR (texts.py) */
+  var EN = window.WOP_EN || {}, TRX = window.WOP_TR || {}, LANG = 'en';
+  (function () {
+    var m = /[?&]lang=([a-z]{2,3})/.exec(location.search), s0 = null;
+    try { s0 = localStorage.getItem('ss_lang'); } catch (e) {}
+    if (m && (TRX[m[1]] || m[1] === 'en')) LANG = m[1];
+    else if (s0 && TRX[s0]) LANG = s0;
+    else { var nl = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase().split('-')[0]; if (TRX[nl]) LANG = nl; }
+  })();
+  function T(k, x, y, z) {
+    var t = (TRX[LANG] && TRX[LANG][k]) || EN[k] || k;
+    return t.replace('{x}', x === undefined ? '' : x).replace('{y}', y === undefined ? '' : y).replace('{z}', z === undefined ? '' : z);
+  }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* Advent: shut on sethschwarz.com until door 23 opens (07:00 Berlin = 06:00 UTC); ?day=N shows the page as on N Dec */
+  function lockedNow() {
+    // hidden until the door opens (Martin, 6 Dec, 00:47). On sethschwarz.com ?day=N can only shut it (tests);
+    // to play early there, the private preview link adds &p=ww326.
+    var dm = /[?&]day=(\d{1,2})/.exec(location.search), site = /(^|\.)sethschwarz\.com$/.test(location.hostname), pv = /[?&]p=ww326\b/.test(location.search);
+    var real = Date.now(), test = dm ? Date.UTC(2026, 11, Number(dm[1]), 12, 0) : real, open = Date.UTC(2026, 11, CFG.DOOR, 6, 0);
+    if (!site) return dm ? test < open : false;
+    if (pv) return test < open;
+    return Math.max(real, dm ? 0 : real) < open || (dm && test < open);
+  }
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function todaySeed() { var d = new Date(Date.now() + 3600000); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
+
+  /* ---------- the chart ---------- */
+  var PAT = {
+    A: [[0, 'w'], [1, 'w'], [2, 'h', 1.5]],
+    B: [[0, 'h', 1.5], [2, 'w'], [3, 'w']],
+    C: [[0, 'w'], [1, 'w'], [2, 'w'], [3, 'w']],
+    D: [[0, 'w'], [2, 'h', 1.5]],
+    E: [[0, 'h', 3.5]],
+    F: [[0, 'w'], [0.5, 'w'], [1, 'w'], [2, 'h', 1.5]],
+    G: [[0, 'w'], [1, 'w'], [1.5, 'w'], [2, 'h', 1.5]],
+    H: [[0, 'h', 1.5], [2, 'w'], [2.5, 'w'], [3, 'w']],
+    I: [[0.5, 'w'], [1.5, 'w'], [2, 'h', 1.5]],
+    J: [[0, 'w'], [0.5, 'w'], [1, 'w'], [1.5, 'w'], [2, 'w'], [3, 'w']],
+    K: [[0, 'w'], [1.5, 'w'], [2, 'h', 1.5]]
+  };
+  var POOLS = ['AABCDE', 'AFGBHCD', 'FGHIKJA'];
+  function buildChart(seed) {
+    var r = rng(seed * 2654435761 + 17), bars = [], i, loop, k, pick, prev = '';
+    bars[0] = ''; bars[1] = 'A'; bars[2] = 'A'; bars[3] = 'B';
+    for (loop = 0; loop < 3; loop++) {
+      for (k = 0; k < 8; k++) {
+        if (k === 0) pick = 'A';
+        else {
+          var pool = POOLS[loop], tries = 0;
+          do { pick = pool.charAt(Math.floor(r() * pool.length)); tries++; } while ((pick === prev || (pick === 'E' && k === 7)) && tries < 9);
+        }
+        bars[4 + loop * 8 + k] = pick; prev = pick;
+      }
+    }
+    bars[28] = 'E'; bars[29] = 'A';
+    var notes = [];
+    for (i = 0; i < bars.length; i++) {
+      var p = PAT[bars[i]] || [];
+      for (k = 0; k < p.length; k++) notes.push({ g: i * 4 + p[k][0], t: p[k][1], len: p[k][2] || 0, bar: i });
+    }
+    // one golden wop per drop loop, in its second half: the most precise player takes it
+    for (loop = 0; loop < 3; loop++) {
+      var cand = [];
+      for (i = 0; i < notes.length; i++) if (notes[i].t === 'w' && notes[i].bar >= 4 + loop * 8 + 4 && notes[i].bar <= 4 + loop * 8 + 6) cand.push(i);
+      if (cand.length) notes[cand[Math.floor(r() * cand.length)]].gold = 1;
+    }
+    return { bars: bars.join(''), notes: notes };
+  }
+  function perfectDistance(notes) {
+    var d = 0, i, st = 0;
+    for (i = 0; i < notes.length; i++) {
+      st++;
+      if (notes[i].t === 'w') d += CFG.STEP_PERFECT + (st >= CFG.TAILWIND_STREAK ? 1 : 0);
+      else d += CFG.WEEP_PRESS_PERFECT + CFG.WEEP_PER_BEAT * notes[i].len + CFG.WEEP_FULL_BONUS;
+      if (st % CFG.STREAK_CLOUD === 0) d += CFG.TAILWIND;
+    }
+    return Math.round(d);
+  }
+  /* ---------- audio ---------- */
+  var ctx = null, master = null, trackGain = null, fxGain = null, buffer = null, bytes = null, src = null, t0 = 0, off = CFG.OFF, lastHeard = 0, audioReady = false, muted = false;
+  function fetchBytes(cb) {
+    if (bytes) { cb(); return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', 'wopwopweep.mp3', true); x.responseType = 'arraybuffer';
+    x.onload = function () { if (x.status === 200 || x.status === 0) { bytes = x.response; cb(); } else cb('http ' + x.status); };
+    x.onerror = function () { cb('net'); };
+    x.send();
+  }
+  function ensureCtx() {
+    if (ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    master = ctx.createDynamicsCompressor();
+    master.threshold.value = -10; master.ratio.value = 4; master.attack.value = 0.003; master.release.value = 0.2;
+    var out = ctx.createGain(); out.gain.value = muted ? 0 : 1; master.connect(out); out.connect(ctx.destination); master._out = out;
+    trackGain = ctx.createGain(); trackGain.gain.value = CFG.TRACK_GAIN; trackGain.connect(master);
+    fxGain = ctx.createGain(); fxGain.gain.value = CFG.FX_GAIN; fxGain.connect(master);
+    var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); if (s.start) s.start(0); else s.noteOn(0);
+  }
+  function decode(cb) {
+    if (buffer) { cb(); return; }
+    fetchBytes(function (err) {
+      if (err) { cb(err); return; }
+      ctx.decodeAudioData(bytes.slice(0), function (buf) { buffer = buf; off = alignOffset(buf); audioReady = true; cb(); }, function () { cb('decode'); });
+    });
+  }
+  /* the decoders of different browsers trim the mp3's lead-in differently; find the drop's kicks and line up */
+  function alignOffset(buf) {
+    var sr = buf.sampleRate, c0 = buf.getChannelData(0), c1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : c0, ks = [17, 21, 25, 29, 33, 37, 41, 45], res = [], i, j;
+    var al = 1 - Math.exp(-2 * Math.PI * 150 / sr);
+    for (i = 0; i < ks.length; i++) {
+      var c = Math.round(ks[i] * B * sr), a0 = c - Math.round(0.1 * sr), n = Math.round(0.2 * sr), v = 0, e = new Float32Array(n), acc = 0, sq = new Float32Array(n);
+      if (a0 < 0 || a0 + n > c0.length) continue;
+      for (j = 0; j < n; j++) { var s = (c0[a0 + j] + c1[a0 + j]) * 0.5; v += al * (s - v); sq[j] = v * v; acc += sq[j]; if (j >= 256) acc -= sq[j - 256]; e[j] = acc / 256; }
+      var best = -1, bi = 0;
+      for (j = 64; j < n; j++) { var d = e[j] - e[j - 64]; if (d > best) { best = d; bi = j; } }
+      res.push((a0 + bi) / sr - ks[i] * B);
+    }
+    if (res.length < 4) return CFG.OFF;
+    return CFG.OFF + clamp(median(res) - CFG.REF, -0.08, 0.08);
+  }
+  /* the time the listener hears right now, on the context's clock */
+  function heard() {
+    if (!ctx) return 0;
+    if (ctx.state !== 'running') return lastHeard;
+    var t;
+    if (ctx.getOutputTimestamp && window.performance) {
+      var ts = ctx.getOutputTimestamp();
+      if (ts && ts.contextTime > 0 && ts.performanceTime > 0) t = ts.contextTime + (performance.now() - ts.performanceTime) / 1000;
+    }
+    if (t === undefined) t = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+    if (t < lastHeard && lastHeard - t < 0.05) t = lastHeard;
+    lastHeard = t; return t;
+  }
+  function timeOf(g) { return t0 + off + (g + 1) * B; }   // ctx time of game beat g
+  function beatAt(t) { return (t - t0 - off) / B - 1; }
+  function panNode(p) { if (ctx.createStereoPanner) { var n = ctx.createStereoPanner(); n.pan.value = p; n.connect(fxGain); return n; } return fxGain; }
+  function noiseBuf() { if (noiseBuf.b) return noiseBuf.b; var n = ctx.sampleRate * 0.6, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), i; for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; noiseBuf.b = b; return b; }
+  function pizz(f, pan, when) {
+    if (!ctx || muted) return;
+    var out = panNode(pan), g = ctx.createGain(), o = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.35;
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(5200, when); lp.frequency.exponentialRampToValueAtTime(1400, when + 0.25);
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(out);
+    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(0.42, when + 0.003); g.gain.exponentialRampToValueAtTime(0.001, when + 0.38);
+    o.start(when); o2.start(when); o.stop(when + 0.42); o2.stop(when + 0.42);
+    var nz = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), gn = ctx.createGain();
+    nz.buffer = noiseBuf(); hp.type = 'highpass'; hp.frequency.value = 2500; gn.gain.setValueAtTime(0.12, when); gn.gain.exponentialRampToValueAtTime(0.001, when + 0.02);
+    nz.connect(hp); hp.connect(gn); gn.connect(out); nz.start(when); nz.stop(when + 0.03);
+  }
+  function weepOn(f, pan, when) {
+    if (!ctx) return null;
+    var out = panNode(pan), g = ctx.createGain(), lp = ctx.createBiquadFilter(), a = ctx.createOscillator(), b = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    a.type = b.type = 'sawtooth'; a.frequency.value = f; b.frequency.value = f; a.detune.value = -7; b.detune.value = 7;
+    lfo.frequency.value = 5.6; lg.gain.setValueAtTime(0, when); lg.gain.linearRampToValueAtTime(9, when + 0.45); lfo.connect(lg); lg.connect(a.detune); lg.connect(b.detune);
+    lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 1.2;
+    a.connect(lp); b.connect(lp); lp.connect(g); g.connect(out);
+    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(muted ? 0 : 0.13, when + 0.07);
+    a.start(when); b.start(when); lfo.start(when);
+    return { g: g, a: a, b: b, lfo: lfo, f: f };
+  }
+  function weepOff(v, when, full) {
+    if (!v) return;
+    try {
+      var rel = full ? 0.34 : 0.07;
+      v.g.gain.cancelScheduledValues(when); v.g.gain.setValueAtTime(v.g.gain.value || 0.13, when); v.g.gain.exponentialRampToValueAtTime(0.0008, when + rel);
+      if (full) { v.a.frequency.setValueAtTime(v.f, when); v.a.frequency.exponentialRampToValueAtTime(v.f * 0.8409, when + rel); v.b.frequency.setValueAtTime(v.f, when); v.b.frequency.exponentialRampToValueAtTime(v.f * 0.8409, when + rel); }
+      v.a.stop(when + rel + 0.02); v.b.stop(when + rel + 0.02); v.lfo.stop(when + rel + 0.02);
+    } catch (e) {}
+  }
+  function thunk(pan, when) {
+    if (!ctx || muted) return;
+    var out = panNode(pan), nz = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    nz.buffer = noiseBuf(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 2.5;
+    g.gain.setValueAtTime(0.3, when); g.gain.exponentialRampToValueAtTime(0.001, when + 0.09);
+    nz.connect(bp); bp.connect(g); g.connect(out); nz.start(when); nz.stop(when + 0.1);
+  }
+  function whoosh(when) {
+    if (!ctx || muted) return;
+    var nz = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    nz.buffer = noiseBuf(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(450, when); bp.frequency.exponentialRampToValueAtTime(2600, when + 0.5);
+    g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(0.22, when + 0.12); g.gain.exponentialRampToValueAtTime(0.001, when + 0.55);
+    nz.connect(bp); bp.connect(g); g.connect(fxGain); nz.start(when); nz.stop(when + 0.58);
+  }
+  function shimmer(when) {
+    if (!ctx || muted) return;
+    var fs = [1046.5, 1244.5, 1568, 2093], i;
+    for (i = 0; i < fs.length; i++) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), w = when + i * 0.045;
+      o.type = 'sine'; o.frequency.value = fs[i]; g.gain.setValueAtTime(0.0001, w); g.gain.linearRampToValueAtTime(0.09, w + 0.01); g.gain.exponentialRampToValueAtTime(0.001, w + 0.9);
+      o.connect(g); g.connect(fxGain); o.start(w); o.stop(w + 1);
+    }
+  }
+  function setMuted(m) {
+    muted = m; store.muted = m; save();
+    if (master && master._out) master._out.gain.value = m ? 0 : 1;
+    $('wwMute').textContent = m ? T('soundoff') : T('soundon');
+    $('wwMute').setAttribute('aria-pressed', m ? 'true' : 'false');
+  }
+
+  /* ---------- state ---------- */
+  var S = {
+    phase: 'title',      // title, loading, play, paused, end
+    n: Number(store.n) || 2,
+    seed: todaySeed(), daily: true,
+    chart: null, maxD: 1,
+    players: [],
+    ghost: null,         // {ini, d:[cumulative per beat], seed}
+    rec: [], lastRecBeat: -2,
+    fx: [], clouds: [], flash: 0,
+    lat: typeof store.lat === 'number' ? store.lat : 0, latBuf: [],
+    bots: null, endShown: false, words: []
+  };
+
+  function makePlayers(n) {
+    var a = [], i;
+    for (i = 0; i < n; i++) {
+      var st = STRINGS[i];
+      a.push({ i: i, s: st.s, col: st.col, f: st.f, pan: n === 1 ? 0 : st.pan, dist: 0, show: 0, streak: 0, bestStreak: 0, per: 0, good: 0, miss: 0, weeps: 0, weepTry: 0, sent: 0, got: 0, clouds: 0, hold: null, down: false, idx: 0, judged: [], strays: [], lock: 0, step: 0, stepT: -9, stumble: -9, float: 0, phase: 0, puff: 0, sp: null, judge: '', judgeT: -9, judgeC: INK, rank: i + 1 });
+    }
+    return a;
+  }
+
+  /* ---------- judging ---------- */
+  function press(pi, tHeard) {
+    var p = S.players[pi]; if (!p) return;
+    p.down = true; padState(pi, true);
+    if (S.phase !== 'play') return;
+    var tt = tHeard - S.lat, notes = S.chart.notes, j, best = -1, bd = 9;
+    if (tt < p.lock) return;
+    for (j = p.idx; j < notes.length; j++) {
+      var nt = timeOf(notes[j].g), dt = tt - nt;
+      if (dt < -CFG.STRAY) break;
+      if (p.judged[j]) continue;
+      if (Math.abs(dt) < Math.abs(bd)) { bd = dt; best = j; }
+    }
+    if (best < 0 || Math.abs(bd) > CFG.GOOD) { stray(p, tt); return; }
+    var q = Math.abs(bd) <= CFG.PERFECT ? 2 : 1, n = notes[best], when = Math.max(ctx.currentTime, timeOf(n.g));
+    learn(bd);
+    p.judged[best] = 1; n.hitT = n.hitT || nowT();
+    if (n.gold && (!n.gb || Math.abs(bd) < n.gb.d)) n.gb = { p: p.i, d: Math.abs(bd), q: q };
+    p.streak++; if (p.streak > p.bestStreak) p.bestStreak = p.streak;
+    if (q === 2) p.per++; else p.good++;
+    if (n.t === 'w') {
+      var gain = q === 2 ? CFG.STEP_PERFECT : CFG.STEP_GOOD;
+      if (p.streak >= CFG.TAILWIND_STREAK) gain += 1;
+      p.dist += gain; p.step++; p.stepT = tt; hitFx(p, 'wop', q);
+      pizz(p.f, p.pan, when);
+      say(p, q === 2 ? 'PERFECT' : 'GOOD', q === 2 ? PINK : INK, tt);
+    } else {
+      p.dist += q === 2 ? CFG.WEEP_PRESS_PERFECT : CFG.WEEP_PRESS_GOOD;
+      p.weepTry++; hitFx(p, 'weep', q);
+      p.hold = { j: best, from: timeOf(n.g), end: timeOf(n.g + n.len), at: Math.max(tt, timeOf(n.g)), held: 0, len: n.len, voice: weepOn(p.f, p.pan, when) };
+      say(p, q === 2 ? 'PERFECT' : 'GOOD', q === 2 ? PINK : INK, tt);
+      chordCheck(best);
+    }
+    if (p.streak % (S.stretch ? 6 : CFG.STREAK_CLOUD) === 0) throwCloud(p, tt);
+  }
+  function release(pi, tHeard) {
+    var p = S.players[pi]; if (!p) return;
+    p.down = false; padState(pi, false);
+    if (S.phase !== 'play' || !p.hold) return;
+    finishHold(p, Math.min(tHeard - S.lat, p.hold.end));
+  }
+  function advanceHold(p, tt) {
+    var h = p.hold, until = Math.min(tt, h.end);
+    if (until > h.at) { var d = until - h.at; h.held += d; p.dist += CFG.WEEP_PER_BEAT * d / B; h.at = until; }
+    if (tt >= h.end) finishHold(p, h.end);
+  }
+  function finishHold(p, tt) {
+    var h = p.hold; if (!h) return;
+    advanceHoldTo(p, tt);
+    var frac = clamp(h.held / (h.len * B), 0, 1), full = frac >= CFG.WEEP_FULL;
+    weepOff(h.voice, Math.max(ctx.currentTime, Math.min(h.end, ctx.currentTime + 0.01)), full);
+    p.hold = null;
+    if (full) { p.dist += CFG.WEEP_FULL_BONUS; p.weeps++; say(p, 'WEEEEP', PINK, tt); }
+    else { say(p, 'SHORT', INK, tt); if (frac < 0.5) p.streak = 0; }
+    if (p.clouds > 0) {
+      p.clouds--;
+      if (full) { p.dist += CFG.FLOAT; say(p, 'FLOAT', GOLD, tt + 0.001); popCloud(p, true); }
+      else { p.dist = Math.max(0, p.dist - CFG.STUCK); p.stumble = tt; say(p, 'STUCK', RED, tt + 0.001); popCloud(p, false); thunk(p.pan, ctx.currentTime); }
+    }
+  }
+  function advanceHoldTo(p, tt) { var h = p.hold, until = Math.min(tt, h.end); if (until > h.at) { var d = until - h.at; h.held += d; p.dist += CFG.WEEP_PER_BEAT * d / B; h.at = until; } }
+  function stray(p, tt) {
+    p.strays.push(tt);
+    while (p.strays.length && tt - p.strays[0] > CFG.WOBBLE_T) p.strays.shift();
+    if (p.streak > 0) { p.streak = 0; say(p, 'EARLY', INK, tt); }
+    if (p.strays.length >= CFG.WOBBLE_N) { p.strays = []; p.dist = Math.max(0, p.dist - 1); p.lock = tt + 0.4; p.stumble = tt; say(p, 'WOBBLE', RED, tt); thunk(p.pan, ctx.currentTime); }
+  }
+  function missCheck(tt) {
+    var notes = S.chart.notes, i, j;
+    for (i = 0; i < S.players.length; i++) {
+      var p = S.players[i];
+      while (p.idx < notes.length && p.judged[p.idx]) p.idx++;
+      for (j = p.idx; j < notes.length; j++) {
+        var nt = timeOf(notes[j].g);
+        if (tt - nt <= CFG.GOOD) break;
+        if (p.judged[j]) continue;
+        p.judged[j] = 2; p.miss++; p.streak = 0; p.stumble = tt;
+        say(p, 'MISS', RED, tt); hitFx(p, 'miss', 0);
+        if (notes[j].t === 'h') { p.weepTry++; if (p.clouds > 0) { p.clouds--; p.dist = Math.max(0, p.dist - CFG.STUCK); say(p, 'STUCK', RED, tt + 0.001); popCloud(p, false); } }
+        chordCheck(j);
+      }
+    }
+  }
+  function learn(dt) {
+    if (S.bots) return;
+    S.latBuf.push(dt); if (S.latBuf.length > 16) S.latBuf.shift();
+    if (S.latBuf.length >= 6 && S.latBuf.length % 3 === 0) { var md = median(S.latBuf); if (Math.abs(md) > 0.015) S.lat = clamp(S.lat + md * 0.4, -0.25, 0.3); S.latBuf = []; store.lat = Math.round(S.lat * 1000) / 1000; }
+  }
+  function chordCheck(j) {
+    var ps = S.players; if (ps.length < 2) return;
+    var n = S.chart.notes[j]; if (n.t !== 'h' || n.chord) return;
+    var all = true, i;
+    for (i = 0; i < ps.length; i++) { if (ps[i].judged[j] !== 1) { all = false; if (!ps[i].judged[j]) return; } }
+    n.chord = all ? 1 : -1;
+    if (all) {
+      for (i = 0; i < ps.length; i++) ps[i].dist += CFG.CHORD;
+      S.flash = 1; shimmer(Math.max(ctx.currentTime, timeOf(n.g)));
+      S.fx.push({ kind: 'banner', text: 'FULL CHORD', sub: ps.length + ' strings, one weep', t: nowT() });
+      if (!reduce) for (i = 0; i < ps.length; i++) if (ps[i].res) burst(ps[i].res.headX, ps[i].res.headY, L.wh, ps[i].col, 'chord', 2);
+    }
+  }
+  function throwCloud(p, tt) {
+    var ps = S.players, target = null, i;
+    for (i = 0; i < ps.length; i++) { var o = ps[i]; if (o !== p && o.dist > p.dist && (!target || o.dist < target.dist)) target = o; }
+    if (!target || target.clouds >= CFG.MAX_CLOUDS) {
+      if (!target) { p.dist += CFG.TAILWIND; say(p, 'TAILWIND', GOLD, tt + 0.002); }
+      return;
+    }
+    target.clouds++; target.got++; p.sent++;
+    S.clouds.push({ from: p.i, to: target.i, t: nowT(), land: false, gone: 0 });
+    say(p, 'CLOUD!', ORANGE, tt + 0.002);
+    whoosh(ctx.currentTime);
+  }
+  function popCloud(p, ok) {
+    var i; for (i = 0; i < S.clouds.length; i++) { var c = S.clouds[i]; if (c.to === p.i && !c.gone) { c.gone = nowT(); c.ok = ok; return; } }
+  }
+  function nowT() { return CLK.ok ? CLK.t : heard(); }
+  function say(p, text, col, t) { p.judge = text; p.judgeC = col; p.judgeT = t; padJudge(p.i, text, col); }
+
+  /* ---------- the ghost, carried in a link ---------- */
+  var B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+  function encodeGhost(p) {
+    var d = S.rec, s = '', i, prev = 0;
+    for (i = 0; i < CFG.ROUND; i++) {
+      var cur = i === CFG.ROUND - 1 ? p.dist : (d[i + 1] ? d[i + 1][p.i] : prev), del = clamp(Math.round(cur - prev) + 4, 0, 35);
+      s += B36.charAt(del); prev += del - 4;
+    }
+    return s;
+  }
+  function parseLink() {
+    var m = /[?&#]w[=-]([0-9a-z]+)[.-]([A-Z]{1,3})[.-]([0-9a-z]{120})/.exec(location.search + location.hash);
+    if (!m) return null;
+    var seed = parseInt(m[1], 36), d = [0], i, c = 0;
+    if (!(seed > 0)) return null;
+    for (i = 0; i < m[3].length; i++) { c += B36.indexOf(m[3].charAt(i)) - 4; d.push(Math.max(0, c)); }
+    return { seed: seed, ini: m[2], d: d, total: d[d.length - 1] };
+  }
+  function ghostDist(g) {
+    if (!S.ghost) return 0;
+    var d = S.ghost.d, x = clamp(g + 1, 0, d.length - 1), a = Math.floor(x), b = Math.min(a + 1, d.length - 1);
+    return lerp(d[a], d[b], x - a);
+  }
+  function linkFor(p, ini) {
+    var base = CFG.SHARE_BASE || (location.href.split('#')[0].split('?')[0]);
+    if (CFG.SHARE_BASE) base = CFG.SHARE_BASE.split('#')[0];
+    var sep = /sethschwarz\.com$/.test(location.hostname) && !CFG.SHARE_BASE ? ['?w=', '.'] : ['#w-', '-'];
+    return base + sep[0] + S.seed.toString(36) + sep[1] + ini + sep[1] + encodeGhost(p);
+  }
+
+  /* ---------- the art: cut from the cover, moved like a paper puppet ---------- */
+  var ART = {   // cover coordinates (1280 x 905); sprites are stored at half size
+    body: { x0: 0, y0: -60 }, legB: { x0: 339, y0: 530, px: 566, py: 536, kx: 375, ky: 738, fx: 372, fy: 866 }, legF: { x0: 566, y0: 530, px: 648, py: 536, kx: 705, ky: 662, fx: 806, fy: 862 },
+    legBt: 530, legBs: 722, legFt: 530, legFs: 646,
+    cloudSky: { w: 334, h: 97 }, cloudBank: { w: 388, h: 211 }, mound1: { w: 305, h: 122 }, mound2: { w: 264, h: 120 },
+    S: 0.5, GROUND: 868, CX: 600, HEIGHT: 868, FACE: [300, 395], HEAD: [470, 260]
+  };
+  var IMG = {}, artReady = false, TINT = {};
+  function loadArt(cb) {
+    var names = ['body', 'legB', 'legF', 'legBt', 'legBs', 'legFt', 'legFs', 'cloudSky', 'cloudBank', 'mound1', 'mound2'], left = names.length, i;
+    for (i = 0; i < names.length; i++) (function (n) {
+      var im = new Image();
+      im.onload = function () { IMG[n] = im; if (--left === 0) { artReady = true; if (cb) cb(); } };
+      im.onerror = function () { if (--left === 0) { artReady = !!IMG.body; if (cb) cb(); } };
+      im.src = 'art/' + n + '.png';
+    })(names[i]);
+  }
+  var SC = {};
+  function sized(src, pxW, flip) {   // a copy at the size it is drawn, made once: no resampling on every frame
+    var w = Math.max(2, Math.round(pxW / 2) * 2), id = (src.__id || (src.__id = 'i' + Math.random())) + w + (flip ? 'f' : '');
+    if (SC[id]) return SC[id];
+    var h = Math.max(2, Math.round(w * src.height / src.width)), c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d'); if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+    if (flip) { g.translate(w, 0); g.scale(-1, 1); }
+    var cur = src, cw = src.width, ch = src.height;
+    while (cw / 2 > w) { var t = document.createElement('canvas'); t.width = Math.round(cw / 2); t.height = Math.round(ch / 2); t.getContext('2d').drawImage(cur, 0, 0, t.width, t.height); cur = t; cw = t.width; ch = t.height; }
+    g.drawImage(cur, 0, 0, w, h);
+    SC[id] = c; return c;
+  }
+  function hex(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
+  // the cover's blue becomes the player's string colour; ink, highlights and shading stay where they were
+  function tinted(key, col, ghost) {
+    var id = key + col + (ghost ? 'g' : ''); if (TINT[id]) return TINT[id];
+    var im = IMG[key], c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    var g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    if (col !== '#6FD0FF' || ghost) {
+      var d = g.getImageData(0, 0, c.width, c.height), a = d.data, t = hex(col), i;
+      for (i = 0; i < a.length; i += 4) {
+        if (!a[i + 3]) continue;
+        var r = a[i], gg = a[i + 1], b = a[i + 2], lum = 0.3 * r + 0.59 * gg + 0.11 * b;
+        if (ghost) { var v = 150 + lum * 0.4; a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = a[i + 3] * 0.5; continue; }
+        var w = clamp((b - r) / 70, 0, 1); if (w <= 0) continue;
+        var k = lum / 185, nr = t[0] * k, ng = t[1] * k, nb = t[2] * k;
+        if (k > 1) { var e = (k - 1) * 160; nr = t[0] + e; ng = t[1] + e; nb = t[2] + e; }
+        a[i] = lerp(r, clamp(nr, 0, 255), w); a[i + 1] = lerp(gg, clamp(ng, 0, 255), w); a[i + 2] = lerp(b, clamp(nb, 0, 255), w);
+      }
+      g.putImageData(d, 0, 0);
+    }
+    TINT[id] = c; return c;
+  }
+
+  /* ---------- a smooth clock: the audio clock, slewed onto the display's frames ---------- */
+  var CLK = { pn: 0, t: 0, ok: false };
+  function clock(pnAt) {
+    var pn = pnAt || (window.performance ? performance.now() : Date.now());
+    if (!ctx || ctx.state !== 'running') { CLK.ok = false; return lastHeard; }
+    var raw = heard();
+    if (!CLK.ok) { CLK.pn = pn; CLK.t = raw; CLK.ok = true; return raw; }
+    var pred = CLK.t + (pn - CLK.pn) / 1000, err = raw - pred;
+    if (Math.abs(err) > 0.05) { CLK.pn = pn; CLK.t = raw; return raw; }
+    if (!pnAt) { CLK.t = pred + err * 0.06; CLK.pn = pn; return CLK.t; }
+    return pred;
+  }
+  function evClock(e) {
+    var pn = window.performance ? performance.now() : 0, ts = e && e.timeStamp;
+    if (ts && pn && ts <= pn && pn - ts < 400) return clock(ts);
+    return clock(pn);
+  }
+
+  /* ---------- layout ---------- */
+  var Q = 2, qSlow = 0, qFast = 0, cv, cx, W = 0, H = 0, dpr = 1, dprCap = 2, L = {}, cam = { c: 0, k: 8 }, slowFrames = 0, lastFrame = 0, GR = {};
+  var deco = [], parts = [];
+  function layout() {
+    var r = cv.getBoundingClientRect();
+    W = Math.max(280, r.width); H = Math.max(240, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(2600000 / (W * H)));
+    dpr = Math.max(1, dpr);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); SC = {};
+    var narrow = W < 600;
+    L.narrow = narrow;
+    L.hy = H * (narrow ? 0.12 : 0.16); L.hh = clamp(H * 0.1, 36, 58);
+    L.hx = W * (narrow ? 0.17 : 0.15);
+    L.look = narrow ? CFG.LOOK_NARROW : CFG.LOOK_WIDE;
+    L.ppb = (W - L.hx) / L.look;
+    L.horizon = H * 0.5;
+    var lanes = S.players.length + (S.ghost ? 1 : 0);
+    L.lanes = Math.max(lanes, 1);
+    L.gTop = L.horizon + H * 0.05; L.gBot = H - Math.max(10, H * 0.035);
+    L.laneH = (L.gBot - L.gTop) / L.lanes;
+    L.wh = clamp(Math.min(L.laneH * (lanes >= 4 ? 2.1 : 2.6), H * (narrow ? 0.3 : 0.42)), 50, 260);
+    GR.ground = cx.createLinearGradient(0, 0, W, 0);
+    GR.ground.addColorStop(0, '#7A5A14'); GR.ground.addColorStop(0.5, '#A77B22'); GR.ground.addColorStop(1, '#D09A26');
+  }
+  function laneY(k) { return L.gTop + L.laneH * (k + 1) - 4; }
+  function makeDeco(seed) {
+    var r = rng(seed + 99), i; deco = [];
+    for (i = 0; i < 24; i++) deco.push({ x: i * 23 + r() * 14, s: 0.28 + r() * 0.3, y: r(), m: r() < 0.5 ? 'mound1' : 'mound2', flip: r() < 0.4 });
+    S.sky = []; for (i = 0; i < 4; i++) S.sky.push({ x: r() * 1.4, y: r(), s: 0.55 + r() * 0.6, v: 0.6 + r() * 0.8, flip: r() < 0.3 });
+  }
+
+  /* ---------- sprites ---------- */
+  function spr(name, x, y, w, flip, alpha) {
+    var im = IMG[name]; if (!im || w < 1) return;
+    var h = w * im.height / im.width, c = sized(im, Math.pow(2, Math.round(Math.log(w * dpr) / Math.LN2 * 6) / 6), flip);   // sizes in steps of 12 %, so moving sprites reuse copies
+    if (alpha !== undefined) cx.globalAlpha = alpha;
+    cx.drawImage(c, x - w / 2, y - h, w, h);
+    if (alpha !== undefined) cx.globalAlpha = 1;
+  }
+  /* ---------- the gait: two-part legs, steps on the beat, stride from the speed ---------- */
+  function rotY(vx, vy, a) { return vx * Math.sin(a) + vy * Math.cos(a); }
+  function footYOf(leg, r, k) {
+    return leg.py + rotY(leg.kx - leg.px, leg.ky - leg.py, r) + rotY(leg.fx - leg.kx, leg.fy - leg.ky, r + k);
+  }
+  var REST_B = Math.atan2(566 - 372, 866 - 536), REST_F = -Math.atan2(806 - 648, 862 - 536);
+  // pose for one walker. o keeps its own smoothing state. v: metres per second; f: px per cover unit
+  function gait(o, g, v, f, fl, dt, t) {
+    var stridePx = Math.max(0, v) * cam.k * B, strideC = stridePx / Math.max(f, 0.0001);
+    var A = 2 * Math.asin(clamp(strideC / 740, 0, 0.48));
+    A = clamp(A, 0.16, 1.0);
+    o.A = lerp(o.A || A, A, 1 - Math.exp(-dt / 0.25));
+    A = lerp(o.A, 0.22, fl);
+    var ph = g * Math.PI + (o.off || 0), c = Math.cos(ph), s = Math.sin(ph);
+    var kf = (0.22 + 0.55 * clamp(o.A, 0, 1)) * (1 - fl);
+    var rB = (A / 2) * c - REST_B, rF = -(A / 2) * c - REST_F;
+    var kB = kf * Math.max(0, s) + 0.05 * Math.max(0, -s), kF = kf * Math.max(0, -s) + 0.05 * Math.max(0, s);
+    if (fl > 0) { var sw = Math.sin(t * 2.1) * 0.12 * fl; rB += sw - 0.12 * fl; rF += -sw * 0.8 + 0.1 * fl; kB += 0.45 * fl; kF += 0.4 * fl; }
+    var rise = Math.max(footYOf(ART.legB, rB, kB), footYOf(ART.legF, rF, kF)) - ART.GROUND;
+    // lean into the walk, and a little against a change of speed; the head follows late
+    var acc = (v - (o.lv || 0)) / Math.max(dt, 0.001); o.lv = v;
+    var leanT = clamp(v / 9, 0, 1) * 0.07 - clamp(acc, -40, 40) * 0.0012 + fl * Math.sin(t * 1.4) * 0.03;
+    if (!o.ls) o.ls = { x: 0, v: 0 };
+    var lean = spring(o.ls, leanT, dt, 6);
+    if (!o.hs) o.hs = { x: 0, v: 0 };
+    var head = spring(o.hs, -lean * 0.6 + Math.sin(ph * 2) * 0.012 * clamp(o.A, 0, 1), dt, 4.5);
+    return { rB: rB, kB: kB, rF: rF, kF: kF, rise: rise, lean: lean, head: head, ph: ph };
+  }
+  function legDraw(name, leg, r, k, col, ghost, px) {
+    var sp = ART.S, tt = tinted(name + 't', col, ghost), ts = tinted(name + 's', col, ghost), it = sized(tt, tt.width * px), is = sized(ts, ts.width * px);
+    cx.save(); cx.translate(leg.px, leg.py); cx.rotate(r);
+    cx.drawImage(it, leg.x0 - leg.px, ART[name + 't'] - leg.py, tt.width / sp, tt.height / sp);
+    cx.translate(leg.kx - leg.px, leg.ky - leg.py); cx.rotate(k);
+    cx.drawImage(is, leg.x0 - leg.kx, ART[name + 's'] - leg.ky, ts.width / sp, ts.height / sp);
+    cx.restore();
+  }
+  // one walker, the cover's creature. P: pose from gait(), float, puff, morph, travel (for the ripple), t
+  function creature(x, y, h, col, P, ghost) {
+    if (!artReady) return null;
+    var f = h / ART.HEIGHT, sp = ART.S, po = P.pose;
+    var rise = po.rise + P.float * (ART.HEIGHT * (P.fm || 0.16) + Math.sin(P.t * 2.2) * 12);
+    var room = (y - h * 1.06 - (L.hy + L.hh / 2 + 8)) / f; if (rise > room) rise = Math.max(po.rise, room);
+    cx.save();
+    cx.translate(x, y); cx.scale(f, f);
+    cx.translate(-ART.CX, -ART.GROUND - rise);
+    var tilt = po.lean + (P.tilt ? -P.tilt * 0.2 : 0);
+    cx.translate(607, 560); cx.rotate(tilt); cx.translate(-607, -560);
+    var px = f * dpr / sp, tbo = tinted('body', col, ghost), bo = sized(tbo, tbo.width * px), m = reduce ? 0 : (P.morph || 0);
+    if (!ghost && m > 0.03 && Q > 0) flare(col, px, m, P.t, P.float);
+    legDraw('legB', ART.legB, po.rB, po.kB, col, ghost, px);
+    legDraw('legF', ART.legF, po.rF, po.kF, col, ghost, px);
+    var puff = 1 + (P.puff || 0) * 0.045;
+    cx.translate(607, 548); cx.rotate(po.head); cx.translate(-607, -548);
+    if (puff !== 1) { cx.translate(ART.HEAD[0], ART.HEAD[1]); cx.scale(puff, 2 - puff); cx.translate(-ART.HEAD[0], -ART.HEAD[1]); }
+    if (m > 0.01 && Q > 0) warp(bo, 0, ART.body.y0, tbo.width / sp, tbo.height / sp, m, P.t + (P.travel || 0) * 0.08, Q > 1 ? (L.lanes >= 4 ? 16 : 26) : 10);
+    else cx.drawImage(bo, 0, ART.body.y0, tbo.width / sp, tbo.height / sp);
+    cx.restore();
+    var sx = Math.cos(tilt), sn = Math.sin(tilt);
+    function at(cxp, cyp) { var dx = cxp - 607, dy = cyp - 560; return [x + (607 + dx * sx - dy * sn - ART.CX) * f, y + (560 + dx * sn + dy * sx - ART.GROUND - rise) * f]; }
+    var face = at(ART.FACE[0], ART.FACE[1]), hd = at(ART.HEAD[0], ART.HEAD[1]), tail = at(60, 300);
+    return { faceX: face[0], faceY: face[1], headX: hd[0], headY: hd[1], tailX: tail[0], tailY: tail[1], r: 180 * f, rise: rise * f };
+  }
+
+  /* ---------- the morphing flare: the cloud head billows, a coloured veil trails behind ---------- */
+  // draws an image in vertical strips, each lifted and stretched by travelling waves; the ribbons (left) move most
+  function warp(img, dx, dy, dw, dh, m, t, n) {
+    var i, iw = img.width, ih = img.height, sw = iw / n;
+    for (i = 0; i < n; i++) {
+      var uc = (i + 0.5) / n, wr = clamp((0.55 - uc) / 0.55, 0, 1);
+      var off = m * (Math.sin(uc * 9 - t * 7) * (5 + 24 * wr) + Math.sin(uc * 17 + t * 4.3) * 3);
+      var hh = dh * (1 + m * 0.035 * Math.sin(uc * 6.5 - t * 5)), sx = Math.floor(i * sw), w = Math.min(iw - sx, Math.ceil(sw) + 1);
+      cx.drawImage(img, sx, 0, w, ih, dx + sx * dw / iw, dy + off - (hh - dh) * 0.65, w * dw / iw, hh);
+    }
+  }
+  // a soft silhouette of the whole creature in the player's colour, made once per size
+  function veil(col, px) {
+    px = px * 0.35;
+    var id = 'veil' + col + Math.round(px * 1000); if (SC[id]) return SC[id];
+    var x0 = 0, y0 = ART.body.y0, wC = 880, hC = ART.GROUND + 12 - y0, w = Math.max(8, Math.round(wC * px)), h = Math.max(8, Math.round(hC * px));
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d'), sp = ART.S;
+    g.scale(px, px); g.translate(-x0, -y0);
+    var lb = ART.legB, lf = ART.legF;
+    g.drawImage(IMG.legB, lb.x0, lb.y0, IMG.legB.width / sp, IMG.legB.height / sp);
+    g.drawImage(IMG.legF, lf.x0, lf.y0, IMG.legF.width / sp, IMG.legF.height / sp);
+    g.drawImage(IMG.body, 0, ART.body.y0, IMG.body.width / sp, IMG.body.height / sp);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-in'; var vg = g.createLinearGradient(0, 0, w, 0); vg.addColorStop(0, 'rgba(0,0,0,0.15)'); vg.addColorStop(0.55, 'rgba(0,0,0,0.8)'); vg.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+    var sm = document.createElement('canvas'); sm.width = Math.max(4, Math.round(w / 3)); sm.height = Math.max(4, Math.round(h / 3));
+    sm.getContext('2d').drawImage(c, 0, 0, sm.width, sm.height);
+    var out = document.createElement('canvas'); out.width = w; out.height = h; var go = out.getContext('2d');
+    if ('imageSmoothingQuality' in go) go.imageSmoothingQuality = 'high';
+    go.drawImage(sm, 0, 0, w, h);
+    out.__w = wC; out.__h = hC; out.__y0 = y0;
+    SC[id] = out; return out;
+  }
+  function flare(col, px, m, t, fl) {
+    // three soft echoes; each one sheared and stretched by its own slow wave, so the veil keeps changing shape
+    var v = veil(col, px), j;
+    for (j = Q > 1 ? 3 : 1; j >= 1; j--) {
+      cx.globalAlpha = clamp(m * (0.34 - j * 0.07) * (Q > 1 ? 1 : 1.6) + fl * 0.08, 0, 0.45);
+      var ph = t * 2.6 - j * 0.9, ox = -j * (40 + 70 * m) * (1 - fl * 0.6), oy = Math.sin(ph + j * 1.3) * 14 * m - j * 8 * (1 + fl * 3);
+      var sk = Math.sin(ph) * 0.16 * m - 0.08 * m * j, sy = 1 + Math.sin(ph * 1.3 + j) * 0.07 * m + fl * 0.05 * j, sx = 1 + 0.06 * j * m;
+      cx.save();
+      cx.translate(ART.CX + ox, ART.GROUND + oy);
+      cx.transform(sx, 0, sk, sy, 0, 0);
+      cx.drawImage(v, -ART.CX, v.__y0 - ART.GROUND, v.__w, v.__h);
+      cx.restore();
+    }
+    cx.globalAlpha = 1;
+  }
+
+  /* ---------- sound particles: what the music shakes out of the creatures ---------- */
+  var TEX = {};
+  function tex(kind, col) {
+    var id = kind + col; if (TEX[id]) return TEX[id];
+    var s = kind === 'orb' ? 48 : 44, c = document.createElement('canvas'); c.width = s; c.height = s;
+    var g = c.getContext('2d'), rgb = hex(col), r = s / 2;
+    if (kind === 'orb') {
+      // a soft light with a hot core: the colour of the string, white in the middle
+      var gr = g.createRadialGradient(r, r, 0, r, r, r);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,0.95)');
+      gr.addColorStop(0.34, 'rgba(' + rgb.join(',') + ',0.85)'); gr.addColorStop(0.62, 'rgba(' + rgb.join(',') + ',0.25)'); gr.addColorStop(1, 'rgba(' + rgb.join(',') + ',0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    } else {
+      // a note in ink, filled with the string's colour: 'n1' eighth, 'n2' two beamed sixteenths, 'n3' quarter
+      g.translate(r, r); g.lineJoin = 'round'; g.lineCap = 'round';
+      var draw = function (fillPass) {
+        g.beginPath();
+        if (kind === 'n2') {
+          g.ellipse ? g.ellipse(-9, 9, 6, 4.4, -0.45, 0, Math.PI * 2) : g.arc(-9, 9, 5, 0, Math.PI * 2);
+          g.moveTo(9 + 6, 5); if (g.ellipse) g.ellipse(9, 5, 6, 4.4, -0.45, 0, Math.PI * 2); else g.arc(9, 5, 5, 0, Math.PI * 2);
+        } else { if (g.ellipse) g.ellipse(-4, 9, 7, 5, -0.45, 0, Math.PI * 2); else g.arc(-4, 9, 6, 0, Math.PI * 2); }
+        if (fillPass) { g.fillStyle = col; g.fill(); return; }
+        g.stroke();
+        g.beginPath();
+        if (kind === 'n2') { g.moveTo(-3.5, 7); g.lineTo(-3.5, -14); g.moveTo(14.5, 3); g.lineTo(14.5, -18); g.stroke(); g.beginPath(); g.moveTo(-3.5, -14); g.lineTo(14.5, -18); g.lineTo(14.5, -13); g.lineTo(-3.5, -9); g.closePath(); g.fill(); }
+        else { g.moveTo(2.2, 7); g.lineTo(2.2, -17); g.stroke(); if (kind === 'n1') { g.beginPath(); g.moveTo(2.2, -17); g.quadraticCurveTo(12, -11, 11, -1); g.quadraticCurveTo(9, -8, 2.2, -10); g.fill(); } }
+      };
+      g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 3.2; draw(false);
+      draw(true);
+      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 1.4; g.beginPath(); g.arc(kind === 'n2' ? -10 : -5, 7.5, 2.4, Math.PI * 1.1, Math.PI * 1.7); g.stroke();
+    }
+    TEX[id] = c; return c;
+  }
+  var PMAX = [70, 220, 460];
+  function addPart(o) { if (parts.length < PMAX[Q]) parts.push(o); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  // a burst at the head: notes rising, sparks flying, a ring of sound
+  function burst(x, y, h, col, kind, q) {
+    var now = CLK.t || lastHeard, s = clamp(h / 150, 0.6, 1.7), i, n;
+    if (kind === 'wop' || kind === 'weep' || kind === 'chord') {
+      n = kind === 'chord' ? 3 : (q === 2 ? 2 : 1);
+      for (i = 0; i < n; i++) addPart({ kind: 'note', t0: now, life: rnd(1.1, 1.7), x: x + rnd(-0.3, 0.3) * h * 0.4, y: y + rnd(-0.2, 0.1) * h * 0.4, vx: rnd(-50, 10), vy: rnd(-120, -70), rot: rnd(-0.4, 0.4), vr: rnd(-1.2, 1.2), s: s * rnd(0.7, 1.05), g: ['n1', 'n2', 'n3'][Math.floor(Math.random() * 3)], col: col, ph: rnd(0, 6) });
+      n = kind === 'chord' ? 18 : (q === 2 ? 11 : 6);
+      for (i = 0; i < n; i++) { var a = rnd(-Math.PI * 0.95, -Math.PI * 0.05), sp = rnd(160, 380) * s; addPart({ kind: 'spark', t0: now, life: rnd(0.3, 0.6), x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, col: col, w: rnd(1.6, 2.8) * s }); }
+      addPart({ kind: 'ring', t0: now, life: kind === 'wop' ? 0.55 : 0.9, x: x, y: y, r0: h * 0.12, grow: h * (kind === 'wop' ? 0.45 : 0.8), col: col, lobes: 5 + Math.floor(rnd(0, 4)), ph: rnd(0, 6) });
+    }
+    if (kind === 'miss') for (i = 0; i < 6; i++) addPart({ kind: 'smoke', t0: now, life: rnd(0.6, 0.9), x: x + rnd(-0.2, 0.2) * h * 0.4, y: y, vx: rnd(-30, 30), vy: rnd(-40, -10), s: s * rnd(0.6, 1.2) });
+  }
+  function motes(x, y, r, col, n, now) {
+    var i;
+    for (i = 0; i < n; i++) {
+      var a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * r;
+      addPart({ kind: 'mote', t0: now, life: rnd(0.9, 1.9), x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.7, vx: rnd(-70, -10), vy: rnd(-40, 5), s: rnd(5, 12) * clamp(r / 60, 0.6, 1.6), col: col, tw: rnd(4, 9), hx: [], hy: [] });
+    }
+  }
+  function drawParts(now, dt) {
+    var i, k;
+    for (i = parts.length - 1; i >= 0; i--) {
+      var q = parts[i], age = now - q.t0;
+      if (age > q.life || age < -0.5) { parts.splice(i, 1); continue; }
+      var u = age / q.life, a = 1 - u;
+      switch (q.kind) {
+        case 'mote': {
+          // drifts on a slow flow field, twinkles, leaves a short trail of itself
+          q.vx += (Math.sin(q.y * 0.021 + now * 1.3) * 60 - q.vx * 0.9) * dt; q.vy += (Math.cos(q.x * 0.017 + now * 1.1) * 40 - 22 - q.vy * 0.9) * dt;
+          q.hx.unshift(q.x); q.hy.unshift(q.y); if (q.hx.length > 5) { q.hx.pop(); q.hy.pop(); }
+          q.x += q.vx * dt; q.y += q.vy * dt;
+          var al = Math.sin(Math.PI * u) * (0.65 + 0.35 * Math.sin(age * q.tw)), im = tex('orb', q.col), ss = q.s * (0.8 + 0.4 * Math.sin(age * q.tw * 0.7));
+          for (k = q.hx.length - 1; k >= 1; k--) { cx.globalAlpha = al * 0.35 * (1 - k / 5); var s2 = ss * (1 - k * 0.14); cx.drawImage(im, q.hx[k] - s2, q.hy[k] - s2, s2 * 2, s2 * 2); }
+          cx.globalAlpha = al; cx.drawImage(im, q.x - ss, q.y - ss, ss * 2, ss * 2); cx.globalAlpha = 1;
+          break;
+        }
+        case 'note': {
+          // a note floats up: eases in, settles to a slow rise, sways less as it goes, fades out softly
+          q.vy += (-52 - q.vy) * (1 - Math.exp(-dt * 2.4)); q.vx *= Math.exp(-dt * 1.4);
+          q.x += q.vx * dt; q.y += q.vy * dt;
+          var sway = Math.sin(age * 3.1 + q.ph) * 16 * (1 - u * 0.6);
+          var al2 = eOut(age / 0.16) * (1 - sstep(0.55, 1, u));
+          var sz = 14 * q.s * (age < 0.24 ? eBack(age / 0.24) : 1) * (1 - 0.22 * sstep(0.6, 1, u));
+          cx.globalAlpha = al2 * 0.35; cx.drawImage(tex('orb', q.col), q.x + sway - sz * 1.5, q.y - sz * 1.5, sz * 3, sz * 3);
+          cx.save(); cx.globalAlpha = al2; cx.translate(q.x + sway, q.y); cx.rotate(q.rot * (1 - u * 0.5) + Math.sin(age * 2.3 + q.ph) * 0.14);
+          cx.drawImage(tex(q.g, q.col), -sz, -sz, sz * 2, sz * 2); cx.restore(); cx.globalAlpha = 1;
+          break;
+        }
+        case 'spark': {
+          q.vx *= 1 - dt * 2.6; q.vy = q.vy * (1 - dt * 2.6) + 420 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+          var tx = q.x - q.vx * 0.045, ty = q.y - q.vy * 0.045;
+          cx.lineCap = 'round'; cx.globalAlpha = a * a * eOut(age / 0.05);
+          cx.strokeStyle = q.col; cx.lineWidth = q.w * 1.9; cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(q.x, q.y); cx.stroke();
+          cx.strokeStyle = PAPER; cx.lineWidth = q.w * 0.7; cx.stroke(); cx.globalAlpha = 1;
+          break;
+        }
+        case 'ring': {
+          // rings of sound with a wobble, drawn like the growth lines of the cover's clouds
+          var e = 1 - Math.pow(1 - u, 3), R = q.r0 + e * q.grow, j, n2;
+          for (n2 = 0; n2 < 3; n2++) {
+            var rr = R * (1 - n2 * 0.2), amp = rr * 0.06 * (1 - u);
+            cx.globalAlpha = eOut(age / 0.06) * (1 - sstep(0.25, 1, u)) * (0.9 - n2 * 0.25); cx.lineWidth = (3.2 - n2) * (1 - u * 0.6); cx.strokeStyle = n2 ? q.col : INK;
+            cx.beginPath();
+            for (j = 0; j <= 48; j++) { var th = j / 48 * Math.PI * 2, wv = rr + Math.sin(th * q.lobes + q.ph + age * 6 + n2) * amp; var X = q.x + Math.cos(th) * wv, Y = q.y + Math.sin(th) * wv * 0.82; if (j) cx.lineTo(X, Y); else cx.moveTo(X, Y); }
+            cx.stroke();
+            if (n2 === 0) { cx.strokeStyle = q.col; cx.lineWidth = Math.max(0.8, cx.lineWidth - 1.6); cx.stroke(); }
+          }
+          cx.globalAlpha = 1;
+          break;
+        }
+        case 'tear': {
+          var S2 = q.s, ti;
+          if (!q.free) {
+            // the drop gathers at the face first, then lets go
+            var fp = q.p && q.p.res;
+            if (fp) { q.x = fp.faceX + q.ox; q.y = fp.faceY + q.oy; }
+            ti = eBack(age / 0.22);
+            if (age >= 0.22) { q.free = 1; q.vy = 30; }
+          } else {
+            ti = 1;
+            q.vy = Math.min(q.vy + 560 * dt, 430); q.x += (q.vx + Math.sin(age * 8 + q.ph) * 10) * dt; q.y += q.vy * dt;
+            if (q.y > q.floor) {
+              q.kind = 'splash'; q.t0 = now; q.life = 0.45; q.y = q.floor;
+              for (k = 0; k < 4; k++) addPart({ kind: 'drop', t0: now, life: rnd(0.3, 0.45), x: q.x, y: q.floor - 1, vx: rnd(-60, 60), vy: rnd(-130, -60), s: q.s * rnd(0.4, 0.7), col: q.col, floor: q.floor });
+              break;
+            }
+          }
+          var st = q.free ? clamp(q.vy / 900, 0, 0.45) : 0, fa = q.free ? 1 - sstep(q.floor - 30, q.floor, q.y) * 0.4 : 1;
+          cx.save(); cx.globalAlpha = fa; cx.translate(q.x, q.y); cx.scale(ti * (1 - st * 0.3), ti * (1 + st));
+          cx.beginPath(); cx.moveTo(0, -7 * S2); cx.bezierCurveTo(4.6 * S2, -1 * S2, 4.6 * S2, 4.5 * S2, 0, 4.5 * S2); cx.bezierCurveTo(-4.6 * S2, 4.5 * S2, -4.6 * S2, -1 * S2, 0, -7 * S2);
+          cx.fillStyle = q.col; cx.fill(); cx.lineWidth = 1.1; cx.strokeStyle = INK; cx.stroke();
+          cx.fillStyle = 'rgba(255,255,255,0.9)'; cx.beginPath(); cx.arc(-1.4 * S2, 0.4 * S2, 1.2 * S2, 0, Math.PI * 2); cx.fill();
+          cx.restore(); cx.globalAlpha = 1;
+          break;
+        }
+        case 'drop': {
+          q.vy += 700 * dt; q.x += q.vx * dt; q.y = Math.min(q.floor, q.y + q.vy * dt);
+          cx.globalAlpha = a * a; cx.fillStyle = q.col; cx.beginPath(); cx.arc(q.x, q.y, 1.6 * q.s + 0.4, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1;
+          break;
+        }
+        case 'splash': {
+          var su = eOut(u); cx.globalAlpha = (1 - u) * (1 - u); cx.strokeStyle = q.col; cx.lineWidth = 1.8 * (1 - u) + 0.5; cx.beginPath();
+          if (cx.ellipse) cx.ellipse(q.x, q.y, 3 + su * 22 * q.s, 1 + su * 4 * q.s, 0, 0, Math.PI * 2); cx.stroke();
+          cx.strokeStyle = INK; cx.lineWidth = 0.8; cx.stroke(); cx.globalAlpha = 1;
+          break;
+        }
+        case 'dust': spr(q.m, q.x + eOut(u) * q.vx * q.life, q.y - eOut(u) * 10, q.w * (0.7 + eOut(u) * 0.8), q.flip, Math.pow(a, 1.6) * 0.85); break;
+        case 'grain': {
+          q.vy += 600 * dt; q.x += q.vx * dt; q.y = Math.min(q.floor, q.y + q.vy * dt);
+          cx.globalAlpha = a; cx.fillStyle = q.c; cx.fillRect(q.x, q.y, q.s, q.s); cx.globalAlpha = 1;
+          break;
+        }
+        case 'pulse': {
+          var pe = 1 - Math.pow(1 - u, 2);
+          cx.globalAlpha = a * 0.7; cx.strokeStyle = q.col; cx.lineWidth = 2.2 * (1 - u) + 0.6; cx.beginPath();
+          if (cx.ellipse) cx.ellipse(q.x, q.y, q.r * (0.4 + pe), q.r * (0.4 + pe) * 0.16, 0, 0, Math.PI * 2); cx.stroke(); cx.globalAlpha = 1;
+          break;
+        }
+        case 'smoke': {
+          q.x += q.vx * dt; q.y += q.vy * dt; var sr = q.s * (6 + u * 14);
+          cx.globalAlpha = a * 0.35; cx.fillStyle = INK; cx.beginPath(); cx.arc(q.x, q.y, sr, 0, Math.PI * 2); cx.fill(); cx.globalAlpha = 1;
+          break;
+        }
+      }
+    }
+  }
+  // the weep: a vibrating string of light that streams out of the creature's face while it holds
+  function streamPush(p, x, y, now) {
+    if (!p.stream) p.stream = [];
+    p.stream.unshift({ x: x, y: y, t: now, wx: (x - W * 0.5) / cam.k + cam.c });
+    if (p.stream.length > 46) p.stream.pop();
+  }
+  function drawStream(p, now, dt) {
+    var a = p.stream; if (!a || !a.length) return;
+    var i, life = 0.9;
+    while (a.length && now - a[a.length - 1].t > life) a.pop();
+    if (a.length < 2) return;
+    var pts = [];
+    for (i = 0; i < a.length; i++) {
+      var q = a[i], age = now - q.t, sx = W * 0.5 + (q.wx - cam.c) * cam.k - age * 70;
+      var amp = 9 * Math.sin(Math.PI * clamp(age / life, 0, 1)) + 2;
+      pts.push([sx, q.y - age * 28 + Math.sin(age * 14 - i * 0.55 + now * 3) * amp, age / life]);
+    }
+    var pass, j;
+    for (pass = 0; pass < 3; pass++) {
+      for (j = 1; j < pts.length; j++) {
+        var f = 1 - pts[j][2];
+        cx.globalAlpha = f * (pass === 0 ? 0.9 : pass === 1 ? 0.95 : 0.9);
+        cx.lineWidth = pass === 0 ? 1 + 6 * f : pass === 1 ? 0.6 + 4 * f : 0.4 + 1.4 * f;
+        cx.strokeStyle = pass === 0 ? INK : pass === 1 ? p.col : PAPER;
+        cx.beginPath(); cx.moveTo(pts[j - 1][0], pts[j - 1][1]); cx.lineTo(pts[j][0], pts[j][1]); cx.stroke();
+      }
+    }
+    cx.globalAlpha = 1; cx.lineCap = 'butt';
+  }
+  /* the track itself drives some of it: the kick sends a ripple from every creature's feet */
+  var AN = null, ANd = null, lowAvg = 0.3, lastKick = -9, hiLevel = 0;
+  function listen(now) {
+    if (!AN || S.phase !== 'play') return false;
+    AN.getByteFrequencyData(ANd);
+    var lo = (ANd[1] + ANd[2] + ANd[3]) / 765, hi = 0, i;
+    for (i = 30; i < 70; i++) hi += ANd[i]; hi /= 40 * 255;
+    hiLevel = lerp(hiLevel, hi, 0.2);
+    var kick = lo > lowAvg * 1.18 && lo > 0.42 && now - lastKick > 0.3;
+    lowAvg = lerp(lowAvg, lo, 0.05);
+    if (kick) lastKick = now;
+    return kick;
+  }
+
+  /* ---------- the scene ---------- */
+  function draw(now, g, dt) {
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.fillStyle = SKY; cx.fillRect(0, 0, W, L.horizon + 1);
+    if (S.flash > 0 && !reduce) { cx.fillStyle = 'rgba(255,255,255,' + (S.flash * 0.45) + ')'; cx.fillRect(0, 0, W, L.horizon); }
+    var i, k = cam.k, sc = clamp(W / 1100, 0.42, 1.15);
+    // the cloud bank sits on the horizon, far away
+    var bw = ART.cloudBank.w * sc * 0.9, bx = W - bw * 0.42 - ((cam.c * k * 0.04) % (W + bw * 2) + (W + bw * 2)) % (W + bw * 2) + bw;
+    if (IMG.cloudBank) { spr('cloudBank', bx, L.horizon + 2, bw, false); spr('cloudBank', bx - W * 0.9 - bw, L.horizon + 2, bw * 0.7, true); }
+    // the long-tailed clouds drift; the wind grows with every section
+    var wind = (1 + Math.max(0, Math.floor((g - 16) / 32) + 1) * 0.7) * (S.stretch ? 1.8 : 1);
+    for (i = 0; i < S.sky.length; i++) {
+      var sk = S.sky[i]; if (!reduce) sk.x -= dt * 0.012 * sk.v * (S.phase === 'play' ? wind : 0.6);
+      var xx = ((sk.x - cam.c * 0.0006) % 1.5 + 1.5) % 1.5 - 0.25, sy = lerp(L.hy + L.hh / 2 + 26 * sc + 30 * sk.s * sc, L.horizon - 30 * sc, sk.y);
+      spr('cloudSky', xx * W, sy + 24 * sc * sk.s, ART.cloudSky.w * sc * sk.s, sk.flip);
+    }
+    cx.fillStyle = GR.ground; cx.fillRect(0, L.horizon, W, H - L.horizon);
+    S.haze = lerp(S.haze || 0, S.stretch && S.phase === 'play' ? 1 : 0, 1 - Math.exp(-dt / 1.2));
+    if (S.haze > 0.01) { cx.fillStyle = 'rgba(226,120,30,' + (S.haze * 0.13) + ')'; cx.fillRect(0, 0, W, H); }
+    cx.strokeStyle = INK; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, L.horizon + 1);
+    for (i = 0; i <= 12; i++) cx.lineTo(W * i / 12, L.horizon + 1 - (i % 3 === 1 ? 2.5 : 0) - (i % 5 === 2 ? 1.5 : 0)); cx.stroke();
+    // mounds on the ground, in world space; nearer is bigger
+    var left = cam.c - (W * 0.5) / k, right = cam.c + (W * 0.5) / k, span = 24 * 23;
+    for (i = 0; i < deco.length; i++) {
+      var d = deco[i], wx = d.x + Math.floor((left - 30 - d.x) / span + 1) * span, gy = L.horizon + 8 + d.y * (H - L.horizon - 12), depth = 0.35 + d.y * 0.9;
+      for (; wx < right + 40; wx += span) spr(d.m, W * 0.5 + (wx - cam.c) * k, gy, ART[d.m].w * sc * d.s * depth, d.flip);
+    }
+    cx.font = '500 10px "Plex Mono", ui-monospace, monospace'; cx.fillStyle = 'rgba(0,0,0,0.5)'; cx.textAlign = 'center';
+    var m0 = Math.ceil(left / 20) * 20;
+    for (i = m0; i < right; i += 20) { var mx = W * 0.5 + (i - cam.c) * k; cx.fillRect(mx, L.horizon + 3, 1, 5); if (i >= 0) cx.fillText(i + ' m', mx, L.horizon + 17); }
+    drawHighway(now, g);
+    // the walkers, back lanes first; each one's light and stream behind it, its particles in front
+    var lane = 0, ord = [], kick = listen(now);
+    if (S.ghost) ord.push({ ghost: true, lane: lane++ });
+    for (i = 0; i < S.players.length; i++) ord.push({ p: S.players[i], lane: lane++ });
+    for (i = 0; i < ord.length; i++) {
+      var o = ord[i], y = laneY(o.lane), h = L.wh * (0.8 + 0.2 * (o.lane + 1) / L.lanes), f = h / ART.HEIGHT;
+      if (o.ghost) {
+        var G = S.ghostPose, gx = W * 0.5 + (G.show - cam.c) * k;
+        creature(gx, y, h, '#FFFFFF', { pose: gait(G, g, G.vel || 0, f, 0, dt, now), float: 0, t: now, morph: G.morph || 0, travel: G.show }, true);
+        tag(gx, y, h, S.ghost.ini, PAPER, fmt(G.show) + ' m', null); continue;
+      }
+      var p = o.p, x = W * 0.5 + (p.show - cam.c) * k;
+      cx.fillStyle = 'rgba(40,20,0,0.25)'; cx.beginPath(); if (cx.ellipse) cx.ellipse(x - h * 0.02, y + 1, h * 0.36 * (1 - p.float * 0.3), h * 0.045, 0, 0, Math.PI * 2); cx.fill();
+      var c, mw = ART.mound1.w * h / ART.HEIGHT * 0.9;
+      for (c = 0; c < p.clouds; c++) spr(c ? 'mound2' : 'mound1', x + h * (0.62 + c * 0.42), y + 2, mw, c === 1);
+      var tl = reduce ? 0 : clamp(1 - (now - p.stumble) / 0.45, 0, 1);
+      var grand = g >= 112 && g < 116.2 && !reduce;
+      p.fmS = lerp(p.fmS || 0.16, grand ? 0.62 : 0.16, 1 - Math.exp(-dt / 0.35));
+      p.pose = gait(p, g, p.vel || 0, f, p.float, dt, now);
+      if (!reduce && Q > 0) drawStream(p, now, dt);
+      var res = creature(x, y, h, p.col, { pose: p.pose, float: p.float, t: now, tilt: tl, puff: reduce ? 0 : p.puff, fm: p.fmS, morph: p.morph, travel: p.show }, false);
+      p.res = res;
+      if (res && !reduce && S.phase === 'play') {
+        if (p.hold) {
+          streamPush(p, res.faceX, res.faceY, now);
+          var e8 = Math.floor(g * 2); if (e8 !== p.lastTear) { p.lastTear = e8; addPart({ kind: 'tear', t0: now, life: 2.2, p: p, ox: rnd(-0.04, 0.04) * h, oy: rnd(-0.01, 0.02) * h, x: res.faceX, y: res.faceY, vx: rnd(-45, -12), vy: 0, ph: rnd(0, 6), s: clamp(h / 140, 0.7, 1.6), col: p.col, floor: y - 2 }); }
+        }
+        // motes come off the head while it walks; more with speed, a streak, the track's top end
+        p.moteAcc = (p.moteAcc || 0) + dt * (2 + p.morph * 16 + (p.streak >= CFG.STREAK_CLOUD ? 6 : 0) + hiLevel * 14) * (Q > 1 ? 1 : 0.4);
+        while (p.moteAcc >= 1) { p.moteAcc -= 1; motes(res.headX - res.r * 0.2, res.headY, res.r * 0.9, Math.random() < 0.25 ? GOLD : p.col, 1, now); }
+        if (kick) addPart({ kind: 'pulse', t0: now, life: 0.55, x: x, y: y + 1, r: h * 0.5, col: p.col });
+      }
+      tag(x, y, h, (p.rank === 1 && S.players.length > 1 ? '1st · ' : '') + p.s, p.col, fmt(p.dist) + ' m', p);
+    }
+    // clouds in flight: the long-tailed cloud flies over, lands as a mound
+    for (i = S.clouds.length - 1; i >= 0; i--) {
+      var cl = S.clouds[i], fp = S.players[cl.from], tp = S.players[cl.to], u = clamp((now - cl.t) / 0.65, 0, 1);
+      if (u >= 1 || cl.gone) { if (u >= 1 || now - cl.gone > 0.4) S.clouds.splice(i, 1); continue; }
+      var fl = S.ghost ? 1 : 0, ax = W * 0.5 + (fp.show - cam.c) * k, ay = laneY(fp.i + fl) - L.wh * 0.8, bx2 = W * 0.5 + (tp.show - cam.c) * k + L.wh * 0.62, by = laneY(tp.i + fl);
+      var e = u * u * (3 - 2 * u);
+      spr('cloudSky', lerp(ax, bx2, e), lerp(ay, by, e) - Math.sin(u * Math.PI) * H * 0.14, ART.cloudSky.w * (L.wh / ART.HEIGHT) * (1.2 - 0.5 * u), true);
+    }
+    drawParts(now, dt);
+    var wd = drawWords(now, g);
+    drawFx(now, wd ? Math.max(30, H * 0.06) : 0);
+    cx.font = '500 11px "Plex Mono", ui-monospace, monospace'; cx.textAlign = 'left'; cx.fillStyle = INK;
+    var bar = clamp(Math.floor(g / 4) + 1, 0, CFG.ROUND / 4);
+    if (S.phase === 'play' || S.phase === 'paused') drawGap(g);
+    cx.textAlign = 'left'; cx.fillStyle = INK; cx.font = '500 11px "Plex Mono", ui-monospace, monospace';
+    if (S.phase !== 'title') cx.fillText('BAR ' + (bar < 10 ? '0' : '') + bar + '/' + (CFG.ROUND / 4) + (S.daily ? '  ·  TODAY’S NOTES' : '  ·  NOTES #' + S.seed.toString(36).toUpperCase()), 12, 16);
+  }
+  function drawGap(g) {
+    var ps = S.players, txt = '', col = INK, o = ps.slice().sort(function (a, b) { return b.dist - a.dist; });
+    if (S.ghost && ps.length) { var d = o[0].dist - ghostDist(g); txt = (d >= 0 ? 'AHEAD OF ' : 'BEHIND ') + S.ghost.ini + ' ' + Math.abs(d).toFixed(1) + ' m'; col = d >= 0 ? INK : RED; }
+    else if (ps.length > 1) { txt = o[0].s + ' LEADS +' + (o[0].dist - o[1].dist).toFixed(1) + ' m'; col = o[0].col; }
+    if (!txt) return;
+    cx.font = '500 11px "Plex Mono", ui-monospace, monospace'; cx.textAlign = 'right';
+    var w = cx.measureText(txt).width + 14;
+    cx.fillStyle = INK; cx.fillRect(W - 10 - w, 5, w, 17); cx.fillStyle = col === INK ? PAPER : col; cx.fillText(txt, W - 17, 17);
+  }
+  function tag(x, y, h, top, col, sub, p) {
+    cx.textAlign = 'center';
+    var ty = y - h * 1.15;
+    cx.font = '500 11px "Plex Mono", ui-monospace, monospace';
+    var w = cx.measureText(top).width + 12;
+    cx.fillStyle = INK; cx.fillRect(x - w / 2, ty - 12, w, 16);
+    cx.fillStyle = col; cx.fillText(top, x, ty);
+    cx.fillStyle = INK; cx.font = '500 10px "Plex Mono", ui-monospace, monospace'; cx.fillText(sub, x + h * 0.08, y + 13);
+    if (p && p.judgeT > -1 && !(L.narrow && L.lanes >= 4)) {
+      var age = (CLK.t || lastHeard) - S.lat - p.judgeT, a = eOut(age / 0.08) * (1 - sstep(0.35, 0.8, age));
+      if (a > 0 && age < 0.8) {
+        var up = reduce ? 0 : eOut(age / 0.8) * 14, js = reduce ? 1 : 0.8 + 0.2 * eBack(age / 0.2), fsz = Math.round(clamp(h * 0.12, 12, 18));
+        cx.save(); cx.translate(x, ty - 16 - up); cx.scale(js, js);
+        cx.globalAlpha = a; cx.font = '600 ' + fsz + 'px "Plex Mono", ui-monospace, monospace';
+        cx.fillStyle = p.judgeC === GOLD ? INK : p.judgeC; cx.fillText(p.judge, 0, 0); cx.restore(); cx.globalAlpha = 1;
+      }
+      if (p.streak >= 4) { cx.font = '500 10px "Plex Mono", ui-monospace, monospace'; cx.fillStyle = PINK; cx.fillText('×' + p.streak, x + w / 2 + 14, ty); }
+    }
+  }
+  function drawHighway(now, g) {
+    var y = L.hy, hh = L.hh, i, notes = S.chart ? S.chart.notes : [];
+    cx.fillStyle = 'rgba(0,0,0,0.86)'; cx.fillRect(0, y - hh / 2, W, hh);
+    cx.fillStyle = INK; cx.fillRect(0, y - hh / 2 - 2, W, 2); cx.fillRect(0, y + hh / 2, W, 2);
+    var gb = Math.floor(g) - 2;
+    for (i = gb; i < g + L.look + 1; i++) {
+      var x = L.hx + (i - g) * L.ppb; if (x < -2) continue;
+      cx.fillStyle = i % 4 === 0 ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.1)';
+      cx.fillRect(x, y - hh / 2, i % 4 === 0 ? 2 : 1, hh);
+    }
+    var held = {}, hp = S.players, q0;
+    for (q0 = 0; q0 < hp.length; q0++) if (hp[q0].hold) held[hp[q0].hold.j] = (held[hp[q0].hold.j] || 0) + 1;
+    for (i = 0; i < notes.length; i++) {
+      var n = notes[i], nx = L.hx + (n.g - g) * L.ppb, ex = nx + n.len * L.ppb;
+      if (nx > W + 30) break; if (ex < -40 && !(n.hitT && now - n.hitT < 0.5)) continue;
+      var done = allJudged(i), r = hh * 0.24 * (n.gold ? 1.3 : 1), past = g - n.g;
+      // notes come in out of the right edge, softly
+      var a = sstep(W + 20, W - L.ppb * 0.9, nx);
+      if (n.t === 'w' && n.hitT && past > -0.2) {
+        // a hit wop does not dim: it blooms at the line and goes
+        var u = clamp((now - n.hitT) / 0.42, 0, 1);
+        if (u < 1) {
+          var rr = r * (1 + eOut(u) * 1.4);
+          cx.globalAlpha = (1 - u) * (1 - u); cx.strokeStyle = n.gold ? '#FFB347' : GOLD; cx.lineWidth = 3 * (1 - u) + 1;
+          cx.beginPath(); cx.arc(L.hx, y, rr, 0, Math.PI * 2); cx.stroke();
+          cx.globalAlpha = (1 - u) * 0.9; cx.drawImage(tex('orb', n.gold ? '#FFB347' : GOLD), L.hx - rr, y - rr, rr * 2, rr * 2);
+        }
+        cx.globalAlpha = 1; continue;
+      }
+      if (done && past > 0 && !n.hitT) {
+        // missed by everyone: it greys and sinks out of the band
+        var mu = clamp(past / 0.8, 0, 1); if (mu >= 1) continue;
+        cx.globalAlpha = 0.45 * (1 - mu); cx.fillStyle = '#777'; cx.beginPath(); cx.arc(nx, y + mu * hh * 0.35, r * (1 - mu * 0.3), 0, Math.PI * 2); cx.fill();
+        cx.globalAlpha = 1; continue;
+      }
+      cx.globalAlpha = a;
+      if (n.t === 'h') {
+        // a weep: a gold cloud with a long tail; while it is held, the line eats it and it glows
+        var sx = held[i] ? Math.max(nx, L.hx) : nx, glow = held[i] ? 1 : 0;
+        if (ex <= sx + 2) { cx.globalAlpha = 1; continue; }
+        if (done && past > n.len) { cx.globalAlpha = 1; continue; }
+        if (!held[i] && done && past > 0) cx.globalAlpha = a * 0.3;
+        cx.fillStyle = GOLD; cx.strokeStyle = INK; cx.lineWidth = 2;
+        cx.beginPath(); cx.moveTo(sx - r, y);
+        cx.arc(sx, y, r, Math.PI, Math.PI * 1.5); cx.arc(sx + r * 0.9, y - r * 0.2, r * 0.75, Math.PI * 1.2, Math.PI * 1.9);
+        cx.quadraticCurveTo(lerp(sx, ex, 0.5), y - r * 0.15, ex + r * 0.4, y + r * 0.05);
+        cx.lineTo(sx - r, y + r * 0.6); cx.closePath(); cx.fill(); cx.stroke();
+        cx.lineWidth = 1.2; cx.beginPath(); cx.arc(sx, y + r * 0.1, r * 0.55, Math.PI * 1.1, Math.PI * 1.8); cx.stroke();
+        cx.beginPath(); cx.moveTo(sx + r * 0.6, y + r * 0.25); cx.quadraticCurveTo(lerp(sx, ex, 0.5), y + r * 0.1, ex - r * 0.3, y + r * 0.2); cx.stroke();
+        if (glow) {
+          var pul = reduce ? 0.8 : 0.75 + 0.25 * Math.sin(now * 18);
+          cx.globalAlpha = pul; cx.drawImage(tex('orb', GOLD), L.hx - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4);
+          cx.globalAlpha = 0.9; cx.strokeStyle = PAPER; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(L.hx, y); cx.lineTo(Math.min(ex, L.hx + L.ppb * 0.6), y + Math.sin(now * 40) * 2); cx.stroke();
+        }
+        if (n.chord === 1) { cx.fillStyle = PINK; cx.beginPath(); cx.arc(nx, y - hh * 0.36, 3, 0, Math.PI * 2); cx.fill(); }
+      } else {
+        if (done && past > 0) cx.globalAlpha = a * 0.3;
+        if (n.gold) {
+          // the golden wop: deep gold, a slow turning shine
+          var rot = reduce ? 0 : now * 1.6, k3;
+          cx.strokeStyle = '#FFB347'; cx.lineWidth = 2;
+          for (k3 = 0; k3 < 8; k3++) { var an = rot + k3 * Math.PI / 4, r1 = r * 1.25, r2 = r * (k3 % 2 ? 1.6 : 1.9); cx.beginPath(); cx.moveTo(nx + Math.cos(an) * r1, y + Math.sin(an) * r1); cx.lineTo(nx + Math.cos(an) * r2, y + Math.sin(an) * r2); cx.stroke(); }
+          cx.beginPath(); cx.arc(nx, y, r, 0, Math.PI * 2); cx.fillStyle = '#FFB347'; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = INK; cx.stroke();
+          cx.fillStyle = PAPER; cx.beginPath(); cx.arc(nx - r * 0.35, y - r * 0.35, r * 0.18, 0, Math.PI * 2); cx.fill();
+        } else {
+          cx.beginPath(); cx.arc(nx, y, r, 0, Math.PI * 2); cx.fillStyle = GOLD; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = INK; cx.stroke();
+          cx.lineWidth = 1.2; cx.beginPath(); cx.arc(nx, y + r * 0.15, r * 0.55, Math.PI * 1.1, Math.PI * 1.85); cx.stroke();
+        }
+      }
+      cx.globalAlpha = 1;
+    }
+    var ps = S.players, k2 = 0;
+    for (i = 0; i < ps.length; i++) if (ps[i].hold) { cx.fillStyle = ps[i].col; cx.fillRect(L.hx - 10 + k2 * 5, y + hh / 2 - 6, 4, 4); k2++; }
+    cx.fillStyle = PAPER; cx.fillRect(L.hx - 1, y - hh / 2, 2, hh);
+    var beatFrac = g - Math.floor(g), pulse = reduce ? 0 : Math.max(0, 1 - beatFrac * 3.2);
+    cx.fillStyle = PINK; cx.beginPath(); cx.arc(L.hx, y - hh / 2 - 8, 4 + pulse * 3, 0, Math.PI * 2); cx.fill();
+  }
+  function allJudged(i) { var ps = S.players, k; for (k = 0; k < ps.length; k++) if (!ps[k].judged[i]) return false; return true; }
+  function drawFx(now, dy) {
+    var i, shown = 0;
+    for (i = S.fx.length - 1; i >= 0; i--) {
+      var f = S.fx[i], age = now - f.t, life = 1.8;
+      if (age > life) { S.fx.splice(i, 1); continue; }
+      if (shown++) { f.t += 0; continue; }   // one banner at a time; the older waits underneath
+      var a = eOut(age / 0.18) * (1 - sstep(life - 0.5, life, age)), sc = reduce ? 1 : 0.92 + 0.08 * eBack(age / 0.3);
+      var y = L.hy + L.hh / 2 + Math.max(38, H * 0.085) + dy;
+      cx.save(); cx.translate(W / 2, y); cx.scale(sc, sc); cx.translate(-W / 2, -y);
+      bigText(f.text, a, y, f.col);
+      cx.globalAlpha = a; cx.font = 'italic 500 13px "Chivo", Georgia, serif'; cx.fillStyle = INK; cx.textAlign = 'center';
+      cx.fillText(f.sub || '', W / 2, y + 22); cx.globalAlpha = 1; cx.restore();
+    }
+  }
+  function bigText(t, a, y, col) {
+    cx.globalAlpha = a; cx.textAlign = 'center';
+    cx.font = '600 ' + Math.round(clamp(W * 0.07, 26, 58)) + 'px "Ballet", "Chivo", Georgia, serif';
+    cx.fillStyle = col || ORANGE; cx.fillText(t, W / 2 + 3, y + 3);
+    cx.fillStyle = INK; cx.fillText(t, W / 2, y);
+    cx.globalAlpha = 1;
+  }
+  var WORDS = { 0: 1, 16: 1, 48: 1, 80: 1, 112: 2 };
+  function drawWords(now, g) {
+    var start = Math.floor(g / 4) * 4, kind = WORDS[start]; if (!kind || g < start) return false;
+    var w = kind === 2 ? ['GRAND', 'WEEEEEEP', ''] : ['WOP', 'WOP', 'WEEEP'], kk = g - start, i;
+    var out = 1 - sstep(3, 4, kk); if (out <= 0) return false;
+    var y = L.hy + L.hh / 2 + Math.max(42, H * 0.09), fs = Math.round(clamp(W * 0.07, 26, 58));
+    cx.font = '600 ' + fs + 'px "Ballet", "Chivo", Georgia, serif';
+    var gap = fs * 0.5, tw = 0, ws = [];
+    for (i = 0; i < 3; i++) { ws.push(w[i] ? cx.measureText(w[i]).width : 0); tw += ws[i] + (w[i] && i ? gap : 0); }
+    var x = W / 2 - tw / 2;
+    cx.textAlign = 'left';
+    for (i = 0; i < 3; i++) {
+      if (!w[i]) continue;
+      var ai = eOut((kk - i) / 0.25) * out, rise = reduce ? 0 : (1 - eOut((kk - i) / 0.35)) * 12;
+      if (ai > 0) { cx.globalAlpha = ai; cx.fillStyle = ORANGE; cx.fillText(w[i], x + 3, y + 3 + rise); cx.fillStyle = INK; cx.fillText(w[i], x, y + rise); }
+      x += ws[i] + gap;
+    }
+    cx.globalAlpha = 1;
+    return true;
+  }
+
+  /* ---------- the loop ---------- */
+  function spring(o, target, dt, w) {   // critically damped: smooth start, smooth stop, no overshoot
+    var v = o.v || 0, x = o.x; var a = w * w * (target - x) - 2 * w * v; v += a * dt; x += v * dt; o.v = v; o.x = x; return x;
+  }
+  var GH = { x: 0, v: 0 };
+  function frame() {
+    requestAnimationFrame(frame);
+    var pn = window.performance ? performance.now() : Date.now();
+    var dt = lastFrame ? clamp((pn - lastFrame) / 1000, 0.001, 0.05) : 0.016;
+    if (lastFrame && S.phase === 'play') {
+      var ft = pn - lastFrame;
+      if (ft > 24) { slowFrames++; qFast = 0; } else { slowFrames = Math.max(0, slowFrames - 1); qFast++; }
+      if (slowFrames > 40 && Q > 0) { Q--; slowFrames = 0; }
+      else if (slowFrames > 90 && dprCap > 1) { dprCap = dprCap > 1.5 ? 1.5 : 1; slowFrames = 0; layout(); }
+      if (qFast > 600 && Q < 2) { Q++; qFast = 0; }
+    }
+    lastFrame = pn;
+    if (!cv || !W) return;
+    var live = S.phase === 'play' || S.phase === 'paused' || S.phase === 'end';
+    var now = live ? clock() : pn / 1000, g = S.chart && t0 && live ? beatAt(now) : -2 + ((pn / 1000) / B) % 4;
+    if (S.phase === 'play') tick(now, g);
+    var ps = S.players, i, mn = 1e9, mx = -1e9, run = S.phase === 'play';
+    for (i = 0; i < ps.length; i++) {
+      // glide: the speed follows the distance still to go, eased, so hits become a steady walk instead of jumps
+      var p = ps[i], want = clamp((p.dist - p.show) / 0.6, -6, 24);
+      p.vel = lerp(p.vel || 0, want, 1 - Math.exp(-dt / 0.3));
+      p.show += p.vel * dt;
+      p.float = lerp(p.float || 0, p.hold ? 1 : 0, 1 - Math.exp(-dt / 0.16));
+      p.puff = Math.max(0, (p.puff || 0) - dt * 6);
+      p.morph = lerp(p.morph || 0, clamp(clamp(p.vel / 7, 0, 1) * 0.85 + p.float * 0.45 + (p.streak >= CFG.STREAK_CLOUD ? 0.15 : 0), 0, 1), 1 - Math.exp(-dt / 0.3));
+      mn = Math.min(mn, p.show); mx = Math.max(mx, p.show);
+    }
+    if (S.ghost) {
+      if (!S.ghostPose) S.ghostPose = { show: 0, vel: 0 };
+      var gp = S.ghostPose, gw = clamp(((live ? ghostDist(g) : 0) - gp.show) / 0.6, -6, 24);
+      gp.vel = lerp(gp.vel, gw, 1 - Math.exp(-dt / 0.3)); gp.show += gp.vel * dt;
+      gp.morph = lerp(gp.morph || 0, clamp(gp.vel / 7, 0, 1) * 0.6, 1 - Math.exp(-dt / 0.3));
+      if (live) { mn = Math.min(mn, gp.show); mx = Math.max(mx, gp.show); }
+    }
+    if (mn > mx) { mn = 0; mx = 0; }
+    var kDef = W / 64, kFit = (W * 0.5) / Math.max(mx - mn, 1), ec = 1 - Math.exp(-dt / 0.7), zoom = S.photo && S.phase === 'play' && !reduce ? 1.35 : 1;
+    cam.k = lerp(cam.k, Math.min(kDef, kFit) * zoom, ec); cam.c = lerp(cam.c, (mn + mx) / 2 + (L.narrow ? 6 : 2), ec);
+    if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 2.4);
+    draw(now, g, dt);
+    if (window.__wopTrace && S.phase === 'play') window.__wopTrace.push([pn, g, cam.c, cam.k, ps[0] ? ps[0].show : 0]);
+  }
+  function tick(now, g) {
+    var tt = now - S.lat, i;
+    for (i = 0; i < S.players.length; i++) { var p = S.players[i]; if (p.hold) advanceHold(p, tt); }
+    if (S.bots) botTick(tt);
+    missCheck(tt);
+    var gi = Math.floor(g);
+    while (S.lastRecBeat < gi && S.lastRecBeat < CFG.ROUND) { S.lastRecBeat++; var snap = []; for (i = 0; i < S.players.length; i++) snap.push(S.players[i].dist); S.rec[S.lastRecBeat + 1] = snap; }
+    var order = S.players.slice().sort(function (a, b) { return b.dist - a.dist; });
+    for (i = 0; i < order.length; i++) order[i].rank = i + 1;
+    tension(now, g, order);
+    if (g >= CFG.ROUND - 0.5 && !S.fading) { S.fading = true; trackGain.gain.setValueAtTime(CFG.TRACK_GAIN, ctx.currentTime); trackGain.gain.linearRampToValueAtTime(0.0001, timeOf(CFG.ROUND + 1)); }
+    if (g >= CFG.ROUND + 1 && !S.endShown) endRound();
+  }
+  /* ---------- the tension: who leads, the golden wop, the final stretch, the photo finish ---------- */
+  function banner(text, sub, col) { S.fx.push({ kind: 'banner', text: text, sub: sub || '', col: col || null, t: nowT() }); }
+  function fanfare(f, pan) { var t = ctx.currentTime, s16 = B / 4, k = Math.ceil((t - t0 - off) / s16) * s16 + t0 + off; if (k < t) k = t; pizz(f, pan, k); pizz(f * 1.26, pan, k + s16); pizz(f * 1.5, pan, k + s16 * 2); pizz(f * 2, pan, k + s16 * 3); }
+  function tension(now, g, order) {
+    var ps = S.players, i, notes = S.chart.notes, tt = now - S.lat;
+    if (ps.length > 1 && order[0].dist - order[1].dist > 0.8 && order[0] !== S.leader) {
+      if (S.leader && g > 6 && now - (S.leadT || -9) > 2 * B) { banner('LEAD CHANGE', 'String ' + order[0].s, order[0].col); fanfare(order[0].f, order[0].pan); }
+      S.leader = order[0]; S.leadT = now;
+    }
+    for (i = Math.max(0, (S.goldIdx || 0)); i < notes.length; i++) {
+      var n = notes[i]; if (!n.gold || n.goldDone) continue;
+      if (tt - timeOf(n.g) <= CFG.GOOD) break;
+      n.goldDone = 1; S.goldIdx = i + 1;
+      if (n.gb) {
+        var w = ps[n.gb.p], bonus = n.gb.q === 2 ? 6 : 3; w.dist += bonus; w.golds = (w.golds || 0) + 1;
+        banner('GOLDEN WOP', (ps.length > 1 ? 'String ' + w.s + ' was closest · ' : '') + '+' + bonus + ' m', '#FFB347');
+        shimmer(ctx.currentTime); if (w.res && !reduce) burst(w.res.headX, w.res.headY, L.wh, '#FFB347', 'chord', 2);
+      }
+    }
+    if (g >= 80 && !S.stretch) { S.stretch = true; banner('FINAL STRETCH', 'Eight bars to go'); whoosh(ctx.currentTime); }
+    if (g >= 112 && !S.photoChecked) {
+      var a = order[0] ? order[0].dist : 0, b2 = order[1] ? order[1].dist : (S.ghost ? ghostDist(g) : -99);
+      if (S.ghost && order[0]) b2 = ghostDist(g);
+      if (Math.abs(a - b2) < 5) { S.photo = true; S.photoChecked = true; banner('PHOTO FINISH', 'Hold on'); }
+      if (g >= 116) S.photoChecked = true;
+    }
+  }
+
+  /* what a hit looks like on the walker */
+  function hitFx(p, kind, q) {
+    if (kind !== 'miss') p.puff = 1;
+    if (reduce || !W || !p.res) return;
+    var lane = p.i + (S.ghost ? 1 : 0), y = laneY(lane), h = L.wh * (0.8 + 0.2 * (lane + 1) / L.lanes), x = W * 0.5 + (p.show - cam.c) * cam.k, now = CLK.t || lastHeard, r = p.res, i;
+    burst(r.headX, r.headY - r.r * 0.3, h, p.col, kind, q);
+    if (kind === 'wop') {
+      var fx = x + h * (p.step % 2 ? 0.22 : -0.26);
+      addPart({ kind: 'dust', t0: now, life: 0.5, x: fx, y: y + 2, w: h * 0.15, vx: -30, m: p.step % 2 ? 'mound1' : 'mound2', flip: p.step % 2 === 0 });
+      for (i = 0; i < 5; i++) addPart({ kind: 'grain', t0: now, life: rnd(0.3, 0.5), x: fx + rnd(-8, 8), y: y, vx: rnd(-90, 40), vy: rnd(-160, -60), s: rnd(1.5, 3), c: i % 2 ? '#E2781E' : '#F6C64A', floor: y + 2 });
+    }
+    if (kind === 'weep') motes(r.headX, r.headY, r.r, p.col, 6, now);
+  }
+
+  /* ---------- bots (tests and an empty couch) ---------- */
+  function botTick(tt) {
+    var notes = S.chart.notes, i;
+    for (i = 0; i < S.players.length; i++) {
+      var b = S.bots[i]; if (!b) continue;
+      var p = S.players[i];
+      if (p.hold && b.rel && tt >= b.rel) { b.rel = 0; release(i, tt + S.lat); continue; }
+      while (b.k < notes.length && timeOf(notes[b.k].g) + b.err[b.k] < tt - 0.3) b.k++;
+      if (b.k >= notes.length || p.hold) continue;
+      var n = notes[b.k], at = timeOf(n.g) + b.err[b.k];
+      if (tt >= at) {
+        if (b.skip[b.k]) { b.k++; continue; }
+        press(i, at + S.lat);
+        if (n.t === 'h') b.rel = timeOf(n.g + n.len) - b.short[b.k] * n.len * B; else release(i, at + S.lat + 0.05);
+        b.k++;
+      }
+    }
+  }
+  function makeBots(levels) {
+    var notes = S.chart.notes, bots = [], i, j;
+    for (i = 0; i < levels.length; i++) {
+      var lv = levels[i]; if (lv === null || lv === undefined) { bots.push(null); continue; }
+      var r = rng(1000 + i * 77 + S.seed), err = [], skip = [], short = [];
+      for (j = 0; j < notes.length; j++) {
+        var sd = [0.012, 0.045, 0.085][lv];
+        err.push(((r() + r() + r()) / 1.5 - 1) * sd * 1.7);
+        skip.push(r() < [0, 0.04, 0.12][lv]);
+        short.push(r() < [0, 0.1, 0.3][lv] ? 0.6 : 0);
+      }
+      bots.push({ k: 0, err: err, skip: skip, short: short, rel: 0 });
+    }
+    S.bots = bots;
+  }
+
+  /* ---------- round flow ---------- */
+  function startRound() {
+    if (S.locked || S.phase === 'loading' || S.phase === 'play') return;
+    ensureCtx();
+    S.phase = 'loading'; show('wwLoading');
+    if (ctx.resume) ctx.resume();
+    var go = function (err) {
+      if (err) { S.phase = 'title'; show('wwTitle'); $('wwNote').textContent = T('loaderr', err); return; }
+      S.chart = buildChart(S.seed); S.maxD = perfectDistance(S.chart.notes);
+      S.players = makePlayers(S.n); buildPads();
+      S.rec = []; S.lastRecBeat = -2; S.fx = []; S.clouds = []; S.leader = null; S.leadT = -9; S.goldIdx = 0; S.stretch = false; S.photo = false; S.photoChecked = false; S.endShown = false; S.fading = false; parts = []; S.ghostPose = null; GH.x = 0; GH.v = 0; CLK.ok = false; for (var pi0 = 0; pi0 < S.players.length; pi0++) S.players[pi0].show = 0;
+      makeDeco(S.seed); layout();
+      if (src) { try { src.stop(); } catch (e) {} }
+      trackGain.gain.cancelScheduledValues(0); trackGain.gain.value = CFG.TRACK_GAIN;
+      src = ctx.createBufferSource(); src.buffer = buffer; src.loop = true;
+      src.loopStart = off + CFG.LOOP_A * B; src.loopEnd = off + CFG.LOOP_B * B;
+      src.connect(trackGain);
+      if (!AN && ctx.createAnalyser) { AN = ctx.createAnalyser(); AN.fftSize = 256; AN.smoothingTimeConstant = 0.5; ANd = new Uint8Array(AN.frequencyBinCount); trackGain.connect(AN); }
+      t0 = ctx.currentTime + 0.2; lastHeard = 0;
+      src.start(t0, 0); src.stop(timeOf(CFG.ROUND + 1.5));
+      S.phase = 'play'; show(null);
+      try { window.dispatchEvent(new CustomEvent('ss:audio', { detail: 'wopwopweep' })); } catch (e) {}
+      cam.c = 0;
+    };
+    decode(function (err) { if (err) { go(err); return; } if (artReady) go(); else loadArt(function () { go(); }); });
+  }
+  function pause() {
+    if (S.phase !== 'play') return;
+    S.phase = 'paused'; ctx.suspend(); show('wwPause');
+    var i; for (i = 0; i < S.players.length; i++) { S.players[i].down = false; padState(i, false); }
+  }
+  function resume() {
+    if (S.phase !== 'paused') return;
+    ctx.resume(); S.phase = 'play'; show(null);
+  }
+  function endRound() {
+    S.endShown = true; S.phase = 'end';
+    var ps = S.players.slice().sort(function (a, b) { return b.dist - a.dist; }), i, html = '', win = ps[0];
+    var gTot = S.ghost ? S.ghost.total : null;
+    for (i = 0; i < ps.length; i++) {
+      var p = ps[i], hits = p.per + p.good, tot = hits + p.miss;
+      html += '<li style="--c:' + p.col + '"><span class="ww-r">' + (i + 1) + '</span><span class="ww-s">' + p.s + '</span><span class="ww-n">' + esc(T('player', p.i + 1)) + '</span><span class="ww-d">' + (S.photo ? p.dist.toFixed(1) : fmt(p.dist)) + ' m</span><span class="ww-x">' + esc(T('stats', tot ? Math.round(100 * p.per / tot) : 0, p.bestStreak, p.weeps + '/' + p.weepTry)) + '</span></li>';
+    }
+    $('wwRank').innerHTML = html;
+    var head;
+    if (ps.length === 1) head = fmt(win.dist) + ' m';
+    else head = T('wins', win.i + 1);
+    if (ps.length > 1 && ps[1] && Math.abs(ps[0].dist - ps[1].dist) < 0.05) head = T('heat');
+    $('wwEndHead').textContent = head;
+    var sub = '';
+    if (gTot !== null) {
+      var diff = Math.round(win.dist - gTot);
+      sub = diff > 0 ? T('beatghost', S.ghost.ini, diff) : (diff === 0 ? T('levelghost', S.ghost.ini) : T('ghostwins', S.ghost.ini, -diff));
+    } else if (ps.length === 1) sub = T('perfect', fmt(S.maxD));
+    else { var gap2 = ps[0].dist - ps[1].dist; sub = gap2 >= 0.05 ? T('by', gap2 < 5 ? gap2.toFixed(1) : Math.round(gap2)) : T('blink'); }
+    $('wwEndEye').textContent = S.photo ? 'PHOTO FINISH' : T('over');
+    $('wwEndSub').textContent = sub;
+    // couch awards
+    var aw = [], most = function (f) { var b = null, k; for (k = 0; k < S.players.length; k++) if (!b || f(S.players[k]) > f(b)) b = S.players[k]; return b && f(b) > 0 ? b : null; };
+    if (S.players.length > 1) {
+      var a1 = most(function (p) { return p.sent; }), a2 = most(function (p) { return p.weeps; }), a3 = most(function (p) { return p.bestStreak; }), a4 = most(function (p) { return p.got; });
+      if (a1) aw.push([T('aw1'), a1]); if (a2) aw.push([T('aw2'), a2]); if (a3) aw.push([T('aw3'), a3]); if (a4) aw.push([T('aw4'), a4]);
+    }
+    $('wwAwards').innerHTML = aw.map(function (x) { return '<span style="--c:' + x[1].col + '">' + esc(x[0]) + ' · ' + x[1].s + '</span>'; }).join('');
+    if (S.players.length === 1 && !S.ghost) { if (!store.best || win.dist > store.best) { store.best = Math.round(win.dist); $('wwEndSub').textContent = T('newbest') + ' ' + sub; } }
+    save();
+    $('wwIni').value = store.ini || '';
+    S.winner = win;
+    show('wwEnd');
+  }
+  function shareTexts(ini) {
+    var p = S.winner, m = fmt(p.dist), link = linkFor(p, ini);
+    var beat = S.ghost && p.dist > S.ghost.total;
+    var subject = beat ? T('subj2', fmt(S.ghost.total)) : T('subj1', m);
+    var body = T('hey') + '\n\n' + (beat ? T('beat', m, fmt(S.ghost.total)) : T('walked', m)) + ' ' + T('desc') + '\n\n' + T('ghostlink') + '\n' + link + '\n\n' + T('runs');
+    return { subject: subject, body: body, link: link, short: subject + '\n' + link };
+  }
+  function getIni() { var v = ($('wwIni').value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); if (!v) v = 'WOW'; store.ini = v; save(); $('wwIni').value = v; return v; }
+
+  /* ---------- the DOM: pads, panels ---------- */
+  var touchUntil = 0;
+  function buildPads() {
+    var box = $('wwPads'), n = S.players.length, i, html = '', km = KEYMAP[n];
+    for (i = 0; i < n; i++) {
+      var p = S.players[i], keys = km[i].map(function (c) { return KEYNAME[c] || ''; }).filter(function (x) { return x; });
+      html += '<button type="button" class="ww-pad" id="wwPad' + i + '" style="--c:' + p.col + '" aria-label="' + esc(T('padlabel', i + 1, p.s)) + '"><b>' + p.s + '</b><i>P' + (i + 1) + '</i><em class="ww-key">' + (n === 1 ? 'Space' : keys[0]) + '</em><span class="ww-j" id="wwJ' + i + '"></span><span class="ww-hold" id="wwH' + i + '"></span></button>';
+    }
+    box.innerHTML = html; box.className = 'ww-pads ww-n' + n;
+    for (i = 0; i < n; i++) bindPad(i);
+  }
+  function bindPad(i) {
+    var el = $('wwPad' + i);
+    el.addEventListener('touchstart', function (e) { e.preventDefault(); touchUntil = Date.now() + 800; if (S.phase === 'play') press(i, evClock(e)); else padState(i, true); }, false);
+    el.addEventListener('touchend', function (e) { e.preventDefault(); if (S.phase === 'play') release(i, evClock(e)); else padState(i, false); }, false);
+    el.addEventListener('touchcancel', function (e) { if (S.phase === 'play') release(i, evClock(e)); }, false);
+    el.addEventListener('mousedown', function (e) { if (Date.now() < touchUntil) return; e.preventDefault(); press(i, evClock(e)); mouseDown = i; }, false);
+  }
+  var mouseDown = -1;
+  document.addEventListener('mouseup', function (e) { if (mouseDown >= 0) { release(mouseDown, evClock(e)); mouseDown = -1; } }, false);
+  function padState(i, on) { var el = $('wwPad' + i); if (el) { if (on) el.className = 'ww-pad ww-on'; else el.className = 'ww-pad'; } }
+  function padJudge(i, text, col) {
+    var el = $('wwJ' + i); if (!el) return;
+    el.textContent = text; el.style.color = col === GOLD ? INK : col; el.className = 'ww-j'; void el.offsetWidth; el.className = 'ww-j ww-pop';
+  }
+  function padHolds() {
+    var i; for (i = 0; i < S.players.length; i++) { var p = S.players[i], el = $('wwH' + i); if (!el) continue; var w = p.hold ? clamp(p.hold.held / (p.hold.len * B), 0, 1) : 0; el.style.width = Math.round(w * 100) + '%'; }
+    setTimeout(padHolds, 60);
+  }
+  function keyPlayer(code) {
+    var km = KEYMAP[S.players.length || S.n], i; if (!km) return -1;
+    for (i = 0; i < km.length; i++) if (km[i].indexOf(code) >= 0) return i;
+    return -1;
+  }
+  var keysDown = {};
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return;
+    var c = e.keyCode;
+    if (c === 13) { if (S.phase === 'title' || S.phase === 'end') { e.preventDefault(); startRound(); } else if (S.phase === 'paused') resume(); return; }
+    if (c === 27 || c === 80) { if (S.phase === 'play') pause(); else if (S.phase === 'paused') resume(); return; }
+    if (c === 77) { setMuted(!muted); return; }
+    var pi = keyPlayer(c);
+    if (pi < 0 || S.phase !== 'play') return;
+    e.preventDefault();
+    if (keysDown[c]) return; keysDown[c] = 1;
+    press(pi, evClock(e));
+  }, false);
+  document.addEventListener('keyup', function (e) {
+    var c = e.keyCode; if (!keysDown[c]) return; keysDown[c] = 0;
+    var pi = keyPlayer(c); if (pi >= 0) release(pi, evClock(e));
+  }, false);
+  function show(id) {
+    var ids = ['wwTitle', 'wwLoading', 'wwPause', 'wwEnd', 'wwLock'], i;
+    for (i = 0; i < ids.length; i++) $(ids[i]).style.display = ids[i] === id ? '' : 'none';
+    $('wwStage').className = 'ww-mid ww-stage' + (id ? ' ww-dim' : '');
+    var pv = (!id || id === 'wwPause') ? '' : 'none';   // the pads only while a round runs: the cards get the whole screen
+    if ($('wwPads').style.display !== pv) { $('wwPads').style.display = pv; if (cv) layout(); }
+    $('wwPauseBtn').style.visibility = S.phase === 'play' ? 'visible' : 'hidden';
+  }
+  function setN(n) {
+    S.n = n; store.n = n; save();
+    var bs = document.querySelectorAll('.ww-chip[data-n]'), i;
+    for (i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-n') === String(n) ? 'true' : 'false');
+    S.players = makePlayers(n); buildPads(); layout();
+    var km = KEYMAP[n], parts = [];
+    for (i = 0; i < n; i++) parts.push('P' + (i + 1) + ' ' + (n === 1 ? 'Space' : (KEYNAME[km[i][0]] || '')));
+    $('wwKeys').textContent = T('keys', parts.join(' · '));
+  }
+
+  function applyTexts() {
+    var els = document.querySelectorAll('[data-t]'), i;
+    for (i = 0; i < els.length; i++) els[i].textContent = T(els[i].getAttribute('data-t'));
+    var how = $('wwHow'); if (how) how.innerHTML = esc(T('how')).replace('{w}', '<b>Wop</b>').replace('{h}', '<b>Weep</b>');
+    document.documentElement.lang = LANG;
+    if (LANG === 'ar') { var cs = document.querySelectorAll('.ww-card'); for (i = 0; i < cs.length; i++) cs[i].setAttribute('dir', 'rtl'); }
+  }
+  function init() {
+    cv = $('wwCanvas'); cx = cv.getContext('2d');
+    applyTexts(); muted = !!store.muted; setMuted(muted);
+    if (lockedNow()) { S.locked = true; document.title = 'Schwarz Arcade · ' + CFG.DOOR; document.body.className += ' ww-locked'; $('wwPads').style.display = 'none'; show('wwLock'); return; }   // nothing of the game is drawn or loaded before the door
+    muted = !!store.muted; setMuted(muted);
+    S.ghost = parseLink();
+    if (S.ghost) {
+      S.seed = S.ghost.seed; S.daily = S.seed === todaySeed();
+      $('wwChallenge').style.display = '';
+      $('wwChallenge').innerHTML = esc(T('ghostbanner', '\u0001' + S.ghost.ini + '\u0002', '\u0001' + fmt(S.ghost.total) + '\u0002')).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>');
+    }
+    var bs = document.querySelectorAll('.ww-chip[data-n]'), i;
+    for (i = 0; i < bs.length; i++) bs[i].addEventListener('click', function () { setN(Number(this.getAttribute('data-n'))); }, false);
+    setN(clamp(S.n, 1, 5));
+    makeDeco(S.seed);
+    S.chart = buildChart(S.seed); S.maxD = perfectDistance(S.chart.notes);
+    $('wwStart').addEventListener('click', startRound, false);
+    $('wwAgain').addEventListener('click', startRound, false);
+    $('wwNew').addEventListener('click', function () { S.seed = Math.floor(Math.random() * 2000000000) + 1; S.daily = false; S.ghost = null; startRound(); }, false);
+    $('wwMenu').addEventListener('click', function () { S.phase = 'title'; show('wwTitle'); }, false);
+    $('wwCont').addEventListener('click', resume, false);
+    $('wwQuit').addEventListener('click', function () { if (src) { try { src.stop(); } catch (e) {} } if (ctx) ctx.resume(); S.phase = 'title'; show('wwTitle'); }, false);
+    $('wwPauseBtn').addEventListener('click', pause, false);
+    $('wwMute').addEventListener('click', function () { setMuted(!muted); }, false);
+    $('wwMail').addEventListener('click', function () { var t = shareTexts(getIni()); location.href = 'mailto:?subject=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body); }, false);
+    $('wwCopy').addEventListener('click', function () { var t = shareTexts(getIni()); copy(t.short); }, false);
+    if (navigator.share) { $('wwShare').style.display = ''; $('wwShare').addEventListener('click', function () { var t = shareTexts(getIni()); try { navigator.share({ title: t.subject, text: t.subject, url: t.link }); } catch (e) {} }, false); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); }, false);
+    window.addEventListener('resize', layout, false);
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (!es[0].isIntersecting) pause(); }).observe(cv);
+    loadArt(); layout(); fetchBytes(function () {});
+    show('wwTitle'); padHolds(); requestAnimationFrame(frame);
+  }
+  function copy(text) {
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    $('wwCopied').textContent = ok ? 'Copied. Paste it anywhere.' : text;
+  }
+
+  /* console, for tests */
+  window.__wop = {
+    state: function () {
+      return { phase: S.phase, g: S.chart && t0 ? beatAt(heard()) : null, seed: S.seed, bars: S.chart && S.chart.bars, notes: S.chart && S.chart.notes.length, maxD: S.maxD, off: off, lat: S.lat, ghost: S.ghost ? { ini: S.ghost.ini, total: S.ghost.total } : null,
+        players: S.players.map(function (p) { return { s: p.s, dist: Math.round(p.dist * 10) / 10, per: p.per, good: p.good, miss: p.miss, weeps: p.weeps, sent: p.sent, got: p.got, clouds: p.clouds, streak: p.streak, rank: p.rank }; }), dpr: dpr, reduce: reduce, q: Q };
+    },
+    players: setN, start: startRound, pause: pause, resume: resume,
+    bots: function (levels) { makeBots(levels); }, link: function (ini) { return S.winner ? linkFor(S.winner, ini || 'BOT') : null; },
+    share: function (ini) { return S.winner ? shareTexts(ini || 'BOT') : null; },
+    plan: function () { var pn = performance.now(), h = heard(); return S.chart.notes.map(function (n) { return { at: pn + (timeOf(n.g) - h) * 1000, t: n.t, len: n.len * B * 1000 }; }); },
+    press: function (i) { press(i, heard()); }, release: function (i) { release(i, heard()); },
+    CFG: CFG, quality: function (q) { Q = q; qFast = -1e9; slowFrames = -1e9; }, cache: function () { var n = 0, k; for (k in SC) n++; return n; }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, false); else init();
+})();
+
+</script>
+</body>
+</html>
