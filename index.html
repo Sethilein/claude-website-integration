@@ -4729,6 +4729,10 @@ html[lang=ar] #nf *:not(.nf-t),html[lang=hi] #nf *:not(.nf-t){letter-spacing:0!i
     function now(){ io.disconnect(); runAll(ARC); }
     sec.addEventListener("pointerdown",now,true); sec.addEventListener("focusin",now,true);
     if(location.hash==="#nArcade") now();
+    /* item 331: #acRunner (Advent door 6) opens the arcade with Game 02, The Playa Runner, chosen */
+    if(/^#ac(Runner|Quest)$/.test(location.hash)){ var g331=location.hash==="#acQuest"?3:2; now(); var n331=0, t331=setInterval(function(){ var api=window.__ssArcade; n331++;
+      if(api&&api.game){ clearInterval(t331); try{ api.game(g331); }catch(e){} var m=document.getElementById("acMq"); if(m){ m.scrollIntoView({block:"start"}); window.scrollBy(0,-120); } }
+      else if(n331>80) clearInterval(t331); },100); }
     if(location.hash==="#nElves"){ now(); var t=document.getElementById("nElves"); if(t) setTimeout(function(){ t.scrollIntoView(); },0); }
   })();
   // Sweat Heartz: the asterisk behind the night wordmark stands from the start; the game runs on the first click
