@@ -3189,6 +3189,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
         <button type="button" class="tt-needle" id="ttNeedle" aria-pressed="false"><span class="tt-on">Drop the needle</span><span class="tt-off" hidden>Lift the needle</span></button>
         <div class="tt-rpm" role="group" aria-label="Tempo"><button type="button" data-rpm="33" class="on" aria-pressed="true">33</button><button type="button" data-rpm="45" aria-pressed="false">45</button></div>
         <label class="tt-fader"><span>Tempo</span><input type="range" id="ttPitch" min="-8" max="8" step="0.1" value="0"><output id="ttPv">±0.0 %</output></label>
+        <div class="tt-stems" id="ttStems" role="group" aria-labelledby="ttStemsL" hidden><span class="tt-sl" id="ttStemsL">Stems</span><div class="tt-sb" id="ttStemsB"></div><p class="tt-sh">Tap a stem to take it out of the record, tap again to bring it back.</p></div>
       </div>
     </div>
     <p class="tt-live" id="ttLive" aria-live="polite"></p>
@@ -3226,6 +3227,14 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 #nDeck .tt-fader output{min-width:6.5em;text-align:right;color:#fff}
 #nDeck .tt-live{min-height:1.4em;margin-top:10px;font:.68rem/1.4 'IBM Plex Mono',monospace;color:rgba(255,255,255,.5)}
 .tt-from{font:.65rem/1 'IBM Plex Mono',monospace;letter-spacing:.05em;padding:.55em 1em;border:1px solid #E4007C;border-radius:2em;background:#E4007C;color:#fff;cursor:pointer;align-self:flex-start;margin-top:.5em;min-height:36px}
+#nDeck .tt-stems{display:flex;flex-direction:column;gap:8px}
+#nDeck .tt-stems[hidden]{display:none}
+#nDeck .tt-sl{font:.62rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#nDeck .tt-sb{display:flex;flex-wrap:wrap;gap:6px}
+#nDeck .tt-sb button{--c:#fff;font:.7rem/1 'IBM Plex Mono',monospace;min-height:40px;padding:.6em .95em;border-radius:2em;border:1px solid var(--c);background:var(--c);color:#0b0b0c;cursor:pointer;transition:background .15s,color .15s,opacity .15s}
+#nDeck .tt-sb button[aria-pressed="false"]{background:transparent;color:var(--c);opacity:.55}
+#nDeck .tt-sb button:disabled{opacity:.35;cursor:default}
+#nDeck .tt-sh{margin:0;font:.62rem/1.4 'IBM Plex Mono',monospace;color:rgba(255,255,255,.45)}
 @media (max-width:760px){#nDeck .tt-deck{grid-template-columns:1fr}#nDeck .tt-plat{max-width:420px;margin:0 auto}#nDeck .tt-bpm{font-size:1.8rem}}
 </style>
 <script>
@@ -3241,6 +3250,9 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   var oT=document.getElementById("ttT"), oA=document.getElementById("ttA"), oBpm=document.getElementById("ttBpm"), live=document.getElementById("ttLive");
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var recs=[], seen={}, cur=-1, imgs={}, bufs={}, loading={};
+  /* item 336: records with stems. Each stem file starts where the record's own excerpt starts and is as long. */
+  var STEMS={"leapoffaith":{"dir":"audio/stems/leapoffaith/","gain":1.0,"parts":[["kick","Kick","#FFFFFF"],["bass","Bass","#FFD36B"],["drums","Drums","#7AFFC8"],["main","Main","#6FD0FF"],["vocals","Vocals","#F7C6DD"]]}};
+  var sb={}, sOn={}, sG={}, mixG=1, sLoad={}, sBox=document.getElementById("ttStems"), sBtns=document.getElementById("ttStemsB");
   var st={needle:false, armA:0, motor:0, rpm:33, pitch:0, ang:0, w:0, down:false, hand:[], pos:0, gain:0, wantPlay:false};
   var C=null, node=null, out=null, onScreen=false, raf=0, lastT=0;
 
@@ -3306,12 +3318,26 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     if(!b||!st.needle){ for(i=0;i<n;i++){ L[i]=0; R[i]=0; } return; }
     var target=platRate(), step=b.sampleRate/C.sampleRate, len=b.length;
     var c0=b.getChannelData(0), c1=b.numberOfChannels>1?b.getChannelData(1):c0, p=st.pos;
+    var S=STEMS[recs[cur].k], P=S&&sReady(recs[cur].k)?S.parts:null, np=P?P.length:0, k, all=true, sd=[], tg=[], gg=[];
+    for(k=0;k<np;k++){ var sbk=sb[recs[cur].k][k]; sd.push([sbk.getChannelData(0),sbk.numberOfChannels>1?sbk.getChannelData(1):sbk.getChannelData(0),sbk.length]); tg.push(sOn[recs[cur].k][k]?1:0); if(!tg[k]) all=false; gg.push(sG[recs[cur].k][k]); }
+    var mT=(P&&!all)?0:1, sgain=S?S.gain:1;
     for(i=0;i<n;i++){
       rate+=(target-rate)*0.02;
       p+=rate*step; if(p<0) p+=len; else if(p>=len) p-=len;
       var j=p|0, f=p-j, j2=j+1<len?j+1:0, v=Math.min(1,Math.abs(rate)*4);
-      L[i]=(c0[j]+(c0[j2]-c0[j])*f)*v; R[i]=(c1[j]+(c1[j2]-c1[j])*f)*v;
+      mixG+=(mT-mixG)*0.003;
+      var l=(c0[j]+(c0[j2]-c0[j])*f)*mixG, r2=(c1[j]+(c1[j2]-c1[j])*f)*mixG;
+      if(np&&mixG<0.9995){
+        var w=(1-mixG)*sgain;
+        for(k=0;k<np;k++){
+          gg[k]+=(tg[k]-gg[k])*0.003; if(gg[k]<0.0005) continue;
+          var d=sd[k], jj=j<d[2]?j:d[2]-1, jj2=jj+1<d[2]?jj+1:0;
+          l+=(d[0][jj]+(d[0][jj2]-d[0][jj])*f)*gg[k]*w; r2+=(d[1][jj]+(d[1][jj2]-d[1][jj])*f)*gg[k]*w;
+        }
+      }
+      L[i]=l*v; R[i]=r2*v;
     }
+    if(np) for(k=0;k<np;k++) sG[recs[cur].k][k]=gg[k];
     st.pos=p;
   }
   /* platter speed in units of the record's own speed */
@@ -3323,7 +3349,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     if(i<0||i>=recs.length) return;
     var r=recs[i]; cur=i; st.pos=0;
     Array.prototype.forEach.call(crate.children,function(b,j){ b.setAttribute("aria-pressed",j===i?"true":"false"); });
-    oT.textContent=r.t; oA.textContent=r.a; label(r); showBpm();
+    oT.textContent=r.t; oA.textContent=r.a; label(r); showBpm(); stemsUi(r);
     if(play){ needle(true); } else { if(C) load(r,function(){}); draw(performance.now()); }
   }
   function showBpm(){
@@ -3340,7 +3366,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
       try{ if(window.SSAudio&&SSAudio.wake) SSAudio.wake(); if(c.state!=="running") c.resume(); }catch(e){}
       try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:TT.id})); }catch(e){}
       var r=recs[cur];
-      load(r,function(){ if(st.needle&&recs[cur]===r){ fade(0.9); } });
+      load(r,function(){ if(st.needle&&recs[cur]===r){ fade(0.9); } }); stemsLoad(r);
       if(bufs[r.k]) fade(0.9);
     } else fade(0);
     kick();
@@ -3361,6 +3387,37 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     showBpm();
   }
   pitch.addEventListener("input",setPitch); pitch.addEventListener("dblclick",function(){ pitch.value=0; setPitch(); });
+
+  /* item 336: the stems of a record */
+  function sReady(k){ var S=STEMS[k]; if(!S||!sb[k]) return false; for(var i=0;i<S.parts.length;i++) if(!sb[k][i]) return false; return true; }
+  function stemsUi(r){
+    var S=STEMS[r.k]; sBox.hidden=!S; if(!S) return;
+    if(!sOn[r.k]){ sOn[r.k]=[]; sG[r.k]=[]; for(var i=0;i<S.parts.length;i++){ sOn[r.k].push(true); sG[r.k].push(1); } }
+    sBtns.innerHTML="";
+    S.parts.forEach(function(pp,i){
+      var b=document.createElement("button"); b.type="button"; b.textContent=pp[1]; b.style.setProperty("--c",pp[2]);
+      b.setAttribute("aria-pressed",sOn[r.k][i]?"true":"false"); b.disabled=!sReady(r.k);
+      b.addEventListener("click",function(){
+        if(!sReady(r.k)){ stemsLoad(r); return; }
+        sOn[r.k][i]=!sOn[r.k][i]; b.setAttribute("aria-pressed",sOn[r.k][i]?"true":"false");
+        if(!st.needle) needle(true);
+      });
+      sBtns.appendChild(b);
+    });
+  }
+  function stemsLoad(r){
+    var S=STEMS[r.k]; if(!S||sLoad[r.k]) return; sLoad[r.k]=1;
+    var c=ctx(); if(!c) return; sb[r.k]=sb[r.k]||[];
+    S.parts.forEach(function(pp,i){
+      var x=new XMLHttpRequest(); x.open("GET",S.dir+pp[0]+".mp3",true); x.responseType="arraybuffer";
+      x.onload=function(){
+        if(x.status!==200&&x.status!==0){ sLoad[r.k]=0; return; }
+        try{ var pr=c.decodeAudioData(x.response,function(bf){ sb[r.k][i]=bf; if(sReady(r.k)&&recs[cur]===r) stemsUi(r); },function(){ sLoad[r.k]=0; }); if(pr&&pr.then) pr.then(null,function(){}); }catch(e){ sLoad[r.k]=0; }
+      };
+      x.onerror=function(){ sLoad[r.k]=0; };
+      x.send();
+    });
+  }
 
   /* the hand */
   function pt(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)/b.width-0.5, y:(e.clientY-b.top)/b.height-0.5}; }
@@ -3471,7 +3528,9 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     });
   }
 
-  window.__ssTurntable={state:function(){ return {cur:cur,k:cur>=0?recs[cur].k:"",needle:st.needle,motor:st.motor,w:st.w,rate:rate,down:st.down,pos:st.pos,rpm:st.rpm,pitch:st.pitch,bpm:oBpm.textContent,recs:recs.length,loaded:cur>=0&&!!bufs[recs[cur].k],ctx:C?C.state:"none",gain:out?out.gain.value:0}; },
+  window.__ssTurntable={stems:function(){ var k=cur>=0?recs[cur].k:""; return {has:!!STEMS[k],ready:sReady(k),on:sOn[k]||null,gain:sG[k]||null,mix:mixG,shown:!sBox.hidden}; },
+    stem:function(i){ var bs=sBtns.querySelectorAll("button"); if(bs[i]) bs[i].click(); },
+    state:function(){ return {cur:cur,k:cur>=0?recs[cur].k:"",needle:st.needle,motor:st.motor,w:st.w,rate:rate,down:st.down,pos:st.pos,rpm:st.rpm,pitch:st.pitch,bpm:oBpm.textContent,recs:recs.length,loaded:cur>=0&&!!bufs[recs[cur].k],ctx:C?C.state:"none",gain:out?out.gain.value:0}; },
     pick:pick, needle:needle};
   pick(0,false);
 })();
