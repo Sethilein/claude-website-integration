@@ -18,7 +18,7 @@
     ["first","Doors open","Finish your first run"],
     ["main","Mainstage","Reach The Mainstage in The Frequency Arcade"],
     ["x8","Locked in","Forty in a row: the ×8 multiplier"],
-    ["sak","Sakhalin mode","A whole zone of the playa without a hit"],
+    ["sak","Icarus mode","A whole zone of the playa without a hit"],
     ["one","On the one","Ten jumps on the beat in one run"],
     ["rosin","Camp Rosin","Find your violin in Violin Chaser"],
     ["stage","On stage","Reach the stage before your set starts"],

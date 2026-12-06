@@ -475,10 +475,10 @@
     "You made it! The bow hits the strings."
   ];
   var ZN=[
-    {n:"Sunrise", s:"First light on the playa", tip:"Jump the bikes, barrels and dust devils. Hold for a higher jump. A zone without a hit: wax wings and Sakhalin mode.", at:0, beat:96},
+    {n:"Sunrise", s:"First light on the playa", tip:"Jump the bikes, barrels and dust devils. Hold for a higher jump. A zone without a hit: wax wings and Icarus mode.", at:0, beat:96},
     {n:"White-out", s:"Dust storm", tip:"You see less. Trust the beat and keep jumping.", at:1200, beat:112},
     {n:"Deep playa", s:"Night · 124 BPM", tip:"Everything glows. Ride the art cars for the long rows of vinyl.", at:2800, beat:128},
-    {n:"Violin Chaser", s:"Deep playa · 132 BPM", tip:"Your violin left on the lantern boat. Find it at Camp Rosin before your set starts. It gets faster. Twenty seconds without a hit: Sakhalin mode II, and you fly.", at:4800, beat:123}
+    {n:"Violin Chaser", s:"Deep playa · 132 BPM", tip:"Your violin left on the lantern boat. Find it at Camp Rosin before your set starts. It gets faster. Twenty seconds without a hit: Icarus mode II, and you fly.", at:4800, beat:123}
   ];
   function pk(i){ var p=TD.pools[i%TD.pools.length]||[]; return TD.tracks[p[plays%Math.max(1,p.length)]]||FALL; }
   function rRamp(){ return R&&R.zone===3?1+Math.min(1,R.zt/100)*0.8:1; }   // Violin Chaser gets faster: up to 1.8 times after 100 seconds. The beat stays; a beat covers more ground
@@ -597,7 +597,7 @@
     try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"arcade"})); }catch(e){}
     clkSet(gbpm()); st="play"; show("play"); say("The Playa Runner. Zone 1, Sunrise. Jump with space, the up arrow or a tap; jump again in the air."); sLevel(0); bedStart(); wake(); fdStart(); }
   function rJump(){ if(st!=="play"||game!==2||!R||FD.open) return;
-    if(R.fly>0){ R.held=1; R.relAt=0; if(R.vy>-120) R.vy=-120; return; }   // Sakhalin mode II: hold to rise, let go to sink
+    if(R.fly>0){ R.held=1; R.relAt=0; if(R.vy>-120) R.vy=-120; return; }   // Icarus mode II: hold to rise, let go to sink
     if(R.on){ JQ=-1; R.vy=-520; R.on=0; R.jumps=1; R.car=null; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(0); var jb=beatPos(); if(Math.abs(jb-Math.round(jb))<0.16&&banner<1.9){ R.bonus+=5*(R.zone+1); R.ob=(R.ob||0)+1; fx.push({x:PX+20,y:R.y-46,t:"ON BEAT",l:0.7,col:"#E4007C"}); JJ.moment("pays",PX,R.y-8); } }
     else if(R.jumps<2+FD.v.spring){ R.vy=R.jumps>=2?-420:-450; R.jumps++; R.held=1; R.jt=performance.now(); R.relAt=0; sJump(1); burst(PX,R.y-8,"#ffd36b"); } }
   function rRelease(){ if(R){ if(!R.on&&performance.now()-(R.jt||0)<110){ R.relAt=R.jt+110; return; } R.held=0; R.relAt=0; if(R.vy<-220) R.vy=-220; } }   // a jump is never cut in its first 110 ms: the shortest tap clears a dust devil
@@ -614,9 +614,9 @@
       R.gap=z===0?(R.dist<3000?(Math.random()<0.5?4:3):(Math.random()<0.5?3:2)):z===1?(Math.random()<0.35?3:2):2; R.gap+=encGap(); }   // the first 300 m leave more room
     else if(Math.random()<(EK.a.vinyl?0.45:0.3)) R.vin.push({x:GW+40,y:GY-16}); }
   function updateR(dt,t){ if(FD.open) return; fdTick(dt); jjRun(dt); if(banner>0) banner-=dt; if(shake>0) shake-=dt; if(flash>0) flash-=dt; if(R.inv>0) R.inv-=dt; if(R.superT>0) R.superT-=dt; R.zt+=dt;
-    if(R.zone===3&&banner<=0&&R.fly<=0&&R.superT<=0){ R.clean+=dt; if(R.clean>=20){ R.clean=0; R.fly=14; R.superT=14; TL.sup++; sBoard(); if(!calm) shake=0.3; burst(PX,R.y-40,"#fff3b0","SAKHALIN MODE II"); say("Sakhalin mode two. You fly. Hold to rise, let go to sink. The vinyl is in the sky."); } }   // twenty seconds without a hit in Violin Chaser
+    if(R.zone===3&&banner<=0&&R.fly<=0&&R.superT<=0){ R.clean+=dt; if(R.clean>=20){ R.clean=0; R.fly=14; R.superT=14; TL.sup++; sBoard(); if(!calm) shake=0.3; burst(PX,R.y-40,"#fff3b0","ICARUS MODE II"); say("Icarus mode two. You fly. Hold to rise, let go to sink. The vinyl is in the sky."); } }   // twenty seconds without a hit in Violin Chaser
     var v=rSpeed()*(banner>1.9?0.6:1), dx=v*dt, i; R.dist+=dx; R.foot+=dx; if(FD.v.bike){ FD.bk=(FD.bk||0)+dx*0.025*FD.v.bike; if(FD.bk>=1){ var bkI=Math.floor(FD.bk); FD.bk-=bkI; R.bonus+=bkI; } } score=Math.floor(R.dist/10)+R.bonus;
-    if(R.zone<3&&R.dist/10>=ZN[R.zone+1].at){ if(!R.hit){ TL.sup++; R.superT=12; sBoard(); burst(PX,R.y-40,"#ffe27a","SAKHALIN MODE"); } R.hit=0; R.zone++; R.zt=0; banner=2.6; sLevel(R.zone); clkSet(gbpm()); bedStart();
+    if(R.zone<3&&R.dist/10>=ZN[R.zone+1].at){ if(!R.hit){ TL.sup++; R.superT=12; sBoard(); burst(PX,R.y-40,"#ffe27a","ICARUS MODE"); } R.hit=0; R.zone++; R.zt=0; banner=2.6; sLevel(R.zone); clkSet(gbpm()); bedStart();
       if(R.zone===3){ QST.active=true; QST.phase=0; QST.msg=QUEST_MSGS[0]; QST.msgTimer=4.0;
         QST.campDist=R.dist+1200+Math.random()*400;
         QST.stageDist=QST.campDist+900+Math.random()*200;
@@ -655,7 +655,7 @@
     // ---- end quest ----
     // the runner
     if(R.relAt&&performance.now()>=R.relAt){ R.relAt=0; R.held=0; if(R.vy<-220) R.vy=-220; }
-    if(R.fly>0){ R.fly-=dt; R.on=0; R.car=null; R.jumps=2; R.vy+=(R.held?-1500:720)*dt; R.vy=Math.max(-250,Math.min(220,R.vy)); R.y+=R.vy*dt;   // Sakhalin mode II: free flight above everything on the ground
+    if(R.fly>0){ R.fly-=dt; R.on=0; R.car=null; R.jumps=2; R.vy+=(R.held?-1500:720)*dt; R.vy=Math.max(-250,Math.min(220,R.vy)); R.y+=R.vy*dt;   // Icarus mode II: free flight above everything on the ground
       if(R.y<70){ R.y=70; if(R.vy<0) R.vy=0; } if(R.y>GY-70){ R.y=GY-70; if(R.vy>0) R.vy=0; }
       if(!calm&&Math.random()<dt*26) fx.push({x:PX-8-Math.random()*10,y:R.y-10-Math.random()*26,vx:-70-Math.random()*50,vy:-10+Math.random()*20,l:0.5,col:Math.random()<0.5?"#fff3b0":"#ffd36b"});
       if(R.fly<=0){ R.fly=0; R.superT=0; R.clean=0; R.inv=Math.max(R.inv,1.8); R.vy=0; R.held=0; say("Back on the playa. Keep running."); } }
@@ -750,7 +750,7 @@
       c.strokeStyle="rgba(255,211,107,.9)"; c.lineWidth=1.2; c.beginPath(); c.moveTo(2,-1); c.quadraticCurveTo(14,-12,28,-20); c.stroke();
       c.fillStyle="#ffd36b"; for(var i=0;i<4;i++){ c.beginPath(); c.arc(6+i*5,-4-i*2.5,1,0,6.283); c.fill(); }
       c.restore(); }); c.restore(); }
-  // Sakhalin mode II: our own figure in a golden glow, hair streaming, leaning into the flight. Glow and light only; no character from anywhere else.
+  // Icarus mode II: our own figure in a golden glow, hair streaming, leaning into the flight. Glow and light only; no character from anywhere else.
   function aura2(x,y,t){ var cy=y-18, fl=calm?1:0.82+0.18*Math.sin(t*23), i;
     glow(x,cy,74*fl,"rgba(255,226,122,.26)"); glow(x,cy,42*fl,"rgba(255,236,160,.24)");
     c.save(); c.globalCompositeOperation="lighter";
@@ -777,7 +777,7 @@
     c.strokeStyle=z===2?"#ffd9ec":"#f7f2e6"; c.lineWidth=1; c.beginPath(); c.moveTo(x+1,y-17-2*a); c.lineTo(x+14,y-27-2*a); c.stroke(); ledLine(x+1,y-17-2*a,x+15,y-28-2*a,6,1.1); c.globalAlpha=1; }
   function hudR(){ c.fillStyle="rgba(0,0,0,.55)"; c.fillRect(0,0,GW,30); c.textAlign="left"; c.font="500 11px 'IBM Plex Mono',monospace"; c.fillStyle="#fff";
     c.fillText(String(Math.round(JSC)).padStart(6,"0"),10,19); c.fillStyle="#E4007C"; c.fillText("x"+mult(),70,19);
-    c.textAlign="center"; c.fillStyle="rgba(255,255,255,.7)"; c.font="500 9px 'IBM Plex Mono',monospace"; c.fillText((R.fly>0?"SAKHALIN MODE II · "+Math.ceil(R.fly)+" s":R.superT>0?"SAKHALIN MODE · "+Math.ceil(R.superT)+" s":"Z"+(R.zone+1)+" · "+ZN[R.zone].n+" · "+Math.floor(R.dist/10)+" m"+(R.zone===3&&rRamp()>1.04?" · ×"+rRamp().toFixed(1):"")).toUpperCase(),GW/2,19);
+    c.textAlign="center"; c.fillStyle="rgba(255,255,255,.7)"; c.font="500 9px 'IBM Plex Mono',monospace"; c.fillText((R.fly>0?"ICARUS MODE II · "+Math.ceil(R.fly)+" s":R.superT>0?"ICARUS MODE · "+Math.ceil(R.superT)+" s":"Z"+(R.zone+1)+" · "+ZN[R.zone].n+" · "+Math.floor(R.dist/10)+" m"+(R.zone===3&&rRamp()>1.04?" · ×"+rRamp().toFixed(1):"")).toUpperCase(),GW/2,19);
     var ew=74, ex=GW-ew-10; c.strokeStyle="rgba(255,255,255,.35)"; c.lineWidth=1; c.strokeRect(ex,11,ew,9); c.fillStyle=energy>50?"#7affc8":energy>34?"#ffd36b":"#ff3b3b"; c.fillRect(ex+1.5,12.5,(ew-3)*energy/100,6);
     if(R.zone<3){ var a0=ZN[R.zone].at, a1=ZN[R.zone+1].at, p=Math.min(1,(R.dist/10-a0)/(a1-a0)); c.fillStyle="rgba(255,255,255,.12)"; c.fillRect(0,30,GW,2); c.fillStyle="#ffd36b"; c.fillRect(0,30,GW*p,2); }
     // quest progress bar in zone 3
@@ -1408,7 +1408,7 @@
   function tlAll(){ var a=[]; try{ a=JSON.parse(localStorage.getItem(TLKEY)||"[]"); }catch(e){} return a&&a.length?a:[]; }
   function tlShow(){ var box=document.getElementById("acTest"); if(!box) return;
     var nm={touch:"Finger",mouse:"Maus",pen:"Stift",key:"Tasten",deck:"Pfeilknöpfe"}, inp=Object.keys(TL.inp).map(function(k){ return nm[k]||k; }).join("+")||"keine", d=new Date();
-    var line="SS-TEST | Game 0"+game+" | "+d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" | Dauer "+Math.round(TL.pt||0)+" s | "+document.getElementById("acReached").textContent+" | Punkte "+score+" | gefangen "+TL.c+" | verpasst "+TL.m+" | Treffer "+TL.h+" | längste Serie "+TL.bs+(game===2?" | Sakhalin "+TL.sup:"")+(game===3?" | Masse "+Math.round(MS.k*100)+" %":"")+(game===2&&FD.got?fdLog():"")+" | Eingabe "+inp+" | Bild "+window.innerWidth+"x"+window.innerHeight+" | Ton "+(sndOn?"an":"aus")+" | Stufe "+AD.toFixed(2); adSave();
+    var line="SS-TEST | Game 0"+game+" | "+d.toLocaleDateString("de-DE")+" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" | Dauer "+Math.round(TL.pt||0)+" s | "+document.getElementById("acReached").textContent+" | Punkte "+score+" | gefangen "+TL.c+" | verpasst "+TL.m+" | Treffer "+TL.h+" | längste Serie "+TL.bs+(game===2?" | Icarus "+TL.sup:"")+(game===3?" | Masse "+Math.round(MS.k*100)+" %":"")+(game===2&&FD.got?fdLog():"")+" | Eingabe "+inp+" | Bild "+window.innerWidth+"x"+window.innerHeight+" | Ton "+(sndOn?"an":"aus")+" | Stufe "+AD.toFixed(2); adSave();
     var a=tlAll(); a.push(line); a=a.slice(-20); try{ localStorage.setItem(TLKEY,JSON.stringify(a)); }catch(e){}
     box.textContent=line; document.getElementById("acTestOk").textContent=a.length>1?" · "+a.length+" Läufe gespeichert":""; }
   (function(){ var b=document.getElementById("acTestCopy"); if(!b) return; b.addEventListener("click",function(){ var a=tlAll(), txt=(a.length?a:[document.getElementById("acTest").textContent]).join("\n"), ok=document.getElementById("acTestOk");
