@@ -3391,7 +3391,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   /* drawing, only while on screen */
   function kick(){ if(!raf&&onScreen) raf=requestAnimationFrame(frame); }
   function frame(now){
-    raf=0; var dt=lastT?Math.min(0.05,(now-lastT)/1000):0; lastT=now;
+    raf=0; var dt=lastT?Math.min(1,(now-lastT)/1000):0;   /* real time, so the platter keeps its speed even when frames are few */ lastT=now;
     var tgt=st.needle?base():0;
     if(st.down){ st.w=handSpeed(now); }
     else{
