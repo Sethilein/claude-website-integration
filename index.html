@@ -597,7 +597,8 @@ s.async=false;s.src=b.getAttribute("data-src");s.onload=ok;s.onerror=function(){
 .cv-tile img{position:relative;width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .3s}
 .cv-tile:hover img{transform:scale(1.08);filter:brightness(.55)}
 .cv-tile .cv-info{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:.6em .7em;opacity:0;transition:opacity .25s;background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,transparent 55%)}
-.cv-tile:hover .cv-info{opacity:1}
+.cv-tile:hover .cv-info,.cv-tile:focus-visible .cv-info{opacity:1}
+.cv-tile:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .cv-info b{font:500 .95rem/1.15 var(--display);color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cv-info span{font:.6rem/1.2 'IBM Plex Mono',monospace;color:rgba(255,255,255,.65);margin-top:.2em}
 /* vinyl overlay on hover */
@@ -2556,7 +2557,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
         <label>Set length<select id="rqLen"><option value="2 hours">2 hours</option><option value="1 hour">1 hour</option><option value="3 hours or more">3 hours or more</option><option value="Sunrise or sunset slot">Sunrise or sunset slot</option><option value="To discuss">To discuss</option></select></label>
         <label>Audience size<input type="text" id="rqSize" placeholder="e.g. 800" inputmode="numeric"></label>
         <label>Budget<input type="text" id="rqBudget" placeholder="Your budget, or 'to discuss'"></label>
-        <label class="wide">About the event<textarea id="rqBrief" placeholder="The crowd, the vibe, the line-up, the slot, travel"></textarea></label>
+        <label class="wide">About the event<textarea id="rqBrief" maxlength="1500" placeholder="The crowd, the vibe, the line-up, the slot, travel"></textarea></label>
         <label>Your name<input type="text" id="rqName" autocomplete="name"></label>
         <label>Your email<input type="email" id="rqMail" autocomplete="email" required></label>
         <label>Phone (optional)<input type="tel" id="rqTel" autocomplete="tel"></label>
@@ -2567,7 +2568,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
         <a class="sec" id="rqOcal" href="#" target="_blank" rel="noopener">Outlook invite</a>
         <button type="button" class="sec" id="rqCopy">Copy text</button>
       </div>
-      <p class="rqnote" id="rqNote"><b>We reply within 48 hours.</b> Everything goes to hello@schwarzbooking.com. The calendar buttons open an all-day invite in your own calendar with the agency as guest. Press send there, and the date lands in their calendar as a hold request.</p>
+      <p class="rqnote" id="rqNote" aria-live="polite"><b>We reply within 48 hours.</b> Everything goes to hello@schwarzbooking.com. The calendar buttons open an all-day invite in your own calendar with the agency as guest. Press send there, and the date lands in their calendar as a hold request.</p>
     </div>
     <!-- ihk:start -->
     <div class="ihk"><picture><source srcset="img/ihk-15-jahre.webp" type="image/webp"><img src="img/ihk-15-jahre.png" width="72" height="61" loading="lazy" decoding="async" alt="Anniversary emblem with the IHK logo: 15 years of successful business, IHK Halle-Dessau, 2026"></picture><p><span class="lab">Recognition</span><b>Zschornak Entertainment</b>, Martin Zschornak's company: 15 years of successful business. Anniversary emblem of the IHK Halle-Dessau, 2026.</p></div>
@@ -3142,24 +3143,37 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     spA.target='_blank';spA.rel='noopener';spA.textContent='Spotify ↗';mLinks.appendChild(spA);
     if(src){mImg.src=src;mImg.alt='Cover of '+t;mImg.style.display='block';mPh.style.display='none';}
     else{mImg.style.display='none';mPh.style.display='flex';mPh.textContent=t;}
+    last=document.activeElement;
     modal.classList.add('open');
     document.body.style.overflow='hidden';
+    document.getElementById('cvMClose').focus();
   }
-  function close(){modal.classList.remove('open');document.body.style.overflow='';}
+  var last=null;
+  function close(){if(!modal.classList.contains('open'))return;modal.classList.remove('open');document.body.style.overflow='';if(last&&last.focus)last.focus();last=null;}
+  modal.addEventListener('keydown',function(e){ // keep Tab inside the open cover
+    if(e.key!=='Tab'||!modal.classList.contains('open'))return;
+    var f=modal.querySelectorAll('a[href],button'); if(!f.length)return;
+    var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+  });
 
   document.getElementById('cvMClose').addEventListener('click',close);
   modal.addEventListener('click',function(e){if(e.target===modal)close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 
   document.querySelectorAll('.cv-tile').forEach(function(t){
+    t.setAttribute('role','button'); t.tabIndex=0; t.setAttribute('aria-haspopup','dialog');
+    if(!t.hasAttribute('aria-label')) t.setAttribute('aria-label',(t.dataset.title||'Release')+(t.dataset.sub?', '+t.dataset.sub:''));
     t.addEventListener('click',function(){open(t);});
+    t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(t);}});
   });
 
   // filter buttons
   document.querySelectorAll('.cv-filter button').forEach(function(btn){
     btn.addEventListener('click',function(){
-      document.querySelectorAll('.cv-filter button').forEach(function(b){b.classList.remove('on');});
-      btn.classList.add('on');
+      document.querySelectorAll('.cv-filter button').forEach(function(b){b.classList.remove('on');b.setAttribute('aria-pressed','false');});
+      btn.classList.add('on'); btn.setAttribute('aria-pressed','true');
       var era=btn.dataset.era;
       document.querySelectorAll('.cv-tile').forEach(function(tile){
         tile.style.display=(era==='all'||tile.dataset.era===era)?'':'none';
@@ -6272,7 +6286,7 @@ html[lang="ar"] :is(p,h1,h2,h3,h4,h5,li,blockquote,figcaption,dd,dt,label){unico
   function watch(){
     if(obs||!window.MutationObserver) return;
     obs=new MutationObserver(function(recs){
-      if(cur==="en") return;
+      if(cur==="en"||!EN||!packs[cur]) return;
       obs.disconnect();
       for(var i=0;i<recs.length;i++){
         var r=recs[i];

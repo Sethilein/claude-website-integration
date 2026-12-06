@@ -93,7 +93,9 @@
   function iso(d,add){ var y=ymd(d,add); return y.slice(0,4)+"-"+y.slice(4,6)+"-"+y.slice(6); }
   var rqNote=document.getElementById("rqNote"), NOTE=rqNote.textContent;
   function ok(){
-    if(!v("rqDate")||v("rqMail").indexOf("@")<1){ rqNote.className="rqnote err"; rqNote.textContent="Add the date and your email first, so the agency can answer."; return false; }
+    var badD=!v("rqDate"), badM=!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("rqMail"));
+    ["rqDate","rqMail"].forEach(function(id,i){ var el=document.getElementById(id); if(el) el.setAttribute("aria-invalid",(i?badM:badD)?"true":"false"); });
+    if(badD||badM){ rqNote.className="rqnote err"; rqNote.textContent="Add the date and your email first, so the agency can answer."; var f=document.getElementById(badD?"rqDate":"rqMail"); if(f&&f.focus) f.focus(); return false; }
     rqNote.className="rqnote"; rqNote.textContent=NOTE; return true;
   }
   function refresh(){
@@ -137,7 +139,7 @@
   function cityViolin(c,img,x,y,h,j){ var an=((j*137.508)%50-25)*0.01745; c.save(); c.translate(x,y); c.rotate(an); c.globalAlpha=0.6*(window.__ssMapGlow?window.__ssMapGlow():1); c.drawImage(MINI.g,-h,-h,2*h,2*h); c.globalAlpha=1; c.drawImage(img,-h/2,-h/2,h,h); c.restore(); }
   var HOME=[11.97,51.48], arcT0=0, pointers={}, pinch=null, hintT=0;
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var visible=true, card=document.getElementById("gCard"), hint=document.getElementById("gHint");
+  var visible=!window.IntersectionObserver, card=document.getElementById("gCard"), hint=document.getElementById("gHint");
   // speed: land dots as unit vectors (no trigonometry per dot and frame), drawn in a few brightness groups
   var coarse=window.matchMedia&&window.matchMedia("(pointer: coarse)").matches;
   var ND=DOTS.length>>1, DV=new Float32Array(ND*3), NBK=6, BK=[], BN=new Int32Array(NBK), BSTY=[], SSTY=[];

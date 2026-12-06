@@ -158,6 +158,7 @@ html.bowon,html.bowon *{cursor:none !important}
     if (m) fake = parseInt(m[1], 10);
   })();
   function now(){
+    if (fake !== null && /(^|\.)sethschwarz\.com$/.test(location.hostname)) { var t = fake <= 0 ? Date.UTC(YEAR,10,30,12) : (fake > 27 ? Date.UTC(YEAR,11,28,12) : Date.UTC(YEAR,11,fake,12)); return Math.min(t, Date.now()); }
     if (fake !== null) return fake <= 0 ? Date.UTC(YEAR,10,30,12) : (fake > 27 ? Date.UTC(YEAR,11,28,12) : Date.UTC(YEAR,11,fake,12));
     return Date.now();
   }
