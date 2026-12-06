@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>No Silent Night · Schwarz Arcade</title>
+<style>
+@font-face{font-family:'Ballet Mécanique';src:url(fonts/ballet.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Chivo';src:url(fonts/chivo-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Chivo';src:url(fonts/chivo-latin-wght-italic.woff2) format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Inter';src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%}
+.sn{position:fixed;left:0;top:0;right:0;bottom:0;background:#000;display:flex;align-items:center;justify-content:center;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.sn canvas{display:block;touch-action:none;outline:none}
+.sn-panel{position:absolute;left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);width:88%;max-width:340px;max-height:94%;overflow:auto;box-sizing:border-box;padding:22px 20px 18px;background:rgba(3,4,11,.92);border:1px solid rgba(111,208,255,.3);border-radius:16px;text-align:center;-webkit-user-select:text;user-select:text}
+.sn-eyebrow{font:500 10px/1.5 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#F7C6DD;margin:0 0 10px}
+.sn-h{font:400 40px/1.02 'Ballet Mécanique','Chivo',Georgia,serif;margin:0 0 12px;letter-spacing:0;color:#fff}
+.sn-told{font:italic 500 15px/1.45 'Chivo',Georgia,serif;margin:0 0 16px;color:#fff}
+.sn-vs{display:none;background:#0b1024;border-left:3px solid #E4007C;border-radius:6px;padding:9px 11px;margin:0 0 14px;text-align:left;font:400 13px/1.4 'Inter',system-ui,sans-serif;color:#fff}
+.sn-tips{list-style:none;margin:0 0 18px;padding:0;text-align:left;font-size:12.5px;line-height:1.45;color:#d5dbea}
+[dir=rtl] .sn-tips,[dir=rtl] .sn-vs{text-align:right}
+.sn-tips li{position:relative;padding:0 0 9px 28px}
+[dir=rtl] .sn-tips li{padding:0 28px 9px 0}
+.sn-tips b{position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:50%;border:1px solid #E4007C;font:500 10px/19px 'IBM Plex Mono',ui-monospace,Menlo,monospace;color:#fff;text-align:center}
+[dir=rtl] .sn-tips b{left:auto;right:0}
+.sn-btn{font:500 13px/1 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#E4007C;border:0;border-radius:999px;padding:16px 28px;min-height:48px;cursor:pointer;-webkit-appearance:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.sn-btn.sn-ghost{background:transparent;border:1px solid rgba(255,255,255,.45);margin-top:10px}
+.sn-btn.sn-sm{padding:11px 14px;min-height:42px;font-size:11px;letter-spacing:.1em;background:transparent;border:1px solid rgba(255,255,255,.45);margin:0}
+.sn-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sn-small{font:500 10px/1.5 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(247,198,221,.8);margin:14px 0 0;min-height:15px}
+.sn-keys{display:none;font:400 11px/1.45 'Inter',system-ui,sans-serif;color:#aab3c8;margin:12px 0 0}
+.sn-score{font:500 40px/1 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color:#fff;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.sn-stats{display:flex;justify-content:space-between;margin:16px 0 18px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+.sn-stats span{flex:1;font-size:10.5px;line-height:1.3;color:#d5dbea;padding:0 4px}
+.sn-stats b{display:block;font:500 17px/1.3 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color:#FFD36B}
+.sn-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 0}
+.sn-ini{width:70px;height:42px;box-sizing:border-box;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:#000;color:#fff;text-align:center;font:500 15px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+.sn-chal{border-top:1px solid rgba(255,255,255,.14);margin:18px 0 0;padding-top:14px}
+.sn-hint{font:400 11px/1.4 'Inter',system-ui,sans-serif;color:#aab3c8;margin:8px 0 0;word-break:break-word}
+.sn-credit{font-size:10px;line-height:1.5;color:rgba(213,219,234,.6);margin:14px 0 0}
+.sn-links{font:400 11px/1.6 'Inter',system-ui,sans-serif;color:#aab3c8;margin:12px 0 0}
+.sn-links a{color:#F7C6DD;text-decoration:none}
+.sn-links a:hover{text-decoration:underline}
+.sn-big{font:400 120px/1 'Ballet Mécanique','Chivo',Georgia,serif;margin:6px 0 10px;color:#fff}
+</style>
+</head>
+<body>
+<div id="snRoot" class="sn">
+  <canvas id="snCanvas" role="img" aria-label="No Silent Night: a house with five floors, one for each string of the five-string violin. Place musical traps and bow the strings to keep the Humbugs away from the golden violin."></canvas>
+
+  <div id="snTitle" class="sn-panel">
+    <p class="sn-eyebrow" data-t="eye">Schwarz Arcade · Christmas game</p>
+    <h1 class="sn-h">No Silent Night</h1>
+    <p class="sn-told" data-t="told">Christmas Eve. Sethi has the house to himself. The Humbugs want it quiet. He has five strings and other plans.</p>
+    <div class="sn-vs" id="snVs"></div>
+    <ul class="sn-tips">
+      <li><b>1</b><span data-t="tip1">Pick a trap, tap a room. Every trap is an instrument and plays on the beat. Tap it again to tune it up.</span></li>
+      <li><b>2</b><span data-t="tip2">Tap a peg on the right and Sethi bows that floor. On the beat it hits twice as hard.</span></li>
+      <li><b>3</b><span data-t="tip3">Enough music, and a Humbug drops its earmuffs and dances home. Keep the lights on.</span></li>
+    </ul>
+    <button id="snStart" class="sn-btn" type="button" data-t="start">Start the night</button>
+    <p class="sn-keys" id="snKeys" data-t="keys">Laptop: 1 to 6 pick a trap, Q W E R T bow the five strings, P pause, M sound.</p>
+    <p class="sn-small" id="snBest"></p>
+    <p class="sn-credit" data-t="credit">The tunes are traditional and in the public domain. Every sound is made in your browser.</p>
+    <p class="sn-links"><a href="../#nArcade" data-t="back">Back to the arcade</a> · <a href="../impressum/" data-t="imprint">Imprint</a> · <a href="../datenschutz/" data-t="privacy">Privacy</a></p>
+  </div>
+
+  <div id="snLock" class="sn-panel" style="display:none">
+    <p class="sn-eyebrow" data-t="lockeye">Advent calendar · door 11</p>
+    <p class="sn-big">11</p>
+    <p class="sn-told" data-t="lockline">Opens on 11 December at 07:00 Berlin time.</p>
+    <a class="sn-btn" href="../advent/#d11" data-t="lockbtn">Open the calendar</a>
+    <p class="sn-links"><a href="../#nArcade" data-t="back">Back to the arcade</a> · <a href="../impressum/" data-t="imprint">Imprint</a> · <a href="../datenschutz/" data-t="privacy">Privacy</a></p>
+  </div>
+
+  <div id="snPause" class="sn-panel" style="display:none">
+    <p class="sn-eyebrow" data-t="paused">Paused</p>
+    <h2 class="sn-h" style="font-size:34px">Fermata</h2>
+    <p class="sn-told" data-t="hold">The Humbugs are holding their breath.</p>
+    <button id="snResume" class="sn-btn" type="button" data-t="cont">Continue</button><br>
+    <button id="snRestart" class="sn-btn sn-ghost" type="button" data-t="restart">Start over</button>
+    <p class="sn-links"><a href="../#nArcade" data-t="back">Back to the arcade</a></p>
+  </div>
+
+  <div id="snEnd" class="sn-panel" style="display:none">
+    <p class="sn-eyebrow" id="snEndEyebrow"></p>
+    <h2 class="sn-h" id="snEndTitle"></h2>
+    <p class="sn-told" id="snEndTold"></p>
+    <p class="sn-score" id="snEndScore">0</p>
+    <p class="sn-small" id="snEndBest" style="margin-top:0"></p>
+    <div class="sn-vs" id="snEndVs" style="margin-top:12px"></div>
+    <div class="sn-stats" id="snEndStats"></div>
+    <button id="snAgain" class="sn-btn" type="button">Play it again</button>
+    <div class="sn-chal">
+      <p class="sn-eyebrow" data-t="chal">Challenge a friend</p>
+      <div class="sn-row"><input class="sn-ini" id="snIni" maxlength="3" aria-label="Your initials" placeholder="AAA" autocomplete="off"><button type="button" class="sn-btn sn-sm" id="snMail" data-t="email">Email</button><button type="button" class="sn-btn sn-sm" id="snShare" style="display:none" data-t="share">Share</button><button type="button" class="sn-btn sn-sm" id="snCopy" data-t="copy">Copy link</button></div>
+      <p class="sn-hint" id="snCopied" data-t="mailhint">Email opens your mail app with subject and text ready.</p>
+    </div>
+    <p class="sn-links"><a href="../#nArcade" data-t="back">Back to the arcade</a> · <a href="../impressum/" data-t="imprint">Imprint</a> · <a href="../datenschutz/" data-t="privacy">Privacy</a></p>
+  </div>
+</div>
+<script>
+window.SN_EN={"eye": "Schwarz Arcade · Christmas game", "told": "Christmas Eve. Sethi has the house to himself. The Humbugs want it quiet. He has five strings and other plans.", "tip1": "Pick a trap, tap a room. Every trap is an instrument and plays on the beat. Tap it again to tune it up.", "tip2": "Tap a peg on the right and Sethi bows that floor. On the beat it hits twice as hard.", "tip3": "Enough music, and a Humbug drops its earmuffs and dances home. Keep the lights on.", "start": "Start the night", "keys": "Laptop: 1 to 6 pick a trap, Q W E R T bow the five strings, P pause, M sound.", "credit": "The tunes are traditional and in the public domain. Every sound is made in your browser.", "hold": "The Humbugs are holding their breath.", "restart": "Start over", "chal": "Challenge a friend", "t_fiddle": "Plucks notes at the Humbugs on its floor.", "t_wire": "Trips whoever steps on it. Three beats of stars.", "t_box": "Plays every two bars and pays you gold notes.", "t_metro": "Everyone near it walks at half tempo.", "t_drop": "Throws them two rooms back, then reloads.", "t_crash": "One huge crash for everyone standing on it.", "b_first": "The Humbugs wait for your first trap.", "b_come": "Here they come. Keep building.", "b_new": "New trap: {x}. {y}", "b_tune": "Tune the house. They are on their way.", "b_boss": "Everything you have. Bow on the beat.", "s_taken": "That room is taken. Pick the cross to clear it.", "s_tuned": "This one is already tuned up.", "s_upcost": "Tuning it up costs {x} gold notes.", "s_poor": "Not enough gold notes for the {x} yet.", "s_nothing": "Nothing to clear there.", "s_uptip": "Tip: tap a trap again with its own card to tune it up.", "s_opens": "{x} opens in wave {y}.", "s_pick": "Pick a trap below first.", "tray_clear": "Clear a room. Half of its gold notes come back.", "tray_pick": "Pick a trap, then tap a room.", "h_room": "Tap a room to set up the fiddle", "h_peg": "Tap the peg. Best on the pink beat", "e_xmas": "Christmas morning", "e_wave": "Wave {x} of {y}", "e_won": "The Humbugs left dancing, earmuffs in the snow. The golden violin played till morning.", "e_lost": "They carried off the golden violin. The house has never been this quiet.", "e_best": "Best {x}", "best": "Best on this device · {x}", "st_conv": "Humbugs dancing", "st_beat": "strokes on the beat", "st_lights": "lights left", "again_won": "Play it again", "again_lost": "Try again", "c_banner": "{x} scored {y} points and kept {z} of 10 lights on. Can you beat that?", "c_beat": "You beat {x}’s {y} points.", "c_not": "{x}’s {y} points still stand. One more night?", "subj1": "Can you keep the lights on? No Silent Night ({x} points)", "subj2": "No Silent Night: I beat your {x} points. Your move.", "mscore": "I just played No Silent Night, the Christmas game in Seth Schwarz’s arcade: {x} points, and {y} of 10 lights still on.", "mbeat": "I just beat your score in No Silent Night: {x} points against your {y}.", "mdesc": "Christmas Eve, Sethi is home alone and the Humbugs want a silent night. Every trap is an instrument, every floor is a string of his five-string violin, and you bow them on the beat.", "mlink": "Can you beat it? Here is the game:", "hey": "Hey,", "runs": "It runs right in your browser, on your phone too. No download, no sign-up. Sound on.", "copy": "Copy link", "copied": "Copied. Paste it anywhere.", "mailhint": "Email opens your mail app with subject and text ready.", "email": "Email", "share": "Share", "back": "Back to the arcade", "imprint": "Imprint", "privacy": "Privacy", "lockbtn": "Open the calendar", "paused": "Paused", "cont": "Continue", "e_newbest": "New best on this device.", "lockeye": "Advent calendar · door 11", "lockline": "Opens on 11 December at 07:00 Berlin time."};window.SN_TR={"de": {"eye": "Schwarz Arcade · Weihnachtsspiel", "told": "Heiligabend. Sethi hat das Haus für sich. Die Humbugs wollen Ruhe. Er hat fünf Saiten und andere Pläne.", "tip1": "Falle wählen, Raum antippen. Jede Falle ist ein Instrument und spielt im Takt. Noch einmal antippen, um sie zu stimmen.", "tip2": "Tippe rechts auf einen Wirbel, und Sethi streicht diese Etage. Auf dem Schlag trifft es doppelt so stark.", "tip3": "Genug Musik, und ein Humbug wirft seine Ohrenschützer weg und tanzt nach Hause. Lass die Lichter an.", "start": "Nacht starten", "keys": "Laptop: 1 bis 6 wählen eine Falle, Q W E R T streichen die fünf Saiten, P Pause, M Ton.", "credit": "Die Melodien sind traditionell und gemeinfrei. Jeder Klang entsteht in deinem Browser.", "hold": "Die Humbugs halten den Atem an.", "restart": "Von vorn", "chal": "Fordere jemanden heraus", "t_fiddle": "Zupft Noten auf die Humbugs ihrer Etage.", "t_wire": "Bringt alle zum Stolpern, die drauftreten. Drei Schläge Sternchen.", "t_box": "Spielt alle zwei Takte und zahlt dir goldene Noten.", "t_metro": "Alle in der Nähe laufen im halben Tempo.", "t_drop": "Wirft sie zwei Räume zurück, dann lädt er nach.", "t_crash": "Ein riesiger Schlag für alle, die darauf stehen.", "b_first": "Die Humbugs warten auf deine erste Falle.", "b_come": "Da kommen sie. Bau weiter.", "b_new": "Neue Falle: {x}. {y}", "b_tune": "Stimm das Haus. Sie sind unterwegs.", "b_boss": "Alles, was du hast. Streich auf dem Schlag.", "s_taken": "Der Raum ist belegt. Nimm das Kreuz, um ihn zu räumen.", "s_tuned": "Die ist schon gestimmt.", "s_upcost": "Stimmen kostet {x} goldene Noten.", "s_poor": "Noch nicht genug goldene Noten für {x}.", "s_nothing": "Da gibt es nichts zu räumen.", "s_uptip": "Tipp: Tippe eine Falle mit ihrer eigenen Karte noch einmal an, um sie zu stimmen.", "s_opens": "{x} gibt es ab Welle {y}.", "s_pick": "Wähle zuerst unten eine Falle.", "tray_clear": "Raum räumen. Die Hälfte der goldenen Noten kommt zurück.", "tray_pick": "Falle wählen, dann Raum antippen.", "h_room": "Tippe auf einen Raum für die Geige", "h_peg": "Tippe auf den Wirbel. Am besten auf dem pinken Schlag", "e_xmas": "Weihnachtsmorgen", "e_wave": "Welle {x} von {y}", "e_won": "Die Humbugs sind tanzend gegangen, die Ohrenschützer liegen im Schnee. Die goldene Geige spielte bis zum Morgen.", "e_lost": "Sie haben die goldene Geige mitgenommen. So still war das Haus noch nie.", "e_best": "Bestwert {x}", "best": "Bestwert auf diesem Gerät · {x}", "st_conv": "Humbugs tanzen", "st_beat": "Striche auf dem Schlag", "st_lights": "Lichter an", "again_won": "Noch einmal spielen", "again_lost": "Noch einmal versuchen", "c_banner": "{x} hat {y} Punkte geholt und {z} von 10 Lichtern anbehalten. Schaffst du mehr?", "c_beat": "Du hast die {y} Punkte von {x} geschlagen.", "c_not": "Die {y} Punkte von {x} stehen noch. Noch eine Nacht?", "subj1": "Lässt du die Lichter an? No Silent Night ({x} Punkte)", "subj2": "No Silent Night: Deine {x} Punkte sind geschlagen. Du bist dran.", "mscore": "Ich habe gerade No Silent Night gespielt, das Weihnachtsspiel in Seth Schwarz’ Arcade: {x} Punkte, und {y} von 10 Lichtern brennen noch.", "mbeat": "Ich habe gerade deinen Punktestand in No Silent Night geschlagen: {x} Punkte gegen deine {y}.", "mdesc": "Heiligabend, Sethi ist allein zu Haus, und die Humbugs wollen eine stille Nacht. Jede Falle ist ein Instrument, jede Etage eine Saite seiner fünfsaitigen Geige, und du streichst sie im Takt.", "mlink": "Schaffst du mehr? Hier ist das Spiel:", "hey": "Hey,", "runs": "Es läuft direkt im Browser, auch auf dem Handy. Kein Download, keine Anmeldung. Ton an.", "copy": "Link kopieren", "copied": "Kopiert. Füge es irgendwo ein.", "mailhint": "E-Mail öffnet dein Mailprogramm mit Betreff und Text.", "email": "E-Mail", "share": "Teilen", "back": "Zurück zur Arcade", "imprint": "Impressum", "privacy": "Datenschutz", "lockbtn": "Zum Kalender", "paused": "Pause", "cont": "Weiter", "e_newbest": "Neuer Bestwert auf diesem Gerät.", "lockeye": "Adventskalender · Türchen 11", "lockline": "Öffnet am 11. Dezember um 7:00 Uhr Berliner Zeit."}, "es": {"eye": "Schwarz Arcade · Juego de Navidad", "told": "Nochebuena. Sethi tiene la casa para él solo. Los Humbugs quieren silencio. Él tiene cinco cuerdas y otros planes.", "tip1": "Elige una trampa y toca una habitación. Cada trampa es un instrumento y suena a tiempo. Tócala otra vez para afinarla.", "tip2": "Toca una clavija a la derecha y Sethi toca con el arco ese piso. A tiempo golpea el doble de fuerte.", "tip3": "Con suficiente música, un Humbug se quita las orejeras y se va a casa bailando. Mantén las luces encendidas.", "start": "Empieza la noche", "keys": "Portátil: 1 a 6 eligen una trampa, Q W E R T tocan las cinco cuerdas, P pausa, M sonido.", "credit": "Las melodías son tradicionales y de dominio público. Cada sonido se crea en tu navegador.", "hold": "Los Humbugs contienen la respiración.", "restart": "Empezar de nuevo", "chal": "Reta a alguien", "t_fiddle": "Lanza notas en pizzicato a los Humbugs de su piso.", "t_wire": "Hace tropezar a quien la pisa. Tres pulsos de estrellas.", "t_box": "Suena cada dos compases y te paga notas doradas.", "t_metro": "Todos los que estén cerca caminan a medio tempo.", "t_drop": "Los lanza dos habitaciones atrás y luego se recarga.", "t_crash": "Un golpe enorme para todos los que estén encima.", "b_first": "Los Humbugs esperan tu primera trampa.", "b_come": "Ya vienen. Sigue construyendo.", "b_new": "Nueva trampa: {x}. {y}", "b_tune": "Afina la casa. Ya están en camino.", "b_boss": "Todo lo que tengas. Toca a tiempo.", "s_taken": "Esa habitación está ocupada. Elige la cruz para vaciarla.", "s_tuned": "Esta ya está afinada.", "s_upcost": "Afinarla cuesta {x} notas doradas.", "s_poor": "Aún no tienes suficientes notas doradas para {x}.", "s_nothing": "Ahí no hay nada que vaciar.", "s_uptip": "Consejo: toca otra vez una trampa con su propia carta para afinarla.", "s_opens": "{x} se abre en la oleada {y}.", "s_pick": "Primero elige una trampa abajo.", "tray_clear": "Vacía una habitación. Recuperas la mitad de sus notas doradas.", "tray_pick": "Elige una trampa y luego toca una habitación.", "h_room": "Toca una habitación para poner el violín", "h_peg": "Toca la clavija. Mejor en el pulso rosa", "e_xmas": "Mañana de Navidad", "e_wave": "Oleada {x} de {y}", "e_won": "Los Humbugs se fueron bailando, con las orejeras en la nieve. El violín dorado sonó hasta el amanecer.", "e_lost": "Se llevaron el violín dorado. La casa nunca había estado tan callada.", "e_best": "Récord {x}", "best": "Récord en este dispositivo · {x}", "st_conv": "Humbugs bailando", "st_beat": "golpes de arco a tiempo", "st_lights": "luces encendidas", "again_won": "Jugar otra vez", "again_lost": "Intentar otra vez", "c_banner": "{x} hizo {y} puntos y mantuvo {z} de 10 luces encendidas. ¿Puedes superarlo?", "c_beat": "Has superado los {y} puntos de {x}.", "c_not": "Los {y} puntos de {x} siguen en pie. ¿Otra noche?", "subj1": "¿Mantienes las luces encendidas? No Silent Night ({x} puntos)", "subj2": "No Silent Night: superé tus {x} puntos. Te toca.", "mscore": "Acabo de jugar a No Silent Night, el juego de Navidad del arcade de Seth Schwarz: {x} puntos y {y} de 10 luces todavía encendidas.", "mbeat": "Acabo de superar tu marca en No Silent Night: {x} puntos contra tus {y}.", "mdesc": "Es Nochebuena, Sethi está solo en casa y los Humbugs quieren una noche de paz. Cada trampa es un instrumento, cada piso una cuerda de su violín de cinco cuerdas, y tú las tocas a tiempo.", "mlink": "¿Puedes superarlo? Aquí está el juego:", "hey": "¡Hola!", "runs": "Funciona en el navegador, también en el móvil. Sin descargas ni registro. Con sonido.", "copy": "Copiar enlace", "copied": "Copiado. Pégalo donde quieras.", "mailhint": "Correo abre tu aplicación de correo con asunto y texto listos.", "email": "Correo", "share": "Compartir", "back": "Volver al arcade", "imprint": "Aviso legal", "privacy": "Privacidad", "lockbtn": "Abrir el calendario", "paused": "En pausa", "cont": "Seguir", "e_newbest": "Nuevo récord en este dispositivo.", "lockeye": "Calendario de Adviento · puerta 11", "lockline": "Se abre el 11 de diciembre a las 07:00, hora de Berlín."}, "fr": {"eye": "Schwarz Arcade · Jeu de Noël", "told": "Réveillon de Noël. Sethi a la maison pour lui tout seul. Les Humbugs veulent du silence. Il a cinq cordes et d’autres projets.", "tip1": "Choisis un piège, touche une pièce. Chaque piège est un instrument et joue en rythme. Touche-le encore pour l’accorder.", "tip2": "Touche une cheville à droite et Sethi joue à l’archet tout l’étage. Sur le temps, ça frappe deux fois plus fort.", "tip3": "Assez de musique, et un Humbug jette ses cache-oreilles et rentre chez lui en dansant. Garde les lumières allumées.", "start": "Lancer la nuit", "keys": "Ordinateur : 1 à 6 choisissent un piège, Q W E R T jouent les cinq cordes, P pause, M son.", "credit": "Les airs sont traditionnels et dans le domaine public. Chaque son est créé dans ton navigateur.", "hold": "Les Humbugs retiennent leur souffle.", "restart": "Recommencer", "chal": "Défie quelqu’un", "t_fiddle": "Lance des notes pincées sur les Humbugs de son étage.", "t_wire": "Fait trébucher quiconque marche dessus. Trois temps d’étoiles.", "t_box": "Joue toutes les deux mesures et te paie en notes dorées.", "t_metro": "Tous ceux qui sont proches marchent à mi-tempo.", "t_drop": "Les renvoie deux pièces en arrière, puis se recharge.", "t_crash": "Un énorme fracas pour tous ceux qui sont dessus.", "b_first": "Les Humbugs attendent ton premier piège.", "b_come": "Les voilà. Continue à construire.", "b_new": "Nouveau piège : {x}. {y}", "b_tune": "Accorde la maison. Ils arrivent.", "b_boss": "Tout ce que tu as. Joue sur le temps.", "s_taken": "Cette pièce est prise. Choisis la croix pour la vider.", "s_tuned": "Celui-ci est déjà accordé.", "s_upcost": "L’accorder coûte {x} notes dorées.", "s_poor": "Pas encore assez de notes dorées pour {x}.", "s_nothing": "Rien à vider ici.", "s_uptip": "Astuce : touche encore un piège avec sa propre carte pour l’accorder.", "s_opens": "{x} s’ouvre à la vague {y}.", "s_pick": "Choisis d’abord un piège en bas.", "tray_clear": "Vider une pièce. La moitié de ses notes dorées revient.", "tray_pick": "Choisis un piège, puis touche une pièce.", "h_room": "Touche une pièce pour y placer le violon", "h_peg": "Touche la cheville. Idéal sur le temps rose", "e_xmas": "Matin de Noël", "e_wave": "Vague {x} sur {y}", "e_won": "Les Humbugs sont partis en dansant, cache-oreilles dans la neige. Le violon d’or a joué jusqu’au matin.", "e_lost": "Ils ont emporté le violon d’or. La maison n’a jamais été aussi silencieuse.", "e_best": "Record {x}", "best": "Record sur cet appareil · {x}", "st_conv": "Humbugs qui dansent", "st_beat": "coups d’archet sur le temps", "st_lights": "lumières allumées", "again_won": "Rejouer", "again_lost": "Réessayer", "c_banner": "{x} a marqué {y} points et gardé {z} lumières sur 10. Tu fais mieux ?", "c_beat": "Tu as battu les {y} points de {x}.", "c_not": "Les {y} points de {x} tiennent toujours. Encore une nuit ?", "subj1": "Tu gardes les lumières allumées ? No Silent Night ({x} points)", "subj2": "No Silent Night : j’ai battu tes {x} points. À toi.", "mscore": "Je viens de jouer à No Silent Night, le jeu de Noël de l’arcade de Seth Schwarz : {x} points, et {y} lumières sur 10 encore allumées.", "mbeat": "Je viens de battre ton score à No Silent Night : {x} points contre tes {y}.", "mdesc": "C’est le réveillon, Sethi est seul à la maison et les Humbugs veulent une nuit silencieuse. Chaque piège est un instrument, chaque étage une corde de son violon à cinq cordes, et tu les joues en rythme.", "mlink": "Tu peux faire mieux ? Voici le jeu :", "hey": "Salut,", "runs": "Ça marche directement dans le navigateur, sur téléphone aussi. Rien à télécharger, pas d’inscription. Son activé.", "copy": "Copier le lien", "copied": "Copié. Colle-le où tu veux.", "mailhint": "E-mail ouvre ta messagerie avec objet et texte prêts.", "email": "E-mail", "share": "Partager", "back": "Retour à l’arcade", "imprint": "Mentions légales", "privacy": "Confidentialité", "lockbtn": "Ouvrir le calendrier", "paused": "En pause", "cont": "Continuer", "e_newbest": "Nouveau record sur cet appareil.", "lockeye": "Calendrier de l’Avent · porte 11", "lockline": "Ouvre le 11 décembre à 7 h 00, heure de Berlin."}, "it": {"eye": "Schwarz Arcade · Gioco di Natale", "told": "Vigilia di Natale. Sethi ha la casa tutta per sé. Gli Humbug vogliono silenzio. Lui ha cinque corde e altri piani.", "tip1": "Scegli una trappola, tocca una stanza. Ogni trappola è uno strumento e suona a tempo. Toccala di nuovo per accordarla.", "tip2": "Tocca un pirolo a destra e Sethi suona con l’archetto tutto il piano. A tempo colpisce il doppio.", "tip3": "Con abbastanza musica, un Humbug butta via i paraorecchie e torna a casa ballando. Tieni accese le luci.", "start": "Inizia la notte", "keys": "Laptop: da 1 a 6 scegli una trappola, Q W E R T suonano le cinque corde, P pausa, M audio.", "credit": "Le melodie sono tradizionali e di pubblico dominio. Ogni suono nasce nel tuo browser.", "hold": "Gli Humbug trattengono il respiro.", "restart": "Ricomincia", "chal": "Sfida qualcuno", "t_fiddle": "Lancia note in pizzicato sugli Humbug del suo piano.", "t_wire": "Fa inciampare chiunque ci passi sopra. Tre battiti di stelline.", "t_box": "Suona ogni due battute e ti paga in note d’oro.", "t_metro": "Chi le sta vicino cammina a metà tempo.", "t_drop": "Li rimanda indietro di due stanze, poi si ricarica.", "t_crash": "Un enorme schianto per tutti quelli che ci stanno sopra.", "b_first": "Gli Humbug aspettano la tua prima trappola.", "b_come": "Eccoli. Continua a costruire.", "b_new": "Nuova trappola: {x}. {y}", "b_tune": "Accorda la casa. Stanno arrivando.", "b_boss": "Tutto quello che hai. Suona a tempo.", "s_taken": "Quella stanza è occupata. Scegli la croce per liberarla.", "s_tuned": "Questa è già accordata.", "s_upcost": "Accordarla costa {x} note d’oro.", "s_poor": "Non hai ancora abbastanza note d’oro per {x}.", "s_nothing": "Lì non c’è niente da liberare.", "s_uptip": "Suggerimento: tocca di nuovo una trappola con la sua carta per accordarla.", "s_opens": "{x} si sblocca all’ondata {y}.", "s_pick": "Prima scegli una trappola qui sotto.", "tray_clear": "Libera una stanza. Torna metà delle sue note d’oro.", "tray_pick": "Scegli una trappola, poi tocca una stanza.", "h_room": "Tocca una stanza per piazzare il violino", "h_peg": "Tocca il pirolo. Meglio sul battito rosa", "e_xmas": "Mattina di Natale", "e_wave": "Ondata {x} di {y}", "e_won": "Gli Humbug se ne sono andati ballando, paraorecchie nella neve. Il violino d’oro ha suonato fino al mattino.", "e_lost": "Si sono portati via il violino d’oro. La casa non è mai stata così silenziosa.", "e_best": "Record {x}", "best": "Record su questo dispositivo · {x}", "st_conv": "Humbug che ballano", "st_beat": "arcate a tempo", "st_lights": "luci accese", "again_won": "Gioca ancora", "again_lost": "Riprova", "c_banner": "{x} ha fatto {y} punti e ha tenuto accese {z} luci su 10. Sai fare di meglio?", "c_beat": "Hai battuto i {y} punti di {x}.", "c_not": "I {y} punti di {x} resistono ancora. Un’altra notte?", "subj1": "Riesci a tenere accese le luci? No Silent Night ({x} punti)", "subj2": "No Silent Night: ho battuto i tuoi {x} punti. Tocca a te.", "mscore": "Ho appena giocato a No Silent Night, il gioco di Natale nell’arcade di Seth Schwarz: {x} punti, e {y} luci su 10 ancora accese.", "mbeat": "Ho appena battuto il tuo punteggio in No Silent Night: {x} punti contro i tuoi {y}.", "mdesc": "È la vigilia di Natale, Sethi è solo in casa e gli Humbug vogliono una notte silenziosa. Ogni trappola è uno strumento, ogni piano una corda del suo violino a cinque corde, e tu le suoni a tempo.", "mlink": "Sai fare di meglio? Ecco il gioco:", "hey": "Ciao,", "runs": "Funziona nel browser, anche sul telefono. Niente download, niente registrazione. Audio acceso.", "copy": "Copia link", "copied": "Copiato. Incollalo dove vuoi.", "mailhint": "E-mail apre la tua posta con oggetto e testo già pronti.", "email": "E-mail", "share": "Condividi", "back": "Torna all’arcade", "imprint": "Note legali", "privacy": "Privacy", "lockbtn": "Apri il calendario", "paused": "In pausa", "cont": "Continua", "e_newbest": "Nuovo record su questo dispositivo.", "lockeye": "Calendario dell’Avvento · porta 11", "lockline": "Si apre il 11 dicembre alle 7:00, ora di Berlino."}, "pt": {"eye": "Schwarz Arcade · Jogo de Natal", "told": "Véspera de Natal. O Sethi tem a casa só para ele. Os Humbugs querem silêncio. Ele tem cinco cordas e outros planos.", "tip1": "Escolhe uma armadilha, toca numa divisão. Cada armadilha é um instrumento e toca no tempo. Toca outra vez para a afinar.", "tip2": "Toca numa cravelha à direita e o Sethi toca com o arco esse andar. No tempo acerta com o dobro da força.", "tip3": "Com música suficiente, um Humbug tira os protetores de orelhas e vai para casa a dançar. Mantém as luzes acesas.", "start": "Começar a noite", "keys": "Portátil: 1 a 6 escolhem uma armadilha, Q W E R T tocam as cinco cordas, P pausa, M som.", "credit": "As melodias são tradicionais e de domínio público. Cada som é criado no teu navegador.", "hold": "Os Humbugs sustêm a respiração.", "restart": "Recomeçar", "chal": "Desafia alguém", "t_fiddle": "Dispara notas em pizzicato contra os Humbugs do seu andar.", "t_wire": "Faz tropeçar quem a pisa. Três tempos de estrelinhas.", "t_box": "Toca a cada dois compassos e paga-te notas douradas.", "t_metro": "Todos por perto andam a meio tempo.", "t_drop": "Atira-os duas divisões para trás e depois recarrega.", "t_crash": "Um estrondo enorme para todos os que estão em cima.", "b_first": "Os Humbugs esperam pela tua primeira armadilha.", "b_come": "Aí vêm eles. Continua a construir.", "b_new": "Nova armadilha: {x}. {y}", "b_tune": "Afina a casa. Eles vêm a caminho.", "b_boss": "Tudo o que tens. Toca no tempo.", "s_taken": "Essa divisão está ocupada. Escolhe a cruz para a esvaziar.", "s_tuned": "Esta já está afinada.", "s_upcost": "Afiná-la custa {x} notas douradas.", "s_poor": "Ainda não tens notas douradas suficientes para {x}.", "s_nothing": "Não há nada para esvaziar aí.", "s_uptip": "Dica: toca outra vez numa armadilha com a sua própria carta para a afinar.", "s_opens": "{x} abre na vaga {y}.", "s_pick": "Primeiro escolhe uma armadilha em baixo.", "tray_clear": "Esvazia uma divisão. Metade das notas douradas volta para ti.", "tray_pick": "Escolhe uma armadilha e depois toca numa divisão.", "h_room": "Toca numa divisão para pôr o violino", "h_peg": "Toca na cravelha. Melhor no tempo cor-de-rosa", "e_xmas": "Manhã de Natal", "e_wave": "Vaga {x} de {y}", "e_won": "Os Humbugs foram-se a dançar, com os protetores de orelhas na neve. O violino dourado tocou até de manhã.", "e_lost": "Levaram o violino dourado. A casa nunca esteve tão silenciosa.", "e_best": "Recorde {x}", "best": "Recorde neste dispositivo · {x}", "st_conv": "Humbugs a dançar", "st_beat": "arcadas no tempo", "st_lights": "luzes acesas", "again_won": "Jogar outra vez", "again_lost": "Tentar outra vez", "c_banner": "{x} fez {y} pontos e manteve {z} de 10 luzes acesas. Consegues fazer melhor?", "c_beat": "Bateste os {y} pontos de {x}.", "c_not": "Os {y} pontos de {x} continuam de pé. Mais uma noite?", "subj1": "Consegues manter as luzes acesas? No Silent Night ({x} pontos)", "subj2": "No Silent Night: bati os teus {x} pontos. É a tua vez.", "mscore": "Acabei de jogar No Silent Night, o jogo de Natal da arcade de Seth Schwarz: {x} pontos e {y} de 10 luzes ainda acesas.", "mbeat": "Acabei de bater a tua pontuação em No Silent Night: {x} pontos contra os teus {y}.", "mdesc": "É véspera de Natal, o Sethi está sozinho em casa e os Humbugs querem uma noite silenciosa. Cada armadilha é um instrumento, cada andar uma corda do seu violino de cinco cordas, e tu toca-las no tempo.", "mlink": "Consegues fazer melhor? Aqui está o jogo:", "hey": "Olá,", "runs": "Funciona no navegador, também no telemóvel. Sem download, sem registo. Som ligado.", "copy": "Copiar link", "copied": "Copiado. Cola onde quiseres.", "mailhint": "E-mail abre a tua aplicação de correio com assunto e texto prontos.", "email": "E-mail", "share": "Partilhar", "back": "Voltar à arcada", "imprint": "Ficha técnica", "privacy": "Privacidade", "lockbtn": "Abrir o calendário", "paused": "Em pausa", "cont": "Continuar", "e_newbest": "Novo recorde neste dispositivo.", "lockeye": "Calendário do Advento · porta 11", "lockline": "Abre a 11 de dezembro às 07:00, hora de Berlim."}, "ru": {"eye": "Schwarz Arcade · Рождественская игра", "told": "Сочельник. Весь дом в распоряжении Sethi. Humbugs хотят тишины. А у него пять струн и другие планы.", "tip1": "Выбери ловушку и коснись комнаты. Каждая ловушка — инструмент и играет в такт. Коснись её снова, чтобы настроить.", "tip2": "Коснись колка справа, и Sethi проведёт смычком по всему этажу. В такт удар вдвое сильнее.", "tip3": "Хватит музыки — и Humbug сбрасывает наушники и уходит домой, пританцовывая. Не дай погаснуть огням.", "start": "Начать ночь", "keys": "Ноутбук: 1–6 выбирают ловушку, Q W E R T — пять струн, P — пауза, M — звук.", "credit": "Мелодии народные и находятся в общественном достоянии. Каждый звук создаётся в твоём браузере.", "hold": "Humbugs затаили дыхание.", "restart": "Начать заново", "chal": "Брось вызов другу", "t_fiddle": "Пиццикато по Humbugs на своём этаже.", "t_wire": "Сбивает с ног каждого, кто на неё наступит. Три доли звёздочек.", "t_box": "Играет каждые два такта и платит золотыми нотами.", "t_metro": "Все рядом идут в половинном темпе.", "t_drop": "Отбрасывает их на две комнаты назад, потом перезаряжается.", "t_crash": "Мощный удар по всем, кто на ней стоит.", "b_first": "Humbugs ждут твою первую ловушку.", "b_come": "Идут. Продолжай строить.", "b_new": "Новая ловушка: {x}. {y}", "b_tune": "Настрой дом. Они уже в пути.", "b_boss": "Всё, что есть. Играй смычком в такт.", "s_taken": "Эта комната занята. Выбери крестик, чтобы освободить её.", "s_tuned": "Эта уже настроена.", "s_upcost": "Настройка стоит {x} золотых нот.", "s_poor": "Пока не хватает золотых нот на {x}.", "s_nothing": "Здесь нечего убирать.", "s_uptip": "Совет: коснись ловушки ещё раз её же картой, чтобы настроить её.", "s_opens": "{x} откроется в волне {y}.", "s_pick": "Сначала выбери ловушку внизу.", "tray_clear": "Освободить комнату. Половина золотых нот вернётся.", "tray_pick": "Выбери ловушку, потом коснись комнаты.", "h_room": "Коснись комнаты, чтобы поставить скрипку", "h_peg": "Коснись колка. Лучше всего на розовую долю", "e_xmas": "Рождественское утро", "e_wave": "Волна {x} из {y}", "e_won": "Humbugs ушли, пританцовывая, наушники остались в снегу. Золотая скрипка играла до утра.", "e_lost": "Они унесли золотую скрипку. В доме никогда не было так тихо.", "e_best": "Рекорд {x}", "best": "Рекорд на этом устройстве · {x}", "st_conv": "Humbugs танцуют", "st_beat": "штрихов в такт", "st_lights": "огней горит", "again_won": "Сыграть ещё", "again_lost": "Ещё раз", "c_banner": "{x}: {y} очков и {z} из 10 огней. Сможешь лучше?", "c_beat": "Результат {x} ({y} очков) побит.", "c_not": "Результат {x} ({y} очков) пока держится. Ещё одну ночь?", "subj1": "Сохранишь огни? No Silent Night ({x} очков)", "subj2": "No Silent Night: твои {x} очков побиты. Твой ход.", "mscore": "Я только что сыграл(а) в No Silent Night, рождественскую игру в аркаде Seth Schwarz: {x} очков, и {y} из 10 огней ещё горят.", "mbeat": "Я только что побил(а) твой результат в No Silent Night: {x} очков против твоих {y}.", "mdesc": "Сочельник, Sethi один дома, а Humbugs хотят тихой ночи. Каждая ловушка — инструмент, каждый этаж — струна его пятиструнной скрипки, и ты играешь на них в такт.", "mlink": "Сможешь лучше? Вот игра:", "hey": "Привет!", "runs": "Работает прямо в браузере, и на телефоне тоже. Без загрузки и регистрации. Включи звук.", "copy": "Копировать ссылку", "copied": "Скопировано. Вставь куда угодно.", "mailhint": "«Почта» откроет почтовую программу с готовой темой и текстом.", "email": "Почта", "share": "Поделиться", "back": "Назад в аркаду", "imprint": "Выходные данные", "privacy": "Конфиденциальность", "lockbtn": "Открыть календарь", "paused": "Пауза", "cont": "Дальше", "e_newbest": "Новый рекорд на этом устройстве.", "lockeye": "Адвент-календарь · дверца 11", "lockline": "Откроется 11 декабря в 07:00 по берлинскому времени."}, "tr": {"eye": "Schwarz Arcade · Noel oyunu", "told": "Noel arifesi. Ev Sethi’ye kaldı. Humbug’lar sessizlik istiyor. Onun beş teli ve başka planları var.", "tip1": "Bir tuzak seç, bir odaya dokun. Her tuzak bir enstrümandır ve ritimle çalar. Akort etmek için ona tekrar dokun.", "tip2": "Sağdaki bir burguya dokun, Sethi o katı yayla çalsın. Vuruşun üstünde iki kat sert vurur.", "tip3": "Yeterince müzik olunca bir Humbug kulaklığını atar ve dans ederek evine döner. Işıkları açık tut.", "start": "Geceyi başlat", "keys": "Dizüstü: 1–6 tuzak seçer, Q W E R T beş teli çalar, P duraklat, M ses.", "credit": "Melodiler geleneksel ve kamu malıdır. Her ses tarayıcında üretilir.", "hold": "Humbug’lar nefeslerini tutuyor.", "restart": "Baştan başla", "chal": "Birine meydan oku", "t_fiddle": "Katındaki Humbug’lara pizzicato notalar fırlatır.", "t_wire": "Üstüne basan herkesi tökezletir. Üç vuruş boyunca yıldızlar.", "t_box": "Her iki ölçüde çalar ve sana altın nota öder.", "t_metro": "Yakınındaki herkes yarım tempoda yürür.", "t_drop": "Onları iki oda geri atar, sonra yeniden dolar.", "t_crash": "Üstünde duran herkese dev bir zil vuruşu.", "b_first": "Humbug’lar ilk tuzağını bekliyor.", "b_come": "Geliyorlar. Kurmaya devam et.", "b_new": "Yeni tuzak: {x}. {y}", "b_tune": "Evi akort et. Yoldalar.", "b_boss": "Elinde ne varsa. Vuruşta yayı çek.", "s_taken": "O oda dolu. Boşaltmak için çarpıyı seç.", "s_tuned": "Bu zaten akort edildi.", "s_upcost": "Akort etmek {x} altın notaya mal olur.", "s_poor": "{x} için henüz yeterli altın nota yok.", "s_nothing": "Orada boşaltılacak bir şey yok.", "s_uptip": "İpucu: akort etmek için bir tuzağa kendi kartıyla tekrar dokun.", "s_opens": "{x}, {y}. dalgada açılır.", "s_pick": "Önce aşağıdan bir tuzak seç.", "tray_clear": "Bir odayı boşalt. Altın notalarının yarısı geri gelir.", "tray_pick": "Bir tuzak seç, sonra bir odaya dokun.", "h_room": "Kemanı kurmak için bir odaya dokun", "h_peg": "Burguya dokun. En iyisi pembe vuruşta", "e_xmas": "Noel sabahı", "e_wave": "Dalga {x} / {y}", "e_won": "Humbug’lar dans ederek gitti, kulaklıkları karda kaldı. Altın keman sabaha kadar çaldı.", "e_lost": "Altın kemanı alıp götürdüler. Ev hiç bu kadar sessiz olmamıştı.", "e_best": "Rekor {x}", "best": "Bu cihazdaki rekor · {x}", "st_conv": "dans eden Humbug", "st_beat": "vuruşta yay", "st_lights": "yanan ışık", "again_won": "Tekrar oyna", "again_lost": "Tekrar dene", "c_banner": "{x} {y} puan aldı ve 10 ışıktan {z} tanesini açık tuttu. Daha iyisini yapabilir misin?", "c_beat": "{x} adlı oyuncunun {y} puanını geçtin.", "c_not": "{x} adlı oyuncunun {y} puanı hâlâ duruyor. Bir gece daha?", "subj1": "Işıkları açık tutabilir misin? No Silent Night ({x} puan)", "subj2": "No Silent Night: {x} puanını geçtim. Sıra sende.", "mscore": "Az önce Seth Schwarz’ın arcade’indeki Noel oyunu No Silent Night’ı oynadım: {x} puan ve 10 ışıktan {y} tanesi hâlâ yanıyor.", "mbeat": "No Silent Night’ta skorunu az önce geçtim: senin {y} puanına karşı {x} puan.", "mdesc": "Noel arifesi, Sethi evde yalnız ve Humbug’lar sessiz bir gece istiyor. Her tuzak bir enstrüman, her kat beş telli kemanının bir teli ve sen onları ritimle çalıyorsun.", "mlink": "Daha iyisini yapabilir misin? İşte oyun:", "hey": "Selam,", "runs": "Doğrudan tarayıcıda, telefonda da çalışır. İndirme yok, kayıt yok. Ses açık.", "copy": "Bağlantıyı kopyala", "copied": "Kopyalandı. İstediğin yere yapıştır.", "mailhint": "E-posta, konu ve metni hazır olarak posta uygulamanı açar.", "email": "E-posta", "share": "Paylaş", "back": "Arcade’e dön", "imprint": "Künye", "privacy": "Gizlilik", "lockbtn": "Takvimi aç", "paused": "Duraklatıldı", "cont": "Devam", "e_newbest": "Bu cihazda yeni rekor.", "lockeye": "Advent takvimi · kapı 11", "lockline": "11 Aralık’ta Berlin saatiyle 07:00’de açılır."}, "zh": {"eye": "Schwarz Arcade · 圣诞游戏", "told": "平安夜。Sethi 独自守着整栋房子。Humbugs 想要安静。他有五根弦，还有别的打算。", "tip1": "选一个陷阱，点一个房间。每个陷阱都是一件乐器，踩着节拍演奏。再点一次可以给它调音。", "tip2": "点右边的弦轴，Sethi 就会用琴弓拉响那一层。踩在拍子上，力量加倍。", "tip3": "音乐够多时，Humbug 会扔掉耳罩，跳着舞回家。让灯一直亮着。", "start": "开始这一夜", "keys": "电脑：1 到 6 选陷阱，Q W E R T 拉响五根弦，P 暂停，M 声音。", "credit": "这些曲调都是传统曲目，属于公有领域。每个声音都在你的浏览器里生成。", "hold": "Humbugs 屏住了呼吸。", "restart": "重新开始", "chal": "向朋友发起挑战", "t_fiddle": "向本层的 Humbugs 拨出音符。", "t_wire": "谁踩上去谁就绊倒。三拍的金星。", "t_box": "每两小节演奏一次，并付给你金色音符。", "t_metro": "附近的所有人都以一半的速度行走。", "t_drop": "把它们打回两个房间，然后重新装填。", "t_crash": "给站在上面的所有人一记巨响。", "b_first": "Humbugs 在等你的第一个陷阱。", "b_come": "它们来了。继续布置。", "b_new": "新陷阱：{x}。{y}", "b_tune": "给房子调好音。它们已经在路上了。", "b_boss": "使出全部本领。踩着拍子拉弓。", "s_taken": "这个房间已被占用。选叉号把它清空。", "s_tuned": "这个已经调过音了。", "s_upcost": "调音需要 {x} 个金色音符。", "s_poor": "金色音符还不够买 {x}。", "s_nothing": "这里没有可清空的东西。", "s_uptip": "提示：用陷阱自己的卡片再点一次，就能给它调音。", "s_opens": "{x} 在第 {y} 波开放。", "s_pick": "先在下面选一个陷阱。", "tray_clear": "清空一个房间，退回一半金色音符。", "tray_pick": "选一个陷阱，再点一个房间。", "h_room": "点一个房间，放下小提琴", "h_peg": "点弦轴。最好踩在粉色的拍子上", "e_xmas": "圣诞清晨", "e_wave": "第 {x} 波，共 {y} 波", "e_won": "Humbugs 跳着舞离开了，耳罩留在雪地里。金色小提琴一直演奏到天亮。", "e_lost": "它们带走了金色小提琴。这栋房子从没这么安静过。", "e_best": "最高 {x}", "best": "本设备最高分 · {x}", "st_conv": "跳舞的 Humbugs", "st_beat": "踩拍的弓", "st_lights": "亮着的灯", "again_won": "再玩一次", "again_lost": "再试一次", "c_banner": "{x} 得了 {y} 分，10 盏灯里还亮着 {z} 盏。你能超过吗？", "c_beat": "你超过了 {x} 的 {y} 分。", "c_not": "{x} 的 {y} 分还没被打破。再来一夜？", "subj1": "你能让灯一直亮着吗？No Silent Night（{x} 分）", "subj2": "No Silent Night：我超过了你的 {x} 分。轮到你了。", "mscore": "我刚玩了 No Silent Night，Seth Schwarz 街机厅里的圣诞游戏：{x} 分，10 盏灯里还亮着 {y} 盏。", "mbeat": "我刚在 No Silent Night 里超过了你的成绩：{x} 分对你的 {y} 分。", "mdesc": "平安夜，Sethi 独自在家，Humbugs 想要一个安静的夜晚。每个陷阱都是一件乐器，每层楼都是他五弦小提琴的一根弦，你要踩着节拍拉响它们。", "mlink": "你能超过吗？游戏在这里：", "hey": "嗨，", "runs": "直接在浏览器里运行，手机也可以。无需下载，无需注册。请打开声音。", "copy": "复制链接", "copied": "已复制。粘贴到任何地方。", "mailhint": "“邮件”会打开你的邮件应用，主题和正文都已写好。", "email": "邮件", "share": "分享", "back": "返回街机厅", "imprint": "版本说明", "privacy": "隐私", "lockbtn": "打开日历", "paused": "已暂停", "cont": "继续", "e_newbest": "本设备的新纪录。", "lockeye": "降临节日历 · 第 11 扇门", "lockline": "柏林时间 12 月 11 日 07:00 开启。"}, "hi": {"eye": "Schwarz Arcade · क्रिसमस गेम", "told": "क्रिसमस की पूर्व संध्या। पूरा घर Sethi के पास है। Humbugs को सन्नाटा चाहिए। उसके पास पाँच तार हैं और कुछ और इरादे।", "tip1": "एक ट्रैप चुनें, किसी कमरे पर टैप करें। हर ट्रैप एक वाद्य है और ताल पर बजता है। ट्यून करने के लिए उस पर फिर टैप करें।", "tip2": "दाईं ओर किसी खूंटी पर टैप करें और Sethi उस मंज़िल पर गज चलाएगा। ताल पर इसका असर दोगुना होता है।", "tip3": "पर्याप्त संगीत मिलते ही कोई Humbug अपने ईयरमफ़ फेंककर नाचता हुआ घर चला जाता है। बत्तियाँ जलती रखें।", "start": "रात शुरू करें", "keys": "लैपटॉप: 1 से 6 ट्रैप चुनें, Q W E R T पाँचों तार बजाएँ, P रोकें, M आवाज़।", "credit": "धुनें पारंपरिक हैं और सार्वजनिक डोमेन में हैं। हर आवाज़ आपके ब्राउज़र में बनती है।", "hold": "Humbugs ने साँस रोक रखी है।", "restart": "फिर से शुरू करें", "chal": "किसी दोस्त को चुनौती दें", "t_fiddle": "अपनी मंज़िल के Humbugs पर पिज़्ज़िकाटो नोट्स छोड़ता है।", "t_wire": "जो भी इस पर पैर रखे, लड़खड़ा जाता है। तीन बीट तक तारे।", "t_box": "हर दो बार में बजता है और आपको सुनहरे नोट्स देता है।", "t_metro": "इसके पास के सभी लोग आधी रफ़्तार से चलते हैं।", "t_drop": "उन्हें दो कमरे पीछे फेंकता है, फिर दोबारा भरता है।", "t_crash": "इस पर खड़े सभी के लिए एक ज़ोरदार धमाका।", "b_first": "Humbugs आपके पहले ट्रैप का इंतज़ार कर रहे हैं।", "b_come": "वे आ रहे हैं। बनाते रहिए।", "b_new": "नया ट्रैप: {x}. {y}", "b_tune": "घर को ट्यून करें। वे रास्ते में हैं।", "b_boss": "जो कुछ है, सब लगा दें। ताल पर गज चलाएँ।", "s_taken": "यह कमरा भरा है। खाली करने के लिए क्रॉस चुनें।", "s_tuned": "यह पहले से ट्यून है।", "s_upcost": "ट्यून करने में {x} सुनहरे नोट्स लगते हैं।", "s_poor": "{x} के लिए अभी पर्याप्त सुनहरे नोट्स नहीं हैं।", "s_nothing": "यहाँ खाली करने को कुछ नहीं है।", "s_uptip": "सुझाव: ट्यून करने के लिए किसी ट्रैप पर उसी के कार्ड से फिर टैप करें।", "s_opens": "{x} लहर {y} में खुलेगा।", "s_pick": "पहले नीचे से कोई ट्रैप चुनें।", "tray_clear": "कमरा खाली करें। आधे सुनहरे नोट्स वापस मिलते हैं।", "tray_pick": "ट्रैप चुनें, फिर किसी कमरे पर टैप करें।", "h_room": "वायलिन रखने के लिए किसी कमरे पर टैप करें", "h_peg": "खूंटी पर टैप करें। गुलाबी बीट पर सबसे अच्छा", "e_xmas": "क्रिसमस की सुबह", "e_wave": "लहर {x} / {y}", "e_won": "Humbugs नाचते हुए चले गए, ईयरमफ़ बर्फ़ में पड़े रहे। सुनहरा वायलिन सुबह तक बजता रहा।", "e_lost": "वे सुनहरा वायलिन उठा ले गए। घर इतना शांत पहले कभी नहीं था।", "e_best": "सर्वश्रेष्ठ {x}", "best": "इस डिवाइस पर सर्वश्रेष्ठ · {x}", "st_conv": "नाचते Humbugs", "st_beat": "ताल पर गज", "st_lights": "जलती बत्तियाँ", "again_won": "फिर से खेलें", "again_lost": "फिर कोशिश करें", "c_banner": "{x} ने {y} अंक बनाए और 10 में से {z} बत्तियाँ जलती रखीं। क्या आप इससे आगे जा सकते हैं?", "c_beat": "आपने {x} के {y} अंक पीछे छोड़ दिए।", "c_not": "{x} के {y} अंक अभी भी बरकरार हैं। एक रात और?", "subj1": "क्या आप बत्तियाँ जलती रख सकते हैं? No Silent Night ({x} अंक)", "subj2": "No Silent Night: मैंने आपके {x} अंक पीछे छोड़ दिए। अब आपकी बारी।", "mscore": "मैंने अभी No Silent Night खेला, Seth Schwarz के आर्केड का क्रिसमस गेम: {x} अंक, और 10 में से {y} बत्तियाँ अब भी जल रही हैं।", "mbeat": "मैंने अभी No Silent Night में आपका स्कोर पार कर लिया: आपके {y} के मुकाबले {x} अंक।", "mdesc": "क्रिसमस की पूर्व संध्या है, Sethi घर पर अकेला है और Humbugs एक शांत रात चाहते हैं। हर ट्रैप एक वाद्य है, हर मंज़िल उसके पाँच तार वाले वायलिन का एक तार, और आप उन्हें ताल पर बजाते हैं।", "mlink": "क्या आप इससे आगे जा सकते हैं? यह रहा गेम:", "hey": "हाय,", "runs": "यह सीधे ब्राउज़र में चलता है, फ़ोन पर भी। कोई डाउनलोड नहीं, कोई साइन-अप नहीं। आवाज़ चालू रखें।", "copy": "लिंक कॉपी करें", "copied": "कॉपी हो गया। कहीं भी पेस्ट करो।", "mailhint": "ईमेल तुम्हारा मेल ऐप विषय और टेक्स्ट के साथ खोलता है।", "email": "ईमेल", "share": "शेयर", "back": "आर्केड पर वापस", "imprint": "इंप्रिंट", "privacy": "गोपनीयता", "lockbtn": "कैलेंडर खोलें", "paused": "रुका हुआ", "cont": "जारी रखें", "e_newbest": "इस डिवाइस पर नया रिकॉर्ड।", "lockeye": "एडवेंट कैलेंडर · दरवाज़ा 11", "lockline": "11 दिसंबर को बर्लिन समय सुबह 07:00 बजे खुलेगा।"}, "ar": {"eye": "Schwarz Arcade · لعبة عيد الميلاد", "told": "ليلة عيد الميلاد. البيت كله لـ Sethi وحده. الـ Humbugs يريدون الهدوء. لديه خمسة أوتار وخطط أخرى.", "tip1": "اختر فخًا والمس غرفة. كل فخ آلة موسيقية تعزف على الإيقاع. المسه مرة أخرى لتضبطه.", "tip2": "المس مفتاح الضبط على اليمين فيعزف Sethi بالقوس على ذلك الطابق. على النبضة تكون الضربة مضاعفة.", "tip3": "مع ما يكفي من الموسيقى يرمي الـ Humbug غطاء أذنيه ويعود إلى بيته راقصًا. أبقِ الأضواء مشتعلة.", "start": "ابدأ الليلة", "keys": "الحاسوب: 1 إلى 6 لاختيار فخ، Q W E R T للأوتار الخمسة، P إيقاف مؤقت، M الصوت.", "credit": "الألحان تقليدية ومن الملك العام. كل صوت يُصنع في متصفحك.", "hold": "الـ Humbugs يحبسون أنفاسهم.", "restart": "ابدأ من جديد", "chal": "تحدَّ صديقًا", "t_fiddle": "ينقر نغمات على الـ Humbugs في طابقه.", "t_wire": "يُوقع كل من يدوس عليه. ثلاث نبضات من النجوم.", "t_box": "يعزف كل مازورتين ويدفع لك نغمات ذهبية.", "t_metro": "كل من بقربه يمشي بنصف السرعة.", "t_drop": "يرميهم غرفتين إلى الوراء ثم يعيد التعبئة.", "t_crash": "ضربة هائلة لكل من يقف عليه.", "b_first": "الـ Humbugs ينتظرون فخك الأول.", "b_come": "ها هم قادمون. واصل البناء.", "b_new": "فخ جديد: {x}. {y}", "b_tune": "اضبط البيت. إنهم في الطريق.", "b_boss": "كل ما لديك. اعزف بالقوس على النبضة.", "s_taken": "هذه الغرفة مشغولة. اختر علامة الإكس لإخلائها.", "s_tuned": "هذا مضبوط بالفعل.", "s_upcost": "الضبط يكلّف {x} نغمة ذهبية.", "s_poor": "لا تكفي النغمات الذهبية بعد لـ {x}.", "s_nothing": "لا شيء لإخلائه هنا.", "s_uptip": "نصيحة: المس الفخ مرة أخرى ببطاقته نفسها لتضبطه.", "s_opens": "يُفتح {x} في الموجة {y}.", "s_pick": "اختر فخًا من الأسفل أولًا.", "tray_clear": "أخلِ غرفة. يعود إليك نصف نغماتها الذهبية.", "tray_pick": "اختر فخًا ثم المس غرفة.", "h_room": "المس غرفة لتضع فيها الكمان", "h_peg": "المس مفتاح الضبط. الأفضل على النبضة الوردية", "e_xmas": "صباح عيد الميلاد", "e_wave": "الموجة {x} من {y}", "e_won": "رحل الـ Humbugs راقصين، وأغطية آذانهم في الثلج. عزف الكمان الذهبي حتى الصباح.", "e_lost": "حملوا الكمان الذهبي معهم. لم يكن البيت هادئًا هكذا من قبل.", "e_best": "الأفضل {x}", "best": "الأفضل على هذا الجهاز · {x}", "st_conv": "Humbugs يرقصون", "st_beat": "ضربات قوس على النبضة", "st_lights": "أضواء باقية", "again_won": "العب مرة أخرى", "again_lost": "حاول مرة أخرى", "c_banner": "حقق {x} {y} نقطة وأبقى {z} من 10 أضواء مشتعلة. هل تتفوق عليه؟", "c_beat": "تفوقت على نقاط {x} البالغة {y}.", "c_not": "ما زالت نقاط {x} البالغة {y} صامدة. ليلة أخرى؟", "subj1": "هل تُبقي الأضواء مشتعلة؟ No Silent Night ({x} نقطة)", "subj2": "No Silent Night: تفوقت على نقاطك الـ {x}. دورك.", "mscore": "لعبت للتو No Silent Night، لعبة عيد الميلاد في آركيد Seth Schwarz: {x} نقطة، و{y} من 10 أضواء ما زالت مشتعلة.", "mbeat": "تفوقت للتو على نتيجتك في No Silent Night: {x} نقطة مقابل {y} لك.", "mdesc": "إنها ليلة عيد الميلاد، Sethi وحده في البيت، والـ Humbugs يريدون ليلة صامتة. كل فخ آلة موسيقية، وكل طابق وتر من كمانه ذي الأوتار الخمسة، وأنت تعزف عليها على الإيقاع.", "mlink": "هل تتفوق عليه؟ هذه هي اللعبة:", "hey": "مرحبًا،", "runs": "تعمل مباشرة في المتصفح، وعلى الهاتف أيضًا. بلا تنزيل وبلا تسجيل. شغّل الصوت.", "copy": "نسخ الرابط", "copied": "تم النسخ. الصقه أينما شئت.", "mailhint": "يفتح «بريد» تطبيق البريد لديك مع العنوان والنص جاهزين.", "email": "بريد", "share": "مشاركة", "back": "العودة إلى صالة الألعاب", "imprint": "بيانات النشر", "privacy": "الخصوصية", "lockbtn": "افتح التقويم", "paused": "متوقف", "cont": "تابع", "e_newbest": "رقم قياسي جديد على هذا الجهاز.", "lockeye": "تقويم المجيء · الباب 11", "lockline": "يُفتح في 11 ديسمبر الساعة 07:00 بتوقيت برلين."}, "af": {"eye": "Schwarz Arcade · Kersspeletjie", "told": "Oukersaand. Sethi het die huis vir homself. Die Humbugs wil stilte hê. Hy het vyf snare en ander planne.", "tip1": "Kies ’n strik, tik ’n kamer. Elke strik is ’n instrument en speel op die maat. Tik dit weer om dit te stem.", "tip2": "Tik ’n skroef regs en Sethi stryk daardie verdieping. Op die maat slaan dit twee keer so hard.", "tip3": "Genoeg musiek, en ’n Humbug gooi sy oorwarmers weg en dans huis toe. Hou die ligte aan.", "start": "Begin die nag", "keys": "Skootrekenaar: 1 tot 6 kies ’n strik, Q W E R T stryk die vyf snare, P pouse, M klank.", "credit": "Die wysies is tradisioneel en in die openbare domein. Elke klank word in jou blaaier gemaak.", "hold": "Die Humbugs hou hulle asem op.", "restart": "Begin oor", "chal": "Daag iemand uit", "t_fiddle": "Tokkel note op die Humbugs op sy verdieping.", "t_wire": "Laat enigeen struikel wat daarop trap. Drie slae sterretjies.", "t_box": "Speel elke twee mate en betaal jou goue note.", "t_metro": "Almal naby loop op halwe tempo.", "t_drop": "Gooi hulle twee kamers terug en laai dan weer.", "t_crash": "Een groot slag vir almal wat daarop staan.", "b_first": "Die Humbugs wag vir jou eerste strik.", "b_come": "Daar kom hulle. Bou aan.", "b_new": "Nuwe strik: {x}. {y}", "b_tune": "Stem die huis. Hulle is op pad.", "b_boss": "Alles wat jy het. Stryk op die maat.", "s_taken": "Daardie kamer is beset. Kies die kruisie om dit leeg te maak.", "s_tuned": "Hierdie een is reeds gestem.", "s_upcost": "Om dit te stem kos {x} goue note.", "s_poor": "Nog nie genoeg goue note vir die {x} nie.", "s_nothing": "Daar is niks om leeg te maak nie.", "s_uptip": "Wenk: tik ’n strik weer met sy eie kaart om dit te stem.", "s_opens": "{x} maak oop in golf {y}.", "s_pick": "Kies eers ’n strik hieronder.", "tray_clear": "Maak ’n kamer leeg. Die helfte van sy goue note kom terug.", "tray_pick": "Kies ’n strik en tik dan ’n kamer.", "h_room": "Tik ’n kamer om die viool op te stel", "h_peg": "Tik die skroef. Die beste op die pienk slag", "e_xmas": "Kersoggend", "e_wave": "Golf {x} van {y}", "e_won": "Die Humbugs het dansend weggegaan, oorwarmers in die sneeu. Die goue viool het tot die oggend gespeel.", "e_lost": "Hulle het die goue viool weggedra. Die huis was nog nooit so stil nie.", "e_best": "Beste {x}", "best": "Beste op hierdie toestel · {x}", "st_conv": "Humbugs wat dans", "st_beat": "hale op die maat", "st_lights": "ligte nog aan", "again_won": "Speel weer", "again_lost": "Probeer weer", "c_banner": "{x} het {y} punte behaal en {z} van 10 ligte aangehou. Kan jy dit klop?", "c_beat": "Jy het {x} se {y} punte geklop.", "c_not": "{x} se {y} punte staan nog. Nog ’n nag?", "subj1": "Kan jy die ligte aanhou? No Silent Night ({x} punte)", "subj2": "No Silent Night: Ek het jou {x} punte geklop. Jou beurt.", "mscore": "Ek het pas No Silent Night gespeel, die Kersspeletjie in Seth Schwarz se arcade: {x} punte, en {y} van 10 ligte brand nog.", "mbeat": "Ek het pas jou telling in No Silent Night geklop: {x} punte teen jou {y}.", "mdesc": "Dis Oukersaand, Sethi is alleen tuis en die Humbugs wil ’n stil nag hê. Elke strik is ’n instrument, elke verdieping ’n snaar van sy vyfsnaarviool, en jy stryk hulle op die maat.", "mlink": "Kan jy dit klop? Hier is die speletjie:", "hey": "Haai,", "runs": "Dit loop reg in jou blaaier, ook op jou foon. Geen aflaai, geen registrasie. Klank aan.", "copy": "Kopieer skakel", "copied": "Gekopieer. Plak dit enige plek.", "mailhint": "E-pos maak jou posprogram oop met onderwerp en teks gereed.", "email": "E-pos", "share": "Deel", "back": "Terug na die arcade", "imprint": "Impressum", "privacy": "Privaatheid", "lockbtn": "Maak die kalender oop", "paused": "Gestop", "cont": "Gaan voort", "e_newbest": "Nuwe beste op hierdie toestel.", "lockeye": "Adventskalender · deur 11", "lockline": "Gaan oop op 11 Desember om 07:00 Berlynse tyd."}, "hsb": {"eye": "Schwarz Arcade · hra k hodam", "told": "Patoržica. Sethi ma dom sam za so. Humbugs chcedźa ćišinu. Wón ma pjeć strunow a druhe plany.", "tip1": "Wubjer pasle, tłóč na rum. Kóžda pasle je instrument a hraje w takće. Tłóč hišće raz, zo by ju nastajił.", "tip2": "Tłóč naprawo na šrubu, a Sethi smyčkuje cyłe poschodźe. W takće trjechi dwójce tak sylnje.", "tip3": "Dosć hudźby, a Humbug ćisnje swoje wušowe kryće preč a rejuje domoj. Wobchowaj swěcy.", "start": "Nóc započeć", "keys": "Laptop: 1 do 6 wuběraja pasle, Q W E R T smyčkuja pjeć strunow, P přestawka, M zynk.", "credit": "Melodije su tradicionelne a powšitkowne kubło. Kóždy zynk nastanje we twojim wobhladowaku.", "hold": "Humbugs zadźeržuja dych.", "restart": "Znowa započeć", "chal": "Wužadaj někoho", "t_fiddle": "Pizzicato-noty na Humbugs na swojim poschodźe.", "t_wire": "Da kóždemu kopnyć, kiž na nju stupi. Tři bity hwězdki.", "t_box": "Hraje kóžde dwaj takty a płaći ći złote noty.", "t_metro": "Wšitcy blisko chodźa w połojčnym tempje.", "t_drop": "Ćisnje jich dwaj rumaj wróćo, potom so znowa naładuje.", "t_crash": "Jedyn wulki bum za wšěch, kotřiž na nim steja.", "b_first": "Humbugs čakaja na twoju prěnju pasle.", "b_come": "Hižo přińdu. Twar dale.", "b_new": "Nowa pasle: {x}. {y}", "b_tune": "Nastaj dom. Su na puću.", "b_boss": "Wšitko, štož maš. Smyčkuj w takće.", "s_taken": "Tutón rum je wobsadźeny. Wubjer křiž, zo by jón wuprózdnił.", "s_tuned": "Tuta je hižo nastajena.", "s_upcost": "Nastajenje płaći {x} złotych notow.", "s_poor": "Hišće njedosć złotych notow za {x}.", "s_nothing": "Tu ničo k wuprózdnjenju njeje.", "s_uptip": "Pokiw: tłóč pasle hišće raz z jeje swójskej kartu, zo by ju nastajił.", "s_opens": "{x} so we wjelu {y} wočini.", "s_pick": "Wubjer najprjedy deleka pasle.", "tray_clear": "Rum wuprózdnić. Połojca złotych notow so wróći.", "tray_pick": "Wubjer pasle, potom tłóč na rum.", "h_room": "Tłóč na rum za huslje", "h_peg": "Tłóč na šrubu. Najlěpje na róžowym takće", "e_xmas": "Hodowne ranje", "e_wave": "Wjela {x} z {y}", "e_won": "Humbugs su rejujo wotešli, wušowe kryće w sněhu. Złote huslje su hač do ranja hrali.", "e_lost": "Woni su złote huslje sobu wzali. Tak měrny dom hišće ženje njebě.", "e_best": "Rekord {x}", "best": "Rekord na tutym graće · {x}", "st_conv": "rejowace Humbugs", "st_beat": "smyčkowanja w takće", "st_lights": "swěcow hišće swěći", "again_won": "Hišće raz hrać", "again_lost": "Hišće raz spytać", "c_banner": "{x}: {y} dypkow a {z} z 10 swěcow. Zamóžeš to přetrjechić?", "c_beat": "Sy {y} dypkow wot {x} přetrjechił(a).", "c_not": "{y} dypkow wot {x} hišće steji. Hišće jednu nóc?", "subj1": "Zamóžeš swěcy wobchować? No Silent Night ({x} dypkow)", "subj2": "No Silent Night: Twoje {x} dypkow su přetrjechene. Ty sy na rjedźe.", "mscore": "Sym runje No Silent Night hrał(a), hodownu hru w arcade Setha Schwarza: {x} dypkow, a {y} z 10 swěcow hišće swěći.", "mbeat": "Sym runje twój wuslědk w No Silent Night přetrjechił(a): {x} dypkow přećiwo twojim {y}.", "mdesc": "Je patoržica, Sethi je sam doma a Humbugs chcedźa ćichu nóc. Kóžda pasle je instrument, kóžde poschodźe struna jeho pjećstrunowych huslow, a ty je w takće smyčkuješ.", "mlink": "Zamóžeš to přetrjechić? Tu je hra:", "hey": "Halo,", "runs": "Běži direktnje we wobhladowaku, tež na handyju. Žane sćehnjenje, žane přizjewjenje. Zwuk zaswěćić.", "copy": "Wotkaz kopěrować", "copied": "Kopěrowane. Zasadź to, hdźež chceš.", "mailhint": "E-mejl wočini twój mejlowy program z hłowu a tekstom.", "email": "E-mejl", "share": "Dźělić", "back": "Wróćo do arcade", "imprint": "Impresum", "privacy": "Škit datow", "lockbtn": "K protyce", "paused": "Přestawka", "cont": "Dale", "e_newbest": "Nowy rekord na tutym graće.", "lockeye": "Adwentny protyka · dućko 11", "lockline": "Wočini so 11. decembra w 7:00 hodź. po berlinskim času."}};
+</script>
+<script>
+/* No Silent Night — holiday game for the Seth Schwarz arcade.
+   One file, ES5 only, Web Audio only, nothing loaded from another server.
+   Every tunable number sits in CFG, TRAPS, BUGS and WAVES. */
+(function () {
+  "use strict";
+  var root = document.getElementById("snRoot");
+  if (!root) { return; }
+  var cv = document.getElementById("snCanvas");
+  var cx = cv.getContext("2d");
+  function $(id) { return document.getElementById(id); }
+
+  /* ================= the texts (item 332) =================
+     English is in texts.py as SN_EN, the twelve other languages as SN_TR; build.py puts both in the page.
+     Game words stay English, as in the other games: trap and Humbug names, waves, rooms, the calls in capitals. */
+  var EN = window.SN_EN || {}, TRX = window.SN_TR || {}, LANG = "en";
+  (function () {
+    var m = /[?&]lang=([a-z]{2,3})/.exec(location.search), s0 = null, nl;
+    try { s0 = window.localStorage.getItem("ss_lang"); } catch (e) { s0 = null; }
+    if (m && (TRX[m[1]] || m[1] === "en")) { LANG = m[1]; }
+    else if (s0 && TRX[s0]) { LANG = s0; }
+    else { nl = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase().split("-")[0]; if (TRX[nl]) { LANG = nl; } }
+  }());
+  function T(k, x, y, z) {
+    var t = (TRX[LANG] && TRX[LANG][k]) || EN[k] || k;
+    return String(t).replace("{x}", x === undefined ? "" : x).replace("{y}", y === undefined ? "" : y).replace("{z}", z === undefined ? "" : z);
+  }
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var SITE = /(^|\.)sethschwarz\.com$/.test(location.hostname);
+  /* Advent: on sethschwarz.com shut until door 11 opens (Fri 11 Dec 2026, 07:00 Berlin = 06:00 UTC). Nothing of the game
+     is drawn or loaded before. On the site ?day=N can only shut it (tests); the private preview link adds &p=nsn332. */
+  var DOOR = 11;
+  function lockedNow() {
+    var dm = /[?&]day=(\d{1,2})/.exec(location.search), pv = /[?&]p=nsn332\b/.test(location.search);
+    var real = new Date().getTime(), test = dm ? Date.UTC(2026, 11, Number(dm[1]), 12, 0) : real, open = Date.UTC(2026, 11, DOOR, 6, 0);
+    if (!SITE) { return dm ? test < open : false; }
+    if (pv) { return test < open; }
+    return real < open || (dm && test < open);
+  }
+  /* a challenge: ?c=SCORE.INI.LIGHTS on the site, #c-SCORE-INI-LIGHTS elsewhere (score in base 36) */
+  var CH = (function () {
+    var m = /[?&#]c[=-]([0-9a-z]{1,8})[.-]([A-Z]{1,3})[.-](\d{1,2})/.exec(location.search + location.hash), sc;
+    if (!m) { return null; }
+    sc = parseInt(m[1], 36); if (!(sc >= 0)) { return null; }
+    return { score: sc, ini: m[2], lights: Math.min(10, Number(m[3])) };
+  }());
+  var SHARE_BASE = "";   /* the prototype; empty on the site (build.py --site) */
+
+  /* ================= settings ================= */
+  var CFG = {
+    W: 390, cols: 6,
+    startNotes: 150,      /* gold notes at the start */
+    passive: 3,           /* gold notes per bar */
+    planBeats: 16,        /* quiet beats before a wave */
+    onBeat: 0.22,         /* how close to the beat a bow stroke must be (in beats) */
+    bowCd: 8,             /* beats until a string can be bowed again */
+    bowHit: 2, bowHitBeat: 4, bowPush: 12, bowPushBeat: 24,
+    adapt0: 0.55, adapt1: 0.9,   /* stubbornness = adapt0 + adapt1 x lights: mercy in a dark house */
+    clear0: 60, clear1: 20, heal: 15,
+    wireHit: 2, dropHit: 5, dropAgain: 16, crashHit: 14, slowReach: 1.0,
+    pluck: 1,             /* what one plucked note does */
+    boxPay: 4, boxEvery: 16, /* a music box pays this many notes every so many eighths */
+    upCost: 1.5, upGain: 1.5, /* tuning a trap up costs 1.5 times its price and makes it half again as strong */
+    refund: 0.5,
+    key: "ss-silentnight"
+  };
+  var COL = { ink: "#000000", paper: "#FFFFFF", pink: "#E4007C", tint: "#F7C6DD", gold: "#FFD36B",
+    deep: "#FFB347", red: "#FF3B3B", green: "#7AFFC8", blue: "#6FD0FF", strA: "#6FB8FF" };
+  /* the five floors are the five strings of the five-string violin, top to bottom */
+  var STR = [
+    { n: "E", room: "ATTIC", midi: 76, col: COL.tint },
+    { n: "A", room: "STUDIO", midi: 69, col: COL.strA },
+    { n: "D", room: "PARLOUR", midi: 62, col: COL.green },
+    { n: "G", room: "HALL", midi: 55, col: COL.gold },
+    { n: "C", room: "CELLAR", midi: 48, col: COL.paper }
+  ];
+  var NF = STR.length;
+  var TRAPS = [
+    { id: "fiddle", name: "Pizzicato Fiddle", cost: 50, wave: 0, tip: T("t_fiddle") },
+    { id: "wire", name: "Jingle Wire", cost: 25, wave: 0, tip: T("t_wire") },
+    { id: "box", name: "Music Box", cost: 50, wave: 0, tip: T("t_box") },
+    { id: "metro", name: "Largo Metronome", cost: 60, wave: 1, tip: T("t_metro") },
+    { id: "drop", name: "Bass Drop", cost: 75, wave: 2, tip: T("t_drop") },
+    { id: "crash", name: "Crash Cymbals", cost: 100, wave: 3, tip: T("t_crash") }
+  ];
+  var TRAP = {}; (function () { var i; for (i = 0; i < TRAPS.length; i++) { TRAP[TRAPS[i].id] = TRAPS[i]; TRAPS[i].i = i; } }());
+  var BUGS = {
+    b: { name: "Humbug", hp: 8, sp: 0.11, r: 15, leak: 10, pay: 3, pts: 50 },
+    t: { name: "Tiptoe", hp: 5, sp: 0.2, r: 11.5, leak: 8, pay: 3, pts: 60 },
+    g: { name: "Grumbler", hp: 24, sp: 0.07, r: 19, leak: 15, pay: 8, pts: 150 },
+    m: { name: "Muffler", hp: 10, sp: 0.1, r: 15, leak: 10, pay: 6, pts: 120, mute: 1 },
+    k: { name: "The Grand Humbug", hp: 220, sp: 0.045, r: 27, leak: 40, pay: 50, pts: 1000, boss: 1 }
+  };
+  var WAVES = [
+    /* len in beats, gap = beats between Humbugs (start, end), hp = how stubborn they are */
+    { name: "First Snow", song: 0, bpm: 104, len: 64, gap0: 8, gap1: 4.5, hp: 1, mix: { b: 1 } },
+    { name: "Deck the Halls", song: 1, bpm: 110, len: 80, gap0: 5.5, gap1: 3.2, hp: 1.2, mix: { b: 3, t: 1 } },
+    { name: "Merry Gentlemen", song: 2, bpm: 116, len: 96, gap0: 4.8, gap1: 2.9, hp: 1.4, mix: { b: 5, t: 3, g: 2 } },
+    { name: "Jingle Bells", song: 3, bpm: 122, len: 112, gap0: 4.2, gap1: 2.6, hp: 1.7, mix: { b: 4, t: 3, g: 2, m: 2 } },
+    { name: "The Grand Humbug", song: 4, bpm: 126, len: 128, gap0: 3.6, gap1: 2.3, hp: 2, mix: { b: 4, t: 3, g: 2, m: 2 }, boss: 16, accel: 3 }
+  ];
+  /* The tunes: all public domain. Written as note:length in beats, "-" is a rest. */
+  var SONGS = [
+    { title: "Good King Wenceslas",
+      mel: "G4:1 G4:1 G4:1 A4:1 G4:1 G4:1 D4:2 E4:1 D4:1 E4:1 F#4:1 G4:2 G4:2 " +
+           "G4:1 G4:1 G4:1 A4:1 G4:1 G4:1 D4:2 E4:1 D4:1 E4:1 F#4:1 G4:2 G4:2 " +
+           "D5:1 C5:1 B4:1 A4:1 B4:1 A4:1 G4:2 E4:1 D4:1 E4:1 F#4:1 G4:2 G4:2 " +
+           "D4:1 D4:1 E4:1 F#4:1 G4:1 G4:1 A4:2 D5:1 C5:1 B4:1 A4:1 G4:2 C5:2 G4:4 -:4",
+      ch: "G G G G C D G G  G G G G C D G G  G D G G C D G G  D D G D G D G C G G G G" },
+    { title: "Deck the Halls",
+      mel: "D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2 " +
+           "D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2 " +
+           "A4:1.5 B4:.5 C5:1 A4:1 B4:1.5 C5:.5 D5:1 A4:1 B4:.5 C#5:.5 D5:1 E5:.5 F#5:.5 G5:1 F#5:1 E5:1 D5:2 " +
+           "D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 B4:1 A4:1 G4:2",
+      ch: "G G G G D G D G  G G G G D G D G  D D G D G A D D  G G G G C G D G" },
+    { title: "God Rest Ye Merry, Gentlemen",
+      mel: "-:3 E4:1 E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:3 E4:1 " +
+           "E4:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:1 B4:3 B4:1 " +
+           "C5:1 A4:1 B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 E4:1 F#4:1 G4:1 A4:2 G4:1 A4:1 " +
+           "B4:2 C5:1 B4:1 B4:1 A4:1 G4:1 F#4:1 E4:2 G4:.5 F#4:.5 E4:1 A4:2 G4:1 A4:1 " +
+           "B4:1 C5:1 D5:1 E5:1 B4:1 A4:1 G4:1 F#4:1 E4:4",
+      ch: "Em Em Em Em Em D Em Am B B  Em Em Em D Em Am B B  Am Am G Em C D Am D  G G Em B Em Em Am D  G Em Em B Em Em" },
+    { title: "Jingle Bells",
+      mel: "D4:1 B4:1 A4:1 G4:1 D4:3 D4:.5 D4:.5 D4:1 B4:1 A4:1 G4:1 E4:4 E4:1 C5:1 B4:1 A4:1 F#4:4 D5:1 D5:1 C5:1 A4:1 B4:4 " +
+           "D4:1 B4:1 A4:1 G4:1 D4:4 D4:1 B4:1 A4:1 G4:1 E4:3 E4:1 E4:1 C5:1 B4:1 A4:1 D5:1 D5:1 D5:1 D5:1 E5:1 D5:1 C5:1 A4:1 G4:2 D5:2 " +
+           "B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 B4:1 A4:1 A4:1 B4:1 A4:2 D5:2 " +
+           "B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4",
+      ch: "G G G G G G C C Am Am D D D D G G  G G G G G G C C Am Am G G D D G D  " +
+          "G G G G G G G G C C G G A A D D  G G G G G G G G C C G G D D G G" },
+    { title: "In the Hall of the Mountain King",
+      mel: "E4:.5 F#4:.5 G4:.5 A4:.5 B4:.5 G4:.5 B4:1 A#4:.5 F#4:.5 A#4:1 A4:.5 F4:.5 A4:1 " +
+           "E4:.5 F#4:.5 G4:.5 A4:.5 B4:.5 G4:.5 B4:.5 E5:.5 D5:.5 B4:.5 G4:.5 B4:.5 D5:2 " +
+           "E4:.5 F#4:.5 G4:.5 A4:.5 B4:.5 G4:.5 B4:1 A#4:.5 F#4:.5 A#4:1 A4:.5 F4:.5 A4:1 " +
+           "E4:.5 F#4:.5 G4:.5 A4:.5 B4:.5 G4:.5 B4:.5 E5:.5 D5:.5 B4:.5 G4:.5 B4:.5 E5:2",
+      ch: "Em Em F# F Em Em G G  Em Em F# F Em Em G Em" }
+  ];
+  var JOY = "G5:1 F#5:.75 E5:.25 D5:1.5 C5:.5 B4:1 A4:1 G4:3";        /* Joy to the World */
+  var STILL = "D5:1.5 E5:.5 D5:1 B4:3 D5:1.5 E5:.5 D5:1 B4:3";          /* Silent Night */
+
+  var FONT = {
+    title: "600 PX 'Ballet Mécanique','Ballet Mecanique','Chivo',Georgia,serif",
+    told: "italic 500 PX 'Chivo',Georgia,serif",
+    mono: "500 PX 'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace",
+    text: "400 PX 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"
+  };
+  function font(k, px) { return FONT[k].replace("PX", px + "px"); }
+
+  /* ================= small helpers ================= */
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function frac(v) { return v - Math.floor(v); }
+  var seed = (new Date().getTime() % 2147483646) + 1;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  var RM = false;
+  try { RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e0) { RM = false; }
+
+  /* ================= tunes ================= */
+  var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function midiOf(s) {
+    var pc = NOTE[s.charAt(0)], i = 1;
+    if (s.charAt(1) === "#") { pc += 1; i = 2; } else if (s.charAt(1) === "b") { pc -= 1; i = 2; }
+    return 12 * (parseInt(s.substring(i), 10) + 1) + pc;
+  }
+  function parseMel(str) {
+    var tok = str.split(/\s+/), ev = [], b = 0, i, p, d;
+    for (i = 0; i < tok.length; i++) {
+      if (!tok[i]) { continue; }
+      p = tok[i].split(":"); d = parseFloat(p[1]);
+      if (p[0] !== "-") { ev.push({ b: b, m: midiOf(p[0]), d: d }); }
+      b += d;
+    }
+    return { ev: ev, len: b };
+  }
+  function parseCh(str) {
+    var tok = str.split(/\s+/), out = [], i, t, min, pc;
+    for (i = 0; i < tok.length; i++) {
+      t = tok[i]; if (!t) { continue; }
+      min = t.charAt(t.length - 1) === "m"; if (min) { t = t.substring(0, t.length - 1); }
+      pc = NOTE[t.charAt(0)] + (t.charAt(1) === "#" ? 1 : 0);
+      out.push({ r: pc, min: min });
+    }
+    return out;
+  }
+  (function () {
+    var i, j, p, s;
+    for (i = 0; i < SONGS.length; i++) {
+      s = SONGS[i]; p = parseMel(s.mel); s.len = p.len; s.steps = Math.round(p.len * 4); s.map = {};
+      for (j = 0; j < p.ev.length; j++) { s.map[Math.round(p.ev[j].b * 4)] = p.ev[j]; }
+      s.chords = parseCh(s.ch);
+    }
+  }());
+  function chordAt(song, beatInSong) {
+    var i = Math.floor(((beatInSong % song.len) + song.len) % song.len / 2);
+    return song.chords[i % song.chords.length];
+  }
+
+  /* ================= sound ================= */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ac = null, aMaster = null, aMusic = null, aSfx = null, aNoise = null, muted = false, aOff = 0, aOffOk = false, lat = 0;
+  function audioOn() {
+    if (ac) { if (ac.state === "suspended" && ac.resume) { ac.resume(); } return; }
+    if (!AC) { return; }
+    try { ac = new AC(); } catch (e) { ac = null; return; }
+    var comp = ac.createDynamicsCompressor(), n = ac.sampleRate, buf, d, i;
+    comp.threshold.value = -15; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18;
+    aMaster = ac.createGain(); aMaster.gain.value = muted ? 0 : 0.85;
+    aMaster.connect(comp); comp.connect(ac.destination);
+    aMusic = ac.createGain(); aMusic.gain.value = 0.85; aMusic.connect(aMaster);
+    aSfx = ac.createGain(); aSfx.gain.value = 1; aSfx.connect(aMaster);
+    buf = ac.createBuffer(1, n, n); d = buf.getChannelData(0);
+    for (i = 0; i < n; i++) { d[i] = Math.random() * 2 - 1; }
+    aNoise = buf;
+    latOut = Math.min(0.25, ac.outputLatency || 0);
+    lat = store.lat > 0 ? Math.min(0.3, store.lat / 1000) : latOut;
+    aOffOk = false;
+    if (ac.resume) { ac.resume(); }
+  }
+  function setMute(m) { muted = m; if (aMaster) { aMaster.gain.value = m ? 0 : 0.85; } }
+  var SIM = false;
+  function snd() { return ac && !SIM; }
+  /* When an action sounds. Inside the beat's own tick it is the exact grid time. Anything else (a tap,
+     a plucked note landing) waits for the next sixteenth, so every sound sits inside the music. */
+  var TICKT = 0, TAPS = [], latOut = 0, DBG = null;
+  function tNow() {       /* (for the checks: how far from the sixteenth grid each sound lands, in ms) */
+    var t = tGrid(), spb, bp;
+    if (DBG && G && mode === "play" && !G.over) { spb = 60 / G.bpm; bp = (G.beat + (t - aOff - G.T) / spb) * 4; DBG.push(Math.round((bp - Math.round(bp)) / 4 * spb * 1000)); }
+    return t;
+  }
+  function tGrid() {
+    var spb, b, g, late;
+    if (TICKT) { return TICKT; }
+    if (!G || mode !== "play" || G.over) { return ac.currentTime + 0.012; }
+    spb = 60 / G.bpm; b = G.beat; g = Math.round(b * 4) / 4; late = (b - g) * spb;
+    if (late >= 0 && late <= 0.04) { return ac.currentTime + 0.008; }
+    g = Math.ceil(b * 4 - 1e-6) / 4;
+    return tAt(G.T + (g - b) * spb);
+  }
+  /* The harmony at the moment a sound lands, and the string notes that fit it: every string plays the
+     lowest root or fifth of the chord at or above its open pitch, so an open string rings open
+     whenever it belongs to the chord and is stopped a little higher when it does not. */
+  function chordNow() { return TICKT ? G.chord : chordAt(G.song, G.beat + 0.13 - G.songAt); }
+  function fit(p, ch) {
+    var i, pc;
+    ch = ch || chordNow();
+    for (i = 0; i < 12; i++) { pc = (((p + i - ch.r) % 12) + 12) % 12; if (pc === 0 || pc === 7) { return p + i; } }
+    return p;
+  }
+  function tAt(T) { var t = T + aOff, n = ac.currentTime + 0.005; return t < n ? n : t; }
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function noise(t, dur) { var s = ac.createBufferSource(); s.buffer = aNoise; s.loop = true; s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); return s; }
+
+  function sViolin(t, m, dur, vel, bus, dark) {
+    if (!snd()) { return; }
+    var f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter(), o1 = ac.createOscillator(), o2 = ac.createOscillator(),
+      lfo = ac.createOscillator(), lg = ac.createGain(), end = t + dur + 0.12;
+    o1.type = "sawtooth"; o2.type = "sawtooth"; o1.frequency.value = f; o2.frequency.value = f * 1.004;
+    lp.type = "lowpass"; lp.Q.value = 0.9;
+    lp.frequency.setValueAtTime(650, t); lp.frequency.linearRampToValueAtTime(dark ? 1500 : 2700, t + 0.07);
+    lfo.frequency.value = 5.6; lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + 0.12); lg.gain.linearRampToValueAtTime(f * 0.007, t + 0.3);
+    lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel, t + 0.04);
+    g.gain.setValueAtTime(vel, t + Math.max(0.05, dur - 0.03)); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.08);
+    o1.start(t); o2.start(t); lfo.start(t); o1.stop(end); o2.stop(end); lfo.stop(end);
+  }
+  function sPizz(t, m, vel, bus) {
+    if (!snd()) { return; }
+    var f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter(), o1 = ac.createOscillator(), o2 = ac.createOscillator();
+    o1.type = "triangle"; o2.type = "sawtooth"; o1.frequency.value = f; o2.frequency.value = f;
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.16);
+    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus || aSfx);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    o1.start(t); o2.start(t); o1.stop(t + 0.3); o2.stop(t + 0.3);
+  }
+  function sGlock(t, m, vel, bus) {
+    if (!snd()) { return; }
+    var f = hz(m), g = ac.createGain(), o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
+    o1.type = "sine"; o2.type = "sine"; o1.frequency.value = f; o2.frequency.value = f * 4.02; g2.gain.value = 0.25;
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus || aSfx);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o1.start(t); o2.start(t); o1.stop(t + 0.65); o2.stop(t + 0.65);
+  }
+  function sKick(t, vel) {
+    if (!snd()) { return; }
+    var o = ac.createOscillator(), g = ac.createGain(), o2 = ac.createOscillator(), g2 = ac.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.11);
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o.connect(g); g.connect(aMusic); o.start(t); o.stop(t + 0.22);
+    /* a click above 300 Hz so the beat is there on a phone speaker */
+    o2.type = "triangle"; o2.frequency.setValueAtTime(900, t); o2.frequency.exponentialRampToValueAtTime(320, t + 0.03);
+    g2.gain.setValueAtTime(vel * 0.35, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o2.connect(g2); g2.connect(aMusic); o2.start(t); o2.stop(t + 0.06);
+  }
+  function sNoise(t, dur, vel, type, freq, q, bus) {
+    if (!snd()) { return; }
+    var s = noise(t, dur), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7;
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(bus || aSfx);
+  }
+  function sClap(t, vel) { sNoise(t, 0.02, vel, "bandpass", 1600, 0.8, aMusic); sNoise(t + 0.012, 0.02, vel, "bandpass", 1600, 0.8, aMusic); sNoise(t + 0.026, 0.13, vel, "bandpass", 1500, 0.8, aMusic); }
+  function sSleigh(t, vel, bus) {
+    if (!snd()) { return; }
+    sNoise(t, 0.07, vel, "highpass", 7000, 0.7, bus || aMusic);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = 4186; g.gain.setValueAtTime(vel * 0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    o.connect(g); g.connect(bus || aMusic); o.start(t); o.stop(t + 0.07);
+  }
+  function sBass(t, m, dur, vel) {
+    if (!snd()) { return; }
+    var o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = "sawtooth"; o2.type = "square"; o.frequency.value = hz(m); o2.frequency.value = hz(m + 12);
+    lp.type = "lowpass"; lp.frequency.value = 900;
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(aMusic);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+  }
+  function sTick(t, hi) {
+    if (!snd()) { return; }
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = hz(84 + ((G && G.chord) ? G.chord.r : 7) + (hi ? 7 : 0)); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    o.connect(g); g.connect(aSfx); o.start(t); o.stop(t + 0.05);
+  }
+  function sWub(t) {
+    if (!snd()) { return; }
+    var o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), f0 = hz(40 + ((G && G.chord) ? G.chord.r : 7));
+    o.type = "sawtooth"; o2.type = "square";       /* drops two octaves onto the root of the chord */
+    o.frequency.setValueAtTime(f0 * 4, t); o.frequency.exponentialRampToValueAtTime(f0, t + 0.32);
+    o2.frequency.setValueAtTime(f0 * 8, t); o2.frequency.exponentialRampToValueAtTime(f0 * 2, t + 0.32);
+    lp.type = "lowpass"; lp.Q.value = 6; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(320, t + 0.34);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(aSfx);
+    g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    o.start(t); o2.start(t); o.stop(t + 0.45); o2.stop(t + 0.45);
+  }
+  function sCrash(t) { sNoise(t, 0.9, 0.34, "highpass", 3800, 0.5); sNoise(t, 0.12, 0.3, "bandpass", 900, 0.6); }
+  function sBah(t) {
+    if (!snd()) { return; }
+    var o = ac.createOscillator(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(175, t + 0.3);
+    bp.type = "bandpass"; bp.Q.value = 3; bp.frequency.setValueAtTime(1300, t); bp.frequency.exponentialRampToValueAtTime(520, t + 0.3);
+    o.connect(bp); bp.connect(g); g.connect(aSfx);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    o.start(t); o.stop(t + 0.4);
+  }
+  function sPhrase(str, bpm, kind, vel) {
+    if (!snd()) { return; }
+    var p = parseMel(str), spb = 60 / bpm, t0 = ac.currentTime + 0.06, i, e;
+    for (i = 0; i < p.ev.length; i++) {
+      e = p.ev[i];
+      if (kind === "violin") { sViolin(t0 + e.b * spb, e.m, e.d * spb * 0.95, vel, aSfx, false); sGlock(t0 + e.b * spb, e.m + 12, vel * 0.5); }
+      else { sGlock(t0 + e.b * spb, e.m, vel); }
+    }
+  }
+
+  /* the band: a sixteenth-note sequencer, scheduled a moment ahead */
+  var SEQ = { step: 0, loop0: 0, song: null, inten: 0, next: null };
+  function seqRun() {
+    if (!snd() || !G) { return; }
+    var spb = 60 / G.bpm, guard = 0, sb, tT;
+    while (guard++ < 24) {
+      sb = SEQ.step / 4; tT = G.T + (sb - G.beat) * spb;
+      if (tT > G.T + 0.14) { break; }
+      if (tT >= G.T - 0.03) { seqStep(SEQ.step, tAt(tT), spb); }
+      SEQ.step++;
+    }
+  }
+  function seqStep(s, t, spb) {
+    var nx = SEQ.next, song, ls, i, pass, ev, ch, s16, full, bm, up;
+    if (nx && s >= nx.at) {
+      if (nx.stop) { SEQ.song = null; } else { if (nx.song) { SEQ.song = nx.song; } if (nx.restart) { SEQ.loop0 = nx.at; } SEQ.inten = nx.inten; }
+      SEQ.next = null;
+    }
+    song = SEQ.song; if (!song) { return; }
+    ls = s - SEQ.loop0; if (ls < 0) { return; }
+    i = ls % song.steps; pass = Math.floor(ls / song.steps);
+    s16 = ((s % 16) + 16) % 16; full = SEQ.inten === 1;
+    ch = chordAt(song, ls / 4); bm = 36 + ch.r; if (bm < 40) { bm += 12; }
+    if (SEQ.inten === 2) { if (s16 % 4 === 2) { sSleigh(t, 0.06); } return; }
+    ev = song.map[i];
+    if (ev) {
+      up = (song === SONGS[4] && pass % 2 === 1) ? 12 : 0;
+      if (full) { sViolin(t, ev.m + up, ev.d * spb * 0.94, 0.2, aMusic, false); if (G.wave >= 3) { sViolin(t, ev.m + up - 12, ev.d * spb * 0.9, 0.07, aMusic, true); } }
+      else { sPizz(t, ev.m, 0.26, aMusic); }
+    }
+    if (full) {
+      if (s16 % 4 === 0) { sKick(t, 0.6); }
+      if (s16 === 4 || s16 === 12) { sClap(t, 0.2); }
+      if (s16 % 2 === 0) { sSleigh(t, s16 % 4 === 2 ? 0.1 : 0.04); }
+      if (s16 % 4 === 2) { sBass(t, s16 === 10 ? bm + 7 : bm, spb * 0.45, 0.2); }
+    } else {
+      if (s16 % 8 === 0) { sKick(t, 0.32); sBass(t, bm, spb * 1.6, 0.13); }
+      if (s16 % 4 === 2) { sSleigh(t, 0.05); }
+    }
+  }
+
+  /* ================= layout ================= */
+  var W = CFG.W, H = 700, SC = 1, DPR = 1, L = {}, qCap = 2, qN = 0, qSum = 0, qTry = null, qLock = false, qWarm = 2;
+  function base(f) { return L.fy[f] + L.fh - 8; }
+  function tileX(c) { return L.gx + c * L.tw + L.tw / 2; }
+  function layout() {
+    var avail, f;
+    L.hud = 58; L.tray = 124;
+    avail = H - L.hud - L.tray - 4;
+    L.fh = clamp(Math.floor((avail - 62) / NF), 68, 110);
+    L.roof = avail - L.fh * NF;
+    L.top = L.hud + L.roof;
+    L.fy = []; for (f = 0; f < NF; f++) { L.fy[f] = L.top + f * L.fh; }
+    L.gx = 22; L.tw = 51; L.gr = L.gx + CFG.cols * L.tw;      /* grid left, tile width, grid right */
+    L.px = W - 22; L.sx = L.gr + 13;                           /* x of the pegs, x of Sethi */
+    L.pr = clamp(L.fh * 0.19, 14, 16); L.sc = clamp(L.fh / 98, 0.8, 1.06);    /* peg radius, Sethi's size */
+    L.bot = L.top + L.fh * NF; L.ty = H - L.tray;
+  }
+  function resize() {
+    var bw = root.clientWidth || window.innerWidth || 390, bh = root.clientHeight || window.innerHeight || 700;
+    var asp = bh / bw, cssW, cssH;
+    if (asp >= 640 / W) { H = Math.min(Math.round(W * asp), 900); cssW = bw; cssH = bw * H / W; }
+    else { H = 700; cssH = bh; cssW = bh * W / H; }
+    DPR = Math.min(window.devicePixelRatio || 1, qCap);
+    SC = cssW / W;
+    cv.style.width = Math.round(cssW) + "px"; cv.style.height = Math.round(cssH) + "px";
+    cv.width = Math.max(2, Math.round(cssW * DPR)); cv.height = Math.max(2, Math.round(cssH * DPR));
+    layout(); buildBg();
+    if (G) { G.seth.y = base(G.seth.f); }
+  }
+
+  /* ================= drawing helpers ================= */
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+  function oval(c, x, y, rx, ry) { c.save(); c.translate(x, y); c.scale(rx, ry); c.beginPath(); c.arc(0, 0, 1, 0, 6.2832); c.restore(); }
+  function disc(c, x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = col; c.fill(); }
+  function star(c, x, y, r, col) {
+    var i, a; c.beginPath();
+    for (i = 0; i < 10; i++) { a = -1.5708 + i * 0.6283; c.lineTo(x + Math.cos(a) * (i % 2 ? r * 0.45 : r), y + Math.sin(a) * (i % 2 ? r * 0.45 : r)); }
+    c.closePath(); c.fillStyle = col; c.fill();
+  }
+  function note(c, x, y, s, col) {            /* an eighth note */
+    c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 1.4 * s; c.lineCap = "round";
+    c.save(); c.translate(x, y); c.rotate(-0.35); oval(c, 0, 0, 3.6 * s, 2.7 * s); c.fill(); c.restore();
+    c.beginPath(); c.moveTo(x + 3 * s, y - 1 * s); c.lineTo(x + 3 * s, y - 11 * s); c.quadraticCurveTo(x + 8 * s, y - 9 * s, x + 7 * s, y - 4.5 * s); c.stroke();
+  }
+  function violin(c, x, y, s, rot, fill, line, strCol) {
+    var i5;
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+    c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = 1 / s * 1.1; c.lineJoin = "round";
+    c.fillRect(-1.6, -23, 3.2, 13); disc(c, 0, -24, 2.5, fill);
+    c.beginPath(); c.moveTo(0, -11); c.bezierCurveTo(7, -11, 7, -3.4, 3.7, -1.6); c.bezierCurveTo(3, 0, 3, 1, 4.3, 2.2);
+    c.bezierCurveTo(9.4, 5, 8.2, 13, 0, 13); c.bezierCurveTo(-8.2, 13, -9.4, 5, -4.3, 2.2); c.bezierCurveTo(-3, 1, -3, 0, -3.7, -1.6);
+    c.bezierCurveTo(-7, -3.4, -7, -11, 0, -11); c.closePath(); c.fillStyle = fill; c.fill(); c.stroke();
+    c.strokeStyle = strCol || line; c.lineWidth = 0.42;      /* five strings */
+    c.beginPath(); for (i5 = -2; i5 <= 2; i5++) { c.moveTo(i5 * 0.62, -22); c.lineTo(i5 * 0.86, 8); } c.stroke();
+    c.fillStyle = line; c.fillRect(-2.6, 6.5, 5.2, 1.4);
+    c.restore();
+  }
+
+  /* ---- the Humbugs, drawn once and kept ---- */
+  var SPR = {};
+  function makeBug(type, dance) {
+    var d = BUGS[type], r = d.r, q = 3, pad = 16, top = d.boss ? 20 : 6, w = r * 2 + pad * 2, h = r * 2 + pad + top + 6;
+    var c0 = document.createElement("canvas"), c, mx = w / 2, my = h - 6 - r * 0.94, rx = type === "t" ? r * 0.82 : r, ry = r * 0.94, i, sw = r * 0.36;
+    var A = dance ? COL.pink : "#14141d", B = dance ? COL.tint : (type === "t" ? "#c6e9ff" : (type === "g" ? "#cdc6da" : "#f6f6f6"));
+    c0.width = Math.ceil(w * q); c0.height = Math.ceil(h * q); c = c0.getContext("2d"); c.scale(q, q);
+    c.save(); oval(c, mx, my, rx, ry); c.clip();
+    c.fillStyle = B; c.fillRect(0, 0, w, h);
+    c.translate(mx, my); c.rotate(-0.55); c.fillStyle = A;
+    for (i = -4; i <= 4; i += 2) { c.fillRect(i * sw - sw / 2, -r * 2, sw, r * 4); }
+    c.restore();
+    c.save(); oval(c, mx, my, rx, ry); c.clip(); c.fillStyle = "rgba(0,0,10,0.28)"; oval(c, mx - rx * 0.25, my + ry * 0.75, rx * 1.2, ry * 0.7); c.fill(); c.restore();
+    oval(c, mx, my, rx, ry); c.lineWidth = 1.4; c.strokeStyle = dance ? "#fff" : "rgba(255,255,255,0.9)"; c.stroke();
+    if (type === "g" && !dance) {              /* the Grumbler's scarf */
+      c.fillStyle = "#9c1b2e"; rr(c, mx - rx * 0.95, my + ry * 0.32, rx * 1.9, ry * 0.3, 3); c.fill(); c.fillRect(mx - rx * 0.6, my + ry * 0.5, rx * 0.3, ry * 0.5);
+    }
+    /* face, looking right */
+    disc(c, mx + rx * 0.1, my - ry * 0.12, r * 0.25, "#fff"); disc(c, mx + rx * 0.62, my - ry * 0.12, r * 0.22, "#fff");
+    disc(c, mx + rx * 0.17, my - ry * 0.1, r * 0.11, "#000"); disc(c, mx + rx * 0.68, my - ry * 0.1, r * 0.1, "#000");
+    c.lineCap = "round"; c.lineWidth = Math.max(1.4, r * 0.13);
+    if (dance) {
+      c.strokeStyle = "#000"; c.beginPath(); c.arc(mx + rx * 0.38, my + ry * 0.22, r * 0.3, 0.25, 2.9); c.stroke();
+    } else {
+      c.strokeStyle = COL.red; c.beginPath(); c.moveTo(mx - rx * 0.18, my - ry * 0.52); c.lineTo(mx + rx * 0.32, my - ry * 0.36);
+      c.moveTo(mx + rx * 0.92, my - ry * 0.5); c.lineTo(mx + rx * 0.5, my - ry * 0.36); c.stroke();
+      c.strokeStyle = "#000"; c.beginPath(); c.arc(mx + rx * 0.38, my + ry * 0.55, r * 0.26, 3.6, 5.8); c.stroke();
+      /* earmuffs */
+      var em = d.mute ? 1.45 : 1;
+      c.strokeStyle = COL.red; c.lineWidth = Math.max(2, r * 0.17); c.beginPath(); c.arc(mx, my, Math.max(rx, ry) + 1.5, 3.55, 5.87); c.stroke();
+      disc(c, mx - rx * 0.96, my - ry * 0.05, r * 0.36 * em, COL.red); disc(c, mx - rx * 0.96, my - ry * 0.05, r * 0.16 * em, "#a11");
+      disc(c, mx + rx * 0.98, my - ry * 0.05, r * 0.24 * em, COL.red);
+    }
+    if (d.boss) {                              /* top hat and monocle */
+      c.fillStyle = "#101018"; c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 1.2;
+      rr(c, mx - r * 0.5, my - ry - 19, r, 17, 2); c.fill(); c.stroke(); rr(c, mx - r * 0.82, my - ry - 4, r * 1.64, 4.5, 2); c.fill(); c.stroke();
+      c.fillStyle = dance ? COL.pink : COL.red; c.fillRect(mx - r * 0.5 + 0.8, my - ry - 8.5, r - 1.6, 3.2);
+      c.strokeStyle = "#fff"; c.lineWidth = 1.2; c.beginPath(); c.arc(mx + rx * 0.62, my - ry * 0.12, r * 0.3, 0, 6.2832); c.stroke();
+    }
+    if (type === "t" && !dance) { c.fillStyle = "#2b4c8c"; c.beginPath(); c.moveTo(mx - rx * 0.5, my - ry * 0.82); c.lineTo(mx + rx * 0.1, my - ry - 9); c.lineTo(mx + rx * 0.55, my - ry * 0.82); c.closePath(); c.fill(); disc(c, mx + rx * 0.1, my - ry - 9, 2, "#fff"); }
+    return { cv: c0, w: w, h: h, foot: 6 };
+  }
+  function buildSprites() { var k; for (k in BUGS) { if (BUGS.hasOwnProperty(k)) { SPR[k] = { walk: makeBug(k, false), dance: makeBug(k, true) }; } } }
+
+  /* ---- the house, drawn once per size ---- */
+  var bg = document.createElement("canvas");
+  function buildBg() {
+    var c = bg.getContext("2d"), k, i, f, y, g, s = 11, ap, x, rooms = ["#12122e", "#16122c", "#1d1226", "#111a2c", "#0c1322"];
+    function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    bg.width = cv.width; bg.height = cv.height; k = SC * DPR; c.setTransform(k, 0, 0, k, 0, 0);
+    g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#03040b"); g.addColorStop(0.5, "#0a0f2c"); g.addColorStop(1, "#060917");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (i = 0; i < 50; i++) { c.fillStyle = "rgba(255,255,255," + (0.2 + r() * 0.5).toFixed(2) + ")"; c.fillRect(r() * W, r() * (L.top + 6), 1.3, 1.3); }
+    /* moon */
+    g = c.createRadialGradient(40, L.hud + 20, 2, 40, L.hud + 20, 34); g.addColorStop(0, "rgba(255,255,255,0.35)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g; c.fillRect(0, L.hud - 16, 80, 76); disc(c, 40, L.hud + 20, 10, "#f3f6ff"); disc(c, 44, L.hud + 17, 8.5, "#0a0f2c");
+    /* roof */
+    ap = L.hud + 14;
+    c.beginPath(); c.moveTo(2, L.top + 1); c.lineTo(W / 2, ap); c.lineTo(W - 2, L.top + 1); c.closePath(); c.fillStyle = "#0e1430"; c.fill();
+    c.strokeStyle = "rgba(111,208,255,0.5)"; c.lineWidth = 1; c.stroke();
+    /* chimney */
+    x = 82; y = lerp(L.top, ap, (x - 2) / (W / 2 - 2));
+    c.fillStyle = "#1a1530"; c.fillRect(x - 11, y - 20, 22, 30); c.strokeStyle = "rgba(111,208,255,0.5)"; c.strokeRect(x - 11, y - 20, 22, 30);
+    c.fillStyle = "#f4f7ff"; rr(c, x - 14, y - 25, 28, 7, 3.5); c.fill();
+    L.chx = x; L.chy = y - 26;
+    /* snow on the roof */
+    c.lineCap = "round"; c.strokeStyle = "#f4f7ff"; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(5, L.top - 2); c.lineTo(W / 2, ap + 1); c.lineTo(W - 5, L.top - 2); c.stroke();
+    for (i = 0; i < 9; i++) { disc(c, 30 + i * 41, lerp(L.top, ap, 1 - Math.abs(30 + i * 41 - W / 2) / (W / 2)) + 2.5, 4.5, "#f4f7ff"); }
+    /* the attic window that holds the golden violin */
+    L.vx = W / 2; L.vy = ap + (L.top - ap) * 0.6;
+    L.vr = Math.min(22, (L.top - ap) * 0.37);
+    disc(c, L.vx, L.vy, L.vr, "#070a1c");
+    c.strokeStyle = "#2f8f63"; c.lineWidth = 6; c.beginPath(); c.arc(L.vx, L.vy, L.vr, 0, 6.2832); c.stroke();
+    c.strokeStyle = "#1f6b49"; c.lineWidth = 1.2; for (i = 0; i < 18; i++) { c.beginPath(); c.arc(L.vx + Math.cos(i * 0.349) * L.vr, L.vy + Math.sin(i * 0.349) * L.vr, 3, i, i + 2.4); c.stroke(); }
+    for (i = 0; i < 6; i++) { disc(c, L.vx + Math.cos(i * 1.047 + 0.5) * L.vr, L.vy + Math.sin(i * 1.047 + 0.5) * L.vr, 1.9, "#d8324a"); }
+    c.fillStyle = "#b8243a"; c.beginPath(); c.moveTo(L.vx, L.vy + L.vr); c.lineTo(L.vx - 8, L.vy + L.vr - 4); c.lineTo(L.vx - 8, L.vy + L.vr + 5); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(L.vx, L.vy + L.vr); c.lineTo(L.vx + 8, L.vy + L.vr - 4); c.lineTo(L.vx + 8, L.vy + L.vr + 5); c.closePath(); c.fill(); disc(c, L.vx, L.vy + L.vr, 2.2, "#e2566b");
+    /* a snowman on the roof */
+    x = W - 96; y = lerp(L.top, ap, (W - 2 - x) / (W / 2 - 2)) - 4;
+    disc(c, x, y - 5, 7, "#f4f7ff"); disc(c, x, y - 15.5, 5, "#f4f7ff"); disc(c, x - 1.6, y - 16.5, 0.9, "#111"); disc(c, x + 1.8, y - 16.5, 0.9, "#111");
+    c.fillStyle = "#ff9a3c"; c.beginPath(); c.moveTo(x, y - 15); c.lineTo(x + 6, y - 14); c.lineTo(x, y - 13.4); c.closePath(); c.fill();
+    c.fillStyle = "#14141d"; c.fillRect(x - 4.5, y - 21.5, 9, 1.6); c.fillRect(x - 3, y - 27, 6, 6); c.fillStyle = "#b8243a"; c.fillRect(x - 3, y - 23.2, 6, 1.6);
+    /* body and rooms */
+    for (f = 0; f < NF; f++) {
+      y = L.fy[f];
+      c.fillStyle = rooms[f]; c.fillRect(L.gx - 10, y, W - 4 - (L.gx - 10), L.fh);
+      c.fillStyle = "rgba(0,0,12,0.35)"; c.fillRect(L.gr, y, W - 4 - L.gr, L.fh);
+      g = c.createLinearGradient(0, y, 0, y + L.fh); g.addColorStop(0, "rgba(0,0,0,0.3)"); g.addColorStop(0.35, "rgba(0,0,0,0)");
+      c.fillStyle = g; c.fillRect(L.gx - 10, y, W - 4 - (L.gx - 10), L.fh);
+      /* the way in on the left */
+      c.fillStyle = "#03040b"; rr(c, L.gx - 12, y + L.fh - 8 - 50, 15, 50, 7); c.fill();
+      c.lineWidth = 3.4; c.strokeStyle = "#f4f7ff"; c.beginPath(); c.moveTo(L.gx + 4, y + L.fh - 8); c.lineTo(L.gx + 4, y + L.fh - 50); c.quadraticCurveTo(L.gx + 4, y + L.fh - 59, L.gx - 6, y + L.fh - 59); c.stroke();
+      if (c.setLineDash) { c.setLineDash([4, 4]); c.strokeStyle = "#d8324a"; c.stroke(); c.setLineDash([]); }
+      c.fillStyle = "#f4f7ff"; rr(c, 0, y + L.fh - 12, L.gx - 9, 6, 3); c.fill();
+      /* blueprint lines */
+      c.strokeStyle = "rgba(111,208,255,0.1)"; c.lineWidth = 1;
+      for (i = 1; i < CFG.cols; i++) { c.beginPath(); c.moveTo(L.gx + i * L.tw + 0.5, y + 14); c.lineTo(L.gx + i * L.tw + 0.5, y + L.fh - 8); c.stroke(); }
+      c.fillStyle = "rgba(247,198,221,0.5)"; c.font = font("mono", 8); c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.fillText(STR[f].n + " · " + STR[f].room, L.gx + 5, y + 27);
+      /* garland */
+      c.strokeStyle = f === 0 ? "rgba(60,150,110,0)" : "rgba(60,150,110,0.55)"; c.lineWidth = 2;
+      c.beginPath(); for (i = 0; i < 6; i++) { x = L.gx + i * L.tw; c.moveTo(x + 44, y + 3); c.quadraticCurveTo(x + L.tw / 2 + 38, y + 15, x + L.tw + 32, y + 3); } c.stroke();
+    }
+    decor(c);
+    /* walls, floors, outline */
+    c.strokeStyle = "rgba(111,208,255,0.55)"; c.lineWidth = 1.2;
+    c.strokeRect(L.gx - 10.5, L.top + 0.5, W - 4 - (L.gx - 10), L.fh * NF);
+    c.beginPath(); c.moveTo(L.gr + 0.5, L.top); c.lineTo(L.gr + 0.5, L.bot); c.stroke();
+    for (f = 1; f < NF; f++) { c.fillStyle = "#070a18"; c.fillRect(L.gx - 10, L.fy[f] - 3, W - 4 - (L.gx - 10), 3); }
+    /* snow on the ground */
+    c.fillStyle = "#f4f7ff"; c.fillRect(0, L.bot, W, 5); for (i = 0; i < 12; i++) { disc(c, i * 36 + 10, L.bot + 2, 7, "#f4f7ff"); }
+    c.fillStyle = "#05070f"; c.fillRect(0, L.bot + 6, W, H - L.bot - 6);
+  }
+  function decor(c) {
+    var y, x, i, dim = "rgba(120,140,210,0.26)";
+    c.lineWidth = 1.2; c.strokeStyle = dim; c.fillStyle = "rgba(120,140,210,0.1)";
+    /* attic: boxes and a hanging star */
+    y = base(0); rr(c, L.gx + 58, y - 26, 34, 26, 2); c.fill(); c.stroke(); rr(c, L.gx + 66, y - 44, 22, 18, 2); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(L.gx + 222, L.fy[0]); c.lineTo(L.gx + 222, L.fy[0] + 24); c.stroke(); star(c, L.gx + 222, L.fy[0] + 31, 7, "rgba(255,211,107,0.3)");
+    /* studio: two speakers and a record on the wall */
+    y = base(1); for (i = 0; i < 2; i++) { x = L.gx + 110 + i * 96; rr(c, x, y - 44, 24, 44, 3); c.fillStyle = "rgba(120,140,210,0.1)"; c.fill(); c.stroke(); c.beginPath(); c.arc(x + 12, y - 15, 7, 0, 6.2832); c.stroke(); c.beginPath(); c.arc(x + 12, y - 33, 3.5, 0, 6.2832); c.stroke(); }
+    c.beginPath(); c.arc(L.gx + 36, L.fy[1] + 40, 13, 0, 6.2832); c.stroke(); disc(c, L.gx + 36, L.fy[1] + 40, 4, "rgba(255,211,107,0.25)");
+    /* parlour: fireplace with stockings */
+    y = base(2); x = L.gx + 128; c.fillStyle = "rgba(120,140,210,0.1)"; rr(c, x, y - 46, 52, 46, 3); c.fill(); c.stroke(); rr(c, x - 5, y - 52, 62, 7, 2); c.fill(); c.stroke();
+    c.fillStyle = "#03040b"; rr(c, x + 11, y - 28, 30, 28, 9); c.fill(); c.fillStyle = "rgba(255,150,60,0.4)"; c.beginPath(); c.moveTo(x + 18, y - 2); c.quadraticCurveTo(x + 22, y - 22, x + 26, y - 9); c.quadraticCurveTo(x + 30, y - 20, x + 34, y - 2); c.closePath(); c.fill();
+    for (i = 0; i < 3; i++) { c.fillStyle = "rgba(156,27,46,0.75)"; rr(c, x + 5 + i * 17, y - 45, 7, 11, 2); c.fill(); c.fillStyle = "rgba(255,255,255,0.6)"; c.fillRect(x + 5 + i * 17, y - 45, 7, 3); }
+    /* hall: a small tree and a framed picture */
+    y = base(3); x = L.gx + 258;
+    c.fillStyle = "rgba(40,130,90,0.5)"; for (i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x, y - 52 + i * 14); c.lineTo(x - 9 - i * 5, y - 30 + i * 13); c.lineTo(x + 9 + i * 5, y - 30 + i * 13); c.closePath(); c.fill(); }
+    c.fillStyle = "rgba(120,90,60,0.6)"; c.fillRect(x - 2.5, y - 5, 5, 5); star(c, x, y - 55, 5, "rgba(255,211,107,0.55)");
+    disc(c, x - 6, y - 22, 2, "rgba(255,59,59,0.5)"); disc(c, x + 7, y - 12, 2, "rgba(111,208,255,0.6)"); disc(c, x + 2, y - 32, 2, "rgba(247,198,221,0.7)");
+    c.strokeStyle = dim; c.strokeRect(L.gx + 70.5, L.fy[3] + 30.5, 30, 22);
+    /* cellar: two barrels and a rack of bottles */
+    y = base(4); c.lineWidth = 1.2;
+    for (i = 0; i < 2; i++) { x = L.gx + 84 + i * 34; c.fillStyle = "rgba(120,140,210,0.1)"; c.strokeStyle = dim; oval(c, x, y - 17, 14, 17); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 13, y - 23); c.lineTo(x + 13, y - 23); c.moveTo(x - 13, y - 11); c.lineTo(x + 13, y - 11); c.stroke(); }
+    x = L.gx + 196; c.strokeRect(x + 0.5, y - 40.5, 44, 40); c.beginPath(); c.moveTo(x, y - 20); c.lineTo(x + 44, y - 20); c.stroke();
+    for (i = 0; i < 8; i++) { disc(c, x + 7 + (i % 4) * 10, y - 30 + Math.floor(i / 4) * 20, 3.2, i % 3 ? "rgba(60,150,110,0.45)" : "rgba(156,27,46,0.55)"); }
+    /* the stairwell on the right: a garland of baubles */
+    c.strokeStyle = "rgba(60,150,110,0.5)"; c.lineWidth = 2; c.beginPath(); c.moveTo(W - 8, L.top + 6);
+    for (i = 0; i < 8; i++) { c.quadraticCurveTo(W - 16, L.top + 6 + (i + 0.5) * L.fh / 2, W - 8, L.top + 6 + (i + 1) * L.fh / 2); } c.stroke();
+    for (i = 0; i < 8; i++) { disc(c, W - 12.5, L.top + 6 + (i + 0.5) * L.fh / 2, 2.6, ["rgba(247,198,221,0.8)", "rgba(111,208,255,0.75)", "rgba(216,50,74,0.85)", "rgba(255,255,255,0.8)"][i % 4]); }
+  }
+
+  /* ================= run state ================= */
+  var mode = "title", paused = false, G = null, UT = 0, LOCKED = lockedNow();
+  var store = { hs: 0, runs: 0, tut: 0, lat: 0 };
+  try { (function () { var raw = window.localStorage.getItem(CFG.key), o; if (raw) { o = JSON.parse(raw); if (o && typeof o === "object") { store.hs = o.hs || 0; store.runs = o.runs || 0; store.tut = o.tut || 0; store.lat = o.lat > 0 && o.lat < 300 ? o.lat : 0; store.ini = typeof o.ini === "string" ? o.ini.slice(0, 3) : ""; } } }()); } catch (e1) { store.hs = 0; }
+  function save() { try { window.localStorage.setItem(CFG.key, JSON.stringify(store)); } catch (e) { return; } }
+
+  function banner(eyebrow, title, sub, beats) { G.banner = { e: eyebrow, t: title, s: sub || "", at: G.beat, len: beats || 7 }; }
+  function waveLine(i) { return "WAVE " + (i + 1) + " OF " + WAVES.length + " · " + WAVES[i].bpm + " BPM"; }
+  function newRun() {
+    var f, c;
+    G = { T: 0, beat: 0, bpm: WAVES[0].bpm, wave: 0, phase: "plan", phaseAt: 0, held: true, next: null,
+      notes: CFG.startNotes, shown: CFG.startNotes, energy: 100, score: 0, mult: 1, sel: 0, grid: [], bugs: [], shots: [], parts: [], pops: [], flies: [],
+      bow: [], vib: [], seth: { f: 2, y: 0, sw: 0 }, tickS: 0, vb: 0, chord: { r: 7, min: false }, waveAt: 0, spawnAt: 0, lastF: -1, firstF: -1, bossOut: false, spawned: 0,
+      stats: { conv: 0, onbeat: 0, strokes: 0, leaks: 0, tuned: 0 }, upTip: false, hint: store.tut ? 9 : 0, hintF: 1, shake: 0, flash: 0, banner: null, song: SONGS[WAVES[0].song], songAt: 0,
+      over: 0, tip: "", tipAt: -99, pizzN: 0, lightHit: 0, gotViolin: 0 };
+    for (f = 0; f < NF; f++) { G.grid[f] = []; G.bow[f] = 0; G.vib[f] = 0; for (c = 0; c < CFG.cols; c++) { G.grid[f][c] = null; } }
+    G.seth.y = base(2);
+    SEQ.step = 0; SEQ.loop0 = 0; SEQ.song = G.song; SEQ.inten = 0; SEQ.next = null;
+    if (G.hint === 0) { G.banner = null; } else { banner(waveLine(0), WAVES[0].name, T("b_first"), 8); }
+  }
+  function unlocked(i) { return G && TRAPS[i].wave <= G.wave; }
+  function activeCount() { var n = 0, i; for (i = 0; i < G.bugs.length; i++) { if (G.bugs[i].st === "walk") { n++; } } return n; }
+  function pop(x, y, txt, col, size) { G.pops.push({ x: x, y: y, t: txt, c: col || COL.paper, s: size || 11, life: 1 }); if (G.pops.length > 26) { G.pops.shift(); } }
+  function burst(x, y, n, col, kind, pow) {
+    var i, a, v; if (RM) { n = Math.min(n, 3); }
+    for (i = 0; i < n; i++) { a = Math.random() * 6.2832; v = (pow || 70) * (0.4 + Math.random() * 0.8);
+      G.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: 0.5 + Math.random() * 0.5, c: col, k: kind || 0, s: 1.5 + Math.random() * 2 }); }
+    if (G.parts.length > 220) { G.parts.splice(0, G.parts.length - 220); }
+  }
+  function earn(n, x, y) {
+    G.notes += n;
+    if (x !== undefined && !SIM) { G.flies.push({ x: x, y: y, t: 0, n: n }); }
+  }
+  function say(t) { G.tip = t; G.tipAt = UT; }
+
+  /* ================= the rules ================= */
+  function queue(atBeat, fn, seq) { G.next = { at: atBeat, fn: fn }; seq.at = atBeat * 4; SEQ.next = seq; }
+  function startWave() {
+    G.phase = "wave"; G.waveAt = Math.round(G.beat); G.spawnAt = G.waveAt + 2; G.bossOut = false; G.spawned = 0; G.songAt = G.waveAt;
+    G.banner = null; pop(W / 2, L.top + 22, "HERE THEY COME", COL.paper, 12);
+  }
+  function clearWave() {
+    var i, bonus = CFG.clear0 + G.wave * CFG.clear1;
+    G.phase = "clear"; G.energy = Math.min(100, G.energy + CFG.heal); G.score += 500 * (G.wave + 1) * G.mult;
+    earn(bonus, W / 2, L.top + L.fh * 2);
+    pop(W / 2, L.top + L.fh * 2 - 16, "WAVE CLEARED  +" + bonus, COL.gold, 14);
+    if (snd()) { (function () { var hm = G.song.chords[G.song.chords.length - 1], b0 = 60 + hm.r, th = hm.min ? 3 : 4, q = 15 / G.bpm; for (i = 0; i < 5; i++) { sGlock(tNow() + i * q, b0 + [0, th, 7, 12, 12 + th][i], 0.3); } }()); }
+    if (!RM && !SIM) { for (i = 0; i < 5; i++) { burst(40 + i * 78, L.top + 40, 8, [COL.gold, COL.tint, COL.paper][i % 3], 1, 120); } }
+  }
+  function nextPlan() {
+    var t;
+    G.wave++; G.phase = "plan"; G.phaseAt = Math.round(G.beat); G.bpm = WAVES[G.wave].bpm; G.song = SONGS[WAVES[G.wave].song]; G.songAt = G.phaseAt;
+    t = null; (function () { var i; for (i = 0; i < TRAPS.length; i++) { if (TRAPS[i].wave === G.wave) { t = TRAPS[i]; } } }());
+    banner(waveLine(G.wave), WAVES[G.wave].name, t ? T("b_new", t.name, t.tip) : T("b_tune"), CFG.planBeats - 3);
+  }
+  function onBar(bar) {
+    var w = WAVES[G.wave], b = bar * 4, last = G.wave === WAVES.length - 1;
+    if (G.phase !== "clear" && !G.held && !G.over) { earn(CFG.passive); }
+    if (G.next || G.over) { return; }
+    if (G.phase === "plan") {
+      if (!G.held && b + 4 >= G.phaseAt + (G.wave === 0 ? 8 : CFG.planBeats)) { queue(b + 4, startWave, { song: G.song, restart: true, inten: 1 }); }
+    } else if (G.phase === "wave") {
+      if (w.accel && b > G.waveAt && (b - G.waveAt) % 32 === 0) { G.bpm = Math.min(152, G.bpm + w.accel * 2); pop(W / 2, L.top + 22, "FASTER  " + G.bpm + " BPM", COL.pink, 12); }
+      if (b >= G.waveAt + w.len && activeCount() === 0 && (w.boss === undefined || G.bossOut)) { queue(b + 4, clearWave, { inten: 2 }); }
+    } else if (G.phase === "clear") {
+      if (last) { queue(b + 4, win, { stop: true }); }
+      else { queue(b + 4, nextPlan, { song: SONGS[WAVES[G.wave + 1].song], restart: true, inten: 0 }); }
+    }
+  }
+  function spawn(type, f) {
+    var d = BUGS[type], hp;
+    /* a house with every light on gets tougher guests, a dark one gets mercy */
+    hp = Math.max(1, Math.round(d.hp * (d.boss ? 1 : (WAVES[G.wave].hp || 1)) * (CFG.adapt0 + CFG.adapt1 * G.energy / 100)));
+    G.bugs.push({ type: type, d: d, f: f, x: -20, hp: hp, max: hp, st: "walk", stun: 0, slow: false, noDrop: 0, off: Math.random() < 0.5 ? 0 : 0.5, kb: 0, z: 0, vz: 0, flash: 0, did: {}, id: ++G.spawned });
+    G.lastF = f;
+    if (d.boss) { banner("THE BOSS · " + STR[f].room, d.name, T("b_boss"), 8); G.shake = 0.5; if (snd()) { sBah(tNow()); sBah(tNow() + 0.3); } }
+  }
+  function pickFloor() { var f = Math.floor(rnd() * NF); if (f === G.lastF) { f = (f + 1 + Math.floor(rnd() * (NF - 1))) % NF; } return f; }
+  function pickType(mix) {
+    var k, sum = 0, r; for (k in mix) { if (mix.hasOwnProperty(k)) { sum += mix[k]; } }
+    r = rnd() * sum; for (k in mix) { if (mix.hasOwnProperty(k)) { r -= mix[k]; if (r <= 0) { return k; } } }
+    return "b";
+  }
+  function spawner(bt) {
+    var w = WAVES[G.wave], p, gap, f, n = 0;
+    if (w.boss !== undefined && !G.bossOut && bt >= G.waveAt + w.boss) { G.bossOut = true; spawn("k", 1 + Math.floor(rnd() * (NF - 2))); }
+    while (bt >= G.spawnAt && G.spawnAt < G.waveAt + w.len && n++ < 4) {
+      f = (G.wave === 0 && G.spawned === 0 && G.firstF >= 0) ? G.firstF : pickFloor();
+      spawn(pickType(w.mix), f);
+      if (G.wave >= 2 && rnd() < 0.12 + G.wave * 0.05) { spawn(pickType(w.mix), (f + 1 + Math.floor(rnd() * (NF - 1))) % NF); }
+      p = (G.spawnAt - G.waveAt) / w.len; gap = lerp(w.gap0, w.gap1, p) * (0.8 + 0.4 * rnd());
+      G.spawnAt += Math.max(1, Math.round(gap * 2) / 2);
+    }
+  }
+  var GRUMBLE = ["BAH!", "SHHH!", "QUIET!", "HUMBUG!", "TOO LOUD!", "NO ENCORE!", "PSST!"], CHEER = ["ENCORE!", "WOO!", "ONE MORE!", "AGAIN!"];
+  function hit(b, dmg) {
+    if (b.st !== "walk") { return; }
+    b.hp -= dmg; b.flash = 1; G.score += Math.round(dmg * 10 * G.mult);
+    if (b.hp <= 0) { convert(b); }
+  }
+  function convert(b) {
+    var y = base(b.f) - b.d.r, i;
+    b.st = "dance"; b.stun = 0; b.kb = 0; G.stats.conv++; G.score += b.d.pts * G.mult;
+    earn(b.d.pay, b.x, y);
+    if (!SIM) { burst(b.x, y, b.d.boss ? 40 : 9, COL.tint, 1, b.d.boss ? 190 : 90); burst(b.x, y - 6, 2, COL.red, 2, 120); pop(b.x, y - 20, "+" + b.d.pay, COL.gold, 11); if (Math.random() < 0.3) { pop(b.x + 10, y - 36, CHEER[Math.floor(Math.random() * CHEER.length)], COL.pink, 10); } }
+    if (snd()) { i = fit(76 + (b.f % 2) * 5); sGlock(tNow(), i, 0.22); sGlock(tNow() + 7.5 / G.bpm, fit(i + 1), 0.18); }
+    if (b.d.boss) { G.shake = 0.6; pop(W / 2, base(b.f) - 60, "HE'S DANCING!", COL.pink, 16); if (snd()) { (function () { var m = fit(67), k; for (k = 0; k < 6; k++) { sGlock(tNow() + k * 7.5 / G.bpm, m, 0.3); m = fit(m + 1); } }()); } }
+  }
+  function leak(b) {
+    b.st = "gone"; G.energy -= b.d.leak; G.stats.leaks++; G.mult = Math.max(1, Math.floor(G.mult / 2)); G.lightHit = 1; G.shake = Math.max(G.shake, 0.35);
+    if (!SIM) { pop(L.gr - 18, base(b.f) - 34, "BAH!", COL.red, 15); burst(L.gr - 4, base(b.f) - 14, 10, COL.red, 0, 90); }
+    if (snd()) { sBah(tNow()); sGlock(tNow() + 0.05, fit(fit(64) + 1), 0.2); sGlock(tNow() + 15 / G.bpm, fit(64), 0.2); }
+    if (G.energy <= 0) { G.energy = 0; lose(); }
+  }
+  function trapAt(f, c) { return (c >= 0 && c < CFG.cols) ? G.grid[f][c] : null; }
+  function place(f, c, idx) {
+    var d = TRAPS[idx], t, x = tileX(c), y = base(f), up, i;
+    if (!d || G.over) { return false; }
+    if (!unlocked(idx)) { say(d.name + " opens in wave " + (d.wave + 1) + "."); return false; }
+    t = G.grid[f][c];
+    if (t) {
+      if (t.id !== d.id) { say(T("s_taken")); t.wob = 1; return false; }
+      if (t.lv > 1) { say(T("s_tuned")); t.wob = 1; return false; }
+      up = Math.round(d.cost * CFG.upCost);
+      if (G.notes < up) { say(T("s_upcost", up)); t.wob = 1; if (snd()) { sTick(tNow(), false); } return false; }
+      G.notes -= up; t.lv = 2; t.kick = 1; t.paid += up; G.stats.tuned++;
+      if (!SIM) { burst(x, y - 20, 12, COL.gold, 1, 110); pop(x, y - 44, "TUNED UP", COL.gold, 12); }
+      if (snd()) { (function () { var m = fit(STR[f].midi + 12), k; for (k = 0; k < 4; k++) { sGlock(tNow() + k * 7.5 / G.bpm, m > 96 ? m - 12 : m, 0.2); m = fit(m + 1); } }()); }
+      return true;
+    }
+    if (G.notes < d.cost) { say(T("s_poor", d.name)); if (snd()) { sTick(tNow(), false); } return false; }
+    G.notes -= d.cost;
+    t = { id: d.id, f: f, c: c, x: x, lv: 1, paid: d.cost, born: Math.floor(G.beat * 2), ready: 0, mute: 0, off: (c + f * 2) % 4, n: 0, kick: 1, wob: 0, fx: 0, aura: false };
+    G.grid[f][c] = t;
+    if (!SIM) { burst(x, y - 10, 8, COL.paper, 0, 60); }
+    if (snd()) { i = fit(STR[f].midi); sPizz(tNow(), i + 12, 0.3); sGlock(tNow(), i + 24, 0.12); }
+    if (G.held) { G.held = false; G.firstF = f; G.phaseAt = Math.ceil(G.beat / 4) * 4; banner(waveLine(0), WAVES[0].name, T("b_come"), 6); if (G.hint === 0) { G.hint = 1; } }
+    return true;
+  }
+  function removeTrap(f, c) {
+    var t = G.grid[f][c], back;
+    if (!t) { say(T("s_nothing")); return false; }
+    back = Math.floor(t.paid * CFG.refund); G.grid[f][c] = null; earn(back, t.x, base(f) - 16);
+    if (!SIM) { burst(t.x, base(f) - 12, 8, COL.blue, 0, 70); pop(t.x, base(f) - 30, "+" + back, COL.gold, 11); }
+    if (snd()) { sPizz(tNow(), fit(STR[f].midi), 0.24); }
+    return true;
+  }
+  function bow(f) {
+    var hb, d, on, i, b, dmg, push, y = base(f), list, sx, sy, m, tt, spb;
+    if (!G || G.over || mode !== "play") { return false; }
+    if (G.beat < G.bow[f]) { if (snd()) { sPizz(tNow(), fit(STR[f].midi) + 12, 0.22); } G.vib[f] = Math.max(G.vib[f], 0.35); return false; }
+    spb = 60 / G.bpm;
+    hb = G.beat - lat / spb; d = Math.abs(hb - Math.round(hb)); on = d <= CFG.onBeat;
+    /* Learn the delay of this phone and these headphones from the player's own strokes: when the last
+       strokes sit together at one spot of the beat, that spot is where this player hears the beat. */
+    if (!SIM) {
+      TAPS.push(frac(G.beat) * 6.2832); if (TAPS.length > 8) { TAPS.shift(); }
+      if (TAPS.length >= 5) {
+        sx = 0; sy = 0; for (i = 0; i < TAPS.length; i++) { sx += Math.cos(TAPS[i]); sy += Math.sin(TAPS[i]); } sx /= TAPS.length; sy /= TAPS.length;
+        if (sx * sx + sy * sy > 0.5) { d = Math.atan2(sy, sx) / 6.2832 * spb; if (d > -0.05 && d < 0.3) { lat += (d - lat) * 0.4; store.lat = Math.max(0, Math.round(lat * 1000)); } }
+      }
+    }
+    G.bow[f] = G.beat + CFG.bowCd; G.stats.strokes++; G.vib[f] = 1; G.seth.f = f; G.seth.sw = 1;
+    dmg = on ? CFG.bowHitBeat : CFG.bowHit; push = on ? CFG.bowPushBeat : CFG.bowPush;
+    if (on) { G.stats.onbeat++; G.mult = Math.min(8, G.mult + 1); earn(3, L.sx, y - 30); if (!SIM) { pop(L.sx - 16, L.fy[f] + 22, "ON BEAT ×" + G.mult, COL.pink, 12); } G.flash = 0.5; }
+    else { if (G.mult > 1) { G.mult--; } if (!SIM) { pop(L.sx - 10, L.fy[f] + 22, "BOW", COL.paper, 10); } }
+    for (i = 0; i < G.bugs.length; i++) { b = G.bugs[i]; if (b.f === f && b.st === "walk" && b.x > -12) { b.kb += push * (b.d.boss ? 0.15 : 1); b.stun = Math.max(b.stun, 0.5); hit(b, dmg); } }
+    list = G.grid[f]; for (i = 0; i < list.length; i++) { if (list[i]) { list[i].mute = 0; list[i].kick = Math.max(list[i].kick, 0.5); } }
+    if (!SIM) { for (i = 0; i < (on ? 7 : 4); i++) { G.parts.push({ x: L.gr - 10 - i * 46 * Math.random(), y: y - 14 - Math.random() * 30, vx: -150 - Math.random() * 120, vy: -20 + Math.random() * 40, life: 0.7, c: STR[f].col, k: 3, s: 1 }); } }
+    if (snd()) { m = fit(STR[f].midi); tt = tNow(); sViolin(tt, m, spb * 0.9, 0.3, aSfx, false); if (on) { sViolin(tt, fit(m + 1), spb * 0.9, 0.15, aSfx, false); sGlock(tt, m + 24, 0.18); } }
+    if (G.hint === 2) { G.hint = 9; store.tut = 1; save(); }
+    return on;
+  }
+
+  function tick8(s) {
+    var bt = s / 2, f, c, t, i, b, list, any, tones, m, ch, cxm;
+    if (G.next && s >= G.next.at * 2) { t = G.next.fn; G.next = null; t(); if (G.over) { return; } }
+    if (s % 8 === 0) { onBar(s / 8); }
+    if (G.phase === "wave") { spawner(bt); }
+    if (!SIM && s % 12 === 6 && G.bugs.length) { b = G.bugs[Math.floor(Math.random() * G.bugs.length)]; if (b.st === "walk" && b.x > 6 && b.stun <= 0) { pop(b.x + 6, base(b.f) - b.d.r * 2 - 16, GRUMBLE[Math.floor(Math.random() * GRUMBLE.length)], COL.red, 10); } }
+    ch = chordAt(G.song, bt - G.songAt); G.chord = ch; G.pizzN = 0;
+    for (f = 0; f < NF; f++) {
+      list = null;
+      for (c = 0; c < CFG.cols; c++) {
+        t = G.grid[f][c]; if (!t) { continue; }
+        if (t.mute > bt) { continue; }
+        if (t.id === "fiddle") {
+          if ((s + t.off) % 4 !== 0) { continue; }
+          any = false; cxm = 1e9; for (i = 0; i < G.bugs.length; i++) { b = G.bugs[i]; if (b.f === f && b.st === "walk" && b.x > -8 && Math.abs(b.x - t.x) < cxm) { cxm = Math.abs(b.x - t.x); any = b.x > t.x ? 1 : -1; } }
+          if (!any) { continue; }
+          t.n++; t.kick = 1; t.dir = any; G.shots.push({ f: f, x: t.x + any * 14, dir: any, c: STR[f].col, d: CFG.pluck * (t.lv > 1 ? CFG.upGain : 1), big: t.lv > 1 });
+          if (snd() && G.pizzN < 3) { G.pizzN++; m = fit(STR[f].midi, ch); tones = [m, fit(m + 1, ch), m + 12, fit(m + 1, ch)]; m = tones[(t.n + t.c) % 4]; if (m > 88) { m -= 12; } sPizz(tNow(), m, 0.2); if (t.lv > 1) { sPizz(tNow(), fit(m + 1, ch), 0.12); } }
+        } else if (t.id === "box") {
+          if (G.phase !== "wave" || (s - t.born) % CFG.boxEvery !== 0 || s === t.born) { continue; }
+          t.kick = 1; earn(Math.round(CFG.boxPay * (t.lv > 1 ? CFG.upGain : 1)), t.x, base(f) - 26);
+          if (snd()) { for (i = 0; i < 4; i++) { sGlock(tNow() + i * 15 / G.bpm, 72 + ch.r + [0, ch.min ? 3 : 4, 7, 12][i], 0.13); } }
+        } else if (t.id === "metro") {
+          if (s % 2 === 0 && t.aura && snd()) { sTick(tNow(), (s / 2) % 2 === 0); }
+        } else {
+          if (s < t.ready) { continue; }
+          if (!list) { list = []; for (i = 0; i < G.bugs.length; i++) { b = G.bugs[i]; if (b.f === f && b.st === "walk" && b.z <= 0) { list.push(b); } } }
+          any = false; cxm = t.x;
+          for (i = 0; i < list.length; i++) {
+            b = list[i]; if (Math.abs(b.x - cxm) > L.tw * 0.5 || b.st !== "walk") { continue; }
+            if (b.d.mute && !b.did[f + "_" + c]) { continue; }
+            if (t.id === "wire") { if (b.did["w" + f + "_" + c]) { continue; } b.did["w" + f + "_" + c] = 1; any = true; b.stun = Math.max(b.stun, b.d.boss ? 1 : (t.lv > 1 ? 4.5 : 3)); hit(b, CFG.wireHit * (t.lv > 1 ? CFG.upGain : 1)); }
+            else if (t.id === "drop") { if (b.noDrop > bt) { continue; } b.noDrop = bt + CFG.dropAgain; any = true; b.kb += L.tw * 2.2 * (b.d.boss ? 0.15 : 1); b.vz = b.d.boss ? 90 : 250; b.z = 0.01; hit(b, CFG.dropHit * (t.lv > 1 ? CFG.upGain : 1)); }
+            else { any = true; b.stun = Math.max(b.stun, 1); hit(b, CFG.crashHit * (t.lv > 1 ? CFG.upGain : 1)); }
+          }
+          if (!any) { continue; }
+          t.kick = 1; t.fx = 1;
+          if (t.id === "wire") { t.ready = s + 12; if (!SIM) { pop(t.x, base(f) - 34, "JINGLE!", COL.paper, 11); } if (snd()) { sSleigh(tNow(), 0.28, aSfx); sSleigh(tNow() + 15 / G.bpm, 0.22, aSfx); sSleigh(tNow() + 30 / G.bpm, 0.18, aSfx); } }
+          else if (t.id === "drop") { t.ready = s + (t.lv > 1 ? 16 : 20); G.shake = Math.max(G.shake, 0.3); if (!SIM) { pop(t.x, base(f) - 40, "WUB!", COL.blue, 13); } if (snd()) { sWub(tNow()); } }
+          else { t.ready = s + 16; G.shake = Math.max(G.shake, 0.4); if (!SIM) { pop(t.x, base(f) - 44, "CRASH!", COL.paper, 14); burst(t.x, base(f) - 24, 12, COL.paper, 1, 130); } if (snd()) { sCrash(tNow()); } }
+        }
+      }
+    }
+  }
+
+  function update(dt) {
+    var spb = 60 / G.bpm, db = dt / spb, s, s1, i, j, b, t, f, c, mv, ph, sp, best, bd, d, y;
+    G.T += dt; G.beat += db; G.vb = G.beat - latOut * G.bpm / 60;
+    if (G.over) { G.over += dt; }
+    /* every eighth is decided 50 ms early, and its sounds are scheduled for the exact grid time */
+    s1 = Math.floor((G.beat + 0.05 / spb) * 2 + 1e-7);
+    for (s = G.tickS + 1; s <= s1; s++) {
+      G.tickS = s; TICKT = snd() ? tAt(G.T + (s / 2 - G.beat) * spb) : 0;
+      tick8(s); TICKT = 0;
+      if (!G || mode !== "play") { return; }
+    }
+    /* metronome auras */
+    for (f = 0; f < NF; f++) { for (c = 0; c < CFG.cols; c++) { t = G.grid[f][c]; if (t) { t.aura = false; if (t.kick > 0) { t.kick = Math.max(0, t.kick - dt * 4); } if (t.fx > 0) { t.fx = Math.max(0, t.fx - dt * 2.2); } if (t.wob > 0) { t.wob = Math.max(0, t.wob - dt * 3); } } } }
+    /* Humbugs */
+    for (i = G.bugs.length - 1; i >= 0; i--) {
+      b = G.bugs[i];
+      if (b.flash > 0) { b.flash = Math.max(0, b.flash - dt * 5); }
+      if (b.st === "gone") { G.bugs.splice(i, 1); continue; }
+      ph = frac(G.vb + b.off); mv = RM ? 1 : (ph < 0.5 ? 2 : 0);
+      if (b.st === "dance") { b.x -= L.tw * 0.55 * db * mv; if (b.x < -30) { G.bugs.splice(i, 1); } continue; }
+      if (G.over) { continue; }
+      c = Math.floor((b.x - L.gx) / L.tw);
+      /* the Muffler mutes what it walks over */
+      if (b.d.mute && c >= 0 && c < CFG.cols) { t = G.grid[b.f][c]; if (t && !b.did[b.f + "_" + c] && Math.abs(b.x - t.x) < L.tw * 0.4) { b.did[b.f + "_" + c] = 1; t.mute = G.beat + 12; if (!SIM) { pop(t.x, base(b.f) - 40, "SHHH!", COL.red, 12); } if (snd()) { sNoise(tNow(), 0.3, 0.2, "highpass", 3000, 0.5); } } }
+      b.slow = false;
+      for (j = 0; j < CFG.cols; j++) { t = G.grid[b.f][j]; if (t && t.id === "metro" && t.mute <= G.beat && Math.abs(b.x - t.x) < L.tw * CFG.slowReach * (t.lv > 1 ? CFG.upGain : 1)) { b.slow = true; t.aura = true; } }
+      if (b.kb > 0) { d = Math.min(b.kb, 340 * dt); b.x -= d; b.kb -= d; if (b.x < -20) { b.x = -20; b.kb = 0; } }
+      if (b.z > 0 || b.vz > 0) { b.z += b.vz * dt; b.vz -= 900 * dt; if (b.z <= 0) { b.z = 0; b.vz = 0; } continue; }
+      if (b.stun > 0) { b.stun -= db; continue; }
+      sp = b.d.sp * L.tw * (b.slow ? (b.d.boss ? 0.75 : 0.5) : 1);
+      b.x += sp * db * mv;
+      if (b.x >= L.gr - 4) { leak(b); if (!G || mode !== "play") { return; } }
+    }
+    /* plucked notes in flight */
+    for (i = G.shots.length - 1; i >= 0; i--) {
+      t = G.shots[i]; t.x += t.dir * 300 * dt; best = null; bd = 1e9;
+      for (j = 0; j < G.bugs.length; j++) { b = G.bugs[j]; if (b.f === t.f && b.st === "walk") { d = Math.abs(b.x - t.x); if (d < b.d.r + 5 && d < bd) { bd = d; best = b; } } }
+      if (best) { hit(best, t.d); if (!SIM) { burst(t.x, base(t.f) - best.d.r - best.z, 3, t.c, 0, 50); } G.shots.splice(i, 1); }
+      else if (t.x < -24 || t.x > L.gr + 8) { G.shots.splice(i, 1); }
+    }
+    /* first-run hints */
+    if (!G.upTip && G.wave >= 1 && G.notes >= 140) { G.upTip = true; say(T("s_uptip")); G.tipAt = UT + 2.5; }
+    if (G.hint === 1 && G.phase === "wave") { for (i = 0; i < G.bugs.length; i++) { if (G.bugs[i].st === "walk" && G.bugs[i].x > 30) { G.hint = 2; G.hintF = G.bugs[i].f; break; } } }
+    if (G.hint === 2) { best = null; for (i = 0; i < G.bugs.length; i++) { b = G.bugs[i]; if (b.st === "walk" && b.x > 20 && (!best || b.x > best.x)) { best = b; } } if (best) { G.hintF = best.f; } }
+    if (SIM) { return; }
+    /* looks */
+    y = base(G.seth.f); G.seth.y += (y - G.seth.y) * Math.min(1, dt * 18); if (G.seth.sw > 0) { G.seth.sw = Math.max(0, G.seth.sw - dt * 2.4); }
+    for (f = 0; f < NF; f++) { if (G.vib[f] > 0) { G.vib[f] = Math.max(0, G.vib[f] - dt * 1.4); } }
+    if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 2.2); } if (G.flash > 0) { G.flash = Math.max(0, G.flash - dt * 3); } if (G.lightHit > 0) { G.lightHit = Math.max(0, G.lightHit - dt * 1.5); }
+    G.shown += (G.notes - G.shown) * Math.min(1, dt * 10);
+    for (i = G.parts.length - 1; i >= 0; i--) { t = G.parts[i]; t.life -= dt; if (t.life <= 0) { G.parts.splice(i, 1); continue; } t.x += t.vx * dt; t.y += t.vy * dt; if (t.k !== 3) { t.vy += 240 * dt; } }
+    for (i = G.pops.length - 1; i >= 0; i--) { t = G.pops[i]; t.life -= dt * 0.9; t.y -= 22 * dt; if (t.life <= 0) { G.pops.splice(i, 1); } }
+    for (i = G.flies.length - 1; i >= 0; i--) { t = G.flies[i]; t.t += dt * 1.9; if (t.t >= 1) { G.flies.splice(i, 1); } }
+  }
+
+  /* ================= endings ================= */
+  function finish(won) {
+    var lights = Math.ceil(G.energy / 10), rank, best;
+    if (won) { G.score += Math.round(G.energy) * 50; }
+    best = G.score > store.hs; if (best) { store.hs = G.score; } store.runs++; store.tut = store.tut || (G.stats.strokes > 0 ? 1 : 0); save();
+    rank = !won ? "A quiet evening" : (lights >= 10 ? "Full house" : (lights >= 7 ? "Concertmaster" : (lights >= 4 ? "First fiddle" : "Second fiddle")));
+    $("snEndEyebrow").innerHTML = esc((won ? T("e_xmas") : T("e_wave", G.wave + 1, WAVES.length)) + " · " + rank);
+    $("snEndTitle").innerHTML = won ? "No silent night." : "Silent night.";
+    $("snEndTold").innerHTML = esc(won ? T("e_won") : T("e_lost"));
+    $("snEndScore").innerHTML = String(G.score);
+    $("snEndBest").innerHTML = esc(best ? T("e_newbest") : T("e_best", store.hs));
+    $("snEndStats").innerHTML = "<span><b>" + G.stats.conv + "</b>" + esc(T("st_conv")) + "</span><span><b>" + G.stats.onbeat + "</b>" + esc(T("st_beat")) + "</span><span><b>" + lights + "/10</b>" + esc(T("st_lights")) + "</span>";
+    $("snAgain").innerHTML = esc(won ? T("again_won") : T("again_lost"));
+    G.lights = lights; G.result = won;
+    if (CH) { $("snEndVs").style.display = "block"; $("snEndVs").innerHTML = esc(G.score > CH.score ? T("c_beat", CH.ini, CH.score) : T("c_not", CH.ini, CH.score)); } else { $("snEndVs").style.display = "none"; }
+    mode = won ? "win" : "lose";
+    window.setTimeout(function () { if (mode === "win" || mode === "lose") { $("snEnd").style.display = "block"; } }, SIM ? 0 : (won ? 3600 : 3000));
+  }
+  function win() {
+    var i;
+    G.over = 0.001; G.won = true; SEQ.song = null; SEQ.next = null;
+    sPhrase(JOY, 104, "violin", 0.26);
+    if (!SIM) { for (i = 0; i < 8; i++) { burst(30 + i * 47, L.top + 20 + (i % 3) * 60, 14, [COL.gold, COL.pink, COL.tint, COL.paper, COL.green][i % 5], 1, 170); } }
+    finish(true);
+  }
+  function lose() {
+    G.over = 0.001; G.won = false; SEQ.song = null; SEQ.next = null; G.next = null;
+    sPhrase(STILL, 76, "glock", 0.2);
+    finish(false);
+  }
+
+  /* ================= painting ================= */
+  var snow = [];
+  (function () { var i; for (i = 0; i < 56; i++) { snow.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.6, v: 0.02 + Math.random() * 0.05, p: Math.random() * 6.28 }); } }());
+
+  function drawTrap(c, id, x, y, t, f) {
+    /* x: tile centre, y: floor line. t may be null (tray icon). */
+    var k = t ? t.kick : 0, fx = t ? t.fx : 0, bt = G ? G.vb : UT * 1.7, a, i, sc, col = STR[f === undefined ? 1 : f].col;
+    if (id === "fiddle") {
+      c.strokeStyle = "rgba(111,208,255,0.7)"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 1, y - 12); c.lineTo(x + 9, y); c.stroke();
+      a = (t && t.dir > 0) ? 1 : -1;
+      violin(c, x - a * (2 + k * 3), y - 21, 1.12 + k * 0.1, a * (0.95 + k * 0.2), COL.paper, "#22305c", col);
+      if (k > 0.5) { c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); if (a < 0) { c.arc(x - 12, y - 30, 5 + (1 - k) * 10, 2.2, 4.2); } else { c.arc(x + 12, y - 30, 5 + (1 - k) * 10, -1.06, 0.94); } c.stroke(); }
+    } else if (id === "wire") {
+      a = fx > 0 ? Math.sin(bt * 40) * 3 * fx : 0;
+      c.strokeStyle = "#8fa3c8"; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 19, y); c.lineTo(x - 19, y - 14); c.moveTo(x + 19, y); c.lineTo(x + 19, y - 14); c.stroke();
+      c.strokeStyle = COL.paper; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - 19, y - 13); c.quadraticCurveTo(x, y - 7 + a, x + 19, y - 13); c.stroke();
+      for (i = -1; i <= 1; i++) { disc(c, x + i * 11, y - 7.5 + a * (1 - Math.abs(i) * 0.4) + (i === 0 ? 1.4 : 0), 3.6, "#e8eefc"); c.fillStyle = "#3b4a78"; c.fillRect(x + i * 11 - 2, y - 7 + a * (1 - Math.abs(i) * 0.4) + (i === 0 ? 1.4 : 0), 4, 1.1); }
+    } else if (id === "box") {
+      c.fillStyle = "#9c1b2e"; rr(c, x - 14, y - 20, 28, 20, 3); c.fill(); c.strokeStyle = "rgba(255,255,255,0.75)"; c.lineWidth = 1; c.stroke();
+      c.fillStyle = COL.tint; c.fillRect(x - 2.5, y - 20, 5, 20);
+      c.save(); c.translate(x - 14, y - 20); c.rotate(-k * 0.7); c.fillStyle = "#b8243a"; rr(c, -1.5, -6, 31, 7, 2.5); c.fill(); c.stroke(); c.fillStyle = COL.tint; c.fillRect(11.5, -6, 5, 7); c.restore();
+      a = bt * 3.1416; c.strokeStyle = "#e8eefc"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 14, y - 10); c.lineTo(x + 19, y - 10); c.lineTo(x + 19 + Math.cos(a) * 3, y - 10 + Math.sin(a) * 4); c.stroke();
+      if (k > 0.3) { note(c, x, y - 30 - (1 - k) * 12, 1, COL.gold); }
+    } else if (id === "metro") {
+      c.fillStyle = "#7a4d24"; c.beginPath(); c.moveTo(x - 6, y - 34); c.lineTo(x + 6, y - 34); c.lineTo(x + 13, y); c.lineTo(x - 13, y); c.closePath(); c.fill(); c.strokeStyle = "rgba(255,255,255,0.7)"; c.lineWidth = 1; c.stroke();
+      c.fillStyle = "#c9a476"; c.beginPath(); c.moveTo(x - 3.5, y - 30); c.lineTo(x + 3.5, y - 30); c.lineTo(x + 8, y - 6); c.lineTo(x - 8, y - 6); c.closePath(); c.fill();
+      a = RM ? 0.3 : Math.sin(bt * 3.1416) * 0.5; c.strokeStyle = "#1a1a24"; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + Math.sin(a) * 26, y - 6 - Math.cos(a) * 26); c.stroke();
+      disc(c, x + Math.sin(a) * 15, y - 6 - Math.cos(a) * 15, 2.6, COL.tint);
+    } else if (id === "drop") {
+      sc = 1 + (RM ? 0 : Math.max(0, 1 - frac(bt) * 3) * 0.08) + k * 0.2;
+      c.fillStyle = "#161c33"; rr(c, x - 17, y - 28, 34, 28, 4); c.fill(); c.strokeStyle = COL.blue; c.lineWidth = 1.2; c.stroke();
+      c.strokeStyle = "rgba(111,208,255,0.9)"; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y - 14, 9.5 * sc, 0, 6.2832); c.stroke(); disc(c, x, y - 14, 4 * sc, COL.blue);
+      if (fx > 0) { c.strokeStyle = "rgba(111,208,255," + fx.toFixed(2) + ")"; c.lineWidth = 2; for (i = 0; i < 2; i++) { c.beginPath(); c.arc(x, y - 14, 14 + (1 - fx) * 34 + i * 9, 3.6, 5.8); c.stroke(); } }
+    } else if (id === "crash") {
+      a = 0.5 - Math.min(0.5, k * 0.9);
+      c.strokeStyle = "#8fa3c8"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 18); c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.stroke();
+      for (i = -1; i <= 1; i += 2) { c.save(); c.translate(x, y - 22); c.rotate(i * a); c.fillStyle = "#f2d98a"; oval(c, 0, -3 * (a * 2), 15, 3.4); c.fill(); c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 1; c.stroke(); disc(c, 0, -3 * (a * 2), 2, "#8a6a1e"); c.restore(); }
+      if (fx > 0.4) { star(c, x, y - 24, 8 + (1 - fx) * 16, "rgba(255,255,255," + fx.toFixed(2) + ")"); }
+    } else {
+      c.strokeStyle = COL.paper; c.lineWidth = 2.6; c.lineCap = "round"; c.beginPath(); c.moveTo(x - 8, y - 22); c.lineTo(x + 8, y - 6); c.moveTo(x + 8, y - 22); c.lineTo(x - 8, y - 6); c.stroke();
+    }
+  }
+  function drawBug(b) {
+    var d = b.d, sp = SPR[b.type][b.st === "dance" ? "dance" : "walk"], y = base(b.f), ph = frac(G.vb + b.off), hop = 0, sq = 1, x = b.x, i, a, w;
+    if (!RM && b.stun <= 0 && b.z <= 0 && !(G.over && b.st === "walk")) { if (ph < 0.5) { hop = Math.sin(ph * 2 * 3.1416) * (b.st === "dance" ? 9 : 5); } else { sq = 1 - Math.sin((ph - 0.5) * 2 * 3.1416) * 0.07; } }
+    cx.fillStyle = "rgba(0,0,0,0.4)"; oval(cx, x, y + 1, d.r * 0.9, 3); cx.fill();
+    /* feet */
+    cx.fillStyle = "#07070c"; a = hop > 0 ? 3 : 0;
+    oval(cx, x - d.r * 0.4, y - 1 - a, d.r * 0.3, 2.6); cx.fill(); oval(cx, x + d.r * 0.4, y - 1 - (hop > 0 ? 0 : 0), d.r * 0.3, 2.6); cx.fill();
+    cx.save(); cx.translate(x, y - hop - b.z);
+    if (b.st === "dance") { cx.scale(-1, 1); cx.rotate(Math.sin(G.vb * 3.1416) * 0.18); }
+    else if (b.stun > 0) { cx.rotate(Math.sin(G.beat * 9) * 0.1); }
+    if (b.z > 0) { cx.rotate(-b.z * 0.02); }
+    cx.scale(1 / sq, sq);
+    cx.drawImage(sp.cv, -sp.w / 2, -sp.h + sp.foot + 1, sp.w, sp.h);
+    if (b.flash > 0) { cx.globalAlpha = b.flash * 0.7; cx.fillStyle = "#fff"; oval(cx, 0, -d.r * 0.94 - 1, d.r, d.r * 0.94); cx.fill(); cx.globalAlpha = 1; }
+    cx.restore();
+    if (b.st !== "walk") { if (frac(G.vb) < 0.5) { note(cx, x + 4, y - d.r * 2 - 12 - hop, 0.9, COL.pink); } return; }
+    if (b.hp < b.max) { w = d.boss ? 44 : 20; cx.fillStyle = "rgba(0,0,0,0.6)"; cx.fillRect(x - w / 2, y - d.r * 2 - (d.boss ? 34 : 13) - b.z, w, 3); cx.fillStyle = COL.red; cx.fillRect(x - w / 2, y - d.r * 2 - (d.boss ? 34 : 13) - b.z, w * Math.max(0, b.hp / b.max), 3); }
+    if (b.stun > 0) { for (i = 0; i < 3; i++) { a = G.beat * 5 + i * 2.094; star(cx, x + Math.cos(a) * d.r * 0.9, y - d.r * 2 - 5 + Math.sin(a) * 3, 3, COL.paper); } }
+    if (b.slow) { cx.strokeStyle = COL.tint; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(x, y, d.r + 2, 3.4, 6.03); cx.stroke(); }
+  }
+  function drawSeth() {
+    var s = G ? G.seth : null, x = L.sx, y = s ? s.y : base(2), bt = G ? G.vb : UT * 1.7, bob = RM ? 0 : Math.max(0, 1 - frac(bt) * 2.5) * 2, sw = s ? s.sw : 0, bx, i, lc = [COL.tint, COL.strA, COL.green, COL.gold, "#dfe6ff"];
+    cx.save(); cx.translate(x, y); cx.scale(L.sc, L.sc); cx.translate(-x, -y);
+    cx.fillStyle = "rgba(0,0,0,0.4)"; oval(cx, x, y + 1, 11, 3); cx.fill();
+    cx.strokeStyle = "#07070c"; cx.lineWidth = 4; cx.lineCap = "round"; cx.beginPath(); cx.moveTo(x - 4, y - 12); cx.lineTo(x - 4, y - 1); cx.moveTo(x + 4, y - 12); cx.lineTo(x + 4, y - 1); cx.stroke();
+    cx.strokeStyle = "rgba(255,255,255,0.8)"; cx.lineWidth = 1; cx.fillStyle = "#0b0b12"; rr(cx, x - 8, y - 31 + bob, 16, 20, 5); cx.fill(); cx.stroke();
+    disc(cx, x, y - 37 + bob, 6.6, "#f1e4d6");
+    cx.fillStyle = "#b8243a"; cx.beginPath(); cx.moveTo(x - 7, y - 40 + bob); cx.quadraticCurveTo(x - 2, y - 55 + bob, x + 10, y - 47 + bob); cx.quadraticCurveTo(x + 4, y - 46 + bob, x + 7, y - 40 + bob); cx.closePath(); cx.fill();
+    cx.fillStyle = "#fff"; rr(cx, x - 8, y - 42 + bob, 16, 4, 2); cx.fill(); disc(cx, x + 10.5, y - 46.5 + bob, 2.6, "#fff");
+    violin(cx, x - 9, y - 27 + bob, 0.72, -1.25, COL.paper, "#22305c", COL.tint);
+    /* the LED bow */
+    bx = -6 + Math.sin(sw * 3.1416) * 13;
+    cx.save(); cx.translate(x - 12 + bx * 0.4, y - 32 + bob); cx.rotate(-0.42 - sw * 0.25);
+    cx.strokeStyle = COL.paper; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(-17, 0); cx.lineTo(15, 0); cx.stroke();
+    for (i = 0; i < 5; i++) { disc(cx, -13 + i * 6.2, 0, 1.4 + sw, lc[(((i + Math.floor(bt)) % 5) + 5) % 5]); }   /* five LEDs, the five strings */
+    cx.restore(); cx.restore();
+  }
+  function drawViolinPrize() {
+    var bt = G ? G.vb : UT * 1.7, pul = RM ? 0.5 : 0.5 + 0.5 * Math.max(0, 1 - frac(bt) * 2), g, r = 26, lost = G && G.over && !G.won, dy = 0, a = 1;
+    if (lost) { dy = -G.over * 60; a = Math.max(0, 1 - G.over * 0.7); }
+    cx.globalAlpha = a;
+    g = cx.createRadialGradient(L.vx, L.vy + dy, 2, L.vx, L.vy + dy, r); g.addColorStop(0, "rgba(255,179,71," + (0.3 + pul * 0.25).toFixed(2) + ")"); g.addColorStop(1, "rgba(255,179,71,0)");
+    cx.fillStyle = g; cx.fillRect(L.vx - r, L.vy + dy - r, r * 2, r * 2);
+    violin(cx, L.vx, L.vy + 3 + dy, 0.72, 0.5 + (lost ? G.over * 3 : 0), COL.deep, "#7a4a12", "#fff3d6");
+    cx.globalAlpha = 1;
+  }
+  function drawLights() {
+    var n = 10, i, x, y, lit, e = G ? G.energy : 100, col, bt = G ? G.vb : UT * 1.7, on;
+    col = e > 50 ? COL.green : (e >= 25 ? COL.paper : COL.red);
+    cx.strokeStyle = "rgba(255,255,255,0.3)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(L.gx - 8, L.top + 5);
+    for (i = 0; i < n; i++) { x = L.gx + 8 + i * ((W - 40) / (n - 1)); cx.quadraticCurveTo(x - 16, L.top + 12, x, L.top + 6); } cx.stroke();
+    for (i = 0; i < n; i++) {
+      x = L.gx + 8 + i * ((W - 40) / (n - 1)); y = L.top + 9; lit = i < Math.ceil(e / 10);
+      on = RM ? 1 : (0.72 + 0.28 * ((Math.floor(bt) + i) % 2 ? 1 : Math.max(0, 1 - frac(bt) * 2)));
+      if (lit) { cx.globalAlpha = 0.22 * on; disc(cx, x, y, 7.5, col); cx.globalAlpha = on; disc(cx, x, y, 3.3, col); cx.globalAlpha = 1; }
+      else { disc(cx, x, y, 3, "#2a2f45"); }
+    }
+    if (G && G.lightHit > 0 && !RM) { cx.fillStyle = "rgba(255,59,59," + (G.lightHit * 0.16).toFixed(3) + ")"; cx.fillRect(0, L.top, W, L.fh * NF); }
+  }
+  function drawStrings() {
+    var f, y, i, n = 30, x0 = L.gx - 10, x1 = W - 6, u, amp, rdy, a, pr, bt = G ? G.vb : 0, cd;
+    for (f = 0; f < NF; f++) {
+      y = L.fy[f] + L.fh - 6; amp = G ? G.vib[f] * 4.5 : 0;
+      cx.strokeStyle = STR[f].col; cx.lineWidth = 2; cx.globalAlpha = 0.9; cx.beginPath();
+      if (amp > 0.05 && !RM) { for (i = 0; i <= n; i++) { u = i / n; cx.lineTo(lerp(x0, x1, u), y + Math.sin(u * 22 + UT * 60) * amp * Math.sin(u * 3.1416)); } }
+      else { cx.moveTo(x0, y); cx.lineTo(x1, y); }
+      cx.stroke(); cx.globalAlpha = 1;
+      /* the peg */
+      pr = L.pr; a = L.fy[f] + L.fh * 0.5 - 6; rdy = !G || G.beat >= G.bow[f]; cd = G ? clamp(1 - (G.bow[f] - G.beat) / CFG.bowCd, 0, 1) : 1;
+      disc(cx, L.px, a, pr, "rgba(3,4,11,0.85)");
+      cx.strokeStyle = "rgba(255,255,255,0.18)"; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(L.px, a, pr, 0, 6.2832); cx.stroke();
+      cx.strokeStyle = STR[f].col; cx.globalAlpha = rdy ? 1 : 0.6; cx.beginPath(); cx.arc(L.px, a, pr, -1.5708, -1.5708 + 6.2832 * cd); cx.stroke(); cx.globalAlpha = 1;
+      cx.fillStyle = rdy ? COL.paper : "rgba(255,255,255,0.4)"; cx.font = font("mono", 14); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(STR[f].n, L.px, a + 0.5);
+      if (rdy && G && mode === "play" && !G.over && !RM) {      /* a pink ring closes on the peg with every beat */
+        u = frac(bt); cx.strokeStyle = COL.pink; cx.lineWidth = 1.6; cx.globalAlpha = 0.25 + 0.75 * u; cx.beginPath(); cx.arc(L.px, a, pr + 1.5 + (1 - u) * 9, 0, 6.2832); cx.stroke(); cx.globalAlpha = 1;
+      }
+    }
+  }
+  function drawHud() {
+    var w = G ? WAVES[G.wave] : WAVES[0], i, bt, x, txt, g;
+    g = cx.createLinearGradient(0, 0, 0, L.hud); g.addColorStop(0, "rgba(3,4,11,0.92)"); g.addColorStop(1, "rgba(3,4,11,0)");
+    cx.fillStyle = g; cx.fillRect(0, 0, W, L.hud);
+    cx.textBaseline = "alphabetic";
+    note(cx, 16, 25, 1.15, COL.gold); cx.fillStyle = COL.gold; cx.font = font("mono", 18); cx.textAlign = "left"; cx.fillText(String(Math.round(G ? G.shown : CFG.startNotes)), 30, 28);
+    cx.fillStyle = COL.paper; cx.font = font("mono", 16); cx.textAlign = "right"; cx.fillText(String(G ? G.score : 0), 232, 28);
+    cx.fillStyle = "rgba(247,198,221,0.75)"; cx.font = font("mono", 8); cx.fillText("SCORE", 232, 11);
+    cx.fillStyle = COL.pink; cx.font = font("mono", 16); cx.textAlign = "left"; cx.fillText("×" + (G ? G.mult : 1), 242, 28);
+    /* sound and pause */
+    cx.strokeStyle = "rgba(255,255,255,0.35)"; cx.lineWidth = 1; rr(cx, W - 72, 7, 30, 30, 8); cx.stroke(); rr(cx, W - 37, 7, 30, 30, 8); cx.stroke();
+    cx.fillStyle = COL.paper; cx.beginPath(); cx.moveTo(W - 64, 19); cx.lineTo(W - 60, 19); cx.lineTo(W - 55, 14.5); cx.lineTo(W - 55, 29.5); cx.lineTo(W - 60, 25); cx.lineTo(W - 64, 25); cx.closePath(); cx.fill();
+    cx.strokeStyle = COL.paper; cx.lineWidth = 1.5; cx.beginPath();
+    if (muted) { cx.moveTo(W - 52, 18.5); cx.lineTo(W - 46, 25.5); cx.moveTo(W - 46, 18.5); cx.lineTo(W - 52, 25.5); } else { cx.arc(W - 55, 22, 5, -0.9, 0.9); cx.moveTo(W - 49.6, 15.5); cx.arc(W - 55, 22, 8.5, -0.87, 0.87); }
+    cx.stroke();
+    cx.fillStyle = COL.paper; cx.fillRect(W - 27, 15.5, 3.4, 13); cx.fillRect(W - 20.4, 15.5, 3.4, 13);
+    /* wave line and the beat */
+    if (G) {
+      txt = "WAVE " + (G.wave + 1) + "/" + WAVES.length + " · " + w.name.toUpperCase();
+      if (G.phase === "plan") { txt += G.held ? " · WAITING FOR YOU" : " · IN " + Math.max(1, Math.ceil(((G.next ? G.next.at : G.phaseAt + (G.wave === 0 ? 8 : CFG.planBeats)) - G.beat) / 4)) + " BARS"; }
+      else { txt += " · " + G.bpm + " BPM"; }
+      cx.fillStyle = "rgba(247,198,221,0.9)"; cx.font = font("mono", 9); cx.textAlign = "left"; cx.fillText(txt, 14, 48);
+      bt = ((Math.floor(G.vb) % 4) + 4) % 4;
+      for (i = 0; i < 4; i++) { x = W - 58 + i * 13; if (i === bt) { disc(cx, x, 45, RM ? 4 : 3.2 + Math.max(0, 1 - frac(G.vb) * 3) * 2.2, COL.pink); } else { cx.strokeStyle = "rgba(247,198,221,0.6)"; cx.lineWidth = 1; cx.beginPath(); cx.arc(x, 45, 3, 0, 6.2832); cx.stroke(); } }
+    }
+  }
+  var trayRects = [];
+  function drawTray() {
+    var n = TRAPS.length + 1, gap = 3, w = (W - 12 - gap * (n - 1)) / n, y = L.ty + 36, h = L.tray - 44, i, x, d, ok, lock, sel, tip, hov;
+    cx.fillStyle = "rgba(3,4,11,0.86)"; cx.fillRect(0, L.ty, W, L.tray);
+    cx.strokeStyle = "rgba(111,208,255,0.22)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, L.ty + 0.5); cx.lineTo(W, L.ty + 0.5); cx.stroke();
+    tip = "";
+    if (G) { if (UT - G.tipAt < 2.6) { tip = G.tip; } else if (G.sel >= 0 && G.sel < TRAPS.length) { tip = TRAPS[G.sel].name + ". " + TRAPS[G.sel].tip; } else if (G.sel === TRAPS.length) { tip = T("tray_clear"); } else { tip = T("tray_pick"); } }
+    cx.fillStyle = "#d5dbea"; cx.font = font("text", 11.5); cx.textAlign = "center"; cx.textBaseline = "alphabetic"; fitText(tip, W / 2, L.ty + 21, W - 16);
+    trayRects.length = 0;
+    for (i = 0; i < n; i++) {
+      x = 6 + i * (w + gap); d = TRAPS[i]; sel = G && G.sel === i; lock = d && G && !unlocked(i); ok = d ? (!G || (G.notes >= d.cost && !lock)) : true;
+      trayRects.push({ x: x, y: y, w: w, h: h });
+      cx.fillStyle = sel ? "#18214a" : "#0b1024"; rr(cx, x, y - (sel ? 3 : 0), w, h, 9); cx.fill();
+      cx.strokeStyle = sel ? COL.paper : "rgba(111,208,255,0.3)"; cx.lineWidth = sel ? 1.8 : 1; cx.stroke();
+      cx.save(); cx.globalAlpha = lock ? 0.22 : (ok ? 1 : 0.42);
+      cx.translate(x + w / 2, y + h - 26 - (sel ? 3 : 0)); cx.scale(0.86, 0.86); drawTrap(cx, d ? d.id : "x", 0, 0, null, 1); cx.restore();
+      cx.font = font("mono", 10); cx.textAlign = "center";
+      if (!d) { cx.fillStyle = "rgba(255,255,255,0.7)"; cx.fillText("CLEAR", x + w / 2, y + h - 8 - (sel ? 3 : 0)); }
+      else if (lock) { cx.fillStyle = "rgba(247,198,221,0.75)"; cx.fillText("WAVE " + (d.wave + 1), x + w / 2, y + h - 8); }
+      else { cx.fillStyle = ok ? COL.gold : "rgba(255,211,107,0.45)"; cx.fillText("♪" + d.cost, x + w / 2, y + h - 8 - (sel ? 3 : 0)); }
+      if (keysShown && d) { cx.fillStyle = "rgba(255,255,255,0.35)"; cx.font = font("mono", 8); cx.textAlign = "left"; cx.fillText(String(i + 1), x + 5, y + 11 - (sel ? 3 : 0)); }
+    }
+    hov = null; return hov;
+  }
+  function fitText(t, x, y, maxW) {
+    /* one line if it fits, else two, else three (and a little smaller); words wrap, Chinese wraps by character */
+    var lines, f0 = cx.font, px = parseFloat((/(\d+(?:\.\d+)?)px/.exec(f0) || [0, 11.5])[1]), k, i;
+    if (cx.measureText(t).width <= maxW) { cx.fillText(t, x, y); return; }
+    for (k = 0; k < 3; k++) {
+      lines = wrapLines(t, maxW);
+      if (lines.length <= 2 || k === 2) { break; }
+      px *= 0.9; cx.font = f0.replace(/\d+(?:\.\d+)?px/, px.toFixed(1) + "px");
+    }
+    lines = lines.slice(0, 3);
+    for (i = 0; i < lines.length; i++) { cx.fillText(lines[i], x, y + (i - (lines.length - 1) / 2) * (px + 2)); }
+    cx.font = f0;
+  }
+  function wrapLines(t, maxW) {
+    var cjk = /[\u3000-\u9fff]/.test(t), parts = cjk ? t.split("") : t.split(" "), out = [], line = "", i, test, sep = cjk ? "" : " ";
+    for (i = 0; i < parts.length; i++) {
+      test = line ? line + sep + parts[i] : parts[i];
+      if (line && cx.measureText(test).width > maxW) { out.push(line); line = parts[i]; } else { line = test; }
+    }
+    if (line) { out.push(line); }
+    return out;
+  }
+  function drawBanner() {
+    var b = G.banner, u, a, y;
+    if (!b) { return; }
+    u = (G.beat - b.at) / b.len; if (u >= 1) { G.banner = null; return; }
+    a = Math.min(1, u * b.len * 1.2, (1 - u) * b.len * 0.8); y = L.top + L.fh * 1.25;
+    cx.globalAlpha = a * 0.82; cx.fillStyle = "#03040b"; cx.fillRect(0, y - 46, W, 96);
+    cx.globalAlpha = a; cx.textAlign = "center"; cx.textBaseline = "alphabetic";
+    cx.fillStyle = COL.tint; cx.font = font("mono", 9.5); cx.fillText(b.e, W / 2, y - 26);
+    cx.fillStyle = COL.paper; cx.font = font("title", 30); cx.fillText(b.t, W / 2, y + 8);
+    cx.fillStyle = "#d5dbea"; cx.font = font("text", 11.5); fitText(b.s, W / 2, y + 30, W - 36);
+    cx.globalAlpha = 1;
+  }
+  function drawHint() {
+    var bob = RM ? 0 : Math.sin(UT * 6) * 4, x, y, t;
+    if (!G || G.hint >= 9 || G.over) { return; }
+    cx.textAlign = "center"; cx.textBaseline = "alphabetic"; cx.font = font("text", 12);
+    if (G.hint === 0) { x = tileX(4); y = L.fy[1] + L.fh * 0.5; t = T("h_room"); }
+    else if (G.hint === 2) { x = L.px - L.pr - 16; y = L.fy[G.hintF] + L.fh * 0.5 - 6; t = T("h_peg"); }
+    else { return; }
+    if (G.hint === 0) {
+      cx.strokeStyle = COL.paper; cx.setLineDash && cx.setLineDash([4, 4]); cx.lineWidth = 1.4; rr(cx, x - L.tw / 2 + 3, L.fy[1] + 16, L.tw - 6, L.fh - 26, 7); cx.stroke(); cx.setLineDash && cx.setLineDash([]);
+      cx.fillStyle = COL.paper; cx.beginPath(); cx.moveTo(x, y + 10 + bob); cx.lineTo(x - 7, y - 2 + bob); cx.lineTo(x + 7, y - 2 + bob); cx.closePath(); cx.fill();
+      label(t, x - 40, y - 14 + bob);
+    } else {
+      cx.fillStyle = COL.paper; cx.beginPath(); cx.moveTo(x + 12 + bob, y); cx.lineTo(x + bob, y - 7); cx.lineTo(x + bob, y + 7); cx.closePath(); cx.fill();
+      label(t, x - 112 + bob, y + 4);
+    }
+  }
+  function label(t, x, y) {
+    var w = cx.measureText(t).width + 16, px = 12;
+    while (w > W - 8 && px > 8.5) { px -= 0.5; cx.font = font("text", px); w = cx.measureText(t).width + 16; }
+    x = clamp(x, w / 2 + 4, W - w / 2 - 4);
+    cx.fillStyle = "rgba(3,4,11,0.92)"; rr(cx, x - w / 2, y - 15, w, 22, 11); cx.fill(); cx.strokeStyle = "rgba(255,255,255,0.5)"; cx.lineWidth = 1; cx.stroke();
+    cx.fillStyle = COL.paper; cx.fillText(t, x, y);
+  }
+  var hover = null, keysShown = false;
+  function draw() {
+    var k = SC * DPR, i, f, c, t, p, y, sx = 0, sy = 0, u, d, s;
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(bg, 0, 0);
+    if (G && G.shake > 0 && !RM) { sx = (Math.random() - 0.5) * 7 * G.shake; sy = (Math.random() - 0.5) * 7 * G.shake; }
+    cx.setTransform(k, 0, 0, k, sx * k, sy * k);
+    /* chimney smoke on the beat */
+    if (!RM) { for (i = 0; i < 2; i++) { u = frac((G ? G.vb : UT * 1.7) / 4 + i * 0.5); cx.globalAlpha = 0.3 * (1 - u) * Math.min(1, u * 6); disc(cx, L.chx + u * 12, L.chy - u * 30, 3 + u * 6, "#dfe6ff"); } cx.globalAlpha = 1; }
+    drawViolinPrize();
+    drawLights();
+    /* where a trap can go */
+    if (G && mode === "play" && !G.over && G.sel >= 0 && G.sel < TRAPS.length) {
+      cx.strokeStyle = "rgba(111,208,255,0.3)"; cx.lineWidth = 1; cx.setLineDash && cx.setLineDash([3, 4]);
+      for (f = 0; f < NF; f++) { for (c = 0; c < CFG.cols; c++) { if (!G.grid[f][c]) { rr(cx, L.gx + c * L.tw + 4, L.fy[f] + 18, L.tw - 8, L.fh - 30, 6); cx.stroke(); } } }
+      cx.setLineDash && cx.setLineDash([]);
+      if (hover && !G.grid[hover.f][hover.c]) { cx.globalAlpha = 0.5; drawTrap(cx, TRAPS[G.sel].id, tileX(hover.c), base(hover.f), null, hover.f); cx.globalAlpha = 1; }
+    }
+    drawStrings();
+    if (G) {
+      for (f = 0; f < NF; f++) { for (c = 0; c < CFG.cols; c++) {
+        t = G.grid[f][c]; if (!t) { continue; } y = base(f); d = t.mute > G.beat;
+        if (t.id === "metro" && !d) { cx.strokeStyle = "rgba(247,198,221,0.5)"; cx.lineWidth = 1.2; cx.setLineDash && cx.setLineDash([2, 4]); cx.beginPath(); u = L.tw * CFG.slowReach * (t.lv > 1 ? CFG.upGain : 1); cx.moveTo(t.x - u, y + 5); cx.lineTo(t.x + u, y + 5); cx.stroke(); cx.setLineDash && cx.setLineDash([]); }
+        cx.save(); if (t.wob > 0) { cx.translate(Math.sin(UT * 50) * 3 * t.wob, 0); }
+        cx.globalAlpha = d ? 0.35 : ((t.id === "wire" || t.id === "drop" || t.id === "crash") && Math.floor(G.beat * 2) < t.ready ? 0.55 : 1);
+        drawTrap(cx, t.id, t.x, y, t, f); cx.globalAlpha = 1;
+        if (t.lv > 1) { star(cx, t.x + 15, y - 40, 6.5, COL.gold); star(cx, t.x + 15, y - 40, 3, "#fff7dd"); }
+        else if (G.sel >= 0 && G.sel < TRAPS.length && TRAPS[G.sel].id === t.id && G.notes >= Math.round(TRAPS[G.sel].cost * CFG.upCost) && !G.over) { cx.globalAlpha = RM ? 0.8 : 0.45 + 0.4 * Math.abs(Math.sin(UT * 4)); star(cx, t.x + 15, y - 40, 6.5, COL.gold); star(cx, t.x + 15, y - 40, 3.6, "#12122e"); cx.globalAlpha = 1; }
+        if (d) { cx.strokeStyle = COL.red; cx.lineWidth = 2.4; cx.beginPath(); cx.arc(t.x, y - 26, 9, 3.4, 6.03); cx.stroke(); disc(cx, t.x - 9, y - 24, 4.5, COL.red); disc(cx, t.x + 9, y - 24, 4.5, COL.red); }
+        cx.restore();
+      } }
+      for (i = 0; i < G.shots.length; i++) { s = G.shots[i]; note(cx, s.x, base(s.f) - 14 + Math.sin(s.x * 0.2) * 2, s.big ? 1.35 : 1, s.c); }
+      for (i = 0; i < G.bugs.length; i++) { if (G.bugs[i].st !== "gone") { drawBug(G.bugs[i]); } }
+    }
+    drawSeth();
+    if (G) {
+      for (i = 0; i < G.parts.length; i++) {
+        p = G.parts[i]; cx.globalAlpha = Math.min(1, p.life * 2);
+        if (p.k === 1) { star(cx, p.x, p.y, p.s * 1.6, p.c); } else if (p.k === 2) { disc(cx, p.x, p.y, 4, p.c); } else if (p.k === 3) { note(cx, p.x, p.y, 0.9, p.c); } else { disc(cx, p.x, p.y, p.s, p.c); }
+      }
+      cx.globalAlpha = 1;
+      for (i = 0; i < G.flies.length; i++) { p = G.flies[i]; u = p.t * p.t * (3 - 2 * p.t); note(cx, lerp(p.x, 18, u), lerp(p.y, 22, u) - Math.sin(u * 3.1416) * 40, 1, COL.gold); }
+      cx.textAlign = "center"; cx.textBaseline = "alphabetic";
+      for (i = 0; i < G.pops.length; i++) { p = G.pops[i]; cx.globalAlpha = Math.min(1, p.life * 2.2); cx.font = font("mono", p.s); cx.lineWidth = 3; cx.strokeStyle = "rgba(3,4,11,0.85)"; cx.strokeText(p.t, clamp(p.x, 40, W - 40), p.y); cx.fillStyle = p.c; cx.fillText(p.t, clamp(p.x, 40, W - 40), p.y); }
+      cx.globalAlpha = 1;
+    }
+    /* snow in front */
+    cx.fillStyle = "#fff";
+    for (i = 0; i < snow.length; i++) { s = snow[i]; cx.globalAlpha = 0.25 + (s.r / 2.3) * 0.5; cx.beginPath(); cx.arc(s.x * W + Math.sin(UT * 0.7 + s.p) * 6, s.y * (L.ty + 6), s.r, 0, 6.2832); cx.fill(); }
+    cx.globalAlpha = 1;
+    if (G && G.flash > 0 && !RM) { cx.fillStyle = "rgba(228,0,124," + (G.flash * 0.12).toFixed(3) + ")"; cx.fillRect(0, L.top, W, L.fh * NF); }
+    if (G && G.over && !G.won) { cx.fillStyle = "rgba(3,4,11," + Math.min(0.6, G.over * 0.3).toFixed(3) + ")"; cx.fillRect(0, 0, W, H); }
+    cx.setTransform(k, 0, 0, k, 0, 0);
+    if (mode !== "title") { drawHud(); drawTray(); if (G && mode === "play") { drawBanner(); drawHint(); } }
+  }
+
+  /* ================= input ================= */
+  function tileOf(x, y) {
+    var f, c;
+    if (x < L.gx || x >= L.gr || y < L.top || y >= L.bot) { return null; }
+    f = clamp(Math.floor((y - L.top) / L.fh), 0, NF - 1); c = clamp(Math.floor((x - L.gx) / L.tw), 0, CFG.cols - 1);
+    return { f: f, c: c };
+  }
+  function press(x, y) {
+    var i, r, t, f;
+    if (mode !== "play" || paused || !G || G.over) { return; }
+    audioOn();
+    if (y < 42 && x > W - 76) { if (x > W - 40) { setPause(true); } else { setMute(!muted); } return; }
+    if (y >= L.ty) {
+      for (i = 0; i < trayRects.length; i++) { r = trayRects[i]; if (x >= r.x - 1.5 && x <= r.x + r.w + 1.5 && y >= r.y - 6) {
+        if (i < TRAPS.length && !unlocked(i)) { say(T("s_opens", TRAPS[i].name, TRAPS[i].wave + 1)); return; }
+        G.sel = G.sel === i ? -1 : i; G.tipAt = -99; if (snd()) { sTick(tNow(), true); } return; } }
+      return;
+    }
+    if (x >= L.gr && y >= L.top && y < L.bot) { f = clamp(Math.floor((y - L.top) / L.fh), 0, NF - 1); bow(f); return; }
+    t = tileOf(x, y); if (!t) { return; }
+    if (G.sel === TRAPS.length) { removeTrap(t.f, t.c); }
+    else if (G.sel >= 0) { place(t.f, t.c, G.sel); }
+    else if (G.grid[t.f][t.c]) { say(TRAP[G.grid[t.f][t.c].id].name + ". " + TRAP[G.grid[t.f][t.c].id].tip); }
+    else { say(T("s_pick")); }
+  }
+  function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / SC, y: (e.clientY - r.top) / SC }; }
+  if (window.PointerEvent) {
+    cv.addEventListener("pointerdown", function (e) { var p = pt(e); if (e.pointerType === "mouse") { keysShown = true; } press(p.x, p.y); e.preventDefault(); });
+    cv.addEventListener("pointermove", function (e) { var p; if (e.pointerType !== "mouse") { return; } p = pt(e); hover = tileOf(p.x, p.y); });
+    cv.addEventListener("pointerleave", function () { hover = null; });
+  } else {
+    cv.addEventListener("touchstart", function (e) { var t = e.changedTouches[0], p = pt(t); press(p.x, p.y); e.preventDefault(); }, false);
+    cv.addEventListener("mousedown", function (e) { var p = pt(e); keysShown = true; press(p.x, p.y); }, false);
+    cv.addEventListener("mousemove", function (e) { var p = pt(e); hover = tileOf(p.x, p.y); }, false);
+  }
+  document.addEventListener("keydown", function (e) {
+    var k = e.key || "", c = e.keyCode, i;
+    if (mode !== "play" || !G) { return; }
+    keysShown = true;
+    if (k === "p" || k === "P" || c === 27) { setPause(!paused); e.preventDefault(); return; }
+    if (paused) { return; }
+    if (k === "m" || k === "M") { setMute(!muted); return; }
+    if (c >= 49 && c <= 54) { i = c - 49; if (unlocked(i)) { G.sel = i; G.tipAt = -99; } return; }
+    if (c === 48 || k === "x" || k === "X") { G.sel = TRAPS.length; return; }
+    i = "qwert".indexOf(k.toLowerCase()); if (k && i >= 0) { audioOn(); bow(i); e.preventDefault(); }
+  });
+
+  /* ================= screens ================= */
+  function show(id, on) { $(id).style.display = on ? "block" : "none"; }
+  function setPause(p) {
+    if (mode !== "play") { return; }
+    paused = p; show("snPause", p); aOffOk = false;
+    if (ac) { if (p && ac.suspend) { ac.suspend(); } else if (!p && ac.resume) { ac.resume(); } }
+  }
+  function startRun() {
+    if (LOCKED) { return; }
+    audioOn(); newRun(); mode = "play"; paused = false; aOffOk = false;
+    try { window.dispatchEvent(new CustomEvent("ss:audio", { detail: "nosilentnight" })); } catch (eA) { /* old browsers */ }
+    show("snTitle", false); show("snEnd", false); show("snPause", false);
+  }
+  $("snStart").addEventListener("click", startRun);
+  $("snAgain").addEventListener("click", startRun);
+  $("snResume").addEventListener("click", function () { setPause(false); });
+  $("snRestart").addEventListener("click", startRun);
+  document.addEventListener("visibilitychange", function () { if (document.hidden && mode === "play" && !paused && G && !G.over) { setPause(true); } });
+  window.addEventListener("resize", resize);
+  /* the challenge on the end card: initials, email with subject and text, copy, share */
+  function getIni() { var v = String($("snIni").value || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3); return v || "YOU"; }
+  function linkFor(ini) {
+    var base = SHARE_BASE ? SHARE_BASE.split("#")[0] : location.href.split("#")[0].split("?")[0];
+    var sc = G ? G.score : 0, li = G && G.lights !== undefined ? G.lights : 0;
+    if (!SHARE_BASE && SITE) { return base + "?c=" + sc.toString(36) + "." + ini + "." + li; }
+    return base + "#c-" + sc.toString(36) + "-" + ini + "-" + li;
+  }
+  function shareTexts(ini) {
+    var sc = G ? G.score : 0, li = G && G.lights !== undefined ? G.lights : 0, link = linkFor(ini), beat = CH && sc > CH.score;
+    var subject = beat ? T("subj2", CH.score) : T("subj1", sc);
+    var body = T("hey") + "\n\n" + (beat ? T("mbeat", sc, CH.score) : T("mscore", sc, li)) + " " + T("mdesc") + "\n\n" + T("mlink") + "\n" + link + "\n\n" + T("runs");
+    return { subject: subject, body: body, link: link, short: subject + "\n" + link };
+  }
+  function copyText(text) {
+    var ta = document.createElement("textarea"), ok = false;
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    $("snCopied").textContent = ok ? T("copied") : text;
+  }
+  $("snMail").addEventListener("click", function () { var t = shareTexts(getIni()); window.__ssSilentMail = t; location.href = "mailto:?subject=" + encodeURIComponent(t.subject) + "&body=" + encodeURIComponent(t.body); });
+  $("snCopy").addEventListener("click", function () { copyText(shareTexts(getIni()).short); });
+  if (navigator.share) { $("snShare").style.display = ""; $("snShare").addEventListener("click", function () { var t = shareTexts(getIni()); try { navigator.share({ title: t.subject, text: t.subject, url: t.link }); } catch (e) { return; } }); }
+  $("snIni").addEventListener("input", function () { try { store.ini = getIni(); save(); } catch (e) { return; } });
+  if (store.ini) { $("snIni").value = store.ini; }
+  /* the page's own texts */
+  (function () {
+    var els = document.querySelectorAll("[data-t]"), i;
+    for (i = 0; i < els.length; i++) { els[i].textContent = T(els[i].getAttribute("data-t")); }
+    document.documentElement.setAttribute("lang", LANG);
+    if (LANG === "ar") { els = document.querySelectorAll(".sn-panel"); for (i = 0; i < els.length; i++) { els[i].setAttribute("dir", "rtl"); } }
+    var coarse = false; try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch (e) { coarse = false; }
+    if (!coarse) { $("snKeys").style.display = "block"; }
+    if (CH) { $("snVs").style.display = "block"; $("snVs").textContent = T("c_banner", CH.ini, CH.score, CH.lights); }
+  }());
+  if (store.hs > 0) { $("snBest").innerHTML = esc(T("best", store.hs)); }
+
+  /* ================= the loop ================= */
+  var lastTs = 0;
+  var raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(function () { fn(new Date().getTime()); }, 16); };
+  function frame(ts) {
+    var dt = (ts - lastTs) / 1000, i, s, raw;
+    raf(frame);
+    lastTs = ts; if (!(dt > 0)) { dt = 0; }
+    /* the guard: a phone that cannot keep up gets a smaller picture, never a slower game */
+    if (!qLock && mode === "play" && !paused && dt < 0.25) { if (qN >= 0) { qSum += Math.min(dt, 0.05); } qN++; if (qN >= 90) { guard(qSum / qN); qN = qN > 0 ? 0 : qN; qSum = 0; } }
+    if (dt > 0.1) { dt = 0.1; }
+    UT += dt;
+    for (i = 0; i < snow.length; i++) { s = snow[i]; s.y += s.v * dt * (RM ? 0.4 : 1); if (s.y > 1) { s.y = 0; s.x = Math.random(); } }
+    if ((mode === "play" && !paused) || ((mode === "win" || mode === "lose") && G)) {
+      if (ac && ac.state === "running" && G) { raw = ac.currentTime - G.T; if (!aOffOk || Math.abs(raw - aOff) > 0.06) { aOff = raw; aOffOk = true; } else { aOff += (raw - aOff) * 0.04; } }
+      if (mode === "play") { update(dt); if (G && mode === "play") { seqRun(); } }
+      else { endTick(dt); }
+    }
+    draw();
+  }
+  function guard(avg) {
+    /* Steps the picture down while a phone cannot keep up (2, 1.5, 1). If even the smallest picture
+       buys nothing, the phone simply runs at fewer pictures a second (low power mode): then it gets
+       its sharp picture back. */
+    if (qWarm > 0) { qWarm--; return; }
+    if (!qTry) { if (avg <= 0.02 || qCap <= 1) { return; } qTry = { from: qCap, avg: avg }; }
+    else if (avg <= 0.02) { qTry = null; qLock = true; return; }
+    else if (qCap <= 1) { if (avg > qTry.avg * 0.93) { qCap = qTry.from; resize(); } qTry = null; qLock = true; return; }
+    qCap = Math.max(1, qCap - 0.5); resize(); qN = -15; qSum = 0;      /* the first frames after a resize do not count */
+  }
+  function endTick(dt) {
+    /* after the last note: the dancers leave, the sparks fall */
+    var i, t, b, db = dt * G.bpm / 60;
+    G.T += dt; G.beat += db; G.over += dt; G.vb = G.beat - latOut * G.bpm / 60;
+    for (i = G.bugs.length - 1; i >= 0; i--) { b = G.bugs[i]; if (b.st === "dance") { b.x -= L.tw * 0.55 * db * (frac(G.vb + b.off) < 0.5 ? 2 : 0); if (b.x < -30) { G.bugs.splice(i, 1); } } }
+    for (i = G.parts.length - 1; i >= 0; i--) { t = G.parts[i]; t.life -= dt; if (t.life <= 0) { G.parts.splice(i, 1); continue; } t.x += t.vx * dt; t.y += t.vy * dt; t.vy += 240 * dt; }
+    for (i = G.pops.length - 1; i >= 0; i--) { t = G.pops[i]; t.life -= dt * 0.9; t.y -= 22 * dt; if (t.life <= 0) { G.pops.splice(i, 1); } }
+    G.flies.length = 0; G.shown = G.notes; if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 2.2); }
+    if (G.won && !RM && Math.random() < dt * 5) { burst(20 + Math.random() * (W - 40), L.top + Math.random() * L.fh * 2, 10, [COL.gold, COL.pink, COL.tint, COL.paper, COL.green][Math.floor(Math.random() * 5)], 1, 150); }
+  }
+
+  /* ================= for tests and tuning ================= */
+  window.__ssSilent = {
+    state: function () { return G ? { mode: mode, paused: paused, wave: G.wave, phase: G.phase, beat: G.beat, bpm: G.bpm, notes: G.notes, energy: G.energy, score: G.score, mult: G.mult, bowReady: (function () { var a = [], i; for (i = 0; i < NF; i++) { a.push(G.beat >= G.bow[i]); } return a; }()), bugs: G.bugs.length, active: activeCount(), held: G.held, stats: G.stats, hs: store.hs, H: H, sel: G.sel } : { mode: mode, H: H }; },
+    start: startRun, place: function (f, c, i) { return place(f, c, i); }, bow: bow,
+    give: function (n) { if (G) { G.notes += n; } },
+    cheat: function () { var i; if (!G) { return; } for (i = 0; i < G.bugs.length; i++) { if (G.bugs[i].st === "walk") { convert(G.bugs[i]); } } G.spawnAt = 1e9; G.bossOut = true; G.waveAt = G.beat - WAVES[G.wave].len; },
+    end: function () { if (G && mode === "play") { G.energy = 0; lose(); } },
+    grid: function () { return G ? G.grid : null; }, layout: function () { var n = [], i; for (i = 0; i < NF; i++) { n.push(STR[i].n); } return { L: L, W: W, H: H, SC: SC, tray: trayRects, strings: n }; },
+    quality: function () { return { cap: qCap, dpr: DPR }; },
+    songs: function () { var o = [], i; for (i = 0; i < SONGS.length; i++) { o.push({ t: SONGS[i].title, len: SONGS[i].len, ch: SONGS[i].chords.length }); } return o; },
+    sim: function (sec, bot) {      /* runs the rules fast, without sound or drawing */
+      var n = Math.round(sec * 60), i; SIM = true;
+      for (i = 0; i < n && G && mode === "play"; i++) { if (bot && i % 6 === 0) { bot(G, G.T); } update(1 / 60); }
+      SIM = false; return this.state();
+    },
+    sfxLog: function (on) { if (on === true) { DBG = []; } else if (on === false) { DBG = null; } return DBG; },
+    audio: function () { return { ac: ac, master: aMaster, off: aOff, lat: lat, latOut: latOut, taps: TAPS.length }; },
+    CFG: CFG, WAVES: WAVES, BUGS: BUGS, TRAPS: TRAPS
+  };
+
+  if (LOCKED) {
+    document.title = "Schwarz Arcade · " + DOOR;
+    show("snTitle", false); show("snLock", true); cv.style.display = "none";
+    return;
+  }
+  buildSprites(); resize(); raf(frame);
+}());
+
+</script>
+</body>
+</html>
