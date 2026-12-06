@@ -3166,6 +3166,313 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
 <!-- coverwall: end -->
+<!-- turntable327:start -->
+<!-- © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved. Item 327 (Martin, 4 Dec 2026, 00:42; go for the draft 6 Dec, 00:57). -->
+<section id="nDeck" aria-labelledby="ttH">
+  <div class="col">
+    <div class="tt-head">
+      <div class="eyebrow">Turntable</div><h3 id="ttH">Put a record on.</h3>
+      <p class="tt-lead">Pick a record, drop the needle, then grab the record to scratch. The fader moves the tempo, like on a club turntable.</p>
+    </div>
+    <div class="tt-crate" id="ttCrate" role="list" aria-label="Records with Seth on them"></div>
+    <div class="tt-deck">
+      <div class="tt-plat">
+        <canvas id="ttCv" width="640" height="640" role="img" aria-label="Turntable: drag the record to scratch it."></canvas>
+      </div>
+      <div class="tt-ctl">
+        <div class="tt-now"><b id="ttT"></b><span id="ttA"></span></div>
+        <div class="tt-bpm"><span id="ttBpm">—</span> <i>BPM</i></div>
+        <button type="button" class="tt-needle" id="ttNeedle" aria-pressed="false"><span class="tt-on">Drop the needle</span><span class="tt-off" hidden>Lift the needle</span></button>
+        <div class="tt-rpm" role="group" aria-label="Tempo"><button type="button" data-rpm="33" class="on" aria-pressed="true">33</button><button type="button" data-rpm="45" aria-pressed="false">45</button></div>
+        <label class="tt-fader"><span>Tempo</span><input type="range" id="ttPitch" min="-8" max="8" step="0.1" value="0"><output id="ttPv">±0.0 %</output></label>
+      </div>
+    </div>
+    <p class="tt-live" id="ttLive" aria-live="polite"></p>
+  </div>
+  <button type="button" class="tt-from" id="ttFrom" hidden>On the turntable ↓</button>
+</section>
+<style>
+#nDeck{padding:clamp(28px,4vw,56px) 0 clamp(44px,6vw,72px)}
+#nDeck .tt-head{margin-bottom:clamp(14px,2vw,22px)}
+#nDeck .tt-lead{max-width:46em;color:rgba(255,255,255,.66);margin:.5em 0 0}
+#nDeck .tt-crate{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+#nDeck .tt-rec{flex:0 0 auto;width:clamp(64px,9vw,84px);background:none;border:0;padding:0;cursor:pointer;color:rgba(255,255,255,.7);font:.6rem/1.25 'IBM Plex Mono',monospace;text-align:left}
+#nDeck .tt-rec img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:3px;border:1px solid rgba(255,255,255,.14);transition:transform .2s,border-color .2s}
+#nDeck .tt-rec span{display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nDeck .tt-rec:hover img,#nDeck .tt-rec:focus-visible img{transform:translateY(-3px);border-color:rgba(255,255,255,.5)}
+#nDeck .tt-rec[aria-pressed="true"] img{border-color:#E4007C;box-shadow:0 0 0 1px #E4007C,0 6px 18px rgba(228,0,124,.35)}
+#nDeck .tt-rec[aria-pressed="true"]{color:#fff}
+#nDeck .tt-deck{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:8px}
+#nDeck .tt-plat{position:relative;max-width:560px;width:100%}
+#nDeck canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;touch-action:none;cursor:grab;border-radius:10px}
+#nDeck canvas.grab{cursor:grabbing}
+#nDeck .tt-ctl{display:flex;flex-direction:column;gap:14px;font:.72rem/1.4 'IBM Plex Mono',monospace;color:rgba(255,255,255,.72)}
+#nDeck .tt-now b{display:block;font:500 1.25rem/1.15 var(--display,inherit);color:#fff}
+#nDeck .tt-now span{display:block;margin-top:.3em}
+#nDeck .tt-bpm{font:600 2.2rem/1 'IBM Plex Mono',monospace;color:#fff;letter-spacing:-.02em}
+#nDeck .tt-bpm i{font:.7rem/1 'IBM Plex Mono',monospace;font-style:normal;color:rgba(255,255,255,.5);letter-spacing:.08em}
+#nDeck .tt-needle{align-self:flex-start;font:.72rem/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:.9em 1.3em;border-radius:2em;border:1px solid #E4007C;background:#E4007C;color:#fff;cursor:pointer;min-height:44px}
+#nDeck .tt-needle[aria-pressed="true"]{background:transparent;color:#E4007C}
+#nDeck .tt-needle:disabled{opacity:.45;cursor:default}
+#nDeck .tt-rpm{display:flex;gap:6px}
+#nDeck .tt-rpm button{font:.72rem/1 'IBM Plex Mono',monospace;padding:.7em 1em;min-height:40px;min-width:52px;border-radius:2em;border:1px solid rgba(255,255,255,.25);background:none;color:rgba(255,255,255,.7);cursor:pointer}
+#nDeck .tt-rpm button.on{border-color:#fff;color:#fff}
+#nDeck .tt-fader{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+#nDeck .tt-fader input{width:100%;accent-color:#E4007C;min-height:32px}
+#nDeck .tt-fader output{min-width:6.5em;text-align:right;color:#fff}
+#nDeck .tt-live{min-height:1.4em;margin-top:10px;font:.68rem/1.4 'IBM Plex Mono',monospace;color:rgba(255,255,255,.5)}
+.tt-from{font:.65rem/1 'IBM Plex Mono',monospace;letter-spacing:.05em;padding:.55em 1em;border:1px solid #E4007C;border-radius:2em;background:#E4007C;color:#fff;cursor:pointer;align-self:flex-start;margin-top:.5em;min-height:36px}
+@media (max-width:760px){#nDeck .tt-deck{grid-template-columns:1fr}#nDeck .tt-plat{max-width:420px;margin:0 auto}#nDeck .tt-bpm{font-size:1.8rem}}
+</style>
+<script>
+(function(){
+  /* Item 327 · the turntable. The scratch rules are those of item 322 (Game 03's golden record): up to the record's own
+     speed the sound sits exactly under the hand, a faster hand is taken down softly, never above five times; a hand that
+     stands for 60 ms holds the record; let go and it runs back up to speed in about a third of a second. The records are
+     read from the page itself (every row with data-k and data-bpm), so no title, artist or tempo is typed here. */
+  var TT={tau:0.35,brake:0.55,knee:0.55,max:5,win:60,hub:0.13,rpm33:100/3,id:"turntable327"};
+  var sec=document.getElementById("nDeck"); if(!sec) return;
+  var cv=document.getElementById("ttCv"), g=cv.getContext("2d"), crate=document.getElementById("ttCrate");
+  var bNeedle=document.getElementById("ttNeedle"), pitch=document.getElementById("ttPitch"), pv=document.getElementById("ttPv");
+  var oT=document.getElementById("ttT"), oA=document.getElementById("ttA"), oBpm=document.getElementById("ttBpm"), live=document.getElementById("ttLive");
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var recs=[], seen={}, cur=-1, imgs={}, bufs={}, loading={};
+  var st={needle:false, armA:0, motor:0, rpm:33, pitch:0, ang:0, w:0, down:false, hand:[], pos:0, gain:0, wantPlay:false};
+  var C=null, node=null, out=null, onScreen=false, raf=0, lastT=0;
+
+  function base(){ return (st.rpm===45?1.35:1)*(1+st.pitch/100); }
+  function w0(){ return 2*Math.PI*TT.rpm33/60; }            // rad per second at 33⅓ and pitch 0 = rate 1
+
+  /* the records with sound, from the page */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-k][data-bpm]"),function(el){
+    var k=el.getAttribute("data-k"); if(!k||seen[k]) return; seen[k]=1;
+    var im=el.querySelector("img"), bpm=parseFloat(el.getAttribute("data-bpm"));
+    if(!(bpm>0)) return;
+    recs.push({k:k,bpm:bpm,t:el.getAttribute("data-t")||k,a:el.getAttribute("data-a")||"",img:im?(im.currentSrc||im.getAttribute("src")):""});
+  });
+  if(!recs.length){ sec.hidden=true; return; }
+  recs.forEach(function(r,i){
+    var b=document.createElement("button"); b.type="button"; b.className="tt-rec"; b.setAttribute("role","listitem");
+    b.setAttribute("aria-pressed","false"); b.setAttribute("aria-label",r.t);
+    if(r.img){ var im=document.createElement("img"); im.src=r.img; im.alt=""; im.width=84; im.height=84; im.loading="lazy"; b.appendChild(im); }
+    var s=document.createElement("span"); s.textContent=r.t; b.appendChild(s);
+    b.addEventListener("click",function(){ pick(i,st.needle); });
+    crate.appendChild(b);
+  });
+
+  function say(t){ live.textContent=t; }
+  function label(r){
+    if(imgs[r.k]) return imgs[r.k];
+    var im=new Image(); im.onload=function(){ draw(performance.now()); }; im.src=(r.img||"").replace("/covers/s/","/covers/m/");
+    im.onerror=function(){ if(im.src.indexOf("/covers/m/")>0&&r.img){ im.onerror=null; im.src=r.img; } };
+    imgs[r.k]=im; return im;
+  }
+
+  /* sound: the shared master of item 148 when it is there */
+  function ctx(){
+    if(C) return C;
+    try{ C=(window.SSAudio&&SSAudio.ctx)?SSAudio.ctx():new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ C=null; }
+    if(!C) return null;
+    out=C.createGain(); out.gain.value=0;
+    out.connect((window.SSAudio&&SSAudio.out)?SSAudio.out(C):C.destination);
+    node=C.createScriptProcessor(1024,0,2);
+    node.onaudioprocess=process; node.connect(out);
+    return C;
+  }
+  function load(r,cb){
+    if(bufs[r.k]){ cb(bufs[r.k]); return; }
+    if(loading[r.k]){ loading[r.k].push(cb); return; }
+    loading[r.k]=[cb];
+    var c=ctx(); if(!c){ say("Sound is not available in this browser."); return; }
+    var x=new XMLHttpRequest(); x.open("GET","audio/"+r.k+".mp3",true); x.responseType="arraybuffer";
+    x.onload=function(){
+      if(x.status!==200&&x.status!==0){ loading[r.k]=null; return; }
+      var done=function(b){ bufs[r.k]=b; var l=loading[r.k]; loading[r.k]=null; for(var i=0;i<l.length;i++) l[i](b); };
+      try{ var p=c.decodeAudioData(x.response,done,function(){ loading[r.k]=null; }); if(p&&p.then) p.then(null,function(){}); }catch(e){ loading[r.k]=null; }
+    };
+    x.onerror=function(){ loading[r.k]=null; };
+    x.send();
+  }
+
+  /* the audio thread reads the record at the platter's speed, forwards and backwards (as in item 322) */
+  var rate=0;
+  function process(e){
+    var L=e.outputBuffer.getChannelData(0), R=e.outputBuffer.getChannelData(1), n=L.length, i;
+    var b=cur>=0?bufs[recs[cur].k]:null;
+    if(!b||!st.needle){ for(i=0;i<n;i++){ L[i]=0; R[i]=0; } return; }
+    var target=platRate(), step=b.sampleRate/C.sampleRate, len=b.length;
+    var c0=b.getChannelData(0), c1=b.numberOfChannels>1?b.getChannelData(1):c0, p=st.pos;
+    for(i=0;i<n;i++){
+      rate+=(target-rate)*0.02;
+      p+=rate*step; if(p<0) p+=len; else if(p>=len) p-=len;
+      var j=p|0, f=p-j, j2=j+1<len?j+1:0, v=Math.min(1,Math.abs(rate)*4);
+      L[i]=(c0[j]+(c0[j2]-c0[j])*f)*v; R[i]=(c1[j]+(c1[j2]-c1[j])*f)*v;
+    }
+    st.pos=p;
+  }
+  /* platter speed in units of the record's own speed */
+  function platRate(){ return st.down?st.w/w0():st.motor; }
+
+  function fade(to){ if(out&&C){ var t=C.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t); out.gain.setTargetAtTime(to,t,to>0?0.03:0.05); } }
+
+  function pick(i,play){
+    if(i<0||i>=recs.length) return;
+    var r=recs[i]; cur=i; st.pos=0;
+    Array.prototype.forEach.call(crate.children,function(b,j){ b.setAttribute("aria-pressed",j===i?"true":"false"); });
+    oT.textContent=r.t; oA.textContent=r.a; label(r); showBpm();
+    if(play){ needle(true); } else { if(C) load(r,function(){}); draw(performance.now()); }
+  }
+  function showBpm(){
+    if(cur<0){ oBpm.textContent="—"; return; }
+    oBpm.textContent=(Math.round(recs[cur].bpm*base()*10)/10).toFixed(1);
+  }
+  function needle(on){
+    if(on&&cur<0) pick(0,false);
+    st.needle=on; st.wantPlay=on;
+    bNeedle.setAttribute("aria-pressed",on?"true":"false");
+    bNeedle.querySelector(".tt-on").hidden=on; bNeedle.querySelector(".tt-off").hidden=!on;
+    if(on){
+      var c=ctx(); if(!c) return;
+      try{ if(window.SSAudio&&SSAudio.wake) SSAudio.wake(); if(c.state!=="running") c.resume(); }catch(e){}
+      try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:TT.id})); }catch(e){}
+      var r=recs[cur];
+      load(r,function(){ if(st.needle&&recs[cur]===r){ fade(0.9); } });
+      if(bufs[r.k]) fade(0.9);
+    } else fade(0);
+    kick();
+  }
+  bNeedle.addEventListener("click",function(){ needle(!st.needle); });
+  document.addEventListener("ss:audio",function(e){ if(e.detail!==TT.id&&st.needle) needle(false); });
+
+  Array.prototype.forEach.call(sec.querySelectorAll(".tt-rpm button"),function(b){
+    b.addEventListener("click",function(){
+      st.rpm=+b.getAttribute("data-rpm");
+      Array.prototype.forEach.call(sec.querySelectorAll(".tt-rpm button"),function(x){ var on=x===b; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on?"true":"false"); });
+      showBpm(); kick();
+    });
+  });
+  function setPitch(){
+    st.pitch=parseFloat(pitch.value)||0;
+    pv.textContent=(st.pitch>0?"+":st.pitch<0?"−":"±")+Math.abs(st.pitch).toFixed(1)+" %";
+    showBpm();
+  }
+  pitch.addEventListener("input",setPitch); pitch.addEventListener("dblclick",function(){ pitch.value=0; setPitch(); });
+
+  /* the hand */
+  function pt(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)/b.width-0.5, y:(e.clientY-b.top)/b.height-0.5}; }
+  function angOf(p){ return Math.atan2(p.y,p.x); }
+  var lastA=0, unwrap=0;
+  cv.addEventListener("pointerdown",function(e){
+    var p=pt(e), d=Math.sqrt(p.x*p.x+p.y*p.y); if(d>0.46) return;
+    e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+    if(cur<0) pick(0,false);
+    st.down=true; st.w=0; cv.classList.add("grab"); lastA=angOf(p); unwrap=st.ang; st.hand=[{t:performance.now(),a:unwrap}];
+    ctx(); kick();
+  });
+  cv.addEventListener("pointermove",function(e){
+    if(!st.down) return;
+    var p=pt(e), d=Math.sqrt(p.x*p.x+p.y*p.y), a=angOf(p), da=a-lastA;
+    if(da>Math.PI) da-=2*Math.PI; else if(da<-Math.PI) da+=2*Math.PI;
+    lastA=a; if(d<TT.hub) return;                       // at the spindle a finger has no direction
+    unwrap+=da; st.ang=unwrap; st.hand.push({t:performance.now(),a:unwrap});
+  });
+  function up(){ if(!st.down) return; st.down=false; cv.classList.remove("grab"); st.motor=st.w/w0(); kick(); }
+  cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up); cv.addEventListener("lostpointercapture",up);
+
+  function handSpeed(now){
+    var h=st.hand; while(h.length>2&&now-h[1].t>TT.win) h.shift();
+    if(!h.length||now-h[h.length-1].t>TT.win) return 0;
+    var a=h[0], b=h[h.length-1], dt=(b.t-a.t)/1000; if(dt<0.008) return st.w;
+    var w=(b.a-a.a)/dt, r=w/w0(), s=r<0?-1:1, m=Math.abs(r);
+    if(m>1) m=1+(TT.max-1)*(1-Math.exp(-(m-1)*TT.knee/(TT.max-1)));   // soft knee above the record's speed
+    return s*Math.min(TT.max,m)*w0();
+  }
+
+  /* drawing, only while on screen */
+  function kick(){ if(!raf&&onScreen) raf=requestAnimationFrame(frame); }
+  function frame(now){
+    raf=0; var dt=lastT?Math.min(0.05,(now-lastT)/1000):0; lastT=now;
+    var tgt=st.needle?base():0;
+    if(st.down){ st.w=handSpeed(now); }
+    else{
+      st.motor+=(tgt-st.motor)*(1-Math.exp(-dt/(tgt?TT.tau:TT.brake)));
+      if(Math.abs(st.motor-tgt)<0.002) st.motor=tgt;
+      st.w=st.motor*w0();
+      if(!reduce) st.ang+=st.w*dt;
+    }
+    st.armA+=((st.needle?1:0)-st.armA)*(reduce?1:1-Math.exp(-dt/0.18));
+    draw(now);
+    var busy=st.down||st.motor>0.001||Math.abs(st.armA-(st.needle?1:0))>0.002;
+    if(busy||st.needle) raf=requestAnimationFrame(frame); else lastT=0;
+  }
+  function draw(now){
+    var W=cv.width, H=cv.height, cx=W*0.46, cy=H*0.5, R=W*0.4, r=cur>=0?recs[cur]:null;
+    g.clearRect(0,0,W,H);
+    var bg=g.createLinearGradient(0,0,W,H); bg.addColorStop(0,"#1b1b1d"); bg.addColorStop(1,"#0c0c0d");
+    g.fillStyle=bg; g.fillRect(0,0,W,H);
+    // platter with strobe dots
+    g.fillStyle="#2a2a2d"; g.beginPath(); g.arc(cx,cy,R*1.06,0,6.2832); g.fill();
+    var sa=st.ang*(reduce&&!st.down?0:1);
+    for(var i=0;i<120;i++){ var a=sa+i*6.2832/120; g.fillStyle=i%2?"#3a3a3e":"#9a9aa0"; g.beginPath(); g.arc(cx+Math.cos(a)*R*1.03,cy+Math.sin(a)*R*1.03,R*0.009,0,6.2832); g.fill(); }
+    // the record
+    g.save(); g.translate(cx,cy); g.rotate(sa);
+    g.fillStyle="#070707"; g.beginPath(); g.arc(0,0,R,0,6.2832); g.fill();
+    for(var k=0;k<34;k++){ var rr=R*(0.38+k*0.0175); g.strokeStyle="rgba(255,255,255,"+(k%5?0.035:0.07)+")"; g.lineWidth=1; g.beginPath(); g.arc(0,0,rr,0,6.2832); g.stroke(); }
+    g.strokeStyle="rgba(255,255,255,.1)"; g.lineWidth=R*0.05; g.beginPath(); g.arc(0,0,R*0.8,-0.5,0.35); g.stroke();
+    var im=r?imgs[r.k]:null, lr=R*0.34;
+    g.save(); g.beginPath(); g.arc(0,0,lr,0,6.2832); g.clip();
+    if(im&&im.complete&&im.naturalWidth){ g.drawImage(im,-lr,-lr,lr*2,lr*2); } else { g.fillStyle="#E4007C"; g.fillRect(-lr,-lr,lr*2,lr*2); }
+    g.restore();
+    g.fillStyle="#d9d9d9"; g.beginPath(); g.arc(0,0,R*0.025,0,6.2832); g.fill();
+    g.restore();
+    // the tonearm: Seth's LED bow (item 164's colours when they are there)
+    var px=W*0.9, py=H*0.16, rest=0.06, play=0.42, aa=rest+(play-rest)*st.armA, L=R*1.1;
+    var ang=Math.PI/2+aa;
+    var tx=px+Math.cos(ang)*L, ty=py+Math.sin(ang)*L;
+    g.strokeStyle="#bdbdc2"; g.lineWidth=W*0.012; g.lineCap="round"; g.beginPath(); g.moveTo(px,py); g.lineTo(tx,ty); g.stroke();
+    var n=18, led=window.__ssLed;
+    for(var j=0;j<n;j++){
+      var u=(j+1)/(n+1), lx=px+(tx-px)*u, ly=py+(ty-py)*u, c=led?led(j,n,now):{c:"#E4007C",b:0.8};
+      g.fillStyle=c.c; g.globalAlpha=0.35+0.65*(c.b==null?1:c.b); g.beginPath(); g.arc(lx,ly,W*0.0075,0,6.2832); g.fill();
+    }
+    g.globalAlpha=1;
+    g.fillStyle="#d0d0d4"; g.beginPath(); g.arc(px,py,W*0.03,0,6.2832); g.fill();
+    g.fillStyle="#E4007C"; g.save(); g.translate(tx,ty); g.rotate(ang); g.fillRect(-W*0.012,-W*0.022,W*0.045,W*0.044); g.restore();
+  }
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(es){ onScreen=es[0].isIntersecting; if(onScreen){ draw(performance.now()); kick(); } },{rootMargin:"120px"}).observe(cv);
+  } else { onScreen=true; }
+
+  /* from the cover wall: a record with sound gets a button in its window */
+  var from=document.getElementById("ttFrom"), info=document.querySelector("#cvModal .cv-m-info"), fromI=-1;
+  function base0(s){ return String(s||"").split("/").pop().replace(/\.[a-z0-9]+$/i,"").toLowerCase(); }
+  function nm(s){ return String(s||"").toLowerCase().replace(/\(.*?\)/g,"").replace(/\b(ep|remix)\b/g,"").replace(/[^a-z0-9à-ÿ]+/g," ").trim(); }
+  function match(tile){
+    var t=nm(tile.getAttribute("data-title")), b=base0(tile.getAttribute("data-src"));
+    for(var i=0;i<recs.length;i++){
+      var rt=nm(recs[i].t), rb=base0(recs[i].img);
+      if((b&&rb&&b===rb)||(t&&rt&&(t===rt||rt.indexOf(t)===0||t.indexOf(rt)===0))) return i;
+    }
+    return -1;
+  }
+  if(from&&info){
+    info.appendChild(from);
+    Array.prototype.forEach.call(document.querySelectorAll(".cv-tile"),function(t){
+      t.addEventListener("click",function(){ fromI=match(t); from.hidden=fromI<0; });
+    });
+    from.addEventListener("click",function(){
+      var i=fromI, cl=document.getElementById("cvMClose"); if(cl) cl.click();
+      pick(i,true);
+      try{ sec.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }catch(e){ sec.scrollIntoView(); }
+    });
+  }
+
+  window.__ssTurntable={state:function(){ return {cur:cur,k:cur>=0?recs[cur].k:"",needle:st.needle,motor:st.motor,w:st.w,rate:rate,down:st.down,pos:st.pos,rpm:st.rpm,pitch:st.pitch,bpm:oBpm.textContent,recs:recs.length,loaded:cur>=0&&!!bufs[recs[cur].k],ctx:C?C.state:"none",gain:out?out.gain.value:0}; },
+    pick:pick, needle:needle};
+  pick(0,false);
+})();
+</script>
+<!-- turntable327:end -->
 
 
   <section class="blk col" id="nVinyl">
