@@ -68,6 +68,7 @@ html.ss-lock-phoenix .phx-ember{display:none!important}
 .ss-lock-a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ac-game.ss-locked,.lg-c.ss-locked{opacity:.55}
 html.ss-hide-xmas .lg-c[data-lg="5"],html.ss-hide-xmas .lg-c[data-lg="7"]{display:none}
+html.ss-hide-g8 .lg-c[data-lg="8"]{display:none}
 .lg-c.ss-locked .lg-b{border-color:rgba(247,198,221,.5);color:#F7C6DD;cursor:default}
 .ac-game .ss-opens{display:block;font-style:normal;font:500 10px/1.3 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#F7C6DD;margin-top:3px}
 .ss-toast{position:fixed;left:50%;bottom:22px;z-index:2147483000;max-width:min(92vw,440px);transform:translateX(-50%);padding:12px 16px;background:#000;border:1px solid rgba(255,255,255,.22);color:#fff;font:500 12px/1.45 var(--mono,monospace);letter-spacing:.06em;text-align:center}
@@ -78,10 +79,10 @@ html.ss-hide-xmas .lg-c[data-lg="5"],html.ss-hide-xmas .lg-c[data-lg="7"]{displa
 (function(){
   if(window.ssOpen) return;
   // the day each game opens (December 2026, 07:00 Berlin = 06:00 UTC) and the calendar door that opens it
-  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:22, g7:25, g5:26, phoenix:26};   // g7: Lead Line, Game 07 (item 176), door 25   // dcc, strlab, chladni: the instruments of #nApps (item 309)
+  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:22, g7:25, g5:26, phoenix:26, g8:16};   // g8: Critical Line, SA-008 (6 Dec 2026), door 16   // g7: Lead Line, Game 07 (item 176), door 25   // dcc, strlab, chladni: the instruments of #nApps (item 309)
   var NAME={g1:"The Frequency Arcade", g2:"The Playa Runner", goldrec:"The golden record", g3:"The Quest for the Golden Violin", g4:"Elves of Karoo",
             g6:"Canon in Gold", zone5:"One Light-Day", sweatheart:"Sweat Heartz", phoenix:"Phoenix Rising",
-            dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab", g7:"Lead Line", g5:"Phoenix Rising"};
+            dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab", g7:"Lead Line", g5:"Phoenix Rising", g8:"Critical Line"};
   var WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   function now(){ var m=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search); if(m) return Date.UTC(2026,11,+m[1],12,0); return new Date().getTime(); }   // ?day=N: the page as on N December (tests)
   function opensAt(k){ return Date.UTC(2026,11,DAYS[k],6,0); }
@@ -95,6 +96,8 @@ html.ss-hide-xmas .lg-c[data-lg="5"],html.ss-hide-xmas .lg-c[data-lg="7"]{displa
   if(!ssOpen("phoenix")) H.className+=" ss-lock-phoenix";
   // item 316 (Martin, 3 Dec 2026, 23:42: "wird erst am 20. angekündigt"): the two extra doors (25, 26) and their games stay unseen until 20 Dec, 07:00
   if(now()<Date.UTC(2026,11,20,6,0)) H.className+=" ss-hide-xmas";
+  // SA-008 Critical Line (Martin, 6 Dec 2026: door 16, its card unseen until the door opens)
+  if(!ssOpen("g8")) H.className+=" ss-hide-g8";
 
   function toast(k){ var t=document.createElement("div"); t.className="ss-toast"; t.setAttribute("role","status");
     t.innerHTML=NAME[k]+" opens "+when(k)+", 07:00. <a href=\""+cal(k)+"\">Advent calendar</a>";
@@ -2879,6 +2882,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     <li class="lg-c" data-lg="5"><i class="lg-n">SA-005</i><b class="lg-t">Phoenix Rising</b><span class="lg-l">Fly the blue phoenix.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="5">Play now</button></li>
     <li class="lg-c" data-lg="6"><i class="lg-n">SA-006</i><b class="lg-t">Canon in Gold</b><span class="lg-l">Play a canon in three voices.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="6">Play now</button></li>
     <li class="lg-c" data-lg="7"><i class="lg-n">SA-007</i><b class="lg-t">Lead Line</b><span class="lg-l">Ride the violin through the chords.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="leadline/" data-lg-go="7">Play now</a></li>
+    <li class="lg-c" data-lg="8"><i class="lg-n">SA-008</i><b class="lg-t">Critical Line</b><span class="lg-l">Catch the zeros. Hear the primes.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="critical/" data-lg-go="8">Play now</a></li>
   </ul>
   <p class="lg-f"><span class="lg-sec" data-lg-sec></span><span>Saved only in this browser. Nothing is sent.</span></p>
 </div>
@@ -2895,7 +2899,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
    Source: source/lounge160/ · written into the page by source/lounge160/apply.py */
 (function(){
   var root=document.getElementById("lg160"); if(!root) return;
-  var KEY="ss-lounge", GAMES=[1,2,3,4,5,6,7], each=Array.prototype.forEach;
+  var KEY="ss-lounge", GAMES=[1,2,3,4,5,6,7,8], each=Array.prototype.forEach;
   function T(s){ var L=window.ssLang,t=s; try{ if(L&&L.t) t=L.t(s); }catch(e){} return t||s; }
   function rd(k){ try{ var v=localStorage.getItem(k); return v===null?null:JSON.parse(v); }catch(e){ return null; } }
   function has(k){ try{ return localStorage.getItem(k)!==null; }catch(e){ return false; } }
@@ -2905,7 +2909,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   function best(g){ var o;
     if(g<=3){ o=rd("ss-meta"); return (o&&o.best&&+o.best[g])||0; }
     if(g===5){ o=rd("ss-phoenix-best"); return +o||0; }   // 5: Phoenix Rising (item 316)
-    o=rd(g===4?"ss-elves":g===7?"ss176":"ss-canon"); return (o&&+o.best)||0; }   // 7: Lead Line, its own page (item 176)
+    o=rd(g===4?"ss-elves":g===7?"ss176":g===8?"ss178":"ss-canon"); return (o&&+o.best)||0; }   // 8: Critical Line, its own page critical/   // 7: Lead Line, its own page (item 176)
   function ago(t){ var a=new Date(), b=new Date(t); a.setHours(0,0,0,0); b.setHours(0,0,0,0);
     var n=Math.round((a-b)/864e5); return n<=0?T("today"):n===1?T("yesterday"):T("{x} days ago").replace("{x}",n); }
   function found(){ var o=rec(), n=0;
@@ -2943,7 +2947,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   each.call(root.querySelectorAll("[data-lg-go]"),function(btn){
     btn.addEventListener("click",function(){
       var g=+btn.getAttribute("data-lg-go");
-      if(g===7) return;   // Lead Line (item 176) is a link to its own page, leadline/
+      if(g===7||g===8) return;   // Lead Line (item 176) and Critical Line (SA-008) are links to their own pages
       if(g===5){ if(window.__ssPhoenix) window.__ssPhoenix(); else location.hash="#phoenix"; return; }   // Phoenix Rising (item 316)
       if(g<=3){
         var api=window.__ssArcade, st=null; try{ st=api&&api.state?api.state().st:null; }catch(e){}
