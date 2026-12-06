@@ -283,7 +283,8 @@
   /* Item 216 (1 Dec 2026): the Schwarz Arcade signature (window.SSJuice, one shared block in the page). If the block is
      missing, the stand-in below does nothing and the old sparks, jitter and flash stay as they were. */
   var JJ=(window.SSJuice&&window.SSJuice.create)?window.SSJuice.create(cv,{calm:calm,max:coarse?180:260,w:GW,h:GH}):
-    {step:function(d){ return d; },update:function(){},hit:function(){},burst:function(){},moment:function(){},draw:function(){},post:function(){},light:function(){},clear:function(){},sx:function(){ return 0; },sy:function(){ return 0; },frameMs:function(){ return 0; }};
+    {step:function(d){ return d; },update:function(){},hit:function(){},burst:function(){},moment:function(){},draw:function(){},post:function(){},light:function(){},clear:function(){},sx:function(){ return 0; },sy:function(){ return 0; },frameMs:function(){ return 0; },stub:1};
+  function jjWake(){ if(JJ.stub&&window.SSJuice&&window.SSJuice.create) JJ=window.SSJuice.create(cv,{calm:calm,max:coarse?180:260,w:GW,h:GH}); }   /* item 334 (6 Dec 2026): opened with #nArcade, the arcade can run before the signature block is read; it picks it up at the start of a game */
   var JS0=0, JF0=0, JK0=0, JQ=0, JSC=0, JRUN=0, JBD=0, JBN=0;
   function jjWatch(){   // one watcher for the three games: a hit, a jolt and a chain are answered the same way everywhere
     if(flash>JF0+0.04) JJ.hit(Math.min(1,flash*3.2),"#ff3b3b"); else if(shake>JS0+0.04) JJ.hit(Math.min(1,shake*1.6));
@@ -481,7 +482,7 @@
     {n:"Violin Chaser", s:"Deep playa · 132 BPM", tip:"Your violin left on the lantern boat. Find it at Camp Rosin before your set starts. It gets faster. Twenty seconds without a hit: Icarus mode II, and you fly.", at:4800, beat:123}
   ];
   function pk(i){ var p=TD.pools[i%TD.pools.length]||[]; return TD.tracks[p[plays%Math.max(1,p.length)]]||FALL; }
-  function rRamp(){ return R&&R.zone===3?1+Math.min(1,R.zt/100)*0.8:1; }   // Violin Chaser gets faster: up to 1.8 times after 100 seconds. The beat stays; a beat covers more ground
+  function rRamp(){ return R&&R.zone===3?1+Math.min(2,R.zt/100)*0.8:1; }   // Violin Chaser gets faster: 1.8 times after 100 seconds, up to 2.6 times after 200 (item 335, 6 Dec 2026: every run ends; proposed as 332, which another item took first). The beat stays; a beat covers more ground
   function rSpeed(){ return ZN[R.zone].beat*gbpm()/60*rRamp(); }
   function sJump(n){ var tr=T(); tone(note(tr,n?4:2),0.12,"square",0.15,0,note(tr,n?7:5)); }
   function sLand(){ tone(120,0.08,"triangle",0.16,0,62); }
@@ -538,7 +539,7 @@
     EK=ENC.begin("02",{crate:2,vinyl:2,offer:2}); fdCrates(0);
     if(o.u>0){ FD.q=o.u-1; FD.start=1; fdOpen(); } else fdTaskShow(FD.tk.ok,FD.tk.ok?3:5); }   // the task shows once the start finds are chosen
   function fdCrates(z){ if(z<3){ var a=ZN[z].at*10, b=ZN[z+1].at*10; FD.crates=EK.a.crate?[a+(b-a)/3,a+(b-a)*2/3]:[a+(b-a)/2]; } else FD.crates=[R.dist+2600]; }   // trial: one crate a zone or two
-  function fdCrate(){ if(!FD.crates||!FD.crates.length||R.fly>0||R.dist<FD.crates[0]) return; FD.crates.shift(); R.vin.push({x:GW+30,y:GY-58,crate:1}); if(R.zone===3) FD.crates.push(R.dist+(EK.a.crate?3600:5200)); }
+  function fdCrate(){ if(!FD.crates||!FD.crates.length||R.fly>0||R.dist<FD.crates[0]) return; FD.crates.shift(); R.vin.push({x:GW+30,y:GY-58,crate:1}); if(R.zone===3) FD.crates.push(R.dist+(EK.a.crate?9000:13000)); /* item 333 (6 Dec 2026): a crate every 20 s or so, as often as a choice in Noise Floor */ }
   function sOpen(){ var a=A(); if(!a) return; var tr=T(), t=a.currentTime; [0,2,4,7].forEach(function(n,j){ tone(note(tr,n+tr.scale.length),0.14,"triangle",0.12,t+j*0.05); }); }
   function fdOpen(){ if(FD.open){ FD.q++; return; } var c0=FDK.filter(function(k){ return FD.v[k]<2; }), i, j;
     if(!c0.length){ R.bonus+=500; burst(PX,R.y-40,"#ffd36b","+500"); return; }
@@ -589,7 +590,7 @@
   function fdWin(){ var o=rkLd(); o.bz=3; if(o.u<2){ o.u=2; burst(GW/2,GY-150,"#7affc8","UNLOCKED · TWO FINDS AT THE START"); } rkSv(o); }
   function fdOver(){ var jb=rkLd(); if(R.dist>(jb.bd||0)){ jb.bd=Math.round(R.dist); rkSv(jb); } if(pickEl) pickEl.hidden=true; FD.open=0; FD.q=0; taskT=0; if(taskEl) taskEl.hidden=true; if(FD.rcar) FD.rcar.fol=0; ENC.end("02",TL.pt||0,R.zone); }
   function fdLog(){ return " | Knapp "+(R.nm||0)+" | Bild "+JJ.frameMs().toFixed(1)+" ms | Funde "+(FD.got.length?FD.got.join(","):"keine")+" | Kisten "+(EK.a.crate?2:1)+" pro Zone | Mitfahrten "+FD.rides+" | Aufgabe "+(FD.tk?FD.tk.k+(FD.tk.ok?" ✓":" offen"):"–")+" | Freigeschaltet "+rkLd().u+" | "+ENC.line("02"); }
-  function encGap(){ var F=ENC.flow("02"); if(F<1&&Math.random()<(1-F)*2) return 1; if(F>1&&R.gap>2&&Math.random()<(F-1)*2) return -1; return 0; }   // the flow: more room after short runs, less after long ones
+  function encGap(){ var F=ENC.flow("02"); if(F<1&&Math.random()<(1-F)*2) return 1; if(F>1&&R.gap>1&&Math.random()<(F-1)*2) return -1; /* item 331 (6 Dec 2026): also where the gap is two beats, so Deep playa and Violin Chaser feel the flow too */ return 0; }   // the flow: more room after short runs, less after long ones
   // runner204: end
   function startRunner(){ A(); bedStop(); curR=[pk(1),pk(0),pk(2),pk(2)]; plays++; musPre(curR); score=0; energy=100; streak=0; fx=[]; banner=JRUN++?1.3:2.6; JSC=0; JQ=0; shake=0; flash=0;
     R={y:GY,vy:0,on:1,jumps:0,held:0,dist:0,zone:0,zt:0,obs:[],vin:[],cars:[],inv:0,acc:0,beatN:0,gap:4,car:null,got:0,bonus:0,foot:0,carN:0,hit:0,superT:0,fly:0,clean:0};
@@ -1377,7 +1378,7 @@
     SK.days=g.days||1; SK.doneToday=!!g.done; SK.goal=20+(today%3)*10; SK.t=0; SK.ps=0; SK.fresh=0;
     var th=SKTH[(SK.n-1)%SKTH.length]; SK.th=th; SK.thC=th[1];
     SK.tw=null; SK.mul=1; SK.dmg=1;
-    if(SK.n>=2&&!(game===1&&enDue())){ var tw=SKTW[(SK.n+today)%SKTW.length]; SK.tw=tw; SK.mul=tw[1]; SK.dmg=tw[2]; AD=Math.max(0.5,Math.min(1.8,AD*SK.dmg)); }
+    if(SK.n>=2&&!(game===1&&enDue())){ var tw=SKTW[(SK.n+today)%SKTW.length]; SK.tw=tw; SK.mul=tw[1]; SK.dmg=game===2?1:tw[2]; AD=Math.max(0.5,Math.min(1.8,AD*SK.dmg)); /* item 330 (6 Dec 2026): in Game 02 a twist changes scene and score, not the damage; the Encore engine sets the pressure */ }
     var ms=({3:"Third visit: the scene shifts.",5:"Five runs: Regulars get new colors.",10:"Ten runs: you are part of the scene.",25:"25 runs: you know every beat.",50:"50 runs: resident."})[SK.n];
     SK.msg=ms||(SK.days>1?("Day "+SK.days+" in a row."):"");
     SK.tag=(th[0]!=="Original"?th[0]:"")+(SK.tw?(th[0]!=="Original"?" · ":"")+SK.tw[0]+(SK.mul!==1?" ×"+SK.mul:""):"");
@@ -1425,7 +1426,7 @@
     if(window.innerWidth<=700||a.top<top) dy=a.top-top; else if(bot>vh) dy=Math.min(a.top-top,bot-vh);
     if(Math.abs(dy)<6) return;
     try{ window.scrollBy({top:dy,left:0,behavior:(coarse||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches))?"auto":"smooth"}); }catch(e){ window.scrollBy(0,dy); } }catch(e){} }   /* item 314: at once on a phone */
-  function startGame(){ JJ.clear(); JS0=JF0=JK0=0; ART.go(); tlStart(); if(game===2){ startRunner(); return; } if(game===3){ startViolin(); return; } A(); enBegin(); lvl=0; score=0; energy=100; streak=0; caught=0; items=[]; fx=[]; bx=GW/2; bv=0; tLevel=0; spawnT=0.6; beatN=0; lastSpawnB=-1; banner=2.6; bedStop(); pickTracks(); musPre(cur);
+  function startGame(){ jjWake(); JJ.clear(); JS0=JF0=JK0=0; ART.go(); tlStart(); if(game===2){ startRunner(); return; } if(game===3){ startViolin(); return; } A(); enBegin(); lvl=0; score=0; energy=100; streak=0; caught=0; items=[]; fx=[]; bx=GW/2; bv=0; tLevel=0; spawnT=0.6; beatN=0; lastSpawnB=-1; banner=2.6; bedStop(); pickTracks(); musPre(cur);
     try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"arcade"})); }catch(e){}
     clkSet(gbpm()); st="play"; show("play"); say("Level 1, The Clinic. Theta waves."+(T().t?" Track: "+T().t+".":"")); sLevel(0); bedStart(); wake(); enJump(); }
   function nextLevel(){ lvl++; enLevel(); caught=0; tLevel=0; spawnT=0.9; beatN=0; lastSpawnB=-1; clkSet(gbpm()); banner=2.6; items=items.filter(function(it){ return it.y<GH*0.5; }); sLevel(lvl); say("Level "+(lvl+1)+", "+LV[lvl].n+". "+LV[lvl].s+"."+(T().t?" Track: "+T().t+".":""));
