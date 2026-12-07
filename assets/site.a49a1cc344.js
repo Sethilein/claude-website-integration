@@ -1386,7 +1386,7 @@
   document.getElementById("stFmt").textContent=cur.fmt;
   document.getElementById("stGet").innerHTML=cur.url
     ? '<a class="btn pri st-dl" href="'+esc(cur.url)+'" target="_blank" rel="noopener">Get the stems ↗</a>'
-    : '<span class="st-soon">Download link coming</span>';
+    : '<a class="btn st-dl" href="mailto:info@sethschwarz.com?subject='+encodeURIComponent("Stems: "+cur.title)+'">Ask for the stems by email</a>';
   var first=new Date(now.getFullYear(),now.getMonth()+1,1), days=Math.ceil((first-now)/86400000);
   document.getElementById("stLeft").textContent=days+(days===1?" day":" days");
   document.getElementById("stNext").textContent="The next stems open on 1 "+["January","February","March","April","May","June","July","August","September","October","November","December"][first.getMonth()]+".";
