@@ -3171,7 +3171,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
 <!-- coverwall: end -->
 <!-- turntable327:start -->
-<!-- © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved. Item 327 (Martin, 4 Dec 2026, 00:42; go for the draft 6 Dec, 00:57). -->
+<!-- © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved. Item 327 (Martin, 4 Dec 2026, 00:42; live 6 Dec, 01:20); item 330: new look, the needle set by hand, the scroll grip of item 314 (Martin, 6 Dec, 01:27). -->
 <section id="nDeck" aria-labelledby="ttH">
   <div class="col">
     <div class="tt-head">
@@ -3182,6 +3182,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     <div class="tt-deck">
       <div class="tt-plat">
         <canvas id="ttCv" width="640" height="640" role="img" aria-label="Turntable: drag the record to scratch it."></canvas>
+        <span class="tt-grip" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
       <div class="tt-ctl">
         <div class="tt-now"><b id="ttT"></b><span id="ttA"></span></div>
@@ -3227,6 +3228,16 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 #nDeck .tt-fader output{min-width:6.5em;text-align:right;color:#fff}
 #nDeck .tt-live{min-height:1.4em;margin-top:10px;font:.68rem/1.4 'IBM Plex Mono',monospace;color:rgba(255,255,255,.5)}
 .tt-from{font:.65rem/1 'IBM Plex Mono',monospace;letter-spacing:.05em;padding:.55em 1em;border:1px solid #E4007C;border-radius:2em;background:#E4007C;color:#fff;cursor:pointer;align-self:flex-start;margin-top:.5em;min-height:36px}
+#nDeck .tt-plat{display:flex;gap:6px;align-items:stretch}
+#nDeck .tt-plat canvas{flex:1 1 auto;min-width:0}
+#nDeck canvas.arm{cursor:grab}
+#nDeck .tt-grip{display:none}
+#nDeck.tt-touch .tt-grip{display:flex;flex:0 0 34px;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(255,255,255,.22);border-radius:18px;touch-action:pan-y;color:rgba(255,255,255,.75)}
+#nDeck.tt-touch .tt-grip::before{content:"SCROLL";writing-mode:vertical-rl;font:600 .58rem/1 'IBM Plex Mono',monospace;letter-spacing:.2em;margin-bottom:8px}
+#nDeck.tt-touch .tt-grip i{display:block;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);animation:ttg 1.6s ease-in-out infinite;opacity:.35}
+#nDeck .tt-grip i:nth-of-type(2){animation-delay:.22s}#nDeck .tt-grip i:nth-of-type(3){animation-delay:.44s}
+@keyframes ttg{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#nDeck .tt-grip i{animation:none;opacity:.8}}
 #nDeck .tt-stems{display:flex;flex-direction:column;gap:8px}
 #nDeck .tt-stems[hidden]{display:none}
 #nDeck .tt-sl{font:.62rem/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
@@ -3245,6 +3256,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
      read from the page itself (every row with data-k and data-bpm), so no title, artist or tempo is typed here. */
   var TT={tau:0.35,brake:0.55,knee:0.55,max:5,win:60,hub:0.13,rpm33:100/3,id:"turntable327"};
   var sec=document.getElementById("nDeck"); if(!sec) return;
+  try{ if(navigator.maxTouchPoints>0||"ontouchstart" in window||(window.matchMedia&&matchMedia("(pointer:coarse)").matches)) sec.classList.add("tt-touch"); }catch(e){}   // a finger gets the scroll grip of item 314
   var cv=document.getElementById("ttCv"), g=cv.getContext("2d"), crate=document.getElementById("ttCrate");
   var bNeedle=document.getElementById("ttNeedle"), pitch=document.getElementById("ttPitch"), pv=document.getElementById("ttPv");
   var oT=document.getElementById("ttT"), oA=document.getElementById("ttA"), oBpm=document.getElementById("ttBpm"), live=document.getElementById("ttLive");
@@ -3253,7 +3265,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   /* item 336: records with stems. Each stem file starts where the record's own excerpt starts and is as long. */
   var STEMS={"leapoffaith":{"dir":"audio/stems/leapoffaith/","gain":1.0,"parts":[["kick","Kick","#FFFFFF"],["bass","Bass","#FFD36B"],["drums","Drums","#7AFFC8"],["main","Main","#6FD0FF"],["vocals","Vocals","#F7C6DD"]]}};
   var sb={}, sOn={}, sG={}, mixG=1, sLoad={}, sBox=document.getElementById("ttStems"), sBtns=document.getElementById("ttStemsB");
-  var st={needle:false, armA:0, motor:0, rpm:33, pitch:0, ang:0, w:0, down:false, hand:[], pos:0, gain:0, wantPlay:false};
+  var st={needle:false, seek:-1, motor:0, rpm:33, pitch:0, ang:0, w:0, down:false, hand:[], pos:0, gain:0, wantPlay:false};
   var C=null, node=null, out=null, onScreen=false, raf=0, lastT=0;
 
   function base(){ return (st.rpm===45?1.35:1)*(1+st.pitch/100); }
@@ -3358,6 +3370,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   }
   function needle(on){
     if(on&&cur<0) pick(0,false);
+    if(on&&st.arm<G.aOut&&!st.armDrag){ var n0=len(); st.seek=n0?(st.pos%n0)/n0:0; }
     st.needle=on; st.wantPlay=on;
     bNeedle.setAttribute("aria-pressed",on?"true":"false");
     bNeedle.querySelector(".tt-on").hidden=on; bNeedle.querySelector(".tt-off").hidden=!on;
@@ -3366,7 +3379,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
       try{ if(window.SSAudio&&SSAudio.wake) SSAudio.wake(); if(c.state!=="running") c.resume(); }catch(e){}
       try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:TT.id})); }catch(e){}
       var r=recs[cur];
-      load(r,function(){ if(st.needle&&recs[cur]===r){ fade(0.9); } }); stemsLoad(r);
+      load(r,function(b){ if(st.seek>0&&recs[cur]===r){ st.pos=st.seek*b.length; st.seek=-1; } if(st.needle&&recs[cur]===r){ fade(0.9); } }); stemsLoad(r);
       if(bufs[r.k]) fade(0.9);
     } else fade(0);
     kick();
@@ -3387,6 +3400,23 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     showBpm();
   }
   pitch.addEventListener("input",setPitch); pitch.addEventListener("dblclick",function(){ pitch.value=0; setPitch(); });
+
+  /* geometry, in parts of the canvas width (the canvas is square) */
+  var G={cx:0.43,cy:0.53,R:0.37,px:0.845,py:0.16,L:0.53,rest:0.04};
+  function tipAt(a){ return {x:G.px-Math.sin(a)*G.L, y:G.py+Math.cos(a)*G.L}; }
+  function distC(q){ var dx=q.x-G.cx, dy=q.y-G.cy; return Math.sqrt(dx*dx+dy*dy); }
+  (function(){                                  // where the stylus meets the first and the last groove
+    var a, d, out=-1, inn=-1;
+    for(a=0;a<1.4;a+=0.0005){ d=distC(tipAt(a)); if(out<0&&d<=G.R*0.95) out=a; if(inn<0&&d<=G.R*0.40){ inn=a; break; } }
+    G.aOut=out; G.aIn=inn>0?inn:out+0.4;
+  })();
+  st.arm=G.rest; st.armDrag=false;
+  function len(){ var b=cur>=0?bufs[recs[cur].k]:null; return b?b.length:0; }
+  function armTarget(){
+    if(!st.needle) return G.rest;
+    var n=len(), p=n?(st.pos%n)/n:0;
+    return G.aOut+(G.aIn-G.aOut)*p;              // the arm travels inwards with the music, as on a real record
+  }
 
   /* item 336: the stems of a record */
   function sReady(k){ var S=STEMS[k]; if(!S||!sb[k]) return false; for(var i=0;i<S.parts.length;i++) if(!sb[k][i]) return false; return true; }
@@ -3419,25 +3449,51 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     });
   }
 
-  /* the hand */
-  function pt(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)/b.width-0.5, y:(e.clientY-b.top)/b.height-0.5}; }
-  function angOf(p){ return Math.atan2(p.y,p.x); }
-  var lastA=0, unwrap=0;
+  /* the hand: on the record it scratches, on the arm it places the needle */
+  function pt(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)/b.width, y:(e.clientY-b.top)/b.height}; }
+  function angOf(q){ return Math.atan2(q.y-G.cy,q.x-G.cx); }
+  function onArm(q){
+    var t=tipAt(st.arm), vx=t.x-G.px, vy=t.y-G.py, l2=vx*vx+vy*vy, u=((q.x-G.px)*vx+(q.y-G.py)*vy)/l2;
+    if(u<0.25||u>1.12) return false;
+    var cx=G.px+vx*u-q.x, cy=G.py+vy*u-q.y; return Math.sqrt(cx*cx+cy*cy)<(u>0.85?0.075:0.045);
+  }
+  function armFrom(q){ var a=Math.atan2(G.px-q.x,q.y-G.py); return Math.max(G.rest,Math.min(G.aIn,a)); }
+  var lastA=0, unwrap=0, wasOn=false;
   cv.addEventListener("pointerdown",function(e){
-    var p=pt(e), d=Math.sqrt(p.x*p.x+p.y*p.y); if(d>0.46) return;
+    var q=pt(e);
+    if(onArm(q)){
+      e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+      if(cur<0) pick(0,false);
+      wasOn=st.needle; if(st.needle) needle(false,true);
+      st.armDrag=true; st.arm=armFrom(q); cv.classList.add("grab"); ctx(); kick(); return;
+    }
+    if(distC(q)>G.R*1.02) return;
     e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){}
     if(cur<0) pick(0,false);
-    st.down=true; st.w=0; cv.classList.add("grab"); lastA=angOf(p); unwrap=st.ang; st.hand=[{t:performance.now(),a:unwrap}];
+    st.down=true; st.w=0; cv.classList.add("grab"); lastA=angOf(q); unwrap=st.ang; st.hand=[{t:performance.now(),a:unwrap}];
     ctx(); kick();
   });
   cv.addEventListener("pointermove",function(e){
-    if(!st.down) return;
-    var p=pt(e), d=Math.sqrt(p.x*p.x+p.y*p.y), a=angOf(p), da=a-lastA;
+    var q=pt(e);
+    if(st.armDrag){ st.arm=armFrom(q); kick(); return; }
+    if(!st.down){ cv.classList.toggle("arm",onArm(q)); return; }
+    var a=angOf(q), da=a-lastA;
     if(da>Math.PI) da-=2*Math.PI; else if(da<-Math.PI) da+=2*Math.PI;
-    lastA=a; if(d<TT.hub) return;                       // at the spindle a finger has no direction
+    lastA=a; if(distC(q)<TT.hub*G.R*2) return;     // at the spindle a finger has no direction
     unwrap+=da; st.ang=unwrap; st.hand.push({t:performance.now(),a:unwrap});
   });
-  function up(){ if(!st.down) return; st.down=false; cv.classList.remove("grab"); st.motor=st.w/w0(); kick(); }
+  function up(){
+    if(st.armDrag){
+      st.armDrag=false; cv.classList.remove("grab");
+      if(st.arm>=G.aOut){                         // dropped on the record: play from that groove
+        var p=Math.min(0.999,(st.arm-G.aOut)/(G.aIn-G.aOut)); st.seek=p;
+        var n=len(); if(n) st.pos=p*n;
+        needle(true);
+      } else { st.seek=-1; kick(); }
+      return;
+    }
+    if(!st.down) return; st.down=false; cv.classList.remove("grab"); st.motor=st.w/w0(); kick();
+  }
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up); cv.addEventListener("lostpointercapture",up);
 
   function handSpeed(now){
@@ -3461,44 +3517,91 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
       st.w=st.motor*w0();
       if(!reduce) st.ang+=st.w*dt;
     }
-    st.armA+=((st.needle?1:0)-st.armA)*(reduce?1:1-Math.exp(-dt/0.18));
+    if(!st.armDrag){ var at=armTarget(); st.arm+=(at-st.arm)*(reduce?1:1-Math.exp(-dt/0.22)); }
     draw(now);
-    var busy=st.down||st.motor>0.001||Math.abs(st.armA-(st.needle?1:0))>0.002;
+    var busy=st.down||st.armDrag||st.motor>0.001||Math.abs(st.arm-armTarget())>0.002;
     if(busy||st.needle) raf=requestAnimationFrame(frame); else lastT=0;
   }
+
+  /* the look: plinth, platter, vinyl with its sheen, the LED bow as tonearm. The still parts are drawn once. */
+  var base0c=null, vin=null;
+  function mk(w){ var c=document.createElement("canvas"); c.width=c.height=w; return c; }
+  function still(W){
+    var c=mk(W), x=c.getContext("2d"), r=W*0.035;
+    var pg=x.createLinearGradient(0,0,0,W); pg.addColorStop(0,"#2a2a2e"); pg.addColorStop(1,"#121214");
+    x.fillStyle=pg; x.beginPath(); x.moveTo(r,0); x.arcTo(W,0,W,W,r); x.arcTo(W,W,0,W,r); x.arcTo(0,W,0,0,r); x.arcTo(0,0,W,0,r); x.fill();
+    for(var i=0;i<W;i+=3){ x.fillStyle="rgba(255,255,255,"+(0.012+0.012*((i*7)%5)/5)+")"; x.fillRect(0,i,W,1); }   // brushed metal
+    x.strokeStyle="rgba(255,255,255,.08)"; x.lineWidth=2; x.strokeRect(1,1,W-2,W-2);
+    var cx=G.cx*W, cy=G.cy*W, R=G.R*W;
+    x.fillStyle="rgba(0,0,0,.55)"; x.beginPath(); x.arc(cx+W*0.006,cy+W*0.012,R*1.1,0,6.2832); x.fill();   // the platter's shadow
+    var rg=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R); rg.addColorStop(0,"#5b5b60"); rg.addColorStop(0.5,"#232326"); rg.addColorStop(1,"#4a4a4f");
+    x.fillStyle=rg; x.beginPath(); x.arc(cx,cy,R*1.09,0,6.2832); x.fill();
+    // start/stop and the strobe lamp
+    x.fillStyle="#1a1a1c"; x.fillRect(W*0.035,W*0.89,W*0.13,W*0.07);
+    x.strokeStyle="rgba(255,255,255,.18)"; x.strokeRect(W*0.035,W*0.89,W*0.13,W*0.07);
+    var lg=x.createRadialGradient(W*0.09,W*0.80,0,W*0.09,W*0.80,W*0.06); lg.addColorStop(0,"rgba(228,0,124,.55)"); lg.addColorStop(1,"rgba(228,0,124,0)");
+    x.fillStyle=lg; x.beginPath(); x.arc(W*0.09,W*0.80,W*0.06,0,6.2832); x.fill();
+    x.fillStyle="#E4007C"; x.beginPath(); x.arc(W*0.09,W*0.80,W*0.012,0,6.2832); x.fill();
+    // the arm's base and rest
+    var bg=x.createRadialGradient(G.px*W-W*0.01,G.py*W-W*0.01,0,G.px*W,G.py*W,W*0.075); bg.addColorStop(0,"#9a9aa0"); bg.addColorStop(1,"#2b2b2f");
+    x.fillStyle=bg; x.beginPath(); x.arc(G.px*W,G.py*W,W*0.075,0,6.2832); x.fill();
+    return c;
+  }
+  function vinyl(W){
+    var c=mk(Math.round(G.R*2*W)), x=c.getContext("2d"), R=c.width/2;
+    x.translate(R,R);
+    x.fillStyle="#0a0a0b"; x.beginPath(); x.arc(0,0,R,0,6.2832); x.fill();
+    for(var k=0;k<150;k++){ var rr=R*(0.36+k*0.0042); x.strokeStyle="rgba(255,255,255,"+(0.018+((k*13)%7)*0.004)+")"; x.lineWidth=1; x.beginPath(); x.arc(0,0,rr,0,6.2832); x.stroke(); }
+    x.strokeStyle="rgba(0,0,0,.9)"; x.lineWidth=R*0.012; [0.52,0.66,0.8].forEach(function(f){ x.beginPath(); x.arc(0,0,R*f,0,6.2832); x.stroke(); });   // gaps between tracks
+    x.strokeStyle="rgba(255,255,255,.12)"; x.lineWidth=1.5; x.beginPath(); x.arc(0,0,R*0.995,0,6.2832); x.stroke();
+    return c;
+  }
   function draw(now){
-    var W=cv.width, H=cv.height, cx=W*0.46, cy=H*0.5, R=W*0.4, r=cur>=0?recs[cur]:null;
-    g.clearRect(0,0,W,H);
-    var bg=g.createLinearGradient(0,0,W,H); bg.addColorStop(0,"#1b1b1d"); bg.addColorStop(1,"#0c0c0d");
-    g.fillStyle=bg; g.fillRect(0,0,W,H);
-    // platter with strobe dots
-    g.fillStyle="#2a2a2d"; g.beginPath(); g.arc(cx,cy,R*1.06,0,6.2832); g.fill();
-    var sa=st.ang*(reduce&&!st.down?0:1);
-    for(var i=0;i<120;i++){ var a=sa+i*6.2832/120; g.fillStyle=i%2?"#3a3a3e":"#9a9aa0"; g.beginPath(); g.arc(cx+Math.cos(a)*R*1.03,cy+Math.sin(a)*R*1.03,R*0.009,0,6.2832); g.fill(); }
-    // the record
+    var W=cv.width, H=cv.height, cx=G.cx*W, cy=G.cy*W, R=G.R*W, r=cur>=0?recs[cur]:null;
+    if(!base0c) base0c=still(W); if(!vin) vin=vinyl(W);
+    g.clearRect(0,0,W,H); g.drawImage(base0c,0,0);
+    var sa=st.ang;
+    // strobe dots on the platter's edge
+    for(var i=0;i<90;i++){ var a=sa+i*6.2832/90; g.fillStyle=i%2?"#2c2c30":"#b4b4ba"; g.beginPath(); g.arc(cx+Math.cos(a)*R*1.065,cy+Math.sin(a)*R*1.065,R*0.009,0,6.2832); g.fill(); }
+    // the record turns
     g.save(); g.translate(cx,cy); g.rotate(sa);
-    g.fillStyle="#070707"; g.beginPath(); g.arc(0,0,R,0,6.2832); g.fill();
-    for(var k=0;k<34;k++){ var rr=R*(0.38+k*0.0175); g.strokeStyle="rgba(255,255,255,"+(k%5?0.035:0.07)+")"; g.lineWidth=1; g.beginPath(); g.arc(0,0,rr,0,6.2832); g.stroke(); }
-    g.strokeStyle="rgba(255,255,255,.1)"; g.lineWidth=R*0.05; g.beginPath(); g.arc(0,0,R*0.8,-0.5,0.35); g.stroke();
-    var im=r?imgs[r.k]:null, lr=R*0.34;
+    g.drawImage(vin,-R,-R,R*2,R*2);
+    var im=r?imgs[r.k]:null, lr=R*0.33;
     g.save(); g.beginPath(); g.arc(0,0,lr,0,6.2832); g.clip();
     if(im&&im.complete&&im.naturalWidth){ g.drawImage(im,-lr,-lr,lr*2,lr*2); } else { g.fillStyle="#E4007C"; g.fillRect(-lr,-lr,lr*2,lr*2); }
     g.restore();
-    g.fillStyle="#d9d9d9"; g.beginPath(); g.arc(0,0,R*0.025,0,6.2832); g.fill();
+    g.strokeStyle="rgba(0,0,0,.35)"; g.lineWidth=R*0.012; g.beginPath(); g.arc(0,0,lr,0,6.2832); g.stroke();
     g.restore();
+    // the sheen stays where the light is
+    [[-2.35,0.5,0.11],[0.8,0.45,0.07]].forEach(function(s){
+      var gr=g.createRadialGradient(cx,cy,R*0.36,cx,cy,R);
+      gr.addColorStop(0,"rgba(255,255,255,0)"); gr.addColorStop(0.5,"rgba(255,255,255,"+s[2]+")"); gr.addColorStop(1,"rgba(255,255,255,0)");
+      g.fillStyle=gr; g.beginPath(); g.moveTo(cx,cy); g.arc(cx,cy,R*0.995,s[0],s[0]+s[1]); g.closePath(); g.fill();
+    });
+    g.fillStyle="#cfcfd4"; g.beginPath(); g.arc(cx,cy,R*0.03,0,6.2832); g.fill();
+    g.fillStyle="#7a7a80"; g.beginPath(); g.arc(cx,cy,R*0.014,0,6.2832); g.fill();
     // the tonearm: Seth's LED bow (item 164's colours when they are there)
-    var px=W*0.9, py=H*0.16, rest=0.06, play=0.42, aa=rest+(play-rest)*st.armA, L=R*1.1;
-    var ang=Math.PI/2+aa;
-    var tx=px+Math.cos(ang)*L, ty=py+Math.sin(ang)*L;
-    g.strokeStyle="#bdbdc2"; g.lineWidth=W*0.012; g.lineCap="round"; g.beginPath(); g.moveTo(px,py); g.lineTo(tx,ty); g.stroke();
-    var n=18, led=window.__ssLed;
+    var a=st.arm, t=tipAt(a), px=G.px*W, py=G.py*W, tx=t.x*W, ty=t.y*W, lift=st.armDrag?1:(st.needle?0:0.4);
+    var dx=(tx-px), dy=(ty-py), ln=Math.sqrt(dx*dx+dy*dy), ux=dx/ln, uy=dy/ln;
+    g.strokeStyle="rgba(0,0,0,"+(0.45-0.15*lift)+")"; g.lineCap="round"; g.lineWidth=W*0.016;
+    g.beginPath(); g.moveTo(px+W*0.01,py+W*0.016); g.lineTo(tx+W*(0.012+0.02*lift),ty+W*(0.02+0.03*lift)); g.stroke();   // shadow
+    g.strokeStyle="#2b2b2f"; g.lineWidth=W*0.05; g.beginPath(); g.moveTo(px-ux*W*0.05,py-uy*W*0.05); g.lineTo(px-ux*W*0.11,py-uy*W*0.11); g.stroke();   // counterweight
+    var tg=g.createLinearGradient(px-uy*W*0.01,py+ux*W*0.01,px+uy*W*0.01,py-ux*W*0.01); tg.addColorStop(0,"#f2f2f5"); tg.addColorStop(1,"#7d7d84");
+    g.strokeStyle=tg; g.lineWidth=W*0.014; g.beginPath(); g.moveTo(px,py); g.lineTo(tx-ux*W*0.05,ty-uy*W*0.05); g.stroke();
+    var n=16, led=window.__ssLed;
     for(var j=0;j<n;j++){
-      var u=(j+1)/(n+1), lx=px+(tx-px)*u, ly=py+(ty-py)*u, c=led?led(j,n,now):{c:"#E4007C",b:0.8};
-      g.fillStyle=c.c; g.globalAlpha=0.35+0.65*(c.b==null?1:c.b); g.beginPath(); g.arc(lx,ly,W*0.0075,0,6.2832); g.fill();
+      var u=0.12+0.8*j/(n-1), lx=px+(tx-px)*u-ux*W*0.05*u, ly=py+(ty-py)*u-uy*W*0.05*u, c=led?led(j,n,now):{c:"#E4007C",b:0.8};
+      var gl=g.createRadialGradient(lx,ly,0,lx,ly,W*0.016); gl.addColorStop(0,c.c); gl.addColorStop(1,"rgba(0,0,0,0)");
+      g.globalAlpha=0.25+0.5*(c.b==null?1:c.b); g.fillStyle=gl; g.beginPath(); g.arc(lx,ly,W*0.016,0,6.2832); g.fill();
+      g.globalAlpha=1; g.fillStyle=c.c; g.beginPath(); g.arc(lx,ly,W*0.0055,0,6.2832); g.fill();
     }
-    g.globalAlpha=1;
-    g.fillStyle="#d0d0d4"; g.beginPath(); g.arc(px,py,W*0.03,0,6.2832); g.fill();
-    g.fillStyle="#E4007C"; g.save(); g.translate(tx,ty); g.rotate(ang); g.fillRect(-W*0.012,-W*0.022,W*0.045,W*0.044); g.restore();
+    g.save(); g.translate(tx,ty); g.rotate(Math.atan2(uy,ux)+0.42);       // the headshell, angled like a real one
+    g.fillStyle="#d8d8dc"; g.fillRect(-W*0.055,-W*0.017,W*0.07,W*0.034);
+    g.fillStyle="#E4007C"; g.fillRect(-W*0.012,-W*0.014,W*0.032,W*0.028);
+    g.fillStyle="#fff"; g.fillRect(W*0.016,-W*0.0025,W*0.012,W*0.005);
+    g.restore();
+    g.fillStyle="#c9c9ce"; g.beginPath(); g.arc(px,py,W*0.03,0,6.2832); g.fill();
+    g.fillStyle="#E4007C"; g.beginPath(); g.arc(px,py,W*0.009,0,6.2832); g.fill();
   }
   if("IntersectionObserver" in window){
     new IntersectionObserver(function(es){ onScreen=es[0].isIntersecting; if(onScreen){ draw(performance.now()); kick(); } },{rootMargin:"120px"}).observe(cv);
@@ -3530,7 +3633,8 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 
   window.__ssTurntable={stems:function(){ var k=cur>=0?recs[cur].k:""; return {has:!!STEMS[k],ready:sReady(k),on:sOn[k]||null,gain:sG[k]||null,mix:mixG,shown:!sBox.hidden}; },
     stem:function(i){ var bs=sBtns.querySelectorAll("button"); if(bs[i]) bs[i].click(); },
-    state:function(){ return {cur:cur,k:cur>=0?recs[cur].k:"",needle:st.needle,motor:st.motor,w:st.w,rate:rate,down:st.down,pos:st.pos,rpm:st.rpm,pitch:st.pitch,bpm:oBpm.textContent,recs:recs.length,loaded:cur>=0&&!!bufs[recs[cur].k],ctx:C?C.state:"none",gain:out?out.gain.value:0}; },
+    arm:function(){ return tipAt(st.arm); }, armAt:function(p){ return tipAt(p<0?G.rest:G.aOut+(G.aIn-G.aOut)*p); },
+    state:function(){ return {prog:len()?(st.pos%len())/len():0,armDrag:st.armDrag,arm:st.arm,cur:cur,k:cur>=0?recs[cur].k:"",needle:st.needle,motor:st.motor,w:st.w,rate:rate,down:st.down,pos:st.pos,rpm:st.rpm,pitch:st.pitch,bpm:oBpm.textContent,recs:recs.length,loaded:cur>=0&&!!bufs[recs[cur].k],ctx:C?C.state:"none",gain:out?out.gain.value:0}; },
     pick:pick, needle:needle};
   pick(0,false);
 })();
