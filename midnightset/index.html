@@ -3213,7 +3213,8 @@ if (!window.MS_SHUT) {
 (function () {
   'use strict';
   var CFG = {
-    CUE_BAR: 4,            // bar of the playing record at which the next one is cued
+    CUE_BAR: 4,            // bar of the playing record at which the next one is cued (after a mix: the crossfade takes bars 0–4)
+    CUE_FIRST: 0,          // the first record of a set: the next one is cued at once, so the tempo fader is there from the start (Martin, 8 Dec 2026, 02:02)
     DROP_FROM: 6, DROP_TO: 9,   // bars in which a drop counts; at DROP_TO the set mixes by itself
     XF_BARS: 4,            // crossfade, and the tempo ride of both decks to the new record's own tempo
     TAP_PERFECT: 0.06, TAP_GOOD: 0.12,
@@ -3404,7 +3405,10 @@ if (!window.MS_SHUT) {
     if (want * (1 + sign * off) > 1 + lv.pitch || want * (1 + sign * off) < 1 - lv.pitch) sign = -sign;
     S.Bk.rate = clamp(want * (1 + sign * off), 1 - lv.pitch, 1 + lv.pitch);
     S.Bk.rate = Math.round(S.Bk.rate * tr.bpm * 10) / 10 / tr.bpm;
-    banner(T('cue', tr.t), T('cuehint', bpmOf(S.A).toFixed(1)), '#fff', 3.2);
+    var hb = T('cue', tr.t), hs = T('cuehint', bpmOf(S.A).toFixed(1)), w = S.words.length ? S.words[S.words.length - 1] : null, bk = S.Bk;
+    var wait = w && !w.gone ? w.t + w.life - now() - 0.3 : 0;   // the hour's big word at the start stays readable; the cue line follows it
+    if (wait > 0.05) setTimeout(function () { if (S.Bk === bk && !S.dropped && S.phase === 'play') banner(hb, hs, '#fff', 3.2); }, wait * 1000);
+    else banner(hb, hs, '#fff', 3.2);
     emit('cue', S.Bk);
   }
   function drop(tHeard, auto) {
@@ -3458,7 +3462,7 @@ if (!window.MS_SHUT) {
     if (S.xf && ctx.currentTime >= S.xf.to) advance();
     var last = S.idx === SEQ.length - 1, hold = S.endIdx >= 0 && S.idx >= S.endIdx;   // a one-hour round (mods/06_party) ends here
     if (!last) {
-      if (!S.Bk && !S.xf && !hold && p >= CFG.CUE_BAR * 4) cue();
+      if (!S.Bk && !S.xf && !hold && p >= (S.drops ? CFG.CUE_BAR : CFG.CUE_FIRST) * 4) cue();
       if (S.Bk && !S.dropped && p >= LV().dropTo * 4 + CFG.AUTO_LATE) drop(ctx.currentTime + S.lat + 0.01, true);
     } else if (!S.xf) {
       if (S.countFrom === null && p >= CFG.FIN_BEAT - CFG.COUNT - 0.5) { S.countFrom = CFG.FIN_BEAT - CFG.COUNT; banner('23:59:50', T('midnight'), GOLD, 2.2); }
