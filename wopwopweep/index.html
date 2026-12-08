@@ -59,6 +59,12 @@ body{font-family:"Inter",system-ui,sans-serif;-webkit-text-size-adjust:100%;over
 .ww-ini{width:84px;height:44px;text-align:center;font:500 18px/1 "Plex Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;background:#000;color:#fff;border:1px solid #fff;border-radius:10px}
 .ww-links{font:500 11px/1.4 "Plex Mono",ui-monospace,monospace;letter-spacing:.08em;margin:8px 0 0;color:#bbb}.ww-links a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
 .ww-locked #wwLock{background:#000}.ww-locked #wwCanvas,.ww-locked .ww-name,.ww-locked #wwMute,.ww-locked #wwPauseBtn{visibility:hidden}
+.ww-stars{font:400 44px/1 "Chivo",Georgia,serif;color:#FFD36B;letter-spacing:.08em;margin:4px 0 6px}
+.ww-next{border-left-color:#FFD36B}.ww-next b{font:500 12px/1.6 "Plex Mono",ui-monospace,monospace;letter-spacing:.1em;color:#FFD36B}
+.ww-jr{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
+.ww-jr span{font:500 12px/1 "Plex Mono",ui-monospace,monospace;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 9px;color:#FFD36B}
+.ww-jr span i{font-style:normal;color:#fff;margin-right:2px}.ww-jr .ww-bad{color:#FF3B3B;border-color:#FF3B3B}.ww-jr .ww-off{color:#555;border-color:#333}.ww-jr .ww-off i{color:#555}
+.ww-chip:disabled{opacity:.3;cursor:default}
 .ww-credit{font:500 10px/1.4 "Plex Mono",ui-monospace,monospace;color:#999;margin:12px 0 0}
 @media (prefers-reduced-motion: reduce){.ww-j.ww-pop{animation:none;opacity:1}.ww-pad.ww-on{transform:none}}
 @media (max-width:520px){.ww-top .ww-arc{display:none}.ww-top .ww-name{font-size:18px}.ww-top button{padding:6px 9px}}
@@ -80,8 +86,9 @@ body{font-family:"Inter",system-ui,sans-serif;-webkit-text-size-adjust:100%;over
       <div class="ww-how" id="wwHow"></div>
       <div class="ww-row"><span class="ww-lab" data-t="players">Players</span><button type="button" class="ww-chip" data-n="1">1</button><button type="button" class="ww-chip" data-n="2">2</button><button type="button" class="ww-chip" data-n="3">3</button><button type="button" class="ww-chip" data-n="4">4</button><button type="button" class="ww-chip" data-n="5">5</button></div>
       <p class="ww-small" id="wwKeys"></p>
+      <div class="ww-row" id="wwStages" style="display:none"><span class="ww-lab" data-t="startat">Start at stage</span><button type="button" class="ww-chip" data-s="0">1</button><button type="button" class="ww-chip" data-s="1">2</button><button type="button" class="ww-chip" data-s="2">3</button><button type="button" class="ww-chip" data-s="3">4</button><button type="button" class="ww-chip" data-s="4">5</button></div>
       <div class="ww-row"><button type="button" class="ww-go" id="wwStart" data-t="start">Start</button></div>
-      <p class="ww-small" id="wwNote" data-t="note">Sound on. One round is one minute.</p>
+      <p class="ww-small" id="wwNote" data-t="note">Sound on. Five stages, about four minutes, each one faster.</p>
       <p class="ww-credit" data-t="credit">Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover art: Johannes.</p>
       <p class="ww-links"><a href="../#nArcade" data-t="back">Back to the arcade</a> · <a href="../impressum/" data-t="imprint">Imprint</a> · <a href="../datenschutz/" data-t="privacy">Privacy</a></p>
     </div></div>
@@ -98,13 +105,24 @@ body{font-family:"Inter",system-ui,sans-serif;-webkit-text-size-adjust:100%;over
 
     <div class="ww-panel" id="wwPause" style="display:none"><div class="ww-card"><p class="ww-eye" data-t="paused">Paused</p><h2 class="ww-h">Wop. Wop.</h2><div class="ww-row"><button type="button" class="ww-go" id="wwCont" data-t="cont">Continue</button><button type="button" class="ww-sec" id="wwQuit" data-t="quit">Quit round</button></div></div></div>
 
+    <div class="ww-panel" id="wwCard" style="display:none"><div class="ww-card">
+      <p class="ww-eye" id="wwCardEye">Stage 1 clear</p>
+      <p class="ww-stars" id="wwCardStars" aria-live="polite"></p>
+      <p class="ww-q" id="wwCardSub"></p>
+      <ol class="ww-rank" id="wwCardRank"></ol>
+      <div class="ww-ch ww-next" id="wwCardNext"></div>
+      <div class="ww-row"><button type="button" class="ww-go" id="wwNext" data-t="next">Next stage</button></div>
+      <p class="ww-small" id="wwCount"></p>
+    </div></div>
+
     <div class="ww-panel" id="wwEnd" style="display:none"><div class="ww-card">
       <p class="ww-eye" id="wwEndEye">Round over</p>
       <h2 class="ww-h" id="wwEndHead"></h2>
       <p class="ww-q" id="wwEndSub"></p>
+      <div class="ww-jr" id="wwJourney"></div>
       <ol class="ww-rank" id="wwRank"></ol>
       <div class="ww-aw" id="wwAwards"></div>
-      <div class="ww-row"><button type="button" class="ww-go" id="wwAgain" data-t="again">Play again</button><button type="button" class="ww-sec" id="wwNew" data-t="newnotes">New notes</button><button type="button" class="ww-sec" id="wwMenu" data-t="players">Players</button></div>
+      <div class="ww-row"><button type="button" class="ww-go" id="wwRetry" style="display:none">Retry</button><button type="button" class="ww-go" id="wwAgain" data-t="again">Play again</button><button type="button" class="ww-sec" id="wwNew" data-t="newnotes">New notes</button><button type="button" class="ww-sec" id="wwMenu" data-t="players">Players</button></div>
       <p class="ww-eye" style="margin-top:14px" data-t="chal">Challenge a friend with the winner’s ghost</p>
       <div class="ww-row"><input class="ww-ini" id="wwIni" maxlength="3" aria-label="Your initials" placeholder="AAA" autocomplete="off"><button type="button" class="ww-sec" id="wwMail" data-t="email">Email</button><button type="button" class="ww-sec" id="wwShare" style="display:none" data-t="share">Share</button><button type="button" class="ww-sec" id="wwCopy" data-t="copy">Copy link</button></div>
       <p class="ww-small" id="wwCopied" data-t="mailhint">Email opens your mail app with subject and text ready.</p>
@@ -113,7 +131,7 @@ body{font-family:"Inter",system-ui,sans-serif;-webkit-text-size-adjust:100%;over
   <div class="ww-pads" id="wwPads"></div>
 </div>
 <script>
-window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five strings. Five friends. One desert.", "how": "Notes slide to the white line. {w}: tap your pad on it. {h}: hold it to the end. Every hit walks your creature on. Eight in a row throws an orange cloud at whoever is ahead of you. Hold your next weep and you float over it; let go and you are stuck. When all of you hold the same weep, it is a full chord.", "players": "Players", "keys": "Phone: one pad each. Laptop: {x}.", "start": "Start", "note": "Sound on. One round is one minute.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover art: Johannes.", "ghostbanner": "{x} walked {y} m and left a ghost for you. Same song, same notes. Walk past it.", "tuning": "Tuning the strings", "moment": "One moment.", "paused": "Paused", "cont": "Continue", "quit": "Quit round", "over": "Round over", "wins": "Player {x} walks it", "heat": "A dead heat", "by": "By {x} m. Rematch?", "blink": "Nobody blinked.", "perfect": "A perfect walk on these notes: {x} m.", "newbest": "New best on this device.", "beatghost": "You beat {x}’s ghost by {y} m.", "levelghost": "Level with {x}’s ghost. Again.", "ghostwins": "{x}’s ghost wins by {y} m. Rematch?", "player": "Player {x}", "stats": "{x}% perfect · best ×{y} · {z} weeps", "aw1": "Cloud thrower", "aw2": "Longest weeper", "aw3": "On the beat", "aw4": "Rained on", "again": "Play again", "newnotes": "New notes", "chal": "Challenge a friend with the winner’s ghost", "email": "Email", "share": "Share", "copy": "Copy link", "copied": "Copied. Paste it anywhere.", "mailhint": "Email opens your mail app with subject and text ready.", "soundon": "Sound on", "soundoff": "Sound off", "pause": "Pause", "subj1": "Can you out-walk me in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: I beat your {x} m. Your move.", "hey": "Hey,", "walked": "I just walked {x} m in Wop Wop Weep, the new couch game in Seth Schwarz’s arcade.", "beat": "I just beat your ghost in Wop Wop Weep: {x} m against your {y}.", "desc": "A cloud-headed creature crosses a yellow desert to his track Wop Wop Weep: tap the wops, hold the weeps, and every streak of eight throws an orange cloud at whoever is ahead of you.", "ghostlink": "My ghost is waiting in this link. Same song, same notes. Bring up to four friends to the same screen and try to walk past it:", "runs": "It runs right in your browser, on your phone too. No download, no sign-up. Sound on.", "lockeye": "Advent calendar · door 23", "lockline": "Opens on 23 December at 07:00 Berlin time.", "lockbtn": "Open the calendar", "back": "Back to the arcade", "imprint": "Imprint", "privacy": "Privacy", "loaderr": "The track did not load ({x}). Try again.", "padlabel": "Player {x}, string {y}"};window.WOP_TR={"de": {"eye": "Sofaspiel · bis zu fünf · ein Bildschirm", "tag": "Fünf Saiten. Fünf Freunde. Eine Wüste.", "how": "Die Noten gleiten auf die weiße Linie. {w}: Tippe genau dann auf dein Feld. {h}: Halte bis zum Ende. Jeder Treffer trägt deine Kreatur weiter. Acht in Folge werfen eine orange Wolke auf die Person vor dir. Halte deinen nächsten Weep, dann schwebst du darüber; lässt du los, steckst du fest. Halten alle denselben Weep, klingt ein voller Akkord.", "players": "Spieler", "keys": "Handy: ein Feld pro Person. Laptop: {x}.", "start": "Start", "note": "Ton an. Eine Runde dauert eine Minute.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover: Johannes.", "ghostbanner": "{x} ist {y} m gelaufen und hat dir einen Geist dagelassen. Gleicher Song, gleiche Noten. Lauf an ihm vorbei.", "tuning": "Die Saiten werden gestimmt", "moment": "Einen Moment.", "paused": "Pause", "cont": "Weiter", "quit": "Runde beenden", "over": "Runde vorbei", "wins": "Spieler {x} gewinnt", "heat": "Totes Rennen", "by": "Mit {x} m. Revanche?", "blink": "Niemand hat geblinzelt.", "perfect": "Ein perfekter Lauf mit diesen Noten: {x} m.", "newbest": "Neuer Bestwert auf diesem Gerät.", "beatghost": "Du hast {x}s Geist um {y} m geschlagen.", "levelghost": "Gleichauf mit {x}s Geist. Noch mal.", "ghostwins": "{x}s Geist gewinnt mit {y} m. Revanche?", "player": "Spieler {x}", "stats": "{x} % perfekt · beste ×{y} · {z} Weeps", "aw1": "Wolkenwerfer", "aw2": "Längster Weep", "aw3": "Auf dem Beat", "aw4": "Verregnet", "again": "Noch mal", "newnotes": "Neue Noten", "chal": "Fordere jemanden mit dem Geist des Siegers heraus", "email": "E-Mail", "share": "Teilen", "copy": "Link kopieren", "copied": "Kopiert. Füge es irgendwo ein.", "mailhint": "E-Mail öffnet dein Mailprogramm mit Betreff und Text.", "soundon": "Ton an", "soundoff": "Ton aus", "pause": "Pause", "subj1": "Läufst du weiter als ich in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: Deine {x} m sind geschlagen. Du bist dran.", "hey": "Hey,", "walked": "Ich bin gerade {x} m in Wop Wop Weep gelaufen, dem neuen Sofaspiel in Seth Schwarz’ Arcade.", "beat": "Ich habe gerade deinen Geist in Wop Wop Weep geschlagen: {x} m gegen deine {y}.", "desc": "Eine Kreatur mit einem Wolkenkopf durchquert eine gelbe Wüste zu seinem Track Wop Wop Weep: Tippe die Wops, halte die Weeps, und jede Serie von acht wirft eine orange Wolke auf die Person vor dir.", "ghostlink": "Mein Geist wartet in diesem Link. Gleicher Song, gleiche Noten. Hol bis zu vier Freunde vor denselben Bildschirm und versucht, an ihm vorbeizulaufen:", "runs": "Es läuft direkt im Browser, auch auf dem Handy. Kein Download, keine Anmeldung. Ton an.", "lockeye": "Adventskalender · Türchen 23", "lockline": "Öffnet am 23. Dezember um 7:00 Uhr Berliner Zeit.", "lockbtn": "Zum Kalender", "back": "Zurück zur Arcade", "imprint": "Impressum", "privacy": "Datenschutz", "loaderr": "Der Track wurde nicht geladen ({x}). Versuch es noch einmal.", "padlabel": "Spieler {x}, Saite {y}"}, "es": {"eye": "Juego de sofá · hasta cinco · una pantalla", "tag": "Cinco cuerdas. Cinco amigos. Un desierto.", "how": "Las notas se deslizan hasta la línea blanca. {w}: toca tu botón justo ahí. {h}: mantenlo hasta el final. Cada acierto hace avanzar a tu criatura. Ocho seguidos lanzan una nube naranja a quien vaya delante de ti. Mantén tu siguiente weep y flotas por encima; si sueltas, te quedas atascado. Si todos mantienen el mismo weep, suena un acorde completo.", "players": "Jugadores", "keys": "Móvil: un botón por persona. Portátil: {x}.", "start": "Empezar", "note": "Con sonido. Una ronda dura un minuto.", "credit": "Tema: Wop Wop Weep, Seth Schwarz (KDB Records). Portada: Johannes.", "ghostbanner": "{x} caminó {y} m y te dejó un fantasma. La misma canción, las mismas notas. Pásalo.", "tuning": "Afinando las cuerdas", "moment": "Un momento.", "paused": "En pausa", "cont": "Seguir", "quit": "Salir de la ronda", "over": "Fin de la ronda", "wins": "Gana el jugador {x}", "heat": "Empate total", "by": "Por {x} m. ¿Revancha?", "blink": "Nadie parpadeó.", "perfect": "Un recorrido perfecto con estas notas: {x} m.", "newbest": "Nuevo récord en este dispositivo.", "beatghost": "Has ganado al fantasma de {x} por {y} m.", "levelghost": "Empate con el fantasma de {x}. Otra vez.", "ghostwins": "El fantasma de {x} gana por {y} m. ¿Revancha?", "player": "Jugador {x}", "stats": "{x} % perfecto · mejor ×{y} · {z} weeps", "aw1": "Lanzanubes", "aw2": "El weep más largo", "aw3": "Al compás", "aw4": "Pasado por agua", "again": "Jugar otra vez", "newnotes": "Notas nuevas", "chal": "Reta a alguien con el fantasma del ganador", "email": "Correo", "share": "Compartir", "copy": "Copiar enlace", "copied": "Copiado. Pégalo donde quieras.", "mailhint": "Correo abre tu aplicación de correo con asunto y texto listos.", "soundon": "Sonido sí", "soundoff": "Sonido no", "pause": "Pausa", "subj1": "¿Llegas más lejos que yo en Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: he superado tus {x} m. Te toca.", "hey": "¡Hola!", "walked": "Acabo de recorrer {x} m en Wop Wop Weep, el nuevo juego de sofá del arcade de Seth Schwarz.", "beat": "Acabo de ganar a tu fantasma en Wop Wop Weep: {x} m contra tus {y}.", "desc": "Una criatura con cabeza de nube cruza un desierto amarillo al ritmo de su tema Wop Wop Weep: toca los wops, mantén los weeps, y cada racha de ocho lanza una nube naranja a quien vaya delante.", "ghostlink": "Mi fantasma te espera en este enlace. La misma canción, las mismas notas. Reúne hasta cuatro amigos frente a la misma pantalla e intentad pasarlo:", "runs": "Funciona en el navegador, también en el móvil. Sin descargas ni registro. Con sonido.", "lockeye": "Calendario de Adviento · puerta 23", "lockline": "Se abre el 23 de diciembre a las 07:00, hora de Berlín.", "lockbtn": "Abrir el calendario", "back": "Volver al arcade", "imprint": "Aviso legal", "privacy": "Privacidad", "loaderr": "El tema no se ha cargado ({x}). Inténtalo de nuevo.", "padlabel": "Jugador {x}, cuerda {y}"}, "fr": {"eye": "Jeu de canapé · jusqu’à cinq · un écran", "tag": "Cinq cordes. Cinq amis. Un désert.", "how": "Les notes glissent vers la ligne blanche. {w} : touche ton bouton pile à ce moment. {h} : tiens jusqu’au bout. Chaque note réussie fait avancer ta créature. Huit d’affilée lancent un nuage orange sur la personne devant toi. Tiens ton prochain weep et tu flottes au-dessus ; lâche et tu restes coincé. Si tout le monde tient le même weep, c’est un accord complet.", "players": "Joueurs", "keys": "Téléphone : un bouton par personne. Ordinateur : {x}.", "start": "Jouer", "note": "Son activé. Une manche dure une minute.", "credit": "Morceau : Wop Wop Weep, Seth Schwarz (KDB Records). Pochette : Johannes.", "ghostbanner": "{x} a marché {y} m et t’a laissé un fantôme. Même morceau, mêmes notes. Dépasse-le.", "tuning": "On accorde les cordes", "moment": "Un instant.", "paused": "En pause", "cont": "Continuer", "quit": "Quitter la manche", "over": "Manche terminée", "wins": "Le joueur {x} l’emporte", "heat": "Égalité parfaite", "by": "De {x} m. Revanche ?", "blink": "Personne n’a cillé.", "perfect": "Une marche parfaite sur ces notes : {x} m.", "newbest": "Nouveau record sur cet appareil.", "beatghost": "Tu as battu le fantôme de {x} de {y} m.", "levelghost": "À égalité avec le fantôme de {x}. Encore.", "ghostwins": "Le fantôme de {x} gagne de {y} m. Revanche ?", "player": "Joueur {x}", "stats": "{x} % parfait · meilleure série ×{y} · {z} weeps", "aw1": "Lanceur de nuages", "aw2": "Le plus long weep", "aw3": "Dans le tempo", "aw4": "Sous la pluie", "again": "Rejouer", "newnotes": "Nouvelles notes", "chal": "Défie quelqu’un avec le fantôme du gagnant", "email": "E-mail", "share": "Partager", "copy": "Copier le lien", "copied": "Copié. Colle-le où tu veux.", "mailhint": "E-mail ouvre ta messagerie avec objet et texte prêts.", "soundon": "Son activé", "soundoff": "Son coupé", "pause": "Pause", "subj1": "Tu marches plus loin que moi dans Wop Wop Weep ? ({x} m)", "subj2": "Wop Wop Weep : j’ai battu tes {x} m. À toi.", "hey": "Salut,", "walked": "Je viens de marcher {x} m dans Wop Wop Weep, le nouveau jeu de canapé de l’arcade de Seth Schwarz.", "beat": "Je viens de battre ton fantôme dans Wop Wop Weep : {x} m contre tes {y}.", "desc": "Une créature à tête de nuage traverse un désert jaune sur son morceau Wop Wop Weep : touche les wops, tiens les weeps, et chaque série de huit lance un nuage orange sur la personne devant toi.", "ghostlink": "Mon fantôme t’attend dans ce lien. Même morceau, mêmes notes. Réunis jusqu’à quatre amis devant le même écran et essayez de le dépasser :", "runs": "Ça marche directement dans le navigateur, sur téléphone aussi. Rien à télécharger, pas d’inscription. Son activé.", "lockeye": "Calendrier de l’Avent · porte 23", "lockline": "Ouvre le 23 décembre à 7 h 00, heure de Berlin.", "lockbtn": "Ouvrir le calendrier", "back": "Retour à l’arcade", "imprint": "Mentions légales", "privacy": "Confidentialité", "loaderr": "Le morceau ne s’est pas chargé ({x}). Réessaie.", "padlabel": "Joueur {x}, corde {y}"}, "it": {"eye": "Gioco da divano · fino a cinque · uno schermo", "tag": "Cinque corde. Cinque amici. Un deserto.", "how": "Le note scivolano fino alla linea bianca. {w}: tocca il tuo pulsante proprio lì. {h}: tienilo fino alla fine. Ogni colpo fa avanzare la tua creatura. Otto di fila lanciano una nuvola arancione su chi ti sta davanti. Tieni il prossimo weep e ci voli sopra; se molli, resti bloccato. Se tutti tengono lo stesso weep, è un accordo pieno.", "players": "Giocatori", "keys": "Telefono: un pulsante a testa. Portatile: {x}.", "start": "Inizia", "note": "Audio acceso. Un round dura un minuto.", "credit": "Brano: Wop Wop Weep, Seth Schwarz (KDB Records). Copertina: Johannes.", "ghostbanner": "{x} ha camminato {y} m e ti ha lasciato un fantasma. Stessa canzone, stesse note. Superalo.", "tuning": "Accordiamo le corde", "moment": "Un attimo.", "paused": "In pausa", "cont": "Continua", "quit": "Esci dal round", "over": "Round finito", "wins": "Vince il giocatore {x}", "heat": "Pari assoluto", "by": "Di {x} m. Rivincita?", "blink": "Nessuno ha battuto ciglio.", "perfect": "Una camminata perfetta su queste note: {x} m.", "newbest": "Nuovo record su questo dispositivo.", "beatghost": "Hai battuto il fantasma di {x} di {y} m.", "levelghost": "Pari con il fantasma di {x}. Ancora.", "ghostwins": "Il fantasma di {x} vince di {y} m. Rivincita?", "player": "Giocatore {x}", "stats": "{x}% perfetto · serie migliore ×{y} · {z} weep", "aw1": "Lanciatore di nuvole", "aw2": "Il weep più lungo", "aw3": "A tempo", "aw4": "Sotto la pioggia", "again": "Gioca ancora", "newnotes": "Nuove note", "chal": "Sfida qualcuno con il fantasma del vincitore", "email": "E-mail", "share": "Condividi", "copy": "Copia link", "copied": "Copiato. Incollalo dove vuoi.", "mailhint": "E-mail apre la tua posta con oggetto e testo già pronti.", "soundon": "Audio sì", "soundoff": "Audio no", "pause": "Pausa", "subj1": "Riesci a camminare più lontano di me in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: ho battuto i tuoi {x} m. Tocca a te.", "hey": "Ciao,", "walked": "Ho appena camminato {x} m in Wop Wop Weep, il nuovo gioco da divano dell’arcade di Seth Schwarz.", "beat": "Ho appena battuto il tuo fantasma in Wop Wop Weep: {x} m contro i tuoi {y}.", "desc": "Una creatura con la testa di nuvola attraversa un deserto giallo sul suo brano Wop Wop Weep: tocca i wop, tieni i weep, e ogni serie di otto lancia una nuvola arancione su chi ti sta davanti.", "ghostlink": "Il mio fantasma ti aspetta in questo link. Stessa canzone, stesse note. Porta fino a quattro amici davanti allo stesso schermo e provate a superarlo:", "runs": "Funziona nel browser, anche sul telefono. Niente download, niente registrazione. Audio acceso.", "lockeye": "Calendario dell’Avvento · porta 23", "lockline": "Si apre il 23 dicembre alle 7:00, ora di Berlino.", "lockbtn": "Apri il calendario", "back": "Torna all’arcade", "imprint": "Note legali", "privacy": "Privacy", "loaderr": "Il brano non si è caricato ({x}). Riprova.", "padlabel": "Giocatore {x}, corda {y}"}, "pt": {"eye": "Jogo de sofá · até cinco · um ecrã", "tag": "Cinco cordas. Cinco amigos. Um deserto.", "how": "As notas deslizam até à linha branca. {w}: toca no teu botão nesse momento. {h}: segura até ao fim. Cada acerto faz a tua criatura avançar. Oito seguidos atiram uma nuvem laranja a quem estiver à tua frente. Segura o próximo weep e flutuas por cima; se largares, ficas preso. Se todos segurarem o mesmo weep, é um acorde completo.", "players": "Jogadores", "keys": "Telemóvel: um botão por pessoa. Portátil: {x}.", "start": "Começar", "note": "Som ligado. Uma ronda dura um minuto.", "credit": "Faixa: Wop Wop Weep, Seth Schwarz (KDB Records). Capa: Johannes.", "ghostbanner": "{x} caminhou {y} m e deixou-te um fantasma. A mesma música, as mesmas notas. Passa-lhe à frente.", "tuning": "A afinar as cordas", "moment": "Um momento.", "paused": "Em pausa", "cont": "Continuar", "quit": "Sair da ronda", "over": "Fim da ronda", "wins": "Ganha o jogador {x}", "heat": "Empate total", "by": "Por {x} m. Desforra?", "blink": "Ninguém pestanejou.", "perfect": "Uma caminhada perfeita nestas notas: {x} m.", "newbest": "Novo recorde neste dispositivo.", "beatghost": "Venceste o fantasma de {x} por {y} m.", "levelghost": "Empatado com o fantasma de {x}. Outra vez.", "ghostwins": "O fantasma de {x} ganha por {y} m. Desforra?", "player": "Jogador {x}", "stats": "{x}% perfeito · melhor ×{y} · {z} weeps", "aw1": "Atirador de nuvens", "aw2": "O weep mais longo", "aw3": "No ritmo", "aw4": "Molhado", "again": "Jogar outra vez", "newnotes": "Notas novas", "chal": "Desafia alguém com o fantasma do vencedor", "email": "E-mail", "share": "Partilhar", "copy": "Copiar link", "copied": "Copiado. Cola onde quiseres.", "mailhint": "E-mail abre a tua aplicação de correio com assunto e texto prontos.", "soundon": "Som ligado", "soundoff": "Som desligado", "pause": "Pausa", "subj1": "Consegues caminhar mais longe do que eu em Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: bati os teus {x} m. É a tua vez.", "hey": "Olá,", "walked": "Acabei de caminhar {x} m em Wop Wop Weep, o novo jogo de sofá da arcada de Seth Schwarz.", "beat": "Acabei de vencer o teu fantasma em Wop Wop Weep: {x} m contra os teus {y}.", "desc": "Uma criatura com cabeça de nuvem atravessa um deserto amarelo ao som da sua faixa Wop Wop Weep: toca os wops, segura os weeps, e cada série de oito atira uma nuvem laranja a quem estiver à tua frente.", "ghostlink": "O meu fantasma está à tua espera neste link. A mesma música, as mesmas notas. Junta até quatro amigos no mesmo ecrã e tentem passar-lhe à frente:", "runs": "Funciona no navegador, também no telemóvel. Sem download, sem registo. Som ligado.", "lockeye": "Calendário do Advento · porta 23", "lockline": "Abre a 23 de dezembro às 07:00, hora de Berlim.", "lockbtn": "Abrir o calendário", "back": "Voltar à arcada", "imprint": "Ficha técnica", "privacy": "Privacidade", "loaderr": "A faixa não carregou ({x}). Tenta de novo.", "padlabel": "Jogador {x}, corda {y}"}, "ru": {"eye": "Игра для дивана · до пяти игроков · один экран", "tag": "Пять струн. Пять друзей. Одна пустыня.", "how": "Ноты скользят к белой линии. {w}: нажми свою кнопку точно в этот момент. {h}: держи до конца. Каждое попадание продвигает твоё существо. Восемь подряд бросают оранжевое облако в того, кто впереди тебя. Удержи следующий weep — и ты пролетишь над ним; отпустишь — застрянешь. Если все держат один и тот же weep, звучит полный аккорд.", "players": "Игроки", "keys": "Телефон: по кнопке на каждого. Ноутбук: {x}.", "start": "Старт", "note": "Включи звук. Раунд длится минуту.", "credit": "Трек: Wop Wop Weep, Seth Schwarz (KDB Records). Обложка: Johannes.", "ghostbanner": "{x} прошёл {y} м и оставил тебе призрака. Та же песня, те же ноты. Обгони его.", "tuning": "Настраиваем струны", "moment": "Минутку.", "paused": "Пауза", "cont": "Дальше", "quit": "Выйти из раунда", "over": "Раунд окончен", "wins": "Побеждает игрок {x}", "heat": "Ничья", "by": "На {x} м. Реванш?", "blink": "Никто не моргнул.", "perfect": "Идеальный проход по этим нотам: {x} м.", "newbest": "Новый рекорд на этом устройстве.", "beatghost": "Ты обогнал призрака {x} на {y} м.", "levelghost": "Наравне с призраком {x}. Ещё раз.", "ghostwins": "Призрак {x} впереди на {y} м. Реванш?", "player": "Игрок {x}", "stats": "{x}% идеально · лучшая серия ×{y} · weep: {z}", "aw1": "Метатель облаков", "aw2": "Самый долгий weep", "aw3": "В ритме", "aw4": "Под дождём", "again": "Ещё раз", "newnotes": "Новые ноты", "chal": "Брось вызов другу с призраком победителя", "email": "Почта", "share": "Поделиться", "copy": "Копировать ссылку", "copied": "Скопировано. Вставь куда угодно.", "mailhint": "«Почта» откроет почтовую программу с готовой темой и текстом.", "soundon": "Звук вкл.", "soundoff": "Звук выкл.", "pause": "Пауза", "subj1": "Пройдёшь дальше меня в Wop Wop Weep? ({x} м)", "subj2": "Wop Wop Weep: твои {x} м побиты. Твой ход.", "hey": "Привет!", "walked": "Я только что прошёл {x} м в Wop Wop Weep, новой игре для дивана в аркаде Seth Schwarz.", "beat": "Я только что обогнал твоего призрака в Wop Wop Weep: {x} м против твоих {y}.", "desc": "Существо с головой-облаком пересекает жёлтую пустыню под его трек Wop Wop Weep: нажимай wop, держи weep, и каждая серия из восьми бросает оранжевое облако в того, кто впереди.", "ghostlink": "Мой призрак ждёт тебя по этой ссылке. Та же песня, те же ноты. Собери до четырёх друзей у одного экрана и попробуйте его обогнать:", "runs": "Работает прямо в браузере, и на телефоне тоже. Без загрузки и регистрации. Включи звук.", "lockeye": "Адвент-календарь · дверца 23", "lockline": "Откроется 23 декабря в 07:00 по берлинскому времени.", "lockbtn": "Открыть календарь", "back": "Назад в аркаду", "imprint": "Выходные данные", "privacy": "Конфиденциальность", "loaderr": "Трек не загрузился ({x}). Попробуй ещё раз.", "padlabel": "Игрок {x}, струна {y}"}, "tr": {"eye": "Kanepe oyunu · beş kişiye kadar · tek ekran", "tag": "Beş tel. Beş arkadaş. Tek çöl.", "how": "Notalar beyaz çizgiye kayar. {w}: tam o anda kendi düğmene dokun. {h}: sonuna kadar basılı tut. Her isabet yaratığını ileri yürütür. Art arda sekiz isabet, önündeki kişiye turuncu bir bulut fırlatır. Sonraki weep’i tutarsan bulutun üstünden süzülürsün; bırakırsan takılırsın. Herkes aynı weep’i tutarsa tam bir akor çalar.", "players": "Oyuncular", "keys": "Telefon: kişi başı bir düğme. Dizüstü: {x}.", "start": "Başla", "note": "Ses açık. Bir tur bir dakika sürer.", "credit": "Parça: Wop Wop Weep, Seth Schwarz (KDB Records). Kapak: Johannes.", "ghostbanner": "{x} {y} m yürüdü ve sana bir hayalet bıraktı. Aynı şarkı, aynı notalar. Onu geç.", "tuning": "Teller akort ediliyor", "moment": "Bir saniye.", "paused": "Duraklatıldı", "cont": "Devam", "quit": "Turdan çık", "over": "Tur bitti", "wins": "{x}. oyuncu kazandı", "heat": "Tam beraberlik", "by": "{x} m farkla. Rövanş?", "blink": "Kimse göz kırpmadı.", "perfect": "Bu notalarla kusursuz yürüyüş: {x} m.", "newbest": "Bu cihazda yeni rekor.", "beatghost": "{x} adlı oyuncunun hayaletini {y} m geçtin.", "levelghost": "{x} adlı oyuncunun hayaletiyle başa baş. Bir daha.", "ghostwins": "{x} adlı oyuncunun hayaleti {y} m farkla kazandı. Rövanş?", "player": "Oyuncu {x}", "stats": "%{x} kusursuz · en iyi ×{y} · {z} weep", "aw1": "Bulut fırlatan", "aw2": "En uzun weep", "aw3": "Ritimde", "aw4": "Islanan", "again": "Tekrar oyna", "newnotes": "Yeni notalar", "chal": "Kazananın hayaletiyle bir arkadaşına meydan oku", "email": "E-posta", "share": "Paylaş", "copy": "Bağlantıyı kopyala", "copied": "Kopyalandı. İstediğin yere yapıştır.", "mailhint": "E-posta, konu ve metni hazır olarak posta uygulamanı açar.", "soundon": "Ses açık", "soundoff": "Ses kapalı", "pause": "Duraklat", "subj1": "Wop Wop Weep’te benden uzağa yürüyebilir misin? ({x} m)", "subj2": "Wop Wop Weep: {x} m’ni geçtim. Sıra sende.", "hey": "Selam,", "walked": "Seth Schwarz’ın arcade’indeki yeni kanepe oyunu Wop Wop Weep’te az önce {x} m yürüdüm.", "beat": "Wop Wop Weep’te hayaletini az önce geçtim: senin {y} m’ne karşı {x} m.", "desc": "Bulut kafalı bir yaratık, onun parçası Wop Wop Weep eşliğinde sarı bir çölü geçiyor: wop’lara dokun, weep’leri tut; her sekizli seri önündeki kişiye turuncu bir bulut fırlatır.", "ghostlink": "Hayaletim bu bağlantıda seni bekliyor. Aynı şarkı, aynı notalar. Dört arkadaşını aynı ekranın başına topla ve onu geçmeye çalışın:", "runs": "Doğrudan tarayıcıda, telefonda da çalışır. İndirme yok, kayıt yok. Ses açık.", "lockeye": "Advent takvimi · kapı 23", "lockline": "23 Aralık’ta Berlin saatiyle 07:00’de açılır.", "lockbtn": "Takvimi aç", "back": "Arcade’e dön", "imprint": "Künye", "privacy": "Gizlilik", "loaderr": "Parça yüklenmedi ({x}). Tekrar dene.", "padlabel": "Oyuncu {x}, tel {y}"}, "zh": {"eye": "沙发游戏 · 最多五人 · 同一块屏幕", "tag": "五根弦。五个朋友。一片沙漠。", "how": "音符滑向白线。{w}：音符到线时点按你的按键。{h}：一直按住到结束。每次命中都会让你的生物向前走。连续八次命中会向你前面的人扔一朵橙色的云。按住下一个 weep 就能从云上飘过去；松手就会被卡住。如果所有人都按住同一个 weep，就是一个完整的和弦。", "players": "玩家", "keys": "手机：每人一个按键。电脑：{x}。", "start": "开始", "note": "请打开声音。一局一分钟。", "credit": "曲目：Wop Wop Weep，Seth Schwarz（KDB Records）。封面：Johannes。", "ghostbanner": "{x} 走了 {y} 米，给你留下了一个幽灵。同一首歌，同样的音符。超过它。", "tuning": "正在调弦", "moment": "请稍候。", "paused": "已暂停", "cont": "继续", "quit": "退出本局", "over": "本局结束", "wins": "玩家 {x} 获胜", "heat": "完全平局", "by": "领先 {x} 米。再来一局？", "blink": "谁都没有眨眼。", "perfect": "这些音符的完美成绩：{x} 米。", "newbest": "本设备的新纪录。", "beatghost": "你比 {x} 的幽灵多走了 {y} 米。", "levelghost": "与 {x} 的幽灵打平。再来。", "ghostwins": "{x} 的幽灵领先 {y} 米。再来一局？", "player": "玩家 {x}", "stats": "完美 {x}% · 最高连击 ×{y} · weep {z} 次", "aw1": "扔云高手", "aw2": "最长的 weep", "aw3": "踩准节拍", "aw4": "被淋湿了", "again": "再玩一次", "newnotes": "新音符", "chal": "用获胜者的幽灵挑战朋友", "email": "邮件", "share": "分享", "copy": "复制链接", "copied": "已复制。粘贴到任何地方。", "mailhint": "“邮件”会打开你的邮件应用，主题和正文都已写好。", "soundon": "声音开", "soundoff": "声音关", "pause": "暂停", "subj1": "你在 Wop Wop Weep 里能走得比我远吗？（{x} 米）", "subj2": "Wop Wop Weep：我超过了你的 {x} 米。轮到你了。", "hey": "嗨，", "walked": "我刚在 Wop Wop Weep 里走了 {x} 米，这是 Seth Schwarz 街机厅里的新沙发游戏。", "beat": "我刚在 Wop Wop Weep 里超过了你的幽灵：{x} 米对你的 {y} 米。", "desc": "一个云朵脑袋的生物随着他的曲目 Wop Wop Weep 穿越黄色沙漠：点按 wop，按住 weep，每连续八次就会向前面的人扔一朵橙色的云。", "ghostlink": "我的幽灵在这个链接里等你。同一首歌，同样的音符。叫上最多四个朋友在同一块屏幕前，试着超过它：", "runs": "直接在浏览器里运行，手机也可以。无需下载，无需注册。请打开声音。", "lockeye": "降临节日历 · 第 23 扇门", "lockline": "柏林时间 12 月 23 日 07:00 开启。", "lockbtn": "打开日历", "back": "返回街机厅", "imprint": "版本说明", "privacy": "隐私", "loaderr": "曲目未能加载（{x}）。请再试一次。", "padlabel": "玩家 {x}，第 {y} 弦"}, "hi": {"eye": "सोफ़ा गेम · पाँच तक खिलाड़ी · एक स्क्रीन", "tag": "पाँच तार। पाँच दोस्त। एक रेगिस्तान।", "how": "नोट्स सफ़ेद रेखा तक फिसलते हैं। {w}: ठीक उसी पल अपना बटन टैप करो। {h}: अंत तक दबाए रखो। हर हिट तुम्हारे जीव को आगे बढ़ाता है। लगातार आठ हिट तुम्हारे आगे वाले पर एक नारंगी बादल फेंकते हैं। अगला weep पूरा थामो तो उसके ऊपर से तैर जाओगे; छोड़ा तो अटक जाओगे। अगर सब एक ही weep थामें, तो पूरा कॉर्ड बजता है।", "players": "खिलाड़ी", "keys": "फ़ोन: हर व्यक्ति का एक बटन। लैपटॉप: {x}।", "start": "शुरू", "note": "आवाज़ चालू रखें। एक राउंड एक मिनट का है।", "credit": "ट्रैक: Wop Wop Weep, Seth Schwarz (KDB Records)। कवर: Johannes।", "ghostbanner": "{x} {y} मीटर चला और तुम्हारे लिए एक भूत छोड़ गया। वही गाना, वही नोट्स। उससे आगे निकलो।", "tuning": "तार मिलाए जा रहे हैं", "moment": "एक पल।", "paused": "रुका हुआ", "cont": "जारी रखें", "quit": "राउंड छोड़ें", "over": "राउंड ख़त्म", "wins": "खिलाड़ी {x} जीता", "heat": "बिल्कुल बराबरी", "by": "{x} मीटर से। फिर से?", "blink": "किसी ने पलक नहीं झपकाई।", "perfect": "इन नोट्स पर परफ़ेक्ट चाल: {x} मीटर।", "newbest": "इस डिवाइस पर नया रिकॉर्ड।", "beatghost": "तुमने {x} के भूत को {y} मीटर से हराया।", "levelghost": "{x} के भूत के बराबर। फिर से।", "ghostwins": "{x} का भूत {y} मीटर से जीता। फिर से?", "player": "खिलाड़ी {x}", "stats": "{x}% परफ़ेक्ट · सबसे अच्छी लय ×{y} · {z} weep", "aw1": "बादल फेंकने वाला", "aw2": "सबसे लंबा weep", "aw3": "ताल पर", "aw4": "भीगा हुआ", "again": "फिर से खेलें", "newnotes": "नए नोट्स", "chal": "विजेता के भूत से किसी दोस्त को चुनौती दो", "email": "ईमेल", "share": "शेयर", "copy": "लिंक कॉपी करें", "copied": "कॉपी हो गया। कहीं भी पेस्ट करो।", "mailhint": "ईमेल तुम्हारा मेल ऐप विषय और टेक्स्ट के साथ खोलता है।", "soundon": "आवाज़ चालू", "soundoff": "आवाज़ बंद", "pause": "रोकें", "subj1": "क्या तुम Wop Wop Weep में मुझसे आगे चल सकते हो? ({x} मीटर)", "subj2": "Wop Wop Weep: तुम्हारे {x} मीटर पार। अब तुम्हारी बारी।", "hey": "हाय,", "walked": "मैं अभी Wop Wop Weep में {x} मीटर चला, Seth Schwarz के आर्केड का नया सोफ़ा गेम।", "beat": "मैंने अभी Wop Wop Weep में तुम्हारे भूत को हराया: तुम्हारे {y} के मुक़ाबले {x} मीटर।", "desc": "बादल जैसे सिर वाला एक जीव उसके ट्रैक Wop Wop Weep पर पीले रेगिस्तान को पार करता है: wop टैप करो, weep थामो, और हर आठ की लय आगे वाले पर एक नारंगी बादल फेंकती है।", "ghostlink": "मेरा भूत इस लिंक में तुम्हारा इंतज़ार कर रहा है। वही गाना, वही नोट्स। चार दोस्तों तक को एक ही स्क्रीन के सामने लाओ और उससे आगे निकलने की कोशिश करो:", "runs": "यह सीधे ब्राउज़र में चलता है, फ़ोन पर भी। कोई डाउनलोड नहीं, कोई साइन-अप नहीं। आवाज़ चालू रखें।", "lockeye": "एडवेंट कैलेंडर · दरवाज़ा 23", "lockline": "23 दिसंबर को बर्लिन समय सुबह 07:00 बजे खुलेगा।", "lockbtn": "कैलेंडर खोलें", "back": "आर्केड पर वापस", "imprint": "इंप्रिंट", "privacy": "गोपनीयता", "loaderr": "ट्रैक लोड नहीं हुआ ({x})। फिर से कोशिश करो।", "padlabel": "खिलाड़ी {x}, तार {y}"}, "ar": {"eye": "لعبة أريكة · حتى خمسة لاعبين · شاشة واحدة", "tag": "خمسة أوتار. خمسة أصدقاء. صحراء واحدة.", "how": "تنزلق النوتات نحو الخط الأبيض. {w}: انقر على زرك في تلك اللحظة. {h}: اضغط حتى النهاية. كل إصابة تُقدّم مخلوقك إلى الأمام. ثماني إصابات متتالية ترمي غيمة برتقالية على من يسبقك. إن ضغطت على الـ weep التالي حتى نهايته تطفو فوقها، وإن أفلتّ تعلق. وإن ضغط الجميع على الـ weep نفسه، يُعزف وتر كامل.", "players": "اللاعبون", "keys": "الهاتف: زر لكل شخص. الحاسوب: {x}.", "start": "ابدأ", "note": "شغّل الصوت. الجولة دقيقة واحدة.", "credit": "المقطوعة: Wop Wop Weep، Seth Schwarz (KDB Records). الغلاف: Johannes.", "ghostbanner": "مشى {x} مسافة {y} م وترك لك شبحًا. الأغنية نفسها، النوتات نفسها. تجاوزه.", "tuning": "نضبط الأوتار", "moment": "لحظة.", "paused": "متوقف", "cont": "تابع", "quit": "اخرج من الجولة", "over": "انتهت الجولة", "wins": "فاز اللاعب {x}", "heat": "تعادل تام", "by": "بفارق {x} م. مباراة ثأر؟", "blink": "لم يرمش أحد.", "perfect": "مشية مثالية على هذه النوتات: {x} م.", "newbest": "رقم قياسي جديد على هذا الجهاز.", "beatghost": "تفوقت على شبح {x} بفارق {y} م.", "levelghost": "متعادل مع شبح {x}. مرة أخرى.", "ghostwins": "شبح {x} يفوز بفارق {y} م. مباراة ثأر؟", "player": "اللاعب {x}", "stats": "{x}٪ مثالي · أفضل سلسلة ×{y} · {z} weep", "aw1": "رامي الغيوم", "aw2": "أطول weep", "aw3": "على الإيقاع", "aw4": "تحت المطر", "again": "العب مجددًا", "newnotes": "نوتات جديدة", "chal": "تحدَّ صديقًا بشبح الفائز", "email": "بريد", "share": "مشاركة", "copy": "نسخ الرابط", "copied": "تم النسخ. الصقه أينما شئت.", "mailhint": "يفتح «بريد» تطبيق البريد لديك مع العنوان والنص جاهزين.", "soundon": "الصوت يعمل", "soundoff": "الصوت مغلق", "pause": "إيقاف مؤقت", "subj1": "هل تستطيع أن تمشي أبعد مني في Wop Wop Weep؟ ({x} م)", "subj2": "Wop Wop Weep: تجاوزت مسافتك {x} م. دورك.", "hey": "مرحبًا،", "walked": "مشيت للتو {x} م في Wop Wop Weep، لعبة الأريكة الجديدة في صالة ألعاب Seth Schwarz.", "beat": "تفوقت للتو على شبحك في Wop Wop Weep: {x} م مقابل {y} لك.", "desc": "مخلوق رأسه غيمة يعبر صحراء صفراء على إيقاع مقطوعته Wop Wop Weep: انقر على الـ wop، واضغط على الـ weep، وكل سلسلة من ثمانية ترمي غيمة برتقالية على من يسبقك.", "ghostlink": "شبحي ينتظرك في هذا الرابط. الأغنية نفسها، النوتات نفسها. اجمع حتى أربعة أصدقاء أمام الشاشة نفسها وحاولوا تجاوزه:", "runs": "تعمل مباشرة في المتصفح، وعلى الهاتف أيضًا. بلا تنزيل وبلا تسجيل. شغّل الصوت.", "lockeye": "تقويم المجيء · الباب 23", "lockline": "يُفتح في 23 ديسمبر الساعة 07:00 بتوقيت برلين.", "lockbtn": "افتح التقويم", "back": "العودة إلى صالة الألعاب", "imprint": "بيانات النشر", "privacy": "الخصوصية", "loaderr": "لم يُحمَّل المقطع ({x}). حاول مجددًا.", "padlabel": "اللاعب {x}، الوتر {y}"}, "af": {"eye": "Rusbankspeletjie · tot vyf · een skerm", "tag": "Vyf snare. Vyf vriende. Een woestyn.", "how": "Die note gly na die wit lyn. {w}: tik jou knoppie presies dan. {h}: hou dit tot die einde. Elke treffer laat jou wese verder loop. Agt agtereen gooi ’n oranje wolk na wie ook al voor jou is. Hou jou volgende weep en jy sweef daaroor; laat los en jy sit vas. As julle almal dieselfde weep hou, klink ’n volle akkoord.", "players": "Spelers", "keys": "Foon: een knoppie elk. Skootrekenaar: {x}.", "start": "Begin", "note": "Klank aan. ’n Rondte duur een minuut.", "credit": "Snit: Wop Wop Weep, Seth Schwarz (KDB Records). Omslag: Johannes.", "ghostbanner": "{x} het {y} m geloop en ’n spook vir jou gelos. Dieselfde liedjie, dieselfde note. Loop verby hom.", "tuning": "Die snare word gestem", "moment": "Net ’n oomblik.", "paused": "Gestop", "cont": "Gaan voort", "quit": "Verlaat rondte", "over": "Rondte verby", "wins": "Speler {x} wen", "heat": "Doodgelyk", "by": "Met {x} m. Wraakspel?", "blink": "Niemand het geknipper nie.", "perfect": "’n Perfekte loop op hierdie note: {x} m.", "newbest": "Nuwe beste op hierdie toestel.", "beatghost": "Jy het {x} se spook met {y} m geklop.", "levelghost": "Gelyk met {x} se spook. Weer.", "ghostwins": "{x} se spook wen met {y} m. Wraakspel?", "player": "Speler {x}", "stats": "{x}% perfek · beste ×{y} · {z} weeps", "aw1": "Wolkgooier", "aw2": "Langste weep", "aw3": "Op die maat", "aw4": "Natgereën", "again": "Speel weer", "newnotes": "Nuwe note", "chal": "Daag ’n vriend uit met die wenner se spook", "email": "E-pos", "share": "Deel", "copy": "Kopieer skakel", "copied": "Gekopieer. Plak dit enige plek.", "mailhint": "E-pos maak jou posprogram oop met onderwerp en teks gereed.", "soundon": "Klank aan", "soundoff": "Klank af", "pause": "Pouse", "subj1": "Kan jy verder as ek loop in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: ek het jou {x} m geklop. Jou beurt.", "hey": "Haai,", "walked": "Ek het pas {x} m geloop in Wop Wop Weep, die nuwe rusbankspeletjie in Seth Schwarz se arcade.", "beat": "Ek het pas jou spook in Wop Wop Weep geklop: {x} m teen jou {y}.", "desc": "’n Wese met ’n wolkkop stap oor ’n geel woestyn op sy snit Wop Wop Weep: tik die wops, hou die weeps, en elke reeks van agt gooi ’n oranje wolk na wie ook al voor jou is.", "ghostlink": "My spook wag vir jou in hierdie skakel. Dieselfde liedjie, dieselfde note. Bring tot vier vriende voor dieselfde skerm en probeer om verby hom te loop:", "runs": "Dit loop reg in jou blaaier, ook op jou foon. Geen aflaai, geen registrasie. Klank aan.", "lockeye": "Adventskalender · deur 23", "lockline": "Gaan oop op 23 Desember om 07:00 Berlynse tyd.", "lockbtn": "Maak die kalender oop", "back": "Terug na die arcade", "imprint": "Impressum", "privacy": "Privaatheid", "loaderr": "Die snit het nie gelaai nie ({x}). Probeer weer.", "padlabel": "Speler {x}, snaar {y}"}, "hsb": {"eye": "Hra za kanapej · hač do pjeć · jedna wobrazowka", "tag": "Pjeć strunow. Pjeć přećelow. Jedna pusćina.", "how": "Noty so k běłej liniji suwaja. {w}: tłóč runje tehdy na swoje polo. {h}: dźerž hač do kónca. Kóždy trjechi twoju bytosć dale nosy. Wosom za sobu ćisnje oranžowu mróčel na tu wosobu před tobu. Dźerž swój přichodny weep, potom nad njej płuwaš; pušćiš-li, wotwisnješ. Dźerža-li wšitcy samsny weep, zazni połny akord.", "players": "Hrajerjo", "keys": "Handy: jedne polo na wosobu. Laptop: {x}.", "start": "Start", "note": "Zwuk zaswěćić. Jedne kolo traje mjeńšinu.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Wobalka: Johannes.", "ghostbanner": "{x} je {y} m chodźił a ći ducha wostajił. Samsny song, samsne noty. Dóńdź nimo njeho.", "tuning": "Struny so přihotuja", "moment": "Wokomik.", "paused": "Přestawka", "cont": "Dale", "quit": "Kolo skónčić", "over": "Kolo je nimo", "wins": "Hrajer {x} dobudźe", "heat": "Runjewaha", "by": "Z {x} m. Rewanša?", "blink": "Nichtó njeje mikał.", "perfect": "Perfektny puć z tutymi notami: {x} m.", "newbest": "Nowy rekord na tutym graće.", "beatghost": "Sy ducha {x} wo {y} m přewinył.", "levelghost": "Runje z duchom {x}. Hišće raz.", "ghostwins": "Duch {x} dobudźe wo {y} m. Rewanša?", "player": "Hrajer {x}", "stats": "{x} % perfektnje · najlěpša rjad ×{y} · {z} weepow", "aw1": "Mróčelomjetak", "aw2": "Najdlěši weep", "aw3": "Na beaće", "aw4": "Zmokły", "again": "Hišće raz", "newnotes": "Nowe noty", "chal": "Wužadaj někoho z duchom dobywarja", "email": "E-mejl", "share": "Dźělić", "copy": "Wotkaz kopěrować", "copied": "Kopěrowane. Zasadź to, hdźež chceš.", "mailhint": "E-mejl wočini twój mejlowy program z hłowu a tekstom.", "soundon": "Zwuk zaswěćeny", "soundoff": "Zwuk wotpinjeny", "pause": "Přestawka", "subj1": "Chodźiš we Wop Wop Weep dale hač ja? ({x} m)", "subj2": "Wop Wop Weep: twoje {x} m su přewinjene. Ty sy na rjedźe.", "hey": "Halo,", "walked": "Sym runje {x} m we Wop Wop Weep chodźił, nowej hrě za kanapej w arcade Setha Schwarza.", "beat": "Sym runje twojeho ducha we Wop Wop Weep přewinył: {x} m napřećo twojim {y}.", "desc": "Bytosć z mróčelowej hłowu přeńdźe žołtu pusćinu k jeho tracku Wop Wop Weep: tłóč wopy, dźerž weepy, a kóžda rjad wosom ćisnje oranžowu mróčel na tu wosobu před tobu.", "ghostlink": "Mój duch na tebje w tutym wotkazu čaka. Samsny song, samsne noty. Přiwjedź hač do štyrjoch přećelow před samsnu wobrazowku a spytajće nimo njeho dóńć:", "runs": "Běži direktnje we wobhladowaku, tež na handyju. Žane sćehnjenje, žane přizjewjenje. Zwuk zaswěćić.", "lockeye": "Adwentny protyka · dućko 23", "lockline": "Wočini so 23. decembra w 7:00 hodź. po berlinskim času.", "lockbtn": "K protyce", "back": "Wróćo do arcade", "imprint": "Impresum", "privacy": "Škit datow", "loaderr": "Track njeje so začitał ({x}). Spytaj hišće raz.", "padlabel": "Hrajer {x}, struna {y}"}};
+window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five strings. Five friends. One desert.", "how": "Notes slide to the white line. {w}: tap your pad on it. {h}: hold it to the end. Every hit walks your creature on. Eight in a row throws an orange cloud at whoever is ahead of you. Hold your next weep and you float over it; let go and you are stuck. When all of you hold the same weep, it is a full chord.", "players": "Players", "keys": "Phone: one pad each. Laptop: {x}.", "start": "Start", "note": "Sound on. Five stages, about four minutes, each one faster.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover art: Johannes.", "ghostbanner": "{x} walked {y} m and left a ghost for you. Same song, same notes. Walk past it.", "tuning": "Tuning the strings", "moment": "One moment.", "paused": "Paused", "cont": "Continue", "quit": "Quit round", "over": "Round over", "wins": "Player {x} walks it", "heat": "A dead heat", "by": "By {x} m. Rematch?", "blink": "Nobody blinked.", "perfect": "A perfect walk on these notes: {x} m.", "newbest": "New best on this device.", "beatghost": "You beat {x}’s ghost by {y} m.", "levelghost": "Level with {x}’s ghost. Again.", "ghostwins": "{x}’s ghost wins by {y} m. Rematch?", "player": "Player {x}", "stats": "{x}% perfect · best ×{y} · {z} weeps", "aw1": "Cloud thrower", "aw2": "Longest weeper", "aw3": "On the beat", "aw4": "Rained on", "again": "Play again", "newnotes": "New notes", "chal": "Challenge a friend with the winner’s ghost", "email": "Email", "share": "Share", "copy": "Copy link", "copied": "Copied. Paste it anywhere.", "mailhint": "Email opens your mail app with subject and text ready.", "soundon": "Sound on", "soundoff": "Sound off", "pause": "Pause", "subj1": "Can you out-walk me in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: I beat your {x} m. Your move.", "hey": "Hey,", "walked": "I just walked {x} m in Wop Wop Weep, the new couch game in Seth Schwarz’s arcade.", "beat": "I just beat your ghost in Wop Wop Weep: {x} m against your {y}.", "desc": "A cloud-headed creature crosses a yellow desert to his track Wop Wop Weep: tap the wops, hold the weeps, and every streak of eight throws an orange cloud at whoever is ahead of you.", "ghostlink": "My ghost is waiting in this link. Same song, same notes. Bring up to four friends to the same screen and try to walk past it:", "runs": "It runs right in your browser, on your phone too. No download, no sign-up. Sound on.", "lockeye": "Advent calendar · door 23", "lockline": "Opens on 23 December at 07:00 Berlin time.", "lockbtn": "Open the calendar", "back": "Back to the arcade", "imprint": "Imprint", "privacy": "Privacy", "loaderr": "The track did not load ({x}). Try again.", "padlabel": "Player {x}, string {y}", "startat": "Start at stage", "stage": "Stage {x}", "clear": "Stage {x} clear · {y}", "stagesub": "{x}% of a perfect stage. {y} m walked.", "total": "{x} m in total", "devils": "dust devils: {x}", "nextin": "Next stage in {x} s", "next": "Next stage", "journey": "Journey complete", "won": "The desert won at stage {x}", "need": "This stage needs {x}% of a perfect walk. Try again.", "retry": "Retry stage {x}", "f1": "Learn the wops and the weeps.", "f2": "Red dust devils join the notes. Let them pass: a tap costs 2 m.", "f3": "Mirages: some notes vanish before the line. Keep the beat.", "f4": "Sandstorm: gusts blow over the notes, the timing gets tighter, and clouds fly after six in a row.", "f5": "Grand Weep: everything at once, two golden wops per loop, and the big finale."};window.WOP_TR={"de": {"eye": "Sofaspiel · bis zu fünf · ein Bildschirm", "tag": "Fünf Saiten. Fünf Freunde. Eine Wüste.", "how": "Die Noten gleiten auf die weiße Linie. {w}: Tippe genau dann auf dein Feld. {h}: Halte bis zum Ende. Jeder Treffer trägt deine Kreatur weiter. Acht in Folge werfen eine orange Wolke auf die Person vor dir. Halte deinen nächsten Weep, dann schwebst du darüber; lässt du los, steckst du fest. Halten alle denselben Weep, klingt ein voller Akkord.", "players": "Spieler", "keys": "Handy: ein Feld pro Person. Laptop: {x}.", "start": "Start", "note": "Ton an. Fünf Stufen, etwa vier Minuten, jede schneller.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Cover: Johannes.", "ghostbanner": "{x} ist {y} m gelaufen und hat dir einen Geist dagelassen. Gleicher Song, gleiche Noten. Lauf an ihm vorbei.", "tuning": "Die Saiten werden gestimmt", "moment": "Einen Moment.", "paused": "Pause", "cont": "Weiter", "quit": "Runde beenden", "over": "Runde vorbei", "wins": "Spieler {x} gewinnt", "heat": "Totes Rennen", "by": "Mit {x} m. Revanche?", "blink": "Niemand hat geblinzelt.", "perfect": "Ein perfekter Lauf mit diesen Noten: {x} m.", "newbest": "Neuer Bestwert auf diesem Gerät.", "beatghost": "Du hast {x}s Geist um {y} m geschlagen.", "levelghost": "Gleichauf mit {x}s Geist. Noch mal.", "ghostwins": "{x}s Geist gewinnt mit {y} m. Revanche?", "player": "Spieler {x}", "stats": "{x} % perfekt · beste ×{y} · {z} Weeps", "aw1": "Wolkenwerfer", "aw2": "Längster Weep", "aw3": "Auf dem Beat", "aw4": "Verregnet", "again": "Noch mal", "newnotes": "Neue Noten", "chal": "Fordere jemanden mit dem Geist des Siegers heraus", "email": "E-Mail", "share": "Teilen", "copy": "Link kopieren", "copied": "Kopiert. Füge es irgendwo ein.", "mailhint": "E-Mail öffnet dein Mailprogramm mit Betreff und Text.", "soundon": "Ton an", "soundoff": "Ton aus", "pause": "Pause", "subj1": "Läufst du weiter als ich in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: Deine {x} m sind geschlagen. Du bist dran.", "hey": "Hey,", "walked": "Ich bin gerade {x} m in Wop Wop Weep gelaufen, dem neuen Sofaspiel in Seth Schwarz’ Arcade.", "beat": "Ich habe gerade deinen Geist in Wop Wop Weep geschlagen: {x} m gegen deine {y}.", "desc": "Eine Kreatur mit einem Wolkenkopf durchquert eine gelbe Wüste zu seinem Track Wop Wop Weep: Tippe die Wops, halte die Weeps, und jede Serie von acht wirft eine orange Wolke auf die Person vor dir.", "ghostlink": "Mein Geist wartet in diesem Link. Gleicher Song, gleiche Noten. Hol bis zu vier Freunde vor denselben Bildschirm und versucht, an ihm vorbeizulaufen:", "runs": "Es läuft direkt im Browser, auch auf dem Handy. Kein Download, keine Anmeldung. Ton an.", "lockeye": "Adventskalender · Türchen 23", "lockline": "Öffnet am 23. Dezember um 7:00 Uhr Berliner Zeit.", "lockbtn": "Zum Kalender", "back": "Zurück zur Arcade", "imprint": "Impressum", "privacy": "Datenschutz", "loaderr": "Der Track wurde nicht geladen ({x}). Versuch es noch einmal.", "padlabel": "Spieler {x}, Saite {y}", "startat": "Start bei Stufe", "stage": "Stufe {x}", "clear": "Stufe {x} geschafft · {y}", "stagesub": "{x} % eines perfekten Laufs. {y} m gelaufen.", "total": "{x} m insgesamt", "devils": "Staubteufel: {x}", "nextin": "Nächste Stufe in {x} s", "next": "Nächste Stufe", "journey": "Reise geschafft", "won": "Die Wüste hat in Stufe {x} gewonnen", "need": "Diese Stufe braucht {x} % eines perfekten Laufs. Versuch es noch einmal.", "retry": "Stufe {x} noch mal", "f1": "Lerne die Wops und die Weeps.", "f2": "Rote Staubteufel mischen sich unter die Noten. Lass sie vorbeiziehen: Ein Tipp kostet 2 m.", "f3": "Luftspiegelungen: Manche Noten verschwinden vor der Linie. Halte den Takt.", "f4": "Sandsturm: Böen wehen über die Noten, das Timing wird enger, Wolken fliegen schon nach sechs in Folge.", "f5": "Grand Weep: alles zugleich, zwei goldene Wops pro Schleife und das große Finale."}, "es": {"eye": "Juego de sofá · hasta cinco · una pantalla", "tag": "Cinco cuerdas. Cinco amigos. Un desierto.", "how": "Las notas se deslizan hasta la línea blanca. {w}: toca tu botón justo ahí. {h}: mantenlo hasta el final. Cada acierto hace avanzar a tu criatura. Ocho seguidos lanzan una nube naranja a quien vaya delante de ti. Mantén tu siguiente weep y flotas por encima; si sueltas, te quedas atascado. Si todos mantienen el mismo weep, suena un acorde completo.", "players": "Jugadores", "keys": "Móvil: un botón por persona. Portátil: {x}.", "start": "Empezar", "note": "Con sonido. Cinco etapas, unos cuatro minutos, cada una más rápida.", "credit": "Tema: Wop Wop Weep, Seth Schwarz (KDB Records). Portada: Johannes.", "ghostbanner": "{x} caminó {y} m y te dejó un fantasma. La misma canción, las mismas notas. Pásalo.", "tuning": "Afinando las cuerdas", "moment": "Un momento.", "paused": "En pausa", "cont": "Seguir", "quit": "Salir de la ronda", "over": "Fin de la ronda", "wins": "Gana el jugador {x}", "heat": "Empate total", "by": "Por {x} m. ¿Revancha?", "blink": "Nadie parpadeó.", "perfect": "Un recorrido perfecto con estas notas: {x} m.", "newbest": "Nuevo récord en este dispositivo.", "beatghost": "Has ganado al fantasma de {x} por {y} m.", "levelghost": "Empate con el fantasma de {x}. Otra vez.", "ghostwins": "El fantasma de {x} gana por {y} m. ¿Revancha?", "player": "Jugador {x}", "stats": "{x} % perfecto · mejor ×{y} · {z} weeps", "aw1": "Lanzanubes", "aw2": "El weep más largo", "aw3": "Al compás", "aw4": "Pasado por agua", "again": "Jugar otra vez", "newnotes": "Notas nuevas", "chal": "Reta a alguien con el fantasma del ganador", "email": "Correo", "share": "Compartir", "copy": "Copiar enlace", "copied": "Copiado. Pégalo donde quieras.", "mailhint": "Correo abre tu aplicación de correo con asunto y texto listos.", "soundon": "Sonido sí", "soundoff": "Sonido no", "pause": "Pausa", "subj1": "¿Llegas más lejos que yo en Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: he superado tus {x} m. Te toca.", "hey": "¡Hola!", "walked": "Acabo de recorrer {x} m en Wop Wop Weep, el nuevo juego de sofá del arcade de Seth Schwarz.", "beat": "Acabo de ganar a tu fantasma en Wop Wop Weep: {x} m contra tus {y}.", "desc": "Una criatura con cabeza de nube cruza un desierto amarillo al ritmo de su tema Wop Wop Weep: toca los wops, mantén los weeps, y cada racha de ocho lanza una nube naranja a quien vaya delante.", "ghostlink": "Mi fantasma te espera en este enlace. La misma canción, las mismas notas. Reúne hasta cuatro amigos frente a la misma pantalla e intentad pasarlo:", "runs": "Funciona en el navegador, también en el móvil. Sin descargas ni registro. Con sonido.", "lockeye": "Calendario de Adviento · puerta 23", "lockline": "Se abre el 23 de diciembre a las 07:00, hora de Berlín.", "lockbtn": "Abrir el calendario", "back": "Volver al arcade", "imprint": "Aviso legal", "privacy": "Privacidad", "loaderr": "El tema no se ha cargado ({x}). Inténtalo de nuevo.", "padlabel": "Jugador {x}, cuerda {y}", "startat": "Empezar en la etapa", "stage": "Etapa {x}", "clear": "Etapa {x} superada · {y}", "stagesub": "{x} % de una etapa perfecta. {y} m recorridos.", "total": "{x} m en total", "devils": "remolinos de polvo: {x}", "nextin": "Siguiente etapa en {x} s", "next": "Siguiente etapa", "journey": "Viaje completado", "won": "El desierto ganó en la etapa {x}", "need": "Esta etapa pide un {x} % de un recorrido perfecto. Inténtalo otra vez.", "retry": "Repetir la etapa {x}", "f1": "Aprende los wops y los weeps.", "f2": "Remolinos de polvo rojos se mezclan con las notas. Déjalos pasar: tocar uno cuesta 2 m.", "f3": "Espejismos: algunas notas desaparecen antes de la línea. Mantén el compás.", "f4": "Tormenta de arena: ráfagas sobre las notas, el margen se estrecha y las nubes vuelan tras seis seguidos.", "f5": "Grand Weep: todo a la vez, dos wops dorados por vuelta y el gran final."}, "fr": {"eye": "Jeu de canapé · jusqu’à cinq · un écran", "tag": "Cinq cordes. Cinq amis. Un désert.", "how": "Les notes glissent vers la ligne blanche. {w} : touche ton bouton pile à ce moment. {h} : tiens jusqu’au bout. Chaque note réussie fait avancer ta créature. Huit d’affilée lancent un nuage orange sur la personne devant toi. Tiens ton prochain weep et tu flottes au-dessus ; lâche et tu restes coincé. Si tout le monde tient le même weep, c’est un accord complet.", "players": "Joueurs", "keys": "Téléphone : un bouton par personne. Ordinateur : {x}.", "start": "Jouer", "note": "Son activé. Cinq étapes, environ quatre minutes, chacune plus rapide.", "credit": "Morceau : Wop Wop Weep, Seth Schwarz (KDB Records). Pochette : Johannes.", "ghostbanner": "{x} a marché {y} m et t’a laissé un fantôme. Même morceau, mêmes notes. Dépasse-le.", "tuning": "On accorde les cordes", "moment": "Un instant.", "paused": "En pause", "cont": "Continuer", "quit": "Quitter la manche", "over": "Manche terminée", "wins": "Le joueur {x} l’emporte", "heat": "Égalité parfaite", "by": "De {x} m. Revanche ?", "blink": "Personne n’a cillé.", "perfect": "Une marche parfaite sur ces notes : {x} m.", "newbest": "Nouveau record sur cet appareil.", "beatghost": "Tu as battu le fantôme de {x} de {y} m.", "levelghost": "À égalité avec le fantôme de {x}. Encore.", "ghostwins": "Le fantôme de {x} gagne de {y} m. Revanche ?", "player": "Joueur {x}", "stats": "{x} % parfait · meilleure série ×{y} · {z} weeps", "aw1": "Lanceur de nuages", "aw2": "Le plus long weep", "aw3": "Dans le tempo", "aw4": "Sous la pluie", "again": "Rejouer", "newnotes": "Nouvelles notes", "chal": "Défie quelqu’un avec le fantôme du gagnant", "email": "E-mail", "share": "Partager", "copy": "Copier le lien", "copied": "Copié. Colle-le où tu veux.", "mailhint": "E-mail ouvre ta messagerie avec objet et texte prêts.", "soundon": "Son activé", "soundoff": "Son coupé", "pause": "Pause", "subj1": "Tu marches plus loin que moi dans Wop Wop Weep ? ({x} m)", "subj2": "Wop Wop Weep : j’ai battu tes {x} m. À toi.", "hey": "Salut,", "walked": "Je viens de marcher {x} m dans Wop Wop Weep, le nouveau jeu de canapé de l’arcade de Seth Schwarz.", "beat": "Je viens de battre ton fantôme dans Wop Wop Weep : {x} m contre tes {y}.", "desc": "Une créature à tête de nuage traverse un désert jaune sur son morceau Wop Wop Weep : touche les wops, tiens les weeps, et chaque série de huit lance un nuage orange sur la personne devant toi.", "ghostlink": "Mon fantôme t’attend dans ce lien. Même morceau, mêmes notes. Réunis jusqu’à quatre amis devant le même écran et essayez de le dépasser :", "runs": "Ça marche directement dans le navigateur, sur téléphone aussi. Rien à télécharger, pas d’inscription. Son activé.", "lockeye": "Calendrier de l’Avent · porte 23", "lockline": "Ouvre le 23 décembre à 7 h 00, heure de Berlin.", "lockbtn": "Ouvrir le calendrier", "back": "Retour à l’arcade", "imprint": "Mentions légales", "privacy": "Confidentialité", "loaderr": "Le morceau ne s’est pas chargé ({x}). Réessaie.", "padlabel": "Joueur {x}, corde {y}", "startat": "Commencer à l’étape", "stage": "Étape {x}", "clear": "Étape {x} réussie · {y}", "stagesub": "{x} % d’une étape parfaite. {y} m parcourus.", "total": "{x} m au total", "devils": "tourbillons de poussière : {x}", "nextin": "Étape suivante dans {x} s", "next": "Étape suivante", "journey": "Voyage accompli", "won": "Le désert a gagné à l’étape {x}", "need": "Cette étape demande {x} % d’une marche parfaite. Réessaie.", "retry": "Rejouer l’étape {x}", "f1": "Apprends les wops et les weeps.", "f2": "Des tourbillons de poussière rouges se glissent parmi les notes. Laisse-les passer : un tap coûte 2 m.", "f3": "Mirages : certaines notes disparaissent avant la ligne. Garde le rythme.", "f4": "Tempête de sable : des rafales passent sur les notes, le timing se resserre, les nuages volent dès six d’affilée.", "f5": "Grand Weep : tout à la fois, deux wops dorés par boucle et le grand final."}, "it": {"eye": "Gioco da divano · fino a cinque · uno schermo", "tag": "Cinque corde. Cinque amici. Un deserto.", "how": "Le note scivolano fino alla linea bianca. {w}: tocca il tuo pulsante proprio lì. {h}: tienilo fino alla fine. Ogni colpo fa avanzare la tua creatura. Otto di fila lanciano una nuvola arancione su chi ti sta davanti. Tieni il prossimo weep e ci voli sopra; se molli, resti bloccato. Se tutti tengono lo stesso weep, è un accordo pieno.", "players": "Giocatori", "keys": "Telefono: un pulsante a testa. Portatile: {x}.", "start": "Inizia", "note": "Audio acceso. Cinque livelli, circa quattro minuti, ognuno più veloce.", "credit": "Brano: Wop Wop Weep, Seth Schwarz (KDB Records). Copertina: Johannes.", "ghostbanner": "{x} ha camminato {y} m e ti ha lasciato un fantasma. Stessa canzone, stesse note. Superalo.", "tuning": "Accordiamo le corde", "moment": "Un attimo.", "paused": "In pausa", "cont": "Continua", "quit": "Esci dal round", "over": "Round finito", "wins": "Vince il giocatore {x}", "heat": "Pari assoluto", "by": "Di {x} m. Rivincita?", "blink": "Nessuno ha battuto ciglio.", "perfect": "Una camminata perfetta su queste note: {x} m.", "newbest": "Nuovo record su questo dispositivo.", "beatghost": "Hai battuto il fantasma di {x} di {y} m.", "levelghost": "Pari con il fantasma di {x}. Ancora.", "ghostwins": "Il fantasma di {x} vince di {y} m. Rivincita?", "player": "Giocatore {x}", "stats": "{x}% perfetto · serie migliore ×{y} · {z} weep", "aw1": "Lanciatore di nuvole", "aw2": "Il weep più lungo", "aw3": "A tempo", "aw4": "Sotto la pioggia", "again": "Gioca ancora", "newnotes": "Nuove note", "chal": "Sfida qualcuno con il fantasma del vincitore", "email": "E-mail", "share": "Condividi", "copy": "Copia link", "copied": "Copiato. Incollalo dove vuoi.", "mailhint": "E-mail apre la tua posta con oggetto e testo già pronti.", "soundon": "Audio sì", "soundoff": "Audio no", "pause": "Pausa", "subj1": "Riesci a camminare più lontano di me in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: ho battuto i tuoi {x} m. Tocca a te.", "hey": "Ciao,", "walked": "Ho appena camminato {x} m in Wop Wop Weep, il nuovo gioco da divano dell’arcade di Seth Schwarz.", "beat": "Ho appena battuto il tuo fantasma in Wop Wop Weep: {x} m contro i tuoi {y}.", "desc": "Una creatura con la testa di nuvola attraversa un deserto giallo sul suo brano Wop Wop Weep: tocca i wop, tieni i weep, e ogni serie di otto lancia una nuvola arancione su chi ti sta davanti.", "ghostlink": "Il mio fantasma ti aspetta in questo link. Stessa canzone, stesse note. Porta fino a quattro amici davanti allo stesso schermo e provate a superarlo:", "runs": "Funziona nel browser, anche sul telefono. Niente download, niente registrazione. Audio acceso.", "lockeye": "Calendario dell’Avvento · porta 23", "lockline": "Si apre il 23 dicembre alle 7:00, ora di Berlino.", "lockbtn": "Apri il calendario", "back": "Torna all’arcade", "imprint": "Note legali", "privacy": "Privacy", "loaderr": "Il brano non si è caricato ({x}). Riprova.", "padlabel": "Giocatore {x}, corda {y}", "startat": "Inizia dal livello", "stage": "Livello {x}", "clear": "Livello {x} superato · {y}", "stagesub": "{x}% di un livello perfetto. {y} m percorsi.", "total": "{x} m in tutto", "devils": "diavoli di polvere: {x}", "nextin": "Prossimo livello tra {x} s", "next": "Prossimo livello", "journey": "Viaggio completato", "won": "Il deserto ha vinto al livello {x}", "need": "Questo livello richiede il {x}% di una camminata perfetta. Riprova.", "retry": "Rigioca il livello {x}", "f1": "Impara i wop e i weep.", "f2": "Diavoli di polvere rossi si mescolano alle note. Lasciali passare: un tocco costa 2 m.", "f3": "Miraggi: alcune note spariscono prima della linea. Tieni il tempo.", "f4": "Tempesta di sabbia: raffiche sulle note, il timing si stringe e le nuvole volano già dopo sei di fila.", "f5": "Grand Weep: tutto insieme, due wop d’oro per giro e il gran finale."}, "pt": {"eye": "Jogo de sofá · até cinco · um ecrã", "tag": "Cinco cordas. Cinco amigos. Um deserto.", "how": "As notas deslizam até à linha branca. {w}: toca no teu botão nesse momento. {h}: segura até ao fim. Cada acerto faz a tua criatura avançar. Oito seguidos atiram uma nuvem laranja a quem estiver à tua frente. Segura o próximo weep e flutuas por cima; se largares, ficas preso. Se todos segurarem o mesmo weep, é um acorde completo.", "players": "Jogadores", "keys": "Telemóvel: um botão por pessoa. Portátil: {x}.", "start": "Começar", "note": "Som ligado. Cinco etapas, cerca de quatro minutos, cada uma mais rápida.", "credit": "Faixa: Wop Wop Weep, Seth Schwarz (KDB Records). Capa: Johannes.", "ghostbanner": "{x} caminhou {y} m e deixou-te um fantasma. A mesma música, as mesmas notas. Passa-lhe à frente.", "tuning": "A afinar as cordas", "moment": "Um momento.", "paused": "Em pausa", "cont": "Continuar", "quit": "Sair da ronda", "over": "Fim da ronda", "wins": "Ganha o jogador {x}", "heat": "Empate total", "by": "Por {x} m. Desforra?", "blink": "Ninguém pestanejou.", "perfect": "Uma caminhada perfeita nestas notas: {x} m.", "newbest": "Novo recorde neste dispositivo.", "beatghost": "Venceste o fantasma de {x} por {y} m.", "levelghost": "Empatado com o fantasma de {x}. Outra vez.", "ghostwins": "O fantasma de {x} ganha por {y} m. Desforra?", "player": "Jogador {x}", "stats": "{x}% perfeito · melhor ×{y} · {z} weeps", "aw1": "Atirador de nuvens", "aw2": "O weep mais longo", "aw3": "No ritmo", "aw4": "Molhado", "again": "Jogar outra vez", "newnotes": "Notas novas", "chal": "Desafia alguém com o fantasma do vencedor", "email": "E-mail", "share": "Partilhar", "copy": "Copiar link", "copied": "Copiado. Cola onde quiseres.", "mailhint": "E-mail abre a tua aplicação de correio com assunto e texto prontos.", "soundon": "Som ligado", "soundoff": "Som desligado", "pause": "Pausa", "subj1": "Consegues caminhar mais longe do que eu em Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: bati os teus {x} m. É a tua vez.", "hey": "Olá,", "walked": "Acabei de caminhar {x} m em Wop Wop Weep, o novo jogo de sofá da arcada de Seth Schwarz.", "beat": "Acabei de vencer o teu fantasma em Wop Wop Weep: {x} m contra os teus {y}.", "desc": "Uma criatura com cabeça de nuvem atravessa um deserto amarelo ao som da sua faixa Wop Wop Weep: toca os wops, segura os weeps, e cada série de oito atira uma nuvem laranja a quem estiver à tua frente.", "ghostlink": "O meu fantasma está à tua espera neste link. A mesma música, as mesmas notas. Junta até quatro amigos no mesmo ecrã e tentem passar-lhe à frente:", "runs": "Funciona no navegador, também no telemóvel. Sem download, sem registo. Som ligado.", "lockeye": "Calendário do Advento · porta 23", "lockline": "Abre a 23 de dezembro às 07:00, hora de Berlim.", "lockbtn": "Abrir o calendário", "back": "Voltar à arcada", "imprint": "Ficha técnica", "privacy": "Privacidade", "loaderr": "A faixa não carregou ({x}). Tenta de novo.", "padlabel": "Jogador {x}, corda {y}", "startat": "Começar na etapa", "stage": "Etapa {x}", "clear": "Etapa {x} concluída · {y}", "stagesub": "{x}% de uma etapa perfeita. {y} m percorridos.", "total": "{x} m no total", "devils": "redemoinhos de poeira: {x}", "nextin": "Próxima etapa em {x} s", "next": "Próxima etapa", "journey": "Viagem concluída", "won": "O deserto venceu na etapa {x}", "need": "Esta etapa pede {x}% de uma caminhada perfeita. Tenta outra vez.", "retry": "Repetir a etapa {x}", "f1": "Aprende os wops e os weeps.", "f2": "Redemoinhos de poeira vermelhos misturam-se com as notas. Deixa-os passar: um toque custa 2 m.", "f3": "Miragens: algumas notas desaparecem antes da linha. Mantém o ritmo.", "f4": "Tempestade de areia: rajadas sobre as notas, o tempo aperta e as nuvens voam após seis seguidos.", "f5": "Grand Weep: tudo ao mesmo tempo, dois wops dourados por volta e o grande final."}, "ru": {"eye": "Игра для дивана · до пяти игроков · один экран", "tag": "Пять струн. Пять друзей. Одна пустыня.", "how": "Ноты скользят к белой линии. {w}: нажми свою кнопку точно в этот момент. {h}: держи до конца. Каждое попадание продвигает твоё существо. Восемь подряд бросают оранжевое облако в того, кто впереди тебя. Удержи следующий weep — и ты пролетишь над ним; отпустишь — застрянешь. Если все держат один и тот же weep, звучит полный аккорд.", "players": "Игроки", "keys": "Телефон: по кнопке на каждого. Ноутбук: {x}.", "start": "Старт", "note": "Включи звук. Пять этапов, около четырёх минут, каждый быстрее.", "credit": "Трек: Wop Wop Weep, Seth Schwarz (KDB Records). Обложка: Johannes.", "ghostbanner": "{x} прошёл {y} м и оставил тебе призрака. Та же песня, те же ноты. Обгони его.", "tuning": "Настраиваем струны", "moment": "Минутку.", "paused": "Пауза", "cont": "Дальше", "quit": "Выйти из раунда", "over": "Раунд окончен", "wins": "Побеждает игрок {x}", "heat": "Ничья", "by": "На {x} м. Реванш?", "blink": "Никто не моргнул.", "perfect": "Идеальный проход по этим нотам: {x} м.", "newbest": "Новый рекорд на этом устройстве.", "beatghost": "Ты обогнал призрака {x} на {y} м.", "levelghost": "Наравне с призраком {x}. Ещё раз.", "ghostwins": "Призрак {x} впереди на {y} м. Реванш?", "player": "Игрок {x}", "stats": "{x}% идеально · лучшая серия ×{y} · weep: {z}", "aw1": "Метатель облаков", "aw2": "Самый долгий weep", "aw3": "В ритме", "aw4": "Под дождём", "again": "Ещё раз", "newnotes": "Новые ноты", "chal": "Брось вызов другу с призраком победителя", "email": "Почта", "share": "Поделиться", "copy": "Копировать ссылку", "copied": "Скопировано. Вставь куда угодно.", "mailhint": "«Почта» откроет почтовую программу с готовой темой и текстом.", "soundon": "Звук вкл.", "soundoff": "Звук выкл.", "pause": "Пауза", "subj1": "Пройдёшь дальше меня в Wop Wop Weep? ({x} м)", "subj2": "Wop Wop Weep: твои {x} м побиты. Твой ход.", "hey": "Привет!", "walked": "Я только что прошёл {x} м в Wop Wop Weep, новой игре для дивана в аркаде Seth Schwarz.", "beat": "Я только что обогнал твоего призрака в Wop Wop Weep: {x} м против твоих {y}.", "desc": "Существо с головой-облаком пересекает жёлтую пустыню под его трек Wop Wop Weep: нажимай wop, держи weep, и каждая серия из восьми бросает оранжевое облако в того, кто впереди.", "ghostlink": "Мой призрак ждёт тебя по этой ссылке. Та же песня, те же ноты. Собери до четырёх друзей у одного экрана и попробуйте его обогнать:", "runs": "Работает прямо в браузере, и на телефоне тоже. Без загрузки и регистрации. Включи звук.", "lockeye": "Адвент-календарь · дверца 23", "lockline": "Откроется 23 декабря в 07:00 по берлинскому времени.", "lockbtn": "Открыть календарь", "back": "Назад в аркаду", "imprint": "Выходные данные", "privacy": "Конфиденциальность", "loaderr": "Трек не загрузился ({x}). Попробуй ещё раз.", "padlabel": "Игрок {x}, струна {y}", "startat": "Начать с этапа", "stage": "Этап {x}", "clear": "Этап {x} пройден · {y}", "stagesub": "{x}% от идеального этапа. Пройдено {y} м.", "total": "Всего {x} м", "devils": "пылевые вихри: {x}", "nextin": "Следующий этап через {x} с", "next": "Следующий этап", "journey": "Путь пройден", "won": "Пустыня победила на этапе {x}", "need": "Для этого этапа нужно {x}% от идеального прохода. Попробуй ещё раз.", "retry": "Повторить этап {x}", "f1": "Освой wops и weeps.", "f2": "Красные пылевые вихри среди нот. Пропусти их: касание стоит 2 м.", "f3": "Миражи: некоторые ноты исчезают перед линией. Держи ритм.", "f4": "Песчаная буря: порывы над нотами, тайминг строже, облака летят уже после шести подряд.", "f5": "Grand Weep: всё сразу, два золотых wop за круг и большой финал."}, "tr": {"eye": "Kanepe oyunu · beş kişiye kadar · tek ekran", "tag": "Beş tel. Beş arkadaş. Tek çöl.", "how": "Notalar beyaz çizgiye kayar. {w}: tam o anda kendi düğmene dokun. {h}: sonuna kadar basılı tut. Her isabet yaratığını ileri yürütür. Art arda sekiz isabet, önündeki kişiye turuncu bir bulut fırlatır. Sonraki weep’i tutarsan bulutun üstünden süzülürsün; bırakırsan takılırsın. Herkes aynı weep’i tutarsa tam bir akor çalar.", "players": "Oyuncular", "keys": "Telefon: kişi başı bir düğme. Dizüstü: {x}.", "start": "Başla", "note": "Ses açık. Beş aşama, yaklaşık dört dakika, her biri daha hızlı.", "credit": "Parça: Wop Wop Weep, Seth Schwarz (KDB Records). Kapak: Johannes.", "ghostbanner": "{x} {y} m yürüdü ve sana bir hayalet bıraktı. Aynı şarkı, aynı notalar. Onu geç.", "tuning": "Teller akort ediliyor", "moment": "Bir saniye.", "paused": "Duraklatıldı", "cont": "Devam", "quit": "Turdan çık", "over": "Tur bitti", "wins": "{x}. oyuncu kazandı", "heat": "Tam beraberlik", "by": "{x} m farkla. Rövanş?", "blink": "Kimse göz kırpmadı.", "perfect": "Bu notalarla kusursuz yürüyüş: {x} m.", "newbest": "Bu cihazda yeni rekor.", "beatghost": "{x} adlı oyuncunun hayaletini {y} m geçtin.", "levelghost": "{x} adlı oyuncunun hayaletiyle başa baş. Bir daha.", "ghostwins": "{x} adlı oyuncunun hayaleti {y} m farkla kazandı. Rövanş?", "player": "Oyuncu {x}", "stats": "%{x} kusursuz · en iyi ×{y} · {z} weep", "aw1": "Bulut fırlatan", "aw2": "En uzun weep", "aw3": "Ritimde", "aw4": "Islanan", "again": "Tekrar oyna", "newnotes": "Yeni notalar", "chal": "Kazananın hayaletiyle bir arkadaşına meydan oku", "email": "E-posta", "share": "Paylaş", "copy": "Bağlantıyı kopyala", "copied": "Kopyalandı. İstediğin yere yapıştır.", "mailhint": "E-posta, konu ve metni hazır olarak posta uygulamanı açar.", "soundon": "Ses açık", "soundoff": "Ses kapalı", "pause": "Duraklat", "subj1": "Wop Wop Weep’te benden uzağa yürüyebilir misin? ({x} m)", "subj2": "Wop Wop Weep: {x} m’ni geçtim. Sıra sende.", "hey": "Selam,", "walked": "Seth Schwarz’ın arcade’indeki yeni kanepe oyunu Wop Wop Weep’te az önce {x} m yürüdüm.", "beat": "Wop Wop Weep’te hayaletini az önce geçtim: senin {y} m’ne karşı {x} m.", "desc": "Bulut kafalı bir yaratık, onun parçası Wop Wop Weep eşliğinde sarı bir çölü geçiyor: wop’lara dokun, weep’leri tut; her sekizli seri önündeki kişiye turuncu bir bulut fırlatır.", "ghostlink": "Hayaletim bu bağlantıda seni bekliyor. Aynı şarkı, aynı notalar. Dört arkadaşını aynı ekranın başına topla ve onu geçmeye çalışın:", "runs": "Doğrudan tarayıcıda, telefonda da çalışır. İndirme yok, kayıt yok. Ses açık.", "lockeye": "Advent takvimi · kapı 23", "lockline": "23 Aralık’ta Berlin saatiyle 07:00’de açılır.", "lockbtn": "Takvimi aç", "back": "Arcade’e dön", "imprint": "Künye", "privacy": "Gizlilik", "loaderr": "Parça yüklenmedi ({x}). Tekrar dene.", "padlabel": "Oyuncu {x}, tel {y}", "startat": "Başlangıç aşaması", "stage": "Aşama {x}", "clear": "Aşama {x} tamam · {y}", "stagesub": "Kusursuz bir aşamanın %{x} kadarı. {y} m yürüdün.", "total": "Toplam {x} m", "devils": "toz şeytanları: {x}", "nextin": "Sonraki aşama {x} sn sonra", "next": "Sonraki aşama", "journey": "Yolculuk tamam", "won": "Çöl {x}. aşamada kazandı", "need": "Bu aşama kusursuz bir yürüyüşün %{x} kadarını istiyor. Tekrar dene.", "retry": "{x}. aşamayı tekrarla", "f1": "Wop’ları ve weep’leri öğren.", "f2": "Kırmızı toz şeytanları notaların arasına karışır. Geçmelerine izin ver: dokunmak 2 m’ye mal olur.", "f3": "Seraplar: bazı notalar çizgiden önce kaybolur. Ritmi koru.", "f4": "Kum fırtınası: notaların üzerinden rüzgâr eser, zamanlama sıkılaşır, bulutlar arka arkaya altı vuruştan sonra uçar.", "f5": "Grand Weep: her şey bir arada, tur başına iki altın wop ve büyük final."}, "zh": {"eye": "沙发游戏 · 最多五人 · 同一块屏幕", "tag": "五根弦。五个朋友。一片沙漠。", "how": "音符滑向白线。{w}：音符到线时点按你的按键。{h}：一直按住到结束。每次命中都会让你的生物向前走。连续八次命中会向你前面的人扔一朵橙色的云。按住下一个 weep 就能从云上飘过去；松手就会被卡住。如果所有人都按住同一个 weep，就是一个完整的和弦。", "players": "玩家", "keys": "手机：每人一个按键。电脑：{x}。", "start": "开始", "note": "请打开声音。五个关卡，约四分钟，一关比一关快。", "credit": "曲目：Wop Wop Weep，Seth Schwarz（KDB Records）。封面：Johannes。", "ghostbanner": "{x} 走了 {y} 米，给你留下了一个幽灵。同一首歌，同样的音符。超过它。", "tuning": "正在调弦", "moment": "请稍候。", "paused": "已暂停", "cont": "继续", "quit": "退出本局", "over": "本局结束", "wins": "玩家 {x} 获胜", "heat": "完全平局", "by": "领先 {x} 米。再来一局？", "blink": "谁都没有眨眼。", "perfect": "这些音符的完美成绩：{x} 米。", "newbest": "本设备的新纪录。", "beatghost": "你比 {x} 的幽灵多走了 {y} 米。", "levelghost": "与 {x} 的幽灵打平。再来。", "ghostwins": "{x} 的幽灵领先 {y} 米。再来一局？", "player": "玩家 {x}", "stats": "完美 {x}% · 最高连击 ×{y} · weep {z} 次", "aw1": "扔云高手", "aw2": "最长的 weep", "aw3": "踩准节拍", "aw4": "被淋湿了", "again": "再玩一次", "newnotes": "新音符", "chal": "用获胜者的幽灵挑战朋友", "email": "邮件", "share": "分享", "copy": "复制链接", "copied": "已复制。粘贴到任何地方。", "mailhint": "“邮件”会打开你的邮件应用，主题和正文都已写好。", "soundon": "声音开", "soundoff": "声音关", "pause": "暂停", "subj1": "你在 Wop Wop Weep 里能走得比我远吗？（{x} 米）", "subj2": "Wop Wop Weep：我超过了你的 {x} 米。轮到你了。", "hey": "嗨，", "walked": "我刚在 Wop Wop Weep 里走了 {x} 米，这是 Seth Schwarz 街机厅里的新沙发游戏。", "beat": "我刚在 Wop Wop Weep 里超过了你的幽灵：{x} 米对你的 {y} 米。", "desc": "一个云朵脑袋的生物随着他的曲目 Wop Wop Weep 穿越黄色沙漠：点按 wop，按住 weep，每连续八次就会向前面的人扔一朵橙色的云。", "ghostlink": "我的幽灵在这个链接里等你。同一首歌，同样的音符。叫上最多四个朋友在同一块屏幕前，试着超过它：", "runs": "直接在浏览器里运行，手机也可以。无需下载，无需注册。请打开声音。", "lockeye": "降临节日历 · 第 23 扇门", "lockline": "柏林时间 12 月 23 日 07:00 开启。", "lockbtn": "打开日历", "back": "返回街机厅", "imprint": "版本说明", "privacy": "隐私", "loaderr": "曲目未能加载（{x}）。请再试一次。", "padlabel": "玩家 {x}，第 {y} 弦", "startat": "从这一关开始", "stage": "第 {x} 关", "clear": "第 {x} 关通过 · {y}", "stagesub": "完美关卡的 {x}%。已走 {y} 米。", "total": "共 {x} 米", "devils": "沙尘旋风：{x}", "nextin": "{x} 秒后进入下一关", "next": "下一关", "journey": "旅程完成", "won": "沙漠在第 {x} 关获胜", "need": "这一关需要达到完美行走的 {x}%。再试一次。", "retry": "重玩第 {x} 关", "f1": "学会 wop 和 weep。", "f2": "红色的沙尘旋风混进音符里。让它们过去：点一下扣 2 米。", "f3": "海市蜃楼：有些音符在到达白线前消失。稳住节拍。", "f4": "沙尘暴：狂风吹过音符，判定更严，连续六个就会飞出云朵。", "f5": "Grand Weep：一切同时来临，每轮两个金色 wop，盛大终章。"}, "hi": {"eye": "सोफ़ा गेम · पाँच तक खिलाड़ी · एक स्क्रीन", "tag": "पाँच तार। पाँच दोस्त। एक रेगिस्तान।", "how": "नोट्स सफ़ेद रेखा तक फिसलते हैं। {w}: ठीक उसी पल अपना बटन टैप करो। {h}: अंत तक दबाए रखो। हर हिट तुम्हारे जीव को आगे बढ़ाता है। लगातार आठ हिट तुम्हारे आगे वाले पर एक नारंगी बादल फेंकते हैं। अगला weep पूरा थामो तो उसके ऊपर से तैर जाओगे; छोड़ा तो अटक जाओगे। अगर सब एक ही weep थामें, तो पूरा कॉर्ड बजता है।", "players": "खिलाड़ी", "keys": "फ़ोन: हर व्यक्ति का एक बटन। लैपटॉप: {x}।", "start": "शुरू", "note": "आवाज़ चालू रखें। पाँच चरण, लगभग चार मिनट, हर चरण पहले से तेज़।", "credit": "ट्रैक: Wop Wop Weep, Seth Schwarz (KDB Records)। कवर: Johannes।", "ghostbanner": "{x} {y} मीटर चला और तुम्हारे लिए एक भूत छोड़ गया। वही गाना, वही नोट्स। उससे आगे निकलो।", "tuning": "तार मिलाए जा रहे हैं", "moment": "एक पल।", "paused": "रुका हुआ", "cont": "जारी रखें", "quit": "राउंड छोड़ें", "over": "राउंड ख़त्म", "wins": "खिलाड़ी {x} जीता", "heat": "बिल्कुल बराबरी", "by": "{x} मीटर से। फिर से?", "blink": "किसी ने पलक नहीं झपकाई।", "perfect": "इन नोट्स पर परफ़ेक्ट चाल: {x} मीटर।", "newbest": "इस डिवाइस पर नया रिकॉर्ड।", "beatghost": "तुमने {x} के भूत को {y} मीटर से हराया।", "levelghost": "{x} के भूत के बराबर। फिर से।", "ghostwins": "{x} का भूत {y} मीटर से जीता। फिर से?", "player": "खिलाड़ी {x}", "stats": "{x}% परफ़ेक्ट · सबसे अच्छी लय ×{y} · {z} weep", "aw1": "बादल फेंकने वाला", "aw2": "सबसे लंबा weep", "aw3": "ताल पर", "aw4": "भीगा हुआ", "again": "फिर से खेलें", "newnotes": "नए नोट्स", "chal": "विजेता के भूत से किसी दोस्त को चुनौती दो", "email": "ईमेल", "share": "शेयर", "copy": "लिंक कॉपी करें", "copied": "कॉपी हो गया। कहीं भी पेस्ट करो।", "mailhint": "ईमेल तुम्हारा मेल ऐप विषय और टेक्स्ट के साथ खोलता है।", "soundon": "आवाज़ चालू", "soundoff": "आवाज़ बंद", "pause": "रोकें", "subj1": "क्या तुम Wop Wop Weep में मुझसे आगे चल सकते हो? ({x} मीटर)", "subj2": "Wop Wop Weep: तुम्हारे {x} मीटर पार। अब तुम्हारी बारी।", "hey": "हाय,", "walked": "मैं अभी Wop Wop Weep में {x} मीटर चला, Seth Schwarz के आर्केड का नया सोफ़ा गेम।", "beat": "मैंने अभी Wop Wop Weep में तुम्हारे भूत को हराया: तुम्हारे {y} के मुक़ाबले {x} मीटर।", "desc": "बादल जैसे सिर वाला एक जीव उसके ट्रैक Wop Wop Weep पर पीले रेगिस्तान को पार करता है: wop टैप करो, weep थामो, और हर आठ की लय आगे वाले पर एक नारंगी बादल फेंकती है।", "ghostlink": "मेरा भूत इस लिंक में तुम्हारा इंतज़ार कर रहा है। वही गाना, वही नोट्स। चार दोस्तों तक को एक ही स्क्रीन के सामने लाओ और उससे आगे निकलने की कोशिश करो:", "runs": "यह सीधे ब्राउज़र में चलता है, फ़ोन पर भी। कोई डाउनलोड नहीं, कोई साइन-अप नहीं। आवाज़ चालू रखें।", "lockeye": "एडवेंट कैलेंडर · दरवाज़ा 23", "lockline": "23 दिसंबर को बर्लिन समय सुबह 07:00 बजे खुलेगा।", "lockbtn": "कैलेंडर खोलें", "back": "आर्केड पर वापस", "imprint": "इंप्रिंट", "privacy": "गोपनीयता", "loaderr": "ट्रैक लोड नहीं हुआ ({x})। फिर से कोशिश करो।", "padlabel": "खिलाड़ी {x}, तार {y}", "startat": "इस चरण से शुरू करें", "stage": "चरण {x}", "clear": "चरण {x} पार · {y}", "stagesub": "एक परफेक्ट चरण का {x}%। {y} मी चले।", "total": "कुल {x} मी", "devils": "धूल के बवंडर: {x}", "nextin": "अगला चरण {x} सेकंड में", "next": "अगला चरण", "journey": "सफ़र पूरा", "won": "चरण {x} में रेगिस्तान जीत गया", "need": "इस चरण के लिए परफेक्ट चाल का {x}% चाहिए। फिर कोशिश करें।", "retry": "चरण {x} दोबारा", "f1": "wops और weeps सीखें।", "f2": "लाल धूल के बवंडर नोट्स में मिल जाते हैं। उन्हें जाने दें: टैप करने पर 2 मी कटते हैं।", "f3": "मृगतृष्णा: कुछ नोट्स लाइन से पहले गायब हो जाते हैं। ताल बनाए रखें।", "f4": "रेत का तूफ़ान: नोट्स पर झोंके, टाइमिंग और सख़्त, और लगातार छह के बाद बादल उड़ते हैं।", "f5": "Grand Weep: सब कुछ एक साथ, हर लूप में दो सुनहरे wop, और बड़ा फ़िनाले।"}, "ar": {"eye": "لعبة أريكة · حتى خمسة لاعبين · شاشة واحدة", "tag": "خمسة أوتار. خمسة أصدقاء. صحراء واحدة.", "how": "تنزلق النوتات نحو الخط الأبيض. {w}: انقر على زرك في تلك اللحظة. {h}: اضغط حتى النهاية. كل إصابة تُقدّم مخلوقك إلى الأمام. ثماني إصابات متتالية ترمي غيمة برتقالية على من يسبقك. إن ضغطت على الـ weep التالي حتى نهايته تطفو فوقها، وإن أفلتّ تعلق. وإن ضغط الجميع على الـ weep نفسه، يُعزف وتر كامل.", "players": "اللاعبون", "keys": "الهاتف: زر لكل شخص. الحاسوب: {x}.", "start": "ابدأ", "note": "شغّل الصوت. خمس مراحل، نحو أربع دقائق، كل مرحلة أسرع.", "credit": "المقطوعة: Wop Wop Weep، Seth Schwarz (KDB Records). الغلاف: Johannes.", "ghostbanner": "مشى {x} مسافة {y} م وترك لك شبحًا. الأغنية نفسها، النوتات نفسها. تجاوزه.", "tuning": "نضبط الأوتار", "moment": "لحظة.", "paused": "متوقف", "cont": "تابع", "quit": "اخرج من الجولة", "over": "انتهت الجولة", "wins": "فاز اللاعب {x}", "heat": "تعادل تام", "by": "بفارق {x} م. مباراة ثأر؟", "blink": "لم يرمش أحد.", "perfect": "مشية مثالية على هذه النوتات: {x} م.", "newbest": "رقم قياسي جديد على هذا الجهاز.", "beatghost": "تفوقت على شبح {x} بفارق {y} م.", "levelghost": "متعادل مع شبح {x}. مرة أخرى.", "ghostwins": "شبح {x} يفوز بفارق {y} م. مباراة ثأر؟", "player": "اللاعب {x}", "stats": "{x}٪ مثالي · أفضل سلسلة ×{y} · {z} weep", "aw1": "رامي الغيوم", "aw2": "أطول weep", "aw3": "على الإيقاع", "aw4": "تحت المطر", "again": "العب مجددًا", "newnotes": "نوتات جديدة", "chal": "تحدَّ صديقًا بشبح الفائز", "email": "بريد", "share": "مشاركة", "copy": "نسخ الرابط", "copied": "تم النسخ. الصقه أينما شئت.", "mailhint": "يفتح «بريد» تطبيق البريد لديك مع العنوان والنص جاهزين.", "soundon": "الصوت يعمل", "soundoff": "الصوت مغلق", "pause": "إيقاف مؤقت", "subj1": "هل تستطيع أن تمشي أبعد مني في Wop Wop Weep؟ ({x} م)", "subj2": "Wop Wop Weep: تجاوزت مسافتك {x} م. دورك.", "hey": "مرحبًا،", "walked": "مشيت للتو {x} م في Wop Wop Weep، لعبة الأريكة الجديدة في صالة ألعاب Seth Schwarz.", "beat": "تفوقت للتو على شبحك في Wop Wop Weep: {x} م مقابل {y} لك.", "desc": "مخلوق رأسه غيمة يعبر صحراء صفراء على إيقاع مقطوعته Wop Wop Weep: انقر على الـ wop، واضغط على الـ weep، وكل سلسلة من ثمانية ترمي غيمة برتقالية على من يسبقك.", "ghostlink": "شبحي ينتظرك في هذا الرابط. الأغنية نفسها، النوتات نفسها. اجمع حتى أربعة أصدقاء أمام الشاشة نفسها وحاولوا تجاوزه:", "runs": "تعمل مباشرة في المتصفح، وعلى الهاتف أيضًا. بلا تنزيل وبلا تسجيل. شغّل الصوت.", "lockeye": "تقويم المجيء · الباب 23", "lockline": "يُفتح في 23 ديسمبر الساعة 07:00 بتوقيت برلين.", "lockbtn": "افتح التقويم", "back": "العودة إلى صالة الألعاب", "imprint": "بيانات النشر", "privacy": "الخصوصية", "loaderr": "لم يُحمَّل المقطع ({x}). حاول مجددًا.", "padlabel": "اللاعب {x}، الوتر {y}", "startat": "ابدأ من المرحلة", "stage": "المرحلة {x}", "clear": "اجتزت المرحلة {x} · {y}", "stagesub": "{x}% من مرحلة مثالية. مشيت {y} م.", "total": "{x} م إجمالًا", "devils": "زوابع الغبار: {x}", "nextin": "المرحلة التالية بعد {x} ث", "next": "المرحلة التالية", "journey": "اكتملت الرحلة", "won": "فازت الصحراء في المرحلة {x}", "need": "تحتاج هذه المرحلة إلى {x}% من مشية مثالية. حاول مرة أخرى.", "retry": "أعد المرحلة {x}", "f1": "تعلّم الـ wops والـ weeps.", "f2": "زوابع غبار حمراء تختلط بالنغمات. دعها تمر: كل لمسة تكلّف 2 م.", "f3": "سراب: بعض النغمات تختفي قبل الخط. حافظ على الإيقاع.", "f4": "عاصفة رملية: هبّات فوق النغمات، توقيت أدق، والسحب تطير بعد ست متتالية.", "f5": "Grand Weep: كل شيء معًا، اثنان من الـ wops الذهبية في كل دورة، والختام الكبير."}, "af": {"eye": "Rusbankspeletjie · tot vyf · een skerm", "tag": "Vyf snare. Vyf vriende. Een woestyn.", "how": "Die note gly na die wit lyn. {w}: tik jou knoppie presies dan. {h}: hou dit tot die einde. Elke treffer laat jou wese verder loop. Agt agtereen gooi ’n oranje wolk na wie ook al voor jou is. Hou jou volgende weep en jy sweef daaroor; laat los en jy sit vas. As julle almal dieselfde weep hou, klink ’n volle akkoord.", "players": "Spelers", "keys": "Foon: een knoppie elk. Skootrekenaar: {x}.", "start": "Begin", "note": "Klank aan. Vyf vlakke, sowat vier minute, elkeen vinniger.", "credit": "Snit: Wop Wop Weep, Seth Schwarz (KDB Records). Omslag: Johannes.", "ghostbanner": "{x} het {y} m geloop en ’n spook vir jou gelos. Dieselfde liedjie, dieselfde note. Loop verby hom.", "tuning": "Die snare word gestem", "moment": "Net ’n oomblik.", "paused": "Gestop", "cont": "Gaan voort", "quit": "Verlaat rondte", "over": "Rondte verby", "wins": "Speler {x} wen", "heat": "Doodgelyk", "by": "Met {x} m. Wraakspel?", "blink": "Niemand het geknipper nie.", "perfect": "’n Perfekte loop op hierdie note: {x} m.", "newbest": "Nuwe beste op hierdie toestel.", "beatghost": "Jy het {x} se spook met {y} m geklop.", "levelghost": "Gelyk met {x} se spook. Weer.", "ghostwins": "{x} se spook wen met {y} m. Wraakspel?", "player": "Speler {x}", "stats": "{x}% perfek · beste ×{y} · {z} weeps", "aw1": "Wolkgooier", "aw2": "Langste weep", "aw3": "Op die maat", "aw4": "Natgereën", "again": "Speel weer", "newnotes": "Nuwe note", "chal": "Daag ’n vriend uit met die wenner se spook", "email": "E-pos", "share": "Deel", "copy": "Kopieer skakel", "copied": "Gekopieer. Plak dit enige plek.", "mailhint": "E-pos maak jou posprogram oop met onderwerp en teks gereed.", "soundon": "Klank aan", "soundoff": "Klank af", "pause": "Pouse", "subj1": "Kan jy verder as ek loop in Wop Wop Weep? ({x} m)", "subj2": "Wop Wop Weep: ek het jou {x} m geklop. Jou beurt.", "hey": "Haai,", "walked": "Ek het pas {x} m geloop in Wop Wop Weep, die nuwe rusbankspeletjie in Seth Schwarz se arcade.", "beat": "Ek het pas jou spook in Wop Wop Weep geklop: {x} m teen jou {y}.", "desc": "’n Wese met ’n wolkkop stap oor ’n geel woestyn op sy snit Wop Wop Weep: tik die wops, hou die weeps, en elke reeks van agt gooi ’n oranje wolk na wie ook al voor jou is.", "ghostlink": "My spook wag vir jou in hierdie skakel. Dieselfde liedjie, dieselfde note. Bring tot vier vriende voor dieselfde skerm en probeer om verby hom te loop:", "runs": "Dit loop reg in jou blaaier, ook op jou foon. Geen aflaai, geen registrasie. Klank aan.", "lockeye": "Adventskalender · deur 23", "lockline": "Gaan oop op 23 Desember om 07:00 Berlynse tyd.", "lockbtn": "Maak die kalender oop", "back": "Terug na die arcade", "imprint": "Impressum", "privacy": "Privaatheid", "loaderr": "Die snit het nie gelaai nie ({x}). Probeer weer.", "padlabel": "Speler {x}, snaar {y}", "startat": "Begin by vlak", "stage": "Vlak {x}", "clear": "Vlak {x} klaar · {y}", "stagesub": "{x}% van ’n perfekte vlak. {y} m gestap.", "total": "{x} m altesaam", "devils": "stofduiwels: {x}", "nextin": "Volgende vlak oor {x} s", "next": "Volgende vlak", "journey": "Reis voltooi", "won": "Die woestyn het by vlak {x} gewen", "need": "Hierdie vlak vra {x}% van ’n perfekte stap. Probeer weer.", "retry": "Speel vlak {x} weer", "f1": "Leer die wops en die weeps.", "f2": "Rooi stofduiwels meng tussen die note. Laat hulle verbygaan: ’n tik kos 2 m.", "f3": "Lugspieëlings: party note verdwyn voor die lyn. Hou die maat.", "f4": "Sandstorm: windvlae oor die note, die tydsberekening word strenger, en wolke vlieg ná ses agtereen.", "f5": "Grand Weep: alles gelyk, twee goue wops per lus en die groot finale."}, "hsb": {"eye": "Hra za kanapej · hač do pjeć · jedna wobrazowka", "tag": "Pjeć strunow. Pjeć přećelow. Jedna pusćina.", "how": "Noty so k běłej liniji suwaja. {w}: tłóč runje tehdy na swoje polo. {h}: dźerž hač do kónca. Kóždy trjechi twoju bytosć dale nosy. Wosom za sobu ćisnje oranžowu mróčel na tu wosobu před tobu. Dźerž swój přichodny weep, potom nad njej płuwaš; pušćiš-li, wotwisnješ. Dźerža-li wšitcy samsny weep, zazni połny akord.", "players": "Hrajerjo", "keys": "Handy: jedne polo na wosobu. Laptop: {x}.", "start": "Start", "note": "Zwuk zaswěćić. Pjeć schodźenkow, něhdźe štyri mjeńšiny, kóždy spěšniši.", "credit": "Track: Wop Wop Weep, Seth Schwarz (KDB Records). Wobalka: Johannes.", "ghostbanner": "{x} je {y} m chodźił a ći ducha wostajił. Samsny song, samsne noty. Dóńdź nimo njeho.", "tuning": "Struny so přihotuja", "moment": "Wokomik.", "paused": "Přestawka", "cont": "Dale", "quit": "Kolo skónčić", "over": "Kolo je nimo", "wins": "Hrajer {x} dobudźe", "heat": "Runjewaha", "by": "Z {x} m. Rewanša?", "blink": "Nichtó njeje mikał.", "perfect": "Perfektny puć z tutymi notami: {x} m.", "newbest": "Nowy rekord na tutym graće.", "beatghost": "Sy ducha {x} wo {y} m přewinył.", "levelghost": "Runje z duchom {x}. Hišće raz.", "ghostwins": "Duch {x} dobudźe wo {y} m. Rewanša?", "player": "Hrajer {x}", "stats": "{x} % perfektnje · najlěpša rjad ×{y} · {z} weepow", "aw1": "Mróčelomjetak", "aw2": "Najdlěši weep", "aw3": "Na beaće", "aw4": "Zmokły", "again": "Hišće raz", "newnotes": "Nowe noty", "chal": "Wužadaj někoho z duchom dobywarja", "email": "E-mejl", "share": "Dźělić", "copy": "Wotkaz kopěrować", "copied": "Kopěrowane. Zasadź to, hdźež chceš.", "mailhint": "E-mejl wočini twój mejlowy program z hłowu a tekstom.", "soundon": "Zwuk zaswěćeny", "soundoff": "Zwuk wotpinjeny", "pause": "Přestawka", "subj1": "Chodźiš we Wop Wop Weep dale hač ja? ({x} m)", "subj2": "Wop Wop Weep: twoje {x} m su přewinjene. Ty sy na rjedźe.", "hey": "Halo,", "walked": "Sym runje {x} m we Wop Wop Weep chodźił, nowej hrě za kanapej w arcade Setha Schwarza.", "beat": "Sym runje twojeho ducha we Wop Wop Weep přewinył: {x} m napřećo twojim {y}.", "desc": "Bytosć z mróčelowej hłowu přeńdźe žołtu pusćinu k jeho tracku Wop Wop Weep: tłóč wopy, dźerž weepy, a kóžda rjad wosom ćisnje oranžowu mróčel na tu wosobu před tobu.", "ghostlink": "Mój duch na tebje w tutym wotkazu čaka. Samsny song, samsne noty. Přiwjedź hač do štyrjoch přećelow před samsnu wobrazowku a spytajće nimo njeho dóńć:", "runs": "Běži direktnje we wobhladowaku, tež na handyju. Žane sćehnjenje, žane přizjewjenje. Zwuk zaswěćić.", "lockeye": "Adwentny protyka · dućko 23", "lockline": "Wočini so 23. decembra w 7:00 hodź. po berlinskim času.", "lockbtn": "K protyce", "back": "Wróćo do arcade", "imprint": "Impresum", "privacy": "Škit datow", "loaderr": "Track njeje so začitał ({x}). Spytaj hišće raz.", "padlabel": "Hrajer {x}, struna {y}", "startat": "Započeć ze schodźenkom", "stage": "Schodźenk {x}", "clear": "Schodźenk {x} zdokonjany · {y}", "stagesub": "{x} % perfektneho schodźenka. {y} m chodźeny.", "total": "{x} m dohromady", "devils": "prochowe wichory: {x}", "nextin": "Přichodny schodźenk za {x} s", "next": "Přichodny schodźenk", "journey": "Puć zdokonjany", "won": "Pusćina je na schodźenku {x} dobyła", "need": "Tutón schodźenk trjeba {x} % perfektneho chodźenja. Spytaj hišće raz.", "retry": "Schodźenk {x} hišće raz", "f1": "Nawuč so wops a weeps.", "f2": "Čerwjene prochowe wichory měšeja so mjez noty. Daj jim nimo hić: kliknjenje płaći 2 m.", "f3": "Fata morgana: někotre noty zmizaja do linije. Wobchowaj takt.", "f4": "Pěskowy wichor: wětřiki přez noty, časowanje so zwuži, mróčele lětaja hižo po šěsć w rjedźe.", "f5": "Grand Weep: wšitko naraz, dwě złotej wopaj na koło a wulki finale."}};
 </script>
 <script>
 /* Wop Wop Weep — a couch game for up to five, plus a ghost by link.
@@ -145,6 +163,16 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     LOOK_WIDE: 8, LOOK_NARROW: 6,
     STORE: 'ss-wopwopweep',
     DOOR: 23,            // the Advent door that opens the game
+    // the journey: five stages, each faster, denser and with something new (Martin, 6 Dec, 01:04)
+    STAGES: [
+      { name: 'FIRST STEPS', rate: 1.0,   pool: 'AABCDE',     loops: 2, x: 0,    mir: 0,    storm: 0,   perfect: 0.070, good: 0.140, cloudAt: 8, golds: 1, need: 0.45 },
+      { name: 'DUST DEVILS', rate: 1.016, pool: 'AFGBHCD',    loops: 2, x: 0.45, mir: 0,    storm: 0,   perfect: 0.068, good: 0.135, cloudAt: 8, golds: 1, need: 0.55 },
+      { name: 'MIRAGE',      rate: 1.032, pool: 'FGHIKJAD',   loops: 2, x: 0.35, mir: 0.35, storm: 0,   perfect: 0.065, good: 0.130, cloudAt: 7, golds: 1, need: 0.62 },
+      { name: 'SANDSTORM',   rate: 1.048, pool: 'FGHIKJLMA',  loops: 2, x: 0.35, mir: 0.25, storm: 1,   perfect: 0.058, good: 0.118, cloudAt: 6, golds: 1, need: 0.68 },
+      { name: 'GRAND WEEP',  rate: 1.064, pool: 'FGHIKJLMAH', loops: 3, x: 0.4,  mir: 0.3,  storm: 0.6, perfect: 0.055, good: 0.112, cloudAt: 6, golds: 2, need: 0,    finale: true }
+    ],
+    DEVIL: 2,            // metres a dust devil costs
+    CARD_S: 9,           // seconds the stage card waits before the next stage starts by itself
     SHARE_BASE: ''   // prototype; empty on the site
   };
   var B = 60 / CFG.BPM;
@@ -157,6 +185,26 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     { s: 'E', col: '#F7C6DD', f: 783.99, pan: 0.2, key: 'J' },
     { s: 'C', col: '#FFFFFF', f: 523.25, pan: -0.25, key: 'F' }
   ];
+  /* ---------- in tune with the track (rule 24; Martin, 6 Dec 2026, 15:20: "die Töne des Games müssen besser zum
+     Track/Tonhöhe passen") ----------
+     Measured from wopwopweep.mp3 (constant-Q, 10-cent bins, harmonic part, C4 to C7): tuned to A = 440 Hz; the pickup is
+     C and G; bar 1 Eb, C, D, G (C minor); bars 2 and 3 F, C, D; bar 4 a riser around C; the drop is C and G only, with
+     a little F and D. No E, A or B anywhere. So every note the game plays is a note of the chord heard at that moment,
+     and the strings keep their order from low to high (G, A, C, D, E). The stage's speed-up (S.rate) lifts the track
+     and every game note together. */
+  var VOICE = {
+    C:  [67, 72, 74, 79, 84],   // G4 C5 D5 G5 C6: pickup, bar 4 and the drop
+    Cm: [67, 72, 74, 75, 79],   // G4 C5 D5 Eb5 G5: bar 1
+    F:  [65, 72, 74, 77, 84]    // F4 C5 D5 F5 C6: bars 2 and 3
+  };
+  var SLOT = { G: 0, A: 1, C: 2, D: 3, E: 4 };
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function fileBeat(g) { var fb = g + 1, n = CFG.LOOP_B - CFG.LOOP_A; return fb < CFG.LOOP_B ? fb : CFG.LOOP_A + (fb - CFG.LOOP_A) % n; }
+  function chordAt(g) { var fb = Math.floor(fileBeat(g) + 1e-6); return fb >= 1 && fb <= 4 ? 'Cm' : (fb >= 5 && fb <= 12 ? 'F' : 'C'); }
+  function voiceMidi(k, g) { var v = VOICE[chordAt(g)]; return k >= 0 ? v[k % 5] + 12 * Math.floor(k / 5) : v[(k % 5 + 5) % 5] - 12 * Math.ceil(-k / 5); }
+  function tone(p, g) { return hz(voiceMidi(SLOT[p.s], g)); }            // the string's note in this chord
+  function toneBelow(p, g) { return hz(voiceMidi(SLOT[p.s] - 1, g)); }  // where a full weep sighs down to: the chord note below
+
   var KEYMAP = {            // players -> key codes, left to right on the keyboard
     1: [[65, 70, 32, 74, 76]],
     2: [[65, 83, 68, 70], [74, 75, 76, 186]],
@@ -221,39 +269,58 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     H: [[0, 'h', 1.5], [2, 'w'], [2.5, 'w'], [3, 'w']],
     I: [[0.5, 'w'], [1.5, 'w'], [2, 'h', 1.5]],
     J: [[0, 'w'], [0.5, 'w'], [1, 'w'], [1.5, 'w'], [2, 'w'], [3, 'w']],
-    K: [[0, 'w'], [1.5, 'w'], [2, 'h', 1.5]]
+    K: [[0, 'w'], [1.5, 'w'], [2, 'h', 1.5]],
+    L: [[0, 'w'], [0.25, 'w'], [1, 'w'], [2, 'h', 1.5]],
+    M: [[0, 'w'], [1, 'w'], [1.25, 'w'], [1.5, 'w'], [2, 'h', 1.5]]
   };
-  var POOLS = ['AABCDE', 'AFGBHCD', 'FGHIKJA'];
-  function buildChart(seed) {
-    var r = rng(seed * 2654435761 + 17), bars = [], i, loop, k, pick, prev = '';
-    bars[0] = ''; bars[1] = 'A'; bars[2] = 'A'; bars[3] = 'B';
-    for (loop = 0; loop < 3; loop++) {
+  var TEST_LOOPS = (function () { var m = /[?&]loops=([1-3])/.exec(location.search); return m && !/(^|\.)sethschwarz\.com$/.test(location.hostname) ? Number(m[1]) : 0; })();
+  function buildChart(seed, si) {
+    var st = CFG.STAGES[si], r = rng(seed * 2654435761 + 17 + si * 7919), bars = [], i, loop, k, pick, prev = '', loops = TEST_LOOPS || st.loops;
+    bars[0] = ''; bars[1] = 'A'; bars[2] = si ? 'D' : 'A'; bars[3] = si ? 'A' : 'B';
+    for (loop = 0; loop < loops; loop++) {
       for (k = 0; k < 8; k++) {
         if (k === 0) pick = 'A';
         else {
-          var pool = POOLS[loop], tries = 0;
-          do { pick = pool.charAt(Math.floor(r() * pool.length)); tries++; } while ((pick === prev || (pick === 'E' && k === 7)) && tries < 9);
+          var tries = 0;
+          do { pick = st.pool.charAt(Math.floor(r() * st.pool.length)); tries++; } while ((pick === prev || (pick === 'E' && k === 7)) && tries < 9);
         }
         bars[4 + loop * 8 + k] = pick; prev = pick;
       }
     }
-    bars[28] = 'E'; bars[29] = 'A';
+    if (st.finale) { bars.push('E'); bars.push('A'); } else bars.push('A');
     var notes = [];
     for (i = 0; i < bars.length; i++) {
       var p = PAT[bars[i]] || [];
       for (k = 0; k < p.length; k++) notes.push({ g: i * 4 + p[k][0], t: p[k][1], len: p[k][2] || 0, bar: i });
     }
-    // one golden wop per drop loop, in its second half: the most precise player takes it
-    for (loop = 0; loop < 3; loop++) {
-      var cand = [];
-      for (i = 0; i < notes.length; i++) if (notes[i].t === 'w' && notes[i].bar >= 4 + loop * 8 + 4 && notes[i].bar <= 4 + loop * 8 + 6) cand.push(i);
-      if (cand.length) notes[cand[Math.floor(r() * cand.length)]].gold = 1;
+    // dust devils: red notes in the gaps; tapping one costs. Taught in the intro of stage 2
+    if (st.x) {
+      for (i = 2; i < bars.length - 1; i++) {
+        if (!(i <= 3 && si === 1) && (i < 4 || r() >= st.x)) continue;
+        var spots = [0.5, 1, 1.5, 2, 2.5, 3, 3.5], c2 = [], q;
+        for (q = 0; q < spots.length; q++) {
+          var gx = i * 4 + spots[q], okp = true, n2;
+          for (n2 = 0; n2 < notes.length; n2++) { var o = notes[n2]; if (o.t === 'x') continue; if (Math.abs(o.g - gx) < 0.5 || (o.t === 'h' && gx > o.g - 0.5 && gx < o.g + o.len + 0.5)) { okp = false; break; } }
+          if (okp) c2.push(gx);
+        }
+        if (c2.length) notes.push({ g: c2[Math.floor(r() * c2.length)], t: 'x', len: 0, bar: i });
+      }
+      notes.sort(function (a, b) { return a.g - b.g; });
     }
-    return { bars: bars.join(''), notes: notes };
+    // golden wops: in the second half of each drop loop the most precise player takes it
+    for (loop = 0; loop < loops; loop++) {
+      var cand = [];
+      for (i = 0; i < notes.length; i++) if (notes[i].t === 'w' && notes[i].bar >= 4 + loop * 8 + 3 && notes[i].bar <= 4 + loop * 8 + 6) cand.push(i);
+      for (k = 0; k < st.golds && cand.length; k++) { var ci = Math.floor(r() * cand.length); notes[cand[ci]].gold = 1; cand.splice(ci, 1); }
+    }
+    // mirages: they fade out before the line; taught in the intro of stage 3
+    if (st.mir) for (i = 0; i < notes.length; i++) { var nn = notes[i]; if (nn.t === 'x' || nn.gold) continue; if ((si === 2 && nn.bar === 3) || (nn.bar >= 4 && r() < st.mir)) nn.mir = 1; }
+    return { bars: bars.join(''), notes: notes, len: bars.length * 4 };
   }
   function perfectDistance(notes) {
     var d = 0, i, st = 0;
     for (i = 0; i < notes.length; i++) {
+      if (notes[i].t === 'x') continue;
       st++;
       if (notes[i].t === 'w') d += CFG.STEP_PERFECT + (st >= CFG.TAILWIND_STREAK ? 1 : 0);
       else d += CFG.WEEP_PRESS_PERFECT + CFG.WEEP_PER_BEAT * notes[i].len + CFG.WEEP_FULL_BONUS;
@@ -317,8 +384,9 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     if (t < lastHeard && lastHeard - t < 0.05) t = lastHeard;
     lastHeard = t; return t;
   }
-  function timeOf(g) { return t0 + off + (g + 1) * B; }   // ctx time of game beat g
-  function beatAt(t) { return (t - t0 - off) / B - 1; }
+  function timeOf(g) { return t0 + (off + (g + 1) * B) / S.rate; }   // ctx time of game beat g; the track runs at the stage's rate
+  function beatAt(t) { return ((t - t0) * S.rate - off) / B - 1; }
+  function BK() { return B / S.rate; }
   function panNode(p) { if (ctx.createStereoPanner) { var n = ctx.createStereoPanner(); n.pan.value = p; n.connect(fxGain); return n; } return fxGain; }
   function noiseBuf() { if (noiseBuf.b) return noiseBuf.b; var n = ctx.sampleRate * 0.6, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), i; for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; noiseBuf.b = b; return b; }
   function pizz(f, pan, when) {
@@ -333,7 +401,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     nz.buffer = noiseBuf(); hp.type = 'highpass'; hp.frequency.value = 2500; gn.gain.setValueAtTime(0.12, when); gn.gain.exponentialRampToValueAtTime(0.001, when + 0.02);
     nz.connect(hp); hp.connect(gn); gn.connect(out); nz.start(when); nz.stop(when + 0.03);
   }
-  function weepOn(f, pan, when) {
+  function weepOn(f, pan, when, fall) {
     if (!ctx) return null;
     var out = panNode(pan), g = ctx.createGain(), lp = ctx.createBiquadFilter(), a = ctx.createOscillator(), b = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain();
     a.type = b.type = 'sawtooth'; a.frequency.value = f; b.frequency.value = f; a.detune.value = -7; b.detune.value = 7;
@@ -342,14 +410,14 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     a.connect(lp); b.connect(lp); lp.connect(g); g.connect(out);
     g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(muted ? 0 : 0.13, when + 0.07);
     a.start(when); b.start(when); lfo.start(when);
-    return { g: g, a: a, b: b, lfo: lfo, f: f };
+    return { g: g, a: a, b: b, lfo: lfo, f: f, fall: fall || f * 0.8409 };
   }
   function weepOff(v, when, full) {
     if (!v) return;
     try {
       var rel = full ? 0.34 : 0.07;
       v.g.gain.cancelScheduledValues(when); v.g.gain.setValueAtTime(v.g.gain.value || 0.13, when); v.g.gain.exponentialRampToValueAtTime(0.0008, when + rel);
-      if (full) { v.a.frequency.setValueAtTime(v.f, when); v.a.frequency.exponentialRampToValueAtTime(v.f * 0.8409, when + rel); v.b.frequency.setValueAtTime(v.f, when); v.b.frequency.exponentialRampToValueAtTime(v.f * 0.8409, when + rel); }
+      if (full) { v.a.frequency.setValueAtTime(v.f, when); v.a.frequency.exponentialRampToValueAtTime(v.fall, when + rel); v.b.frequency.setValueAtTime(v.f, when); v.b.frequency.exponentialRampToValueAtTime(v.fall, when + rel); }
       v.a.stop(when + rel + 0.02); v.b.stop(when + rel + 0.02); v.lfo.stop(when + rel + 0.02);
     } catch (e) {}
   }
@@ -369,7 +437,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   }
   function shimmer(when) {
     if (!ctx || muted) return;
-    var fs = [1046.5, 1244.5, 1568, 2093], i;
+    var g0 = beatAt(when), fs = [hz(voiceMidi(6, g0)) * S.rate, hz(voiceMidi(7, g0)) * S.rate, hz(voiceMidi(8, g0)) * S.rate, hz(voiceMidi(9, g0)) * S.rate], i;
     for (i = 0; i < fs.length; i++) {
       var o = ctx.createOscillator(), g = ctx.createGain(), w = when + i * 0.045;
       o.type = 'sine'; o.frequency.value = fs[i]; g.gain.setValueAtTime(0.0001, w); g.gain.linearRampToValueAtTime(0.09, w + 0.01); g.gain.exponentialRampToValueAtTime(0.001, w + 0.9);
@@ -391,7 +459,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     chart: null, maxD: 1,
     players: [],
     ghost: null,         // {ini, d:[cumulative per beat], seed}
-    rec: [], lastRecBeat: -2,
+    rec: [], lastRecBeat: -2, rate: 1, stage: 0, startStage: 0, gOff: 0, len: 84, st: CFG.STAGES[0], pick: 0, win: { p: 0.07, g: 0.14 }, results: [],
     fx: [], clouds: [], flash: 0,
     lat: typeof store.lat === 'number' ? store.lat : 0, latBuf: [],
     bots: null, endShown: false, words: []
@@ -419,8 +487,13 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       if (p.judged[j]) continue;
       if (Math.abs(dt) < Math.abs(bd)) { bd = dt; best = j; }
     }
-    if (best < 0 || Math.abs(bd) > CFG.GOOD) { stray(p, tt); return; }
-    var q = Math.abs(bd) <= CFG.PERFECT ? 2 : 1, n = notes[best], when = Math.max(ctx.currentTime, timeOf(n.g));
+    if (best < 0 || Math.abs(bd) > S.win.g) { stray(p, tt); return; }
+    var q = Math.abs(bd) <= S.win.p ? 2 : 1, n = notes[best], when = Math.max(ctx.currentTime, timeOf(n.g));
+    if (n.t === 'x') {
+      // a dust devil: you tapped the red one
+      p.judged[best] = 3; p.dist = Math.max(0, p.dist - CFG.DEVIL); p.streak = 0; p.stumble = tt; p.devils = (p.devils || 0) + 1; n.xhit = nowT();
+      say(p, 'DUST DEVIL', RED, tt); hitFx(p, 'miss', 0); thunk(p.pan, ctx.currentTime); return;
+    }
     learn(bd);
     p.judged[best] = 1; n.hitT = n.hitT || nowT();
     if (n.gold && (!n.gb || Math.abs(bd) < n.gb.d)) n.gb = { p: p.i, d: Math.abs(bd), q: q };
@@ -430,16 +503,16 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       var gain = q === 2 ? CFG.STEP_PERFECT : CFG.STEP_GOOD;
       if (p.streak >= CFG.TAILWIND_STREAK) gain += 1;
       p.dist += gain; p.step++; p.stepT = tt; hitFx(p, 'wop', q);
-      pizz(p.f, p.pan, when);
+      pizz(tone(p, n.g) * S.rate, p.pan, when);
       say(p, q === 2 ? 'PERFECT' : 'GOOD', q === 2 ? PINK : INK, tt);
     } else {
       p.dist += q === 2 ? CFG.WEEP_PRESS_PERFECT : CFG.WEEP_PRESS_GOOD;
       p.weepTry++; hitFx(p, 'weep', q);
-      p.hold = { j: best, from: timeOf(n.g), end: timeOf(n.g + n.len), at: Math.max(tt, timeOf(n.g)), held: 0, len: n.len, voice: weepOn(p.f, p.pan, when) };
+      p.hold = { j: best, from: timeOf(n.g), end: timeOf(n.g + n.len), at: Math.max(tt, timeOf(n.g)), held: 0, len: n.len, voice: weepOn(tone(p, n.g) * S.rate, p.pan, when, toneBelow(p, n.g) * S.rate) };
       say(p, q === 2 ? 'PERFECT' : 'GOOD', q === 2 ? PINK : INK, tt);
       chordCheck(best);
     }
-    if (p.streak % (S.stretch ? 6 : CFG.STREAK_CLOUD) === 0) throwCloud(p, tt);
+    if (p.streak % (S.stretch ? Math.min(6, S.st.cloudAt) : S.st.cloudAt) === 0) throwCloud(p, tt);
   }
   function release(pi, tHeard) {
     var p = S.players[pi]; if (!p) return;
@@ -449,13 +522,13 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   }
   function advanceHold(p, tt) {
     var h = p.hold, until = Math.min(tt, h.end);
-    if (until > h.at) { var d = until - h.at; h.held += d; p.dist += CFG.WEEP_PER_BEAT * d / B; h.at = until; }
+    if (until > h.at) { var d = until - h.at; h.held += d; p.dist += CFG.WEEP_PER_BEAT * d / BK(); h.at = until; }
     if (tt >= h.end) finishHold(p, h.end);
   }
   function finishHold(p, tt) {
     var h = p.hold; if (!h) return;
     advanceHoldTo(p, tt);
-    var frac = clamp(h.held / (h.len * B), 0, 1), full = frac >= CFG.WEEP_FULL;
+    var frac = clamp(h.held / (h.len * BK()), 0, 1), full = frac >= CFG.WEEP_FULL;
     weepOff(h.voice, Math.max(ctx.currentTime, Math.min(h.end, ctx.currentTime + 0.01)), full);
     p.hold = null;
     if (full) { p.dist += CFG.WEEP_FULL_BONUS; p.weeps++; say(p, 'WEEEEP', PINK, tt); }
@@ -466,7 +539,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       else { p.dist = Math.max(0, p.dist - CFG.STUCK); p.stumble = tt; say(p, 'STUCK', RED, tt + 0.001); popCloud(p, false); thunk(p.pan, ctx.currentTime); }
     }
   }
-  function advanceHoldTo(p, tt) { var h = p.hold, until = Math.min(tt, h.end); if (until > h.at) { var d = until - h.at; h.held += d; p.dist += CFG.WEEP_PER_BEAT * d / B; h.at = until; } }
+  function advanceHoldTo(p, tt) { var h = p.hold, until = Math.min(tt, h.end); if (until > h.at) { var d = until - h.at; h.held += d; p.dist += CFG.WEEP_PER_BEAT * d / BK(); h.at = until; } }
   function stray(p, tt) {
     p.strays.push(tt);
     while (p.strays.length && tt - p.strays[0] > CFG.WOBBLE_T) p.strays.shift();
@@ -480,8 +553,9 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       while (p.idx < notes.length && p.judged[p.idx]) p.idx++;
       for (j = p.idx; j < notes.length; j++) {
         var nt = timeOf(notes[j].g);
-        if (tt - nt <= CFG.GOOD) break;
+        if (tt - nt <= S.win.g) break;
         if (p.judged[j]) continue;
+        if (notes[j].t === 'x') { p.judged[j] = 4; p.dodged = (p.dodged || 0) + 1; continue; }
         p.judged[j] = 2; p.miss++; p.streak = 0; p.stumble = tt;
         say(p, 'MISS', RED, tt); hitFx(p, 'miss', 0);
         if (notes[j].t === 'h') { p.weepTry++; if (p.clouds > 0) { p.clouds--; p.dist = Math.max(0, p.dist - CFG.STUCK); say(p, 'STUCK', RED, tt + 0.001); popCloud(p, false); } }
@@ -528,31 +602,31 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   /* ---------- the ghost, carried in a link ---------- */
   var B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
   function encodeGhost(p) {
-    var d = S.rec, s = '', i, prev = 0;
-    for (i = 0; i < CFG.ROUND; i++) {
-      var cur = i === CFG.ROUND - 1 ? p.dist : (d[i + 1] ? d[i + 1][p.i] : prev), del = clamp(Math.round(cur - prev) + 4, 0, 35);
-      s += B36.charAt(del); prev += del - 4;
+    var d = S.rec, s2 = '', i, prev = 0, N = Math.max(1, S.gOff);
+    for (i = 0; i < N; i++) {
+      var cur = i === N - 1 ? p.dist : (d[i] ? d[i][p.i] : prev), del = clamp(Math.round(cur - prev) + 4, 0, 35);
+      s2 += B36.charAt(del); prev += del - 4;
     }
-    return s;
+    return s2;
   }
   function parseLink() {
-    var m = /[?&#]w[=-]([0-9a-z]+)[.-]([A-Z]{1,3})[.-]([0-9a-z]{120})/.exec(location.search + location.hash);
+    var m = /[?&#]w[=-]2[.-]([0-9a-z]+)[.-]([A-Z]{1,3})[.-]([0-4])[.-]([0-9a-z]{8,1200})/.exec(location.search + location.hash);
     if (!m) return null;
-    var seed = parseInt(m[1], 36), d = [0], i, c = 0;
+    var seed = parseInt(m[1], 36), d = [], i, c = 0;
     if (!(seed > 0)) return null;
-    for (i = 0; i < m[3].length; i++) { c += B36.indexOf(m[3].charAt(i)) - 4; d.push(Math.max(0, c)); }
-    return { seed: seed, ini: m[2], d: d, total: d[d.length - 1] };
+    for (i = 0; i < m[4].length; i++) { c += B36.indexOf(m[4].charAt(i)) - 4; d.push(Math.max(0, c)); }
+    return { seed: seed, ini: m[2], stage: Number(m[3]), d: d, total: d[d.length - 1] };
   }
   function ghostDist(g) {
     if (!S.ghost) return 0;
-    var d = S.ghost.d, x = clamp(g + 1, 0, d.length - 1), a = Math.floor(x), b = Math.min(a + 1, d.length - 1);
-    return lerp(d[a], d[b], x - a);
+    var d = S.ghost.d, x = clamp(S.gOff + g, 0, d.length - 1), a = Math.floor(x), b = Math.min(a + 1, d.length - 1);
+    return x < 0 ? 0 : lerp(d[a], d[b], x - a);
   }
   function linkFor(p, ini) {
     var base = CFG.SHARE_BASE || (location.href.split('#')[0].split('?')[0]);
     if (CFG.SHARE_BASE) base = CFG.SHARE_BASE.split('#')[0];
     var sep = /sethschwarz\.com$/.test(location.hostname) && !CFG.SHARE_BASE ? ['?w=', '.'] : ['#w-', '-'];
-    return base + sep[0] + S.seed.toString(36) + sep[1] + ini + sep[1] + encodeGhost(p);
+    return base + sep[0] + '2' + sep[1] + S.seed.toString(36) + sep[1] + ini + sep[1] + S.startStage + sep[1] + encodeGhost(p);
   }
 
   /* ---------- the art: cut from the cover, moved like a paper puppet ---------- */
@@ -671,7 +745,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   var REST_B = Math.atan2(566 - 372, 866 - 536), REST_F = -Math.atan2(806 - 648, 862 - 536);
   // pose for one walker. o keeps its own smoothing state. v: metres per second; f: px per cover unit
   function gait(o, g, v, f, fl, dt, t) {
-    var stridePx = Math.max(0, v) * cam.k * B, strideC = stridePx / Math.max(f, 0.0001);
+    var stridePx = Math.max(0, v) * cam.k * BK(), strideC = stridePx / Math.max(f, 0.0001);
     var A = 2 * Math.asin(clamp(strideC / 740, 0, 0.48));
     A = clamp(A, 0.16, 1.0);
     o.A = lerp(o.A || A, A, 1 - Math.exp(-dt / 0.25));
@@ -982,7 +1056,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   /* ---------- the scene ---------- */
   function draw(now, g, dt) {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cx.fillStyle = SKY; cx.fillRect(0, 0, W, L.horizon + 1);
+    cx.fillStyle = skyNow(); cx.fillRect(0, 0, W, L.horizon + 1);
     if (S.flash > 0 && !reduce) { cx.fillStyle = 'rgba(255,255,255,' + (S.flash * 0.45) + ')'; cx.fillRect(0, 0, W, L.horizon); }
     var i, k = cam.k, sc = clamp(W / 1100, 0.42, 1.15);
     // the cloud bank sits on the horizon, far away
@@ -996,7 +1070,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       spr('cloudSky', xx * W, sy + 24 * sc * sk.s, ART.cloudSky.w * sc * sk.s, sk.flip);
     }
     cx.fillStyle = GR.ground; cx.fillRect(0, L.horizon, W, H - L.horizon);
-    S.haze = lerp(S.haze || 0, S.stretch && S.phase === 'play' ? 1 : 0, 1 - Math.exp(-dt / 1.2));
+    S.haze = lerp(S.haze || 0, S.phase === 'play' ? Math.max(S.stretch ? 1 : 0, S.st.storm * 0.8) : 0, 1 - Math.exp(-dt / 1.2));
     if (S.haze > 0.01) { cx.fillStyle = 'rgba(226,120,30,' + (S.haze * 0.13) + ')'; cx.fillRect(0, 0, W, H); }
     cx.strokeStyle = INK; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, L.horizon + 1);
     for (i = 0; i <= 12; i++) cx.lineTo(W * i / 12, L.horizon + 1 - (i % 3 === 1 ? 2.5 : 0) - (i % 5 === 2 ? 1.5 : 0)); cx.stroke();
@@ -1007,8 +1081,8 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       for (; wx < right + 40; wx += span) spr(d.m, W * 0.5 + (wx - cam.c) * k, gy, ART[d.m].w * sc * d.s * depth, d.flip);
     }
     cx.font = '500 10px "Plex Mono", ui-monospace, monospace'; cx.fillStyle = 'rgba(0,0,0,0.5)'; cx.textAlign = 'center';
-    var m0 = Math.ceil(left / 20) * 20;
-    for (i = m0; i < right; i += 20) { var mx = W * 0.5 + (i - cam.c) * k; cx.fillRect(mx, L.horizon + 3, 1, 5); if (i >= 0) cx.fillText(i + ' m', mx, L.horizon + 17); }
+    var mStep = k * 20 >= 56 ? 20 : (k * 50 >= 56 ? 50 : (k * 100 >= 56 ? 100 : 200)), m0 = Math.ceil(left / mStep) * mStep;   // the metre marks thin out when the field spreads
+    for (i = m0; i < right; i += mStep) { var mx = W * 0.5 + (i - cam.c) * k; cx.fillRect(mx, L.horizon + 3, 1, 5); if (i >= 0) cx.fillText(i + ' m', mx, L.horizon + 17); }
     drawHighway(now, g);
     // the walkers, back lanes first; each one's light and stream behind it, its particles in front
     var lane = 0, ord = [], kick = listen(now);
@@ -1026,7 +1100,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       var c, mw = ART.mound1.w * h / ART.HEIGHT * 0.9;
       for (c = 0; c < p.clouds; c++) spr(c ? 'mound2' : 'mound1', x + h * (0.62 + c * 0.42), y + 2, mw, c === 1);
       var tl = reduce ? 0 : clamp(1 - (now - p.stumble) / 0.45, 0, 1);
-      var grand = g >= 112 && g < 116.2 && !reduce;
+      var grand = S.st.finale && g >= S.len - 8 && g < S.len - 3.8 && !reduce;
       p.fmS = lerp(p.fmS || 0.16, grand ? 0.62 : 0.16, 1 - Math.exp(-dt / 0.35));
       p.pose = gait(p, g, p.vel || 0, f, p.float, dt, now);
       if (!reduce && Q > 0) drawStream(p, now, dt);
@@ -1056,10 +1130,35 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     var wd = drawWords(now, g);
     drawFx(now, wd ? Math.max(30, H * 0.06) : 0);
     cx.font = '500 11px "Plex Mono", ui-monospace, monospace'; cx.textAlign = 'left'; cx.fillStyle = INK;
-    var bar = clamp(Math.floor(g / 4) + 1, 0, CFG.ROUND / 4);
-    if (S.phase === 'play' || S.phase === 'paused') drawGap(g);
+    var bar = clamp(Math.floor(g / 4) + 1, 0, S.len / 4);
+    if (S.phase === 'play' || S.phase === 'paused') { drawGap(g); drawGoal(g, now); }
     cx.textAlign = 'left'; cx.fillStyle = INK; cx.font = '500 11px "Plex Mono", ui-monospace, monospace';
-    if (S.phase !== 'title') cx.fillText('BAR ' + (bar < 10 ? '0' : '') + bar + '/' + (CFG.ROUND / 4) + (S.daily ? '  ·  TODAY’S NOTES' : '  ·  NOTES #' + S.seed.toString(36).toUpperCase()), 12, 16);
+    if (S.phase !== 'title') cx.fillText('STAGE ' + (S.stage + 1) + '/5  ·  ' + (L.narrow ? '' : S.st.name + '  ·  ') + 'BAR ' + (bar < 10 ? '0' : '') + bar + '/' + (S.len / 4) + (L.narrow ? '' : (S.daily ? '  ·  TODAY’S NOTES' : '  ·  NOTES #' + S.seed.toString(36).toUpperCase())), 12, 16);
+  }
+  // how far the best walker is against a perfect walk so far, and the line this stage asks for
+  function refDist(g) {
+    var notes = S.chart.notes, d = 0, st = 0, i;
+    for (i = 0; i < notes.length; i++) {
+      var n = notes[i]; if (n.t === 'x') continue;
+      if (n.g + n.len + 0.25 > g) break;
+      st++;
+      if (n.t === 'w') d += CFG.STEP_PERFECT + (st >= CFG.TAILWIND_STREAK ? 1 : 0);
+      else d += CFG.WEEP_PRESS_PERFECT + CFG.WEEP_PER_BEAT * n.len + CFG.WEEP_FULL_BONUS;
+      if (st % CFG.STREAK_CLOUD === 0) d += CFG.TAILWIND;
+    }
+    return d;
+  }
+  function drawGoal(g, now) {
+    var need = S.st.need; if (!need || !S.players.length) return;
+    var ref = refDist(g), i, best = 0; if (ref < 10) return;
+    for (i = 0; i < S.players.length; i++) best = Math.max(best, (S.players[i].dist - S.players[i].stageStart) / ref);
+    S.goalF = lerp(S.goalF || best, best, 0.08);
+    var f = clamp(S.goalF, 0, 1), x0 = 12, y0 = 23, w = L.narrow ? 96 : 150, ok = S.goalF >= need, late = g > S.len - 16;
+    cx.fillStyle = INK; cx.fillRect(x0 - 1, y0 - 1, w + 2, 7);
+    cx.fillStyle = ok ? GOLD : (late && !reduce ? (Math.sin(now * 10) > 0 ? RED : '#B32020') : RED); cx.fillRect(x0, y0, w * f, 5);
+    cx.fillStyle = PAPER; cx.fillRect(x0 + w * need - 1, y0 - 3, 2, 11);
+    cx.font = '500 10px "Plex Mono", ui-monospace, monospace'; cx.textAlign = 'left'; cx.fillStyle = ok ? INK : RED;
+    cx.fillText('GOAL ' + Math.round(need * 100) + '%  ·  ' + Math.round(clamp(S.goalF, 0, 1) * 100) + '%', x0 + w + 8, y0 + 6);
   }
   function drawGap(g) {
     var ps = S.players, txt = '', col = INK, o = ps.slice().sort(function (a, b) { return b.dist - a.dist; });
@@ -1107,6 +1206,19 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       var done = allJudged(i), r = hh * 0.24 * (n.gold ? 1.3 : 1), past = g - n.g;
       // notes come in out of the right edge, softly
       var a = sstep(W + 20, W - L.ppb * 0.9, nx);
+      if (n.t === 'x') { drawDevil(n, nx, y, r, a, past, now); continue; }
+      if (n.mir && !held[i] && !n.hitT && !(done && past > 0)) {
+        // a mirage: it shimmers and is gone before the line; the beat still knows where it is
+        var mv = sstep(0.7, 1.9, n.g - g);
+        if (mv < 1 && !reduce) {
+          var sh = (1 - mv) * Math.max(0, 1 - Math.max(0, past) * 3) * 0.22, wq;
+          cx.globalAlpha = sh; cx.strokeStyle = PAPER; cx.lineWidth = 1.2; cx.beginPath();
+          for (wq = 0; wq <= 12; wq++) { var wx2 = nx - r * 1.2 + wq * r * 0.2, wy2 = y - r * 0.35 + Math.sin(now * 11 + wq * 1.3) * 2; if (wq) cx.lineTo(wx2, wy2); else cx.moveTo(wx2, wy2); }
+          for (wq = 0; wq <= 12; wq++) { var wx3 = nx - r * 1.2 + wq * r * 0.2, wy3 = y + r * 0.35 + Math.sin(now * 11 + wq * 1.3 + 2) * 2; if (wq) cx.lineTo(wx3, wy3); else cx.moveTo(wx3, wy3); }
+          cx.stroke(); cx.globalAlpha = 1;
+        }
+        a *= mv; if (a < 0.01) continue;
+      }
       if (n.t === 'w' && n.hitT && past > -0.2) {
         // a hit wop does not dim: it blooms at the line and goes
         var u = clamp((now - n.hitT) / 0.42, 0, 1);
@@ -1160,26 +1272,73 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       }
       cx.globalAlpha = 1;
     }
+    if (S.st.storm && S.phase === 'play') drawGust(g, y, hh);
     var ps = S.players, k2 = 0;
     for (i = 0; i < ps.length; i++) if (ps[i].hold) { cx.fillStyle = ps[i].col; cx.fillRect(L.hx - 10 + k2 * 5, y + hh / 2 - 6, 4, 4); k2++; }
     cx.fillStyle = PAPER; cx.fillRect(L.hx - 1, y - hh / 2, 2, hh);
     var beatFrac = g - Math.floor(g), pulse = reduce ? 0 : Math.max(0, 1 - beatFrac * 3.2);
     cx.fillStyle = PINK; cx.beginPath(); cx.arc(L.hx, y - hh / 2 - 8, 4 + pulse * 3, 0, Math.PI * 2); cx.fill();
   }
+  // a dust devil: red, spiky, spinning; tap it and it costs, let it pass and it blows away
+  function drawDevil(n, nx, y, r, a, past, now) {
+    var k;
+    if (n.xhit) {
+      var u = clamp((now - n.xhit) / 0.5, 0, 1); if (u >= 1) return;
+      cx.globalAlpha = (1 - u) * (1 - u); cx.strokeStyle = RED; cx.lineWidth = 3 * (1 - u) + 1;
+      cx.beginPath(); cx.arc(L.hx, y, r * (1 + eOut(u) * 1.8), 0, Math.PI * 2); cx.stroke(); cx.globalAlpha = 1; return;
+    }
+    var fade = past > 0 ? 1 - clamp(past / 0.7, 0, 1) : 1; if (fade <= 0) return;
+    var rot = reduce ? 0 : now * 5 + n.g, R1 = r * 0.95, R2 = r * 1.3, dy = past > 0 ? -past * r * 1.2 : 0, cy = y + dy;
+    cx.globalAlpha = a * fade;
+    cx.beginPath();
+    for (k = 0; k < 16; k++) { var an = rot + k * Math.PI / 8, rr = k % 2 ? R1 * 0.7 : R2, X = nx + Math.cos(an) * rr, Y = cy + Math.sin(an) * rr; if (k) cx.lineTo(X, Y); else cx.moveTo(X, Y); }
+    cx.closePath(); cx.fillStyle = RED; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = INK; cx.stroke();
+    cx.strokeStyle = PAPER; cx.lineWidth = 1.4; cx.beginPath();
+    for (k = 0; k <= 20; k++) { var t = k / 20, an2 = -rot * 1.6 + t * Math.PI * 3.2, rr2 = R1 * 0.62 * t, X2 = nx + Math.cos(an2) * rr2, Y2 = cy + Math.sin(an2) * rr2; if (k) cx.lineTo(X2, Y2); else cx.moveTo(X2, Y2); }
+    cx.stroke();
+    if (!reduce) { cx.fillStyle = ORANGE; for (k = 0; k < 4; k++) { var an3 = rot * 1.3 + k * 1.57; cx.fillRect(nx + Math.cos(an3) * R2 * 1.3 - 1.2, cy + Math.sin(an3) * R2 * 0.55 - 1.2, 2.4, 2.4); } }
+    cx.globalAlpha = 1;
+  }
+  // the sandstorm: gusts of sand sweep over the notes from the right
+  function drawGust(g, y, hh) {
+    if (g < 8) return;
+    var per = 6, k = Math.floor((g - 8) / per), u = (g - 8 - k * per) / 2.4;
+    if (u < 0 || u > 1) return;
+    if (rng(k * 131 + S.seed)() > S.st.storm + 0.15) return;
+    if (S.gustK !== k) { S.gustK = k; if (ctx) whoosh(ctx.currentTime); }
+    var cxp = lerp(W * 1.25, -W * 0.3, u), wid = W * 0.5, al = Math.sin(Math.PI * u) * (reduce ? 0.55 : 0.8);
+    var gr = cx.createLinearGradient(cxp - wid / 2, 0, cxp + wid / 2, 0);
+    gr.addColorStop(0, 'rgba(208,154,38,0)'); gr.addColorStop(0.35, 'rgba(208,154,38,' + al.toFixed(3) + ')'); gr.addColorStop(0.65, 'rgba(226,120,30,' + al.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(226,120,30,0)');
+    cx.fillStyle = gr; cx.fillRect(cxp - wid / 2, y - hh / 2 - 8, wid, hh + 16);
+    var rr = rng(k * 977 + 5), j;
+    if (!reduce && Q > 0 && S.phase === 'play') { var nw = CLK.t || lastHeard; for (j = 0; j < (Q > 1 ? 3 : 1); j++) addPart({ kind: 'grain', t0: nw, life: 0.7, x: W + 6, y: rnd(L.hy, H), vx: -rnd(700, 1100), vy: rnd(-260, -40), s: rnd(1.4, 2.8), c: j % 2 ? '#F6C64A' : '#E2781E', floor: H + 20 }); }
+    cx.strokeStyle = 'rgba(255,240,200,' + (al * 0.7).toFixed(3) + ')'; cx.lineWidth = 1; cx.beginPath();
+    for (j = 0; j < 22; j++) { var sx = cxp + (rr() - 0.5) * wid - u * 40, sy = y - hh / 2 + rr() * hh, sl = 10 + rr() * 30; cx.moveTo(sx, sy); cx.lineTo(sx + sl, sy - 2); }
+    cx.stroke();
+  }
   function allJudged(i) { var ps = S.players, k; for (k = 0; k < ps.length; k++) if (!ps[k].judged[i]) return false; return true; }
   function drawFx(now, dy) {
-    var i, shown = 0;
+    var i, shown = 0, introUp = false;
+    for (i = 0; i < S.fx.length; i++) if (S.fx[i].pri && now - S.fx[i].t < S.fx[i].life) introUp = true;
     for (i = S.fx.length - 1; i >= 0; i--) {
-      var f = S.fx[i], age = now - f.t, life = 1.8;
+      var f = S.fx[i], age = now - f.t, life = f.life || 1.8;
       if (age > life) { S.fx.splice(i, 1); continue; }
-      if (shown++) { f.t += 0; continue; }   // one banner at a time; the older waits underneath
+      if ((introUp && !f.pri) || shown++) continue;   // one banner at a time; the stage intro is not covered
       var a = eOut(age / 0.18) * (1 - sstep(life - 0.5, life, age)), sc = reduce ? 1 : 0.92 + 0.08 * eBack(age / 0.3);
       var y = L.hy + L.hh / 2 + Math.max(38, H * 0.085) + dy;
       cx.save(); cx.translate(W / 2, y); cx.scale(sc, sc); cx.translate(-W / 2, -y);
       bigText(f.text, a, y, f.col);
       cx.globalAlpha = a; cx.font = 'italic 500 13px "Chivo", Georgia, serif'; cx.fillStyle = INK; cx.textAlign = 'center';
-      cx.fillText(f.sub || '', W / 2, y + 22); cx.globalAlpha = 1; cx.restore();
+      wrapText(f.sub || '', W / 2, y + 22, Math.min(W * 0.86, 560), 16); cx.globalAlpha = 1; cx.restore();
     }
+  }
+  function wrapText(t, x, y, maxW, lh) {
+    var words = t.split(' '), line = '', i, n = 0;
+    for (i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (line && cx.measureText(test).width > maxW) { cx.fillText(line, x, y + n * lh); n++; line = words[i]; } else line = test;
+    }
+    if (line) cx.fillText(line, x, y + n * lh);
   }
   function bigText(t, a, y, col) {
     cx.globalAlpha = a; cx.textAlign = 'center';
@@ -1188,9 +1347,10 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     cx.fillStyle = INK; cx.fillText(t, W / 2, y);
     cx.globalAlpha = 1;
   }
-  var WORDS = { 0: 1, 16: 1, 48: 1, 80: 1, 112: 2 };
   function drawWords(now, g) {
-    var start = Math.floor(g / 4) * 4, kind = WORDS[start]; if (!kind || g < start) return false;
+    var start = Math.floor(g / 4) * 4, kind = 0; if (g < 0) return false;
+    if (S.st.finale && start === S.len - 8) kind = 2; else if (start >= 16 && (start - 16) % 32 === 0 && start < S.len - 8) kind = 1;
+    if (!kind) return false;
     var w = kind === 2 ? ['GRAND', 'WEEEEEEP', ''] : ['WOP', 'WOP', 'WEEEP'], kk = g - start, i;
     var out = 1 - sstep(3, 4, kk); if (out <= 0) return false;
     var y = L.hy + L.hh / 2 + Math.max(42, H * 0.09), fs = Math.round(clamp(W * 0.07, 26, 58));
@@ -1227,7 +1387,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     }
     lastFrame = pn;
     if (!cv || !W) return;
-    var live = S.phase === 'play' || S.phase === 'paused' || S.phase === 'end';
+    var live = S.phase === 'play' || S.phase === 'paused' || S.phase === 'end' || S.phase === 'card';
     var now = live ? clock() : pn / 1000, g = S.chart && t0 && live ? beatAt(now) : -2 + ((pn / 1000) / B) % 4;
     if (S.phase === 'play') tick(now, g);
     var ps = S.players, i, mn = 1e9, mx = -1e9, run = S.phase === 'play';
@@ -1243,7 +1403,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     }
     if (S.ghost) {
       if (!S.ghostPose) S.ghostPose = { show: 0, vel: 0 };
-      var gp = S.ghostPose, gw = clamp(((live ? ghostDist(g) : 0) - gp.show) / 0.6, -6, 24);
+      var gp = S.ghostPose, gw = clamp(((S.phase === 'card' ? ghostDist(-1) : (live ? ghostDist(g) : 0)) - gp.show) / 0.6, -6, 24);
       gp.vel = lerp(gp.vel, gw, 1 - Math.exp(-dt / 0.3)); gp.show += gp.vel * dt;
       gp.morph = lerp(gp.morph || 0, clamp(gp.vel / 7, 0, 1) * 0.6, 1 - Math.exp(-dt / 0.3));
       if (live) { mn = Math.min(mn, gp.show); mx = Math.max(mx, gp.show); }
@@ -1261,25 +1421,26 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     if (S.bots) botTick(tt);
     missCheck(tt);
     var gi = Math.floor(g);
-    while (S.lastRecBeat < gi && S.lastRecBeat < CFG.ROUND) { S.lastRecBeat++; var snap = []; for (i = 0; i < S.players.length; i++) snap.push(S.players[i].dist); S.rec[S.lastRecBeat + 1] = snap; }
+    if (!S.introT && g >= -0.6) { S.introT = 1; banner(S.st.name, T('stage', S.stage + 1) + ' / 5 · ' + T('f' + (S.stage + 1)), S.stage ? RED : null, 4.2); S.fx[S.fx.length - 1].pri = 1; if (S.stage) whoosh(ctx.currentTime); }
+    while (S.lastRecBeat < gi && S.lastRecBeat < S.len - 1) { S.lastRecBeat++; if (S.lastRecBeat < 0) continue; var snap = []; for (i = 0; i < S.players.length; i++) snap.push(S.players[i].dist); S.rec[S.gOff + S.lastRecBeat] = snap; }
     var order = S.players.slice().sort(function (a, b) { return b.dist - a.dist; });
     for (i = 0; i < order.length; i++) order[i].rank = i + 1;
     tension(now, g, order);
-    if (g >= CFG.ROUND - 0.5 && !S.fading) { S.fading = true; trackGain.gain.setValueAtTime(CFG.TRACK_GAIN, ctx.currentTime); trackGain.gain.linearRampToValueAtTime(0.0001, timeOf(CFG.ROUND + 1)); }
-    if (g >= CFG.ROUND + 1 && !S.endShown) endRound();
+    if (g >= S.len - 0.5 && !S.fading) { S.fading = true; trackGain.gain.setValueAtTime(CFG.TRACK_GAIN, ctx.currentTime); trackGain.gain.linearRampToValueAtTime(0.0001, timeOf(S.len + 1)); }
+    if (g >= S.len + 1 && !S.endShown) endStage();
   }
   /* ---------- the tension: who leads, the golden wop, the final stretch, the photo finish ---------- */
-  function banner(text, sub, col) { S.fx.push({ kind: 'banner', text: text, sub: sub || '', col: col || null, t: nowT() }); }
-  function fanfare(f, pan) { var t = ctx.currentTime, s16 = B / 4, k = Math.ceil((t - t0 - off) / s16) * s16 + t0 + off; if (k < t) k = t; pizz(f, pan, k); pizz(f * 1.26, pan, k + s16); pizz(f * 1.5, pan, k + s16 * 2); pizz(f * 2, pan, k + s16 * 3); }
+  function banner(text, sub, col, life) { S.fx.push({ kind: 'banner', text: text, sub: sub || '', col: col || null, t: nowT(), life: life || 1.8 }); }
+  function fanfare(p, pan) { var t = ctx.currentTime, s16 = BK() / 4, k = timeOf(Math.ceil(beatAt(t) * 4) / 4), g0, i; if (k < t) k = t; g0 = beatAt(k); for (i = 0; i < 4; i++) pizz(hz(voiceMidi(SLOT[p.s] + i, g0)) * S.rate, pan, k + s16 * i); }
   function tension(now, g, order) {
     var ps = S.players, i, notes = S.chart.notes, tt = now - S.lat;
     if (ps.length > 1 && order[0].dist - order[1].dist > 0.8 && order[0] !== S.leader) {
-      if (S.leader && g > 6 && now - (S.leadT || -9) > 2 * B) { banner('LEAD CHANGE', 'String ' + order[0].s, order[0].col); fanfare(order[0].f, order[0].pan); }
+      if (S.leader && g > 6 && now - (S.leadT || -9) > 2 * B) { banner('LEAD CHANGE', 'String ' + order[0].s, order[0].col); fanfare(order[0], order[0].pan); }
       S.leader = order[0]; S.leadT = now;
     }
     for (i = Math.max(0, (S.goldIdx || 0)); i < notes.length; i++) {
       var n = notes[i]; if (!n.gold || n.goldDone) continue;
-      if (tt - timeOf(n.g) <= CFG.GOOD) break;
+      if (tt - timeOf(n.g) <= S.win.g) break;
       n.goldDone = 1; S.goldIdx = i + 1;
       if (n.gb) {
         var w = ps[n.gb.p], bonus = n.gb.q === 2 ? 6 : 3; w.dist += bonus; w.golds = (w.golds || 0) + 1;
@@ -1287,12 +1448,12 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
         shimmer(ctx.currentTime); if (w.res && !reduce) burst(w.res.headX, w.res.headY, L.wh, '#FFB347', 'chord', 2);
       }
     }
-    if (g >= 80 && !S.stretch) { S.stretch = true; banner('FINAL STRETCH', 'Eight bars to go'); whoosh(ctx.currentTime); }
-    if (g >= 112 && !S.photoChecked) {
-      var a = order[0] ? order[0].dist : 0, b2 = order[1] ? order[1].dist : (S.ghost ? ghostDist(g) : -99);
+    if (S.st.finale && g >= S.len - 40 && !S.stretch) { S.stretch = true; banner('FINAL STRETCH', 'Eight bars to go'); whoosh(ctx.currentTime); }
+    if (S.st.finale && g >= S.len - 8 && !S.photoChecked) {
+      var a = order[0] ? order[0].dist : 0, b2 = order[1] ? order[1].dist : -99;
       if (S.ghost && order[0]) b2 = ghostDist(g);
       if (Math.abs(a - b2) < 5) { S.photo = true; S.photoChecked = true; banner('PHOTO FINISH', 'Hold on'); }
-      if (g >= 116) S.photoChecked = true;
+      if (g >= S.len - 4) S.photoChecked = true;
     }
   }
 
@@ -1321,9 +1482,9 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       if (b.k >= notes.length || p.hold) continue;
       var n = notes[b.k], at = timeOf(n.g) + b.err[b.k];
       if (tt >= at) {
-        if (b.skip[b.k]) { b.k++; continue; }
+        if (b.skip[b.k] || n.t === 'x') { b.k++; continue; }
         press(i, at + S.lat);
-        if (n.t === 'h') b.rel = timeOf(n.g + n.len) - b.short[b.k] * n.len * B; else release(i, at + S.lat + 0.05);
+        if (n.t === 'h') b.rel = timeOf(n.g + n.len) - b.short[b.k] * n.len * BK(); else release(i, at + S.lat + 0.05);
         b.k++;
       }
     }
@@ -1344,31 +1505,104 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     S.bots = bots;
   }
 
-  /* ---------- round flow ---------- */
-  function startRound() {
+  /* ---------- the journey: five stages, a card between them ---------- */
+  var SKIES = ['#F3EC6C', '#F2DE63', '#F1CF5E', '#E9B65A', '#E59A6B'];
+  function startRound() { startJourney(S.pick || 0); }
+  function startJourney(from) {
     if (S.locked || S.phase === 'loading' || S.phase === 'play') return;
+    if (S.ghost) from = S.ghost.stage;
+    from = clamp(from || 0, 0, CFG.STAGES.length - 1);
     ensureCtx();
     S.phase = 'loading'; show('wwLoading');
     if (ctx.resume) ctx.resume();
     var go = function (err) {
       if (err) { S.phase = 'title'; show('wwTitle'); $('wwNote').textContent = T('loaderr', err); return; }
-      S.chart = buildChart(S.seed); S.maxD = perfectDistance(S.chart.notes);
       S.players = makePlayers(S.n); buildPads();
-      S.rec = []; S.lastRecBeat = -2; S.fx = []; S.clouds = []; S.leader = null; S.leadT = -9; S.goldIdx = 0; S.stretch = false; S.photo = false; S.photoChecked = false; S.endShown = false; S.fading = false; parts = []; S.ghostPose = null; GH.x = 0; GH.v = 0; CLK.ok = false; for (var pi0 = 0; pi0 < S.players.length; pi0++) S.players[pi0].show = 0;
-      makeDeco(S.seed); layout();
-      if (src) { try { src.stop(); } catch (e) {} }
-      trackGain.gain.cancelScheduledValues(0); trackGain.gain.value = CFG.TRACK_GAIN;
-      src = ctx.createBufferSource(); src.buffer = buffer; src.loop = true;
-      src.loopStart = off + CFG.LOOP_A * B; src.loopEnd = off + CFG.LOOP_B * B;
-      src.connect(trackGain);
-      if (!AN && ctx.createAnalyser) { AN = ctx.createAnalyser(); AN.fftSize = 256; AN.smoothingTimeConstant = 0.5; ANd = new Uint8Array(AN.frequencyBinCount); trackGain.connect(AN); }
-      t0 = ctx.currentTime + 0.2; lastHeard = 0;
-      src.start(t0, 0); src.stop(timeOf(CFG.ROUND + 1.5));
-      S.phase = 'play'; show(null);
+      S.startStage = from; S.stage = from; S.gOff = 0; S.rec = []; S.results = []; S.maxSum = 0; S.botLevels = null; S.bots = null;
+      parts = []; S.ghostPose = null; GH.x = 0; GH.v = 0; for (var pi0 = 0; pi0 < S.players.length; pi0++) S.players[pi0].show = 0;
+      makeDeco(S.seed); layout(); cam.c = 0;
+      S.skyFrom = SKIES[from]; S.skyTo = SKIES[from]; S.skyT = 0;
+      beginStage();
       try { window.dispatchEvent(new CustomEvent('ss:audio', { detail: 'wopwopweep' })); } catch (e) {}
-      cam.c = 0;
     };
     decode(function (err) { if (err) { go(err); return; } if (artReady) go(); else loadArt(function () { go(); }); });
+  }
+  function beginStage() {
+    var st = CFG.STAGES[S.stage], i;
+    S.st = st; S.rate = st.rate; S.win = { p: st.perfect, g: st.good };
+    S.chart = buildChart(S.seed, S.stage); S.len = S.chart.len; S.maxD = perfectDistance(S.chart.notes); S.maxSum += S.maxD;
+    for (i = 0; i < S.players.length; i++) {
+      var p = S.players[i];
+      p.judged = []; p.idx = 0; p.hold = null; p.lock = 0; p.strays = []; p.stageStart = p.dist; p.clouds = 0; p.streak = 0; p.stagePer = p.per; p.stageMiss = p.miss; p.stageGood = p.good;
+    }
+    if (S.botLevels) makeBots(S.botLevels);
+    S.lastRecBeat = -2; S.goalF = 0; S.fx = []; S.clouds = []; S.leader = null; S.leadT = -9; S.goldIdx = 0; S.stretch = false; S.photo = false; S.photoChecked = false; S.endShown = false; S.fading = false; CLK.ok = false; S.gust = [];
+    S.skyFrom = skyNow(); S.skyTo = SKIES[S.stage]; S.skyT = window.performance ? performance.now() : 0;
+    if (src) { try { src.stop(); } catch (e) {} }
+    trackGain.gain.cancelScheduledValues(0); trackGain.gain.value = CFG.TRACK_GAIN;
+    src = ctx.createBufferSource(); src.buffer = buffer; src.loop = true;
+    src.loopStart = off + CFG.LOOP_A * B; src.loopEnd = off + CFG.LOOP_B * B;
+    if (src.playbackRate) src.playbackRate.value = S.rate;   // each stage a little faster, and a little higher
+    src.connect(trackGain);
+    if (!AN && ctx.createAnalyser) { AN = ctx.createAnalyser(); AN.fftSize = 256; AN.smoothingTimeConstant = 0.5; ANd = new Uint8Array(AN.frequencyBinCount); trackGain.connect(AN); }
+    t0 = ctx.currentTime + 0.25; lastHeard = 0;
+    src.start(t0, 0); src.stop(timeOf(S.len + 1.5));
+    S.phase = 'play'; show(null);
+    S.introT = 0;
+  }
+  function stageScore(p) { return clamp((p.dist - p.stageStart) / Math.max(1, S.maxD), 0, 1); }
+  function starsOf(f, need) { var a = need || 0.45; return f >= 0.92 ? 3 : (f >= (a + 1) / 2 ? 2 : (f >= a ? 1 : 0)); }
+  function starStr(n) { var s2 = '', i; for (i = 0; i < 3; i++) s2 += i < n ? '\u2605' : '\u2606'; return s2; }
+  function endStage() {
+    S.endShown = true;
+    var st = S.st, i, best = null, bestF = -1;
+    for (i = 0; i < S.players.length; i++) { var f = stageScore(S.players[i]); if (f > bestF) { bestF = f; best = S.players[i]; } }
+    // the ghost's line continues from here in the next stage
+    var snap = []; for (i = 0; i < S.players.length; i++) snap.push(S.players[i].dist);
+    S.rec[S.gOff + S.len - 1] = snap; S.gOff += S.len;
+    var need = st.need, pass = st.finale || bestF >= need, stars = starsOf(bestF, need || 0.45);
+    S.results.push({ s: S.stage, f: bestF, stars: pass ? Math.max(1, stars) : 0, all: S.players.map(function (p) { return Math.round(stageScore(p) * 100) / 100; }) });
+    if (pass && !st.finale) { store.reach = Math.max(store.reach || 0, S.stage + 1); save(); }
+    if (st.finale || !pass) { endRound(pass); return; }
+    S.phase = 'card';
+    var nx = CFG.STAGES[S.stage + 1], html = '', ps = S.players.slice().sort(function (a, b) { return stageScore(b) - stageScore(a); });
+    $('wwCardEye').textContent = T('clear', S.stage + 1, st.name);
+    $('wwCardStars').textContent = starStr(Math.max(1, stars));
+    $('wwCardSub').textContent = T('stagesub', Math.round(bestF * 100), fmt(best.dist));
+    for (i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      html += '<li style="--c:' + p.col + '"><span class="ww-r">' + (i + 1) + '</span><span class="ww-s">' + p.s + '</span><span class="ww-n">' + esc(T('player', p.i + 1)) + '</span><span class="ww-d">+' + fmt(p.dist - p.stageStart) + ' m</span><span class="ww-x">' + esc(T('total', fmt(p.dist))) + (p.devils ? ' · ' + esc(T('devils', p.devils)) : '') + '</span></li>';
+    }
+    $('wwCardRank').innerHTML = ps.length > 1 ? html : '';
+    $('wwCardNext').innerHTML = '<b>' + esc(T('stage', S.stage + 2) + ' · ' + nx.name) + '</b><br>' + esc(T('f' + (S.stage + 2)));
+    S.cardEnd = (window.performance ? performance.now() : Date.now()) + CFG.CARD_S * 1000;
+    show('wwCard'); cardTick();
+    chime();
+  }
+  function cardTick() {
+    if (S.phase !== 'card') return;
+    if (document.hidden) S.cardEnd += 250;
+    var left = Math.ceil((S.cardEnd - (window.performance ? performance.now() : Date.now())) / 1000);
+    if (left <= 0) { nextStage(); return; }
+    $('wwCount').textContent = T('nextin', left);
+    setTimeout(cardTick, 250);
+  }
+  function nextStage() {
+    if (S.phase !== 'card') return;
+    S.stage++; if (ctx.resume) ctx.resume();
+    beginStage();
+  }
+  // a small rising pizz figure when a stage is cleared
+  function chime() { if (!ctx) return; var t = ctx.currentTime + 0.05, k; for (k = 0; k < 4; k++) pizz(hz(VOICE.C[k + 1]) * S.rate, [-0.3, 0.3, -0.1, 0.1][k], t + k * 0.11); }
+  function skyNow() {
+    var u = sstep(0, 2200, (window.performance ? performance.now() : 0) - (S.skyT || 0));
+    return mixHex(S.skyFrom || SKY, S.skyTo || SKY, u);
+  }
+  function mixHex(a, b, u) {
+    if (u >= 1 || a === b) return b;
+    var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), out = '#', k;
+    for (k = 16; k >= 0; k -= 8) { var v = Math.round(lerp((pa >> k) & 255, (pb >> k) & 255, u)); out += (v < 16 ? '0' : '') + v.toString(16); }
+    return out;
   }
   function pause() {
     if (S.phase !== 'play') return;
@@ -1379,8 +1613,9 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     if (S.phase !== 'paused') return;
     ctx.resume(); S.phase = 'play'; show(null);
   }
-  function endRound() {
+  function endRound(done) {
     S.endShown = true; S.phase = 'end';
+    if (src) { try { src.stop(ctx.currentTime + 0.6); } catch (e) {} }
     var ps = S.players.slice().sort(function (a, b) { return b.dist - a.dist; }), i, html = '', win = ps[0];
     var gTot = S.ghost ? S.ghost.total : null;
     for (i = 0; i < ps.length; i++) {
@@ -1394,12 +1629,19 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     if (ps.length > 1 && ps[1] && Math.abs(ps[0].dist - ps[1].dist) < 0.05) head = T('heat');
     $('wwEndHead').textContent = head;
     var sub = '';
-    if (gTot !== null) {
+    if (!done && gTot === null) sub = T('need', Math.round(S.st.need * 100));
+    else if (gTot !== null) {
       var diff = Math.round(win.dist - gTot);
       sub = diff > 0 ? T('beatghost', S.ghost.ini, diff) : (diff === 0 ? T('levelghost', S.ghost.ini) : T('ghostwins', S.ghost.ini, -diff));
-    } else if (ps.length === 1) sub = T('perfect', fmt(S.maxD));
+    } else if (ps.length === 1) sub = done ? T('perfect', fmt(S.maxSum)) : T('need', Math.round(S.st.need * 100));
     else { var gap2 = ps[0].dist - ps[1].dist; sub = gap2 >= 0.05 ? T('by', gap2 < 5 ? gap2.toFixed(1) : Math.round(gap2)) : T('blink'); }
-    $('wwEndEye').textContent = S.photo ? 'PHOTO FINISH' : T('over');
+    $('wwEndEye').textContent = done ? (S.photo ? 'PHOTO FINISH' : T('journey')) : T('won', S.stage + 1);
+    var jr = '', ri;
+    for (ri = 0; ri < CFG.STAGES.length; ri++) {
+      var rs = null, rk; for (rk = 0; rk < S.results.length; rk++) if (S.results[rk].s === ri) rs = S.results[rk];
+      jr += '<span class="' + (rs ? (rs.stars ? 'ww-ok' : 'ww-bad') : 'ww-off') + '"><i>' + (ri + 1) + '</i> ' + (rs ? (rs.stars ? starStr(rs.stars) : '\u2715') : '\u00b7') + '</span>';
+    }
+    $('wwJourney').innerHTML = jr;
     $('wwEndSub').textContent = sub;
     // couch awards
     var aw = [], most = function (f) { var b = null, k; for (k = 0; k < S.players.length; k++) if (!b || f(S.players[k]) > f(b)) b = S.players[k]; return b && f(b) > 0 ? b : null; };
@@ -1408,7 +1650,10 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       if (a1) aw.push([T('aw1'), a1]); if (a2) aw.push([T('aw2'), a2]); if (a3) aw.push([T('aw3'), a3]); if (a4) aw.push([T('aw4'), a4]);
     }
     $('wwAwards').innerHTML = aw.map(function (x) { return '<span style="--c:' + x[1].col + '">' + esc(x[0]) + ' · ' + x[1].s + '</span>'; }).join('');
-    if (S.players.length === 1 && !S.ghost) { if (!store.best || win.dist > store.best) { store.best = Math.round(win.dist); $('wwEndSub').textContent = T('newbest') + ' ' + sub; } }
+    if (done && S.players.length === 1 && !S.ghost && S.startStage === 0) { if (!store.best2 || win.dist > store.best2) { store.best2 = Math.round(win.dist); $('wwEndSub').textContent = T('newbest') + ' ' + sub; } }
+    stageChips();
+    var rb = $('wwRetry');
+    if (!done && S.stage > S.startStage && !S.ghost) { rb.style.display = ''; rb.textContent = T('retry', S.stage + 1); S.failStage = S.stage; $('wwAgain').className = 'ww-sec'; } else { rb.style.display = 'none'; $('wwAgain').className = 'ww-go'; }
     save();
     $('wwIni').value = store.ini || '';
     S.winner = win;
@@ -1449,7 +1694,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     el.textContent = text; el.style.color = col === GOLD ? INK : col; el.className = 'ww-j'; void el.offsetWidth; el.className = 'ww-j ww-pop';
   }
   function padHolds() {
-    var i; for (i = 0; i < S.players.length; i++) { var p = S.players[i], el = $('wwH' + i); if (!el) continue; var w = p.hold ? clamp(p.hold.held / (p.hold.len * B), 0, 1) : 0; el.style.width = Math.round(w * 100) + '%'; }
+    var i; for (i = 0; i < S.players.length; i++) { var p = S.players[i], el = $('wwH' + i); if (!el) continue; var w = p.hold ? clamp(p.hold.held / (p.hold.len * BK()), 0, 1) : 0; el.style.width = Math.round(w * 100) + '%'; }
     setTimeout(padHolds, 60);
   }
   function keyPlayer(code) {
@@ -1461,7 +1706,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   document.addEventListener('keydown', function (e) {
     var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return;
     var c = e.keyCode;
-    if (c === 13) { if (S.phase === 'title' || S.phase === 'end') { e.preventDefault(); startRound(); } else if (S.phase === 'paused') resume(); return; }
+    if (c === 13) { if (S.phase === 'title' || S.phase === 'end') { e.preventDefault(); startRound(); } else if (S.phase === 'card') { e.preventDefault(); nextStage(); } else if (S.phase === 'paused') resume(); return; }
     if (c === 27 || c === 80) { if (S.phase === 'play') pause(); else if (S.phase === 'paused') resume(); return; }
     if (c === 77) { setMuted(!muted); return; }
     var pi = keyPlayer(c);
@@ -1475,12 +1720,19 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     var pi = keyPlayer(c); if (pi >= 0) release(pi, evClock(e));
   }, false);
   function show(id) {
-    var ids = ['wwTitle', 'wwLoading', 'wwPause', 'wwEnd', 'wwLock'], i;
+    var ids = ['wwTitle', 'wwLoading', 'wwPause', 'wwEnd', 'wwLock', 'wwCard'], i;
     for (i = 0; i < ids.length; i++) $(ids[i]).style.display = ids[i] === id ? '' : 'none';
     $('wwStage').className = 'ww-mid ww-stage' + (id ? ' ww-dim' : '');
     var pv = (!id || id === 'wwPause') ? '' : 'none';   // the pads only while a round runs: the cards get the whole screen
     if ($('wwPads').style.display !== pv) { $('wwPads').style.display = pv; if (cv) layout(); }
     $('wwPauseBtn').style.visibility = S.phase === 'play' ? 'visible' : 'hidden';
+  }
+  function stageChips() {
+    var row = $('wwStages'), bs = document.querySelectorAll('.ww-chip[data-s]'), i, reach = store.reach || 0;
+    if (!row) return;
+    row.style.display = reach > 0 && !S.ghost ? '' : 'none';
+    if (S.pick > reach) S.pick = 0;
+    for (i = 0; i < bs.length; i++) { var k = Number(bs[i].getAttribute('data-s')); bs[i].disabled = k > reach; bs[i].setAttribute('aria-pressed', k === S.pick ? 'true' : 'false'); }
   }
   function setN(n) {
     S.n = n; store.n = n; save();
@@ -1514,13 +1766,18 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     for (i = 0; i < bs.length; i++) bs[i].addEventListener('click', function () { setN(Number(this.getAttribute('data-n'))); }, false);
     setN(clamp(S.n, 1, 5));
     makeDeco(S.seed);
-    S.chart = buildChart(S.seed); S.maxD = perfectDistance(S.chart.notes);
+    S.chart = buildChart(S.seed, 0); S.len = S.chart.len; S.maxD = perfectDistance(S.chart.notes);
+    var sbs = document.querySelectorAll('.ww-chip[data-s]');
+    for (i = 0; i < sbs.length; i++) sbs[i].addEventListener('click', function () { S.pick = Number(this.getAttribute('data-s')); stageChips(); }, false);
+    stageChips();
     $('wwStart').addEventListener('click', startRound, false);
-    $('wwAgain').addEventListener('click', startRound, false);
-    $('wwNew').addEventListener('click', function () { S.seed = Math.floor(Math.random() * 2000000000) + 1; S.daily = false; S.ghost = null; startRound(); }, false);
+    $('wwAgain').addEventListener('click', function () { startJourney(S.startStage); }, false);
+    $('wwRetry').addEventListener('click', function () { startJourney(S.failStage || 0); }, false);
+    $('wwNext').addEventListener('click', nextStage, false);
+    $('wwNew').addEventListener('click', function () { S.seed = Math.floor(Math.random() * 2000000000) + 1; S.daily = false; S.ghost = null; startJourney(S.startStage); }, false);
     $('wwMenu').addEventListener('click', function () { S.phase = 'title'; show('wwTitle'); }, false);
     $('wwCont').addEventListener('click', resume, false);
-    $('wwQuit').addEventListener('click', function () { if (src) { try { src.stop(); } catch (e) {} } if (ctx) ctx.resume(); S.phase = 'title'; show('wwTitle'); }, false);
+    $('wwQuit').addEventListener('click', function () { if (src) { try { src.stop(); } catch (e) {} } if (ctx) ctx.resume(); S.phase = 'title'; stageChips(); show('wwTitle'); }, false);
     $('wwPauseBtn').addEventListener('click', pause, false);
     $('wwMute').addEventListener('click', function () { setMuted(!muted); }, false);
     $('wwMail').addEventListener('click', function () { var t = shareTexts(getIni()); location.href = 'mailto:?subject=' + encodeURIComponent(t.subject) + '&body=' + encodeURIComponent(t.body); }, false);
@@ -1542,13 +1799,15 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   /* console, for tests */
   window.__wop = {
     state: function () {
-      return { phase: S.phase, g: S.chart && t0 ? beatAt(heard()) : null, seed: S.seed, bars: S.chart && S.chart.bars, notes: S.chart && S.chart.notes.length, maxD: S.maxD, off: off, lat: S.lat, ghost: S.ghost ? { ini: S.ghost.ini, total: S.ghost.total } : null,
+      return { stage: S.stage, phase: S.phase, g: S.chart && t0 ? beatAt(heard()) : null, seed: S.seed, bars: S.chart && S.chart.bars, notes: S.chart && S.chart.notes.length, maxD: S.maxD, off: off, lat: S.lat, ghost: S.ghost ? { ini: S.ghost.ini, total: S.ghost.total } : null,
         players: S.players.map(function (p) { return { s: p.s, dist: Math.round(p.dist * 10) / 10, per: p.per, good: p.good, miss: p.miss, weeps: p.weeps, sent: p.sent, got: p.got, clouds: p.clouds, streak: p.streak, rank: p.rank }; }), dpr: dpr, reduce: reduce, q: Q };
     },
     players: setN, start: startRound, pause: pause, resume: resume,
-    bots: function (levels) { makeBots(levels); }, link: function (ini) { return S.winner ? linkFor(S.winner, ini || 'BOT') : null; },
+    bots: function (levels) { S.botLevels = levels; makeBots(levels); }, link: function (ini) { return S.winner ? linkFor(S.winner, ini || 'BOT') : null; },
     share: function (ini) { return S.winner ? shareTexts(ini || 'BOT') : null; },
-    plan: function () { var pn = performance.now(), h = heard(); return S.chart.notes.map(function (n) { return { at: pn + (timeOf(n.g) - h) * 1000, t: n.t, len: n.len * B * 1000 }; }); },
+    plan: function () { var pn = performance.now(), h = heard(); return S.chart.notes.map(function (n) { return { at: pn + (timeOf(n.g) - h) * 1000, t: n.t, len: n.len * BK() * 1000 }; }); },
+    stage: function () { return { stage: S.stage, start: S.startStage, len: S.len, rate: S.rate, gOff: S.gOff, x: S.chart.notes.filter(function (n) { return n.t === 'x'; }).length, mir: S.chart.notes.filter(function (n) { return n.mir; }).length, golds: S.chart.notes.filter(function (n) { return n.gold; }).length, results: S.results, reach: store.reach || 0 }; },
+    next: function () { if (S.phase === 'card') nextStage(); },
     press: function (i) { press(i, heard()); }, release: function (i) { release(i, heard()); },
     CFG: CFG, quality: function (q) { Q = q; qFast = -1e9; slowFrames = -1e9; }, cache: function () { var n = 0, k; for (k in SC) n++; return n; }
   };
