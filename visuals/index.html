@@ -521,7 +521,7 @@ body.roomEd.dp #dock{display:none!important}
 (function(){
 "use strict";
 /* ================================================================ fonts */
-[["Ballet Mecanique","fonts/ballet.woff2",{}],["Chivo","fonts/chivo.woff2",{weight:"100 900"}],["IBM Plex Mono","fonts/plexmono.woff2",{weight:"400"}],["IBM Plex Mono","fonts/plexmono500.woff2",{weight:"500"}]]
+[["Ballet Mecanique","../fonts/cinq-noire.woff2",{sizeAdjust:"82%"}],["Chivo","fonts/chivo.woff2",{weight:"100 900"}],["IBM Plex Mono","fonts/plexmono.woff2",{weight:"400"}],["IBM Plex Mono","fonts/plexmono500.woff2",{weight:"500"}]]
 .forEach(function(f){ fetch(f[1]).then(function(r){return r.arrayBuffer();}).then(function(b){ var ff=new FontFace(f[0],b,f[2]); return ff.load(); }).then(function(ff){ document.fonts.add(ff); }).catch(function(){}); });
 
 /* ================================================================ dom */
