@@ -4893,8 +4893,11 @@ html[lang=ar] #nf *:not(.nf-t),html[lang=hi] #nf *:not(.nf-t){letter-spacing:0!i
     sec.addEventListener("pointerdown",now,true); sec.addEventListener("focusin",now,true);
     if(location.hash==="#nArcade") now();
     /* item 331: #acRunner (Advent door 6) opens the arcade with Game 02, The Playa Runner, chosen */
-    if(/^#ac(Runner|Quest)$/.test(location.hash)){ var g331=location.hash==="#acQuest"?3:2; now(); var n331=0, t331=setInterval(function(){ var api=window.__ssArcade; n331++;
-      if(api&&api.game){ clearInterval(t331); try{ api.game(g331); }catch(e){} var m=document.getElementById("acMq"); if(m){ m.scrollIntoView({block:"start"}); window.scrollBy(0,-120); } }
+    if(/^#ac(Runner|Quest)$/.test(location.hash)){ try{ history.scrollRestoration="manual"; }catch(e){} var g331=location.hash==="#acQuest"?3:2; now(); var n331=0, t331=setInterval(function(){ var api=window.__ssArcade; n331++;
+      if(api&&api.game){ clearInterval(t331); try{ api.game(g331); }catch(e){} var m=document.getElementById("acMq"); if(m){ m.scrollIntoView({block:"start"}); window.scrollBy(0,-120);
+        /* item 345: keep the arcade in view while pictures above it load (iOS Safari has no scroll anchoring); stops on the first touch, wheel or key, or after 12 s */
+        var u345=false, s345=function(){ u345=true; }; ["touchstart","wheel","keydown","pointerdown"].forEach(function(ev){ window.addEventListener(ev,s345,{passive:true,once:true}); });
+        var k345=0, p345=setInterval(function(){ k345++; if(u345||k345>60){ clearInterval(p345); return; } var d=m.getBoundingClientRect().top-120; if(Math.abs(d)>4) window.scrollBy(0,d); },200); } }
       else if(n331>80) clearInterval(t331); },100); }
     if(location.hash==="#nElves"){ now(); var t=document.getElementById("nElves"); if(t) setTimeout(function(){ t.scrollIntoView(); },0); }
   })();
