@@ -5871,6 +5871,7 @@ html.s325-min #bar146 .s146-tr i{background:#fff}
   var no=q(".s146-no"), ti=q(".s146-t"), tm=q(".s146-tm"), out=q(".s146-out"), lnk=q(".s146-o");
   var i=-1, fr=null, ready=false, playing=false, ok=false, dur=0, pos=0, vis=false, subT=0, hideT=0, tick=0, lastUi=0, jump=0;
   try{ ok=sessionStorage.getItem(KEY)==="ok"; }catch(e){}
+  ok=true;   /* item 325 (Martin, 4 Dec 2026, 11:15): tapping a card is the consent, the set plays at once; the hint stands above the cards */
   /* item 325 (4 Dec 2026, door 4 "One minute of a set"): ?min=1 plays one minute of the set you pick, from a point
      well into the night, fades out after sixty seconds and stops; play on in the player for the rest. Jumping ends it. */
   var MIN=/[?&]min=1(&|$)/.test(location.search)?1:0, mEnd=0;
