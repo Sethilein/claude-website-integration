@@ -1860,5 +1860,32 @@ window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";
 /* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved · SSDR-A440 */
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
+<!-- logo344:start -->
+<style>img.ss344{display:block;width:auto!important;height:52px!important;max-width:none!important;max-height:none!important;min-width:0!important;border:0!important;border-radius:0!important;padding:0!important;background:none!important;box-shadow:none!important;object-fit:contain;position:static!important;margin:0 auto 12px;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-filter:drop-shadow(0 0 3px rgba(228,0,124,.95)) drop-shadow(0 0 12px rgba(228,0,124,.55));filter:drop-shadow(0 0 3px rgba(228,0,124,.95)) drop-shadow(0 0 12px rgba(228,0,124,.55));-webkit-animation:ss344 4.8s ease-in-out infinite alternate;animation:ss344 4.8s ease-in-out infinite alternate}@-webkit-keyframes ss344{from{opacity:.78}to{opacity:1}}@keyframes ss344{from{opacity:.78}to{opacity:1}}@media (max-height:520px){img.ss344{height:34px!important;margin-bottom:6px}}@media (prefers-reduced-motion:reduce){img.ss344{-webkit-animation:none;animation:none;opacity:1}}@font-face{font-family:"Cinq Noire";font-style:normal;font-weight:400 900;font-display:swap;src:url("../fonts/cinq-noire.woff2") format("woff2");size-adjust:82%}#lock h1,#start h1{font-family:"Cinq Noire",Chivo,sans-serif;font-weight:400;letter-spacing:0}#lock h1 em,#start h1 em{font-style:normal}</style>
+<script>
+(function(){
+  /* item 344: the logo on every game's start and end card (Martin, 10 Dec 2026) */
+  var SRC="../img/logo-white.png", SEL=["#lock .card","#start .card","#over .card"];
+  /* the cabinet's panel also carries the level card and the pause: the logo only before a run and after it */
+  function ok(s){ if(s!=="#acOv .ac-panel") return true; var a=window.__ssArcade, t; try{ t=a&&a.state?a.state().st:"attract"; }catch(e){ return true; } return t==="attract"||t==="over"; }
+  function put(){
+    var i,j,els,el,im,vis;
+    for(i=0;i<SEL.length;i++){
+      els=document.querySelectorAll(SEL[i]);
+      for(j=0;j<els.length;j++){
+        el=els[j]; vis=ok(SEL[i]);
+        if(el.firstChild&&el.firstChild.className==="ss344"){ el.firstChild.style.display=vis?"":"none"; continue; }
+        im=el.querySelector("img.ss344");
+        if(im){ im.style.display=vis?"":"none"; el.insertBefore(im,el.firstChild); continue; }
+        im=document.createElement("img"); im.className="ss344"; im.src=SRC; im.alt=""; im.setAttribute("aria-hidden","true");
+        im.setAttribute("draggable","false"); im.setAttribute("decoding","async");
+        im.style.display=vis?"":"none"; el.insertBefore(im,el.firstChild);
+      }
+    }
+  }
+  try{ put(); setInterval(put,600); }catch(e){}
+})();
+</script>
+<!-- logo344:end -->
 </body>
 </html>
