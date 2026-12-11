@@ -2480,6 +2480,36 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
 <!-- sets318:end -->
+<!-- rot346:start -->
+<style id="rot346-css">
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved. Item 346: "In rotation", a guest's set each week, under the sets. */
+#r346{margin:26px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.12)}
+#r346 .r346-k{margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+#r346 .r346-k i{font-style:normal;color:var(--n-accent,#E4007C)}
+#r346 a{display:grid;grid-template-columns:56px 1fr;column-gap:14px;align-items:center;max-width:640px;min-height:64px;padding:12px 14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.02);color:#fff;text-decoration:none}
+#r346 a:hover,#r346 a:focus-visible,#r346 a.r346-now{border-color:var(--n-accent,#E4007C)}
+#r346 .r346-p{grid-row:1/4;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--n-accent,#E4007C);color:var(--n-accent,#E4007C);font-size:16px}
+#r346 b{font-size:16px;font-weight:600}
+#r346 .r346-t{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.6)}
+#r346 .r346-l{margin-top:4px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.8)}
+</style>
+<div id="r346"><p class="r346-k"><span translate="no">In rotation</span> <i>·</i> <span>Guest of the week</span></p><a href="https://soundcloud.com/egpodcast/eg-1098-jenner" target="_blank" rel="noopener" data-u="https://soundcloud.com/egpodcast/eg-1098-jenner" data-lab="Jenner · EG.1098"><span class="r346-p" aria-hidden="true">&#9654;</span><b translate="no">Jenner</b><span class="r346-t" translate="no">EG.1098 · Electronic Groove · Toronto</span><span class="r346-l">Her mix closes with Constant Unfolding, her coming track with Seth Schwarz on Darkest Hour Records.</span></a></div>
+<script>
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved.
+   Item 346 (Martin, 10 Dec 2026, 13:16: "Ein eigener Platz 'In rotation' unter den Sets, wöchentlich ein anderer Gast. Genau"):
+   the guest of the week plays in the set bar of item 146, like one of the eight sets. A new guest each week: change the
+   card in source/rot346/rot346.html (name, mix, line, link) and run apply346.py; the line goes through add346.py into all
+   13 languages. Without scripts, or without the bar, the card is a plain link to the mix on SoundCloud. ES5. */
+(function(){
+  var box=document.getElementById("r346"), a=box&&box.querySelector("a");
+  if(!a) return;
+  a.addEventListener("click",function(e){ var p=window.__ssSets146;
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!p||!p.play) return;
+    if(p.play(a.getAttribute("data-u"),a.getAttribute("data-lab"))){ e.preventDefault(); a.className="r346-now"; }
+  });
+})();
+</script>
+<!-- rot346:end -->
   </section>
 
   <section class="blk col">
