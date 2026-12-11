@@ -249,15 +249,16 @@ html.bowon,html.bowon *{cursor:none !important}
     var h = el("h3", null, d.title); h.id = "ct"; card.appendChild(h);
     card.appendChild(el("p","line", d.line));
     if (d.how) card.appendChild(el("p","how", d.how));
-    if (d.pics) {
-      var g = el("div","pics");
-      d.pics.forEach(function(p){ var a = el("a"); a.href = p[0]; a.setAttribute("download", ""); var im = document.createElement("img"); im.src = p[1]; im.alt = "Lock screen: " + p[2]; im.loading = "lazy"; a.appendChild(im); a.appendChild(document.createTextNode(p[2])); g.appendChild(a); });
-      card.appendChild(g);
-    }
+    /* play button first, right under the text: on the phone it must be visible without scrolling */
     if (!d.pics || (d.href && !d.pics.some(function(p){ return p[0] === d.href; }))) {   /* door 8: a gift and the page link */
       var acts = el("div","acts"), a = el("a","btn pk", d.act);
       a.href = d.href; if (d.dl) a.setAttribute("download", "");
       acts.appendChild(a); card.appendChild(acts);
+    }
+    if (d.pics) {
+      var g = el("div","pics");
+      d.pics.forEach(function(p){ var a = el("a"); a.href = p[0]; a.setAttribute("download", ""); var im = document.createElement("img"); im.src = p[1]; im.alt = "Lock screen: " + p[2]; im.loading = "lazy"; a.appendChild(im); a.appendChild(document.createTextNode(p[2])); g.appendChild(a); });
+      card.appendChild(g);
     }
     if (d.track) {
       var tk = el("div","trk"); tk.appendChild(el("div","lab", d.track.name));
