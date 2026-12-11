@@ -5929,6 +5929,12 @@ html.s325-min #bar146 .s146-tr i{background:#fff}
   })(cards[k]);
   if(!L.length) return;
   var NC=L.length;
+  /* item 346 (Martin, 11 Dec 2026): ?set=<word> opens that set in the bar straight from a link, e.g. sethschwarz.com/?set=playalchemist#nListen.
+     The word is matched against each card's title and SoundCloud address. It starts at once where the browser allows sound; otherwise the bar glows until one tap. */
+  (function(){ var m=/[?&]set=([a-z0-9-]+)/i.exec(location.search), w, j, h; if(!m) return; w=m[1].toLowerCase().replace(/[^a-z0-9]/g,"");
+    for(j=0;j<L.length;j++){ h=((L[j].b?L[j].b.textContent:"")+" "+L[j].u).toLowerCase().replace(/[^a-z0-9]/g,""); if(h.indexOf(w)>-1) break; }
+    if(j>=L.length) return;
+    setTimeout(function(){ try{ L[j].a.scrollIntoView({block:"center"}); }catch(e){} open(j); },600); })();
   /* item 318: any set of the globe plays here too (label: city and year) */
   window.__ssSets146={play:function(u,lab){ var j; if(!u||u.indexOf("https://soundcloud.com/")!==0) return false;
     for(j=0;j<L.length;j++){ if(L[j].u===u){ if(lab&&!L[j].a) L[j].lab=lab; open(j); return true; } }
