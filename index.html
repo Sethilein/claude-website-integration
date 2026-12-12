@@ -4386,7 +4386,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 .g4-stage canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .g4-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:auto;
   background:rgba(0,0,0,.80);padding:18px;text-align:center}
-.g4-ov.hide{display:none}
+.g4-ov.hide{display:none} /* item 349b (12 Dec 2026): on a phone the start text is taller than the square stage, so the start button was cut off; the text scrolls and the button stays in view */ @media (max-width:640px){.g4-ov{overflow-y:auto;-webkit-overflow-scrolling:touch}.g4-ov .g4-box{margin:12px auto}.g4-ov .g4-btn[data-g4="go"]{position:sticky;bottom:10px;box-shadow:0 0 0 10px rgba(0,0,0,.55)}}
 .g4-box{max-width:460px;margin:auto}
 .g4-ov h1{font-family:var(--g4ballet);font-size:30px;margin:0 0 8px;font-weight:600;letter-spacing:.01em;line-height:1.15;max-width:none;color:#fff}
 .g4-ov h2{font-family:var(--g4head);font-size:18px;margin:0 0 6px;font-weight:600;letter-spacing:-.005em;line-height:1.25;max-width:none;color:#fff}
@@ -4924,8 +4924,8 @@ html[lang=ar] #nf *:not(.nf-t),html[lang=hi] #nf *:not(.nf-t){letter-spacing:0!i
     if(location.hash==="#nArcade") now();
     /* item 349 (12 Dec 2026): #nElves (Advent door 13) — the Elves of Karoo section is only built when the arcade loads, so load it now, then go to it and keep it in view until the first touch, wheel or key (12 s at most) */
     if(location.hash==="#nElves"){ try{ history.scrollRestoration="manual"; }catch(e){} now(); var n349=0, t349=setInterval(function(){ var e=document.getElementById("nElves"); n349++;
-      if(e){ clearInterval(t349); e.scrollIntoView({block:"start"}); var u349=false, s349=function(){ u349=true; }; ["touchstart","wheel","keydown","pointerdown"].forEach(function(ev){ window.addEventListener(ev,s349,{passive:true,once:true}); });
-        var k349=0, p349=setInterval(function(){ k349++; if(u349||k349>60){ clearInterval(p349); return; } var d=e.getBoundingClientRect().top; if(Math.abs(d)>4) window.scrollBy(0,d); },200); }
+      if(e){ clearInterval(t349); var tg=e.querySelector('[data-g4="root"]')||e; e=tg; e.scrollIntoView({block:"start"}); window.scrollBy(0,-70); var u349=false, s349=function(){ u349=true; }; ["touchstart","wheel","keydown","pointerdown"].forEach(function(ev){ window.addEventListener(ev,s349,{passive:true,once:true}); });
+        var k349=0, p349=setInterval(function(){ k349++; if(u349||k349>60){ clearInterval(p349); return; } var d=e.getBoundingClientRect().top-70; if(Math.abs(d)>4) window.scrollBy(0,d); },200); }
       else if(n349>100) clearInterval(t349); },100); }
     /* item 331: #acRunner (Advent door 6) opens the arcade with Game 02, The Playa Runner, chosen */
     if(/^#ac(Runner|Quest)$/.test(location.hash)){ try{ history.scrollRestoration="manual"; }catch(e){} var g331=location.hash==="#acQuest"?3:2; now(); var n331=0, t331=setInterval(function(){ var api=window.__ssArcade; n331++;
