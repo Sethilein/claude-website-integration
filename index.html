@@ -79,7 +79,7 @@ html.ss-hide-g8 .lg-c[data-lg="8"]{display:none}
 (function(){
   if(window.ssOpen) return;
   // the day each game opens (December 2026, 07:00 Berlin = 06:00 UTC) and the calendar door that opens it
-  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:13, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:27, g7:25, g5:26, phoenix:26, g8:16};   // g8: Critical Line, SA-008 (6 Dec 2026), door 16   // g7: Lead Line, Game 07 (item 176), door 25   // dcc, strlab, chladni: the instruments of #nApps (item 309)
+  var DAYS={g1:3, g2:6, dcc:7, goldrec:9, g3:10, g4:12, strlab:14, g6:17, zone5:19, sweatheart:20, chladni:27, g7:25, g5:26, phoenix:26, g8:16};   // g8: Critical Line, SA-008 (6 Dec 2026), door 16   // g7: Lead Line, Game 07 (item 176), door 25   // dcc, strlab, chladni: the instruments of #nApps (item 309)
   var NAME={g1:"The Frequency Arcade", g2:"The Playa Runner", goldrec:"The golden record", g3:"The Quest for the Golden Violin", g4:"Elves of Karoo",
             g6:"Canon in Gold", zone5:"One Light-Day", sweatheart:"Sweat Heartz", phoenix:"Phoenix Rising",
             dcc:"Drum Chop Circle", strlab:"String Lab", chladni:"Klangfigur Lab", g7:"Lead Line", g5:"Phoenix Rising", g8:"Critical Line"};
@@ -4922,6 +4922,11 @@ html[lang=ar] #nf *:not(.nf-t),html[lang=hi] #nf *:not(.nf-t){letter-spacing:0!i
     function now(){ io.disconnect(); runAll(ARC); }
     sec.addEventListener("pointerdown",now,true); sec.addEventListener("focusin",now,true);
     if(location.hash==="#nArcade") now();
+    /* item 349 (12 Dec 2026): #nElves (Advent door 13) — the Elves of Karoo section is only built when the arcade loads, so load it now, then go to it and keep it in view until the first touch, wheel or key (12 s at most) */
+    if(location.hash==="#nElves"){ try{ history.scrollRestoration="manual"; }catch(e){} now(); var n349=0, t349=setInterval(function(){ var e=document.getElementById("nElves"); n349++;
+      if(e){ clearInterval(t349); e.scrollIntoView({block:"start"}); var u349=false, s349=function(){ u349=true; }; ["touchstart","wheel","keydown","pointerdown"].forEach(function(ev){ window.addEventListener(ev,s349,{passive:true,once:true}); });
+        var k349=0, p349=setInterval(function(){ k349++; if(u349||k349>60){ clearInterval(p349); return; } var d=e.getBoundingClientRect().top; if(Math.abs(d)>4) window.scrollBy(0,d); },200); }
+      else if(n349>100) clearInterval(t349); },100); }
     /* item 331: #acRunner (Advent door 6) opens the arcade with Game 02, The Playa Runner, chosen */
     if(/^#ac(Runner|Quest)$/.test(location.hash)){ try{ history.scrollRestoration="manual"; }catch(e){} var g331=location.hash==="#acQuest"?3:2; now(); var n331=0, t331=setInterval(function(){ var api=window.__ssArcade; n331++;
       if(api&&api.game){ clearInterval(t331); try{ api.game(g331); }catch(e){} var m=document.getElementById("acMq"); if(m){ m.scrollIntoView({block:"start"}); window.scrollBy(0,-120);
