@@ -31,7 +31,7 @@
       var p=document.createElement("p"); p.className="g4-epi-line"; p.textContent=LINE;
       var b=document.createElement("button"); b.type="button"; b.className="g4-btn g4-epi-go"; b.textContent=GO;
       b.addEventListener("click",follow);
-      go.parentNode.insertBefore(p,go); go.parentNode.insertBefore(b,go);
+      var host=(go.closest&&go.closest(".g4-btns"))||go; host.parentNode.insertBefore(p,host); if(host!==go){ b.style.margin="0 0 12px"; host.parentNode.insertBefore(b,host); } else go.parentNode.insertBefore(b,go);   /* item 351: the line stays above the button row */
     }
   }
 
