@@ -675,7 +675,7 @@
       if(Math.abs(vn.x-PX)<hitR&&Math.abs(vn.y-(R.y-16))<(vn.quest||vn.crate?36:24)){
         R.vin.splice(i,1); streak++; R.got++;
         if(vn.crate){ burst(vn.x,vn.y,"#ffd36b"); fdOpen(); } else if(vn.quest){ R.bonus+=2000; score=Math.floor(R.dist/10)+R.bonus; QST.phase=3; QST.msg=QUEST_MSGS[4]; QST.msgTimer=5; burst(PX,R.y-30,"#E4007C","+2000"); burst(PX,R.y-50,"#ffd36b"); say("Violin in hand! Race to the stage."); }
-        else { TL.c++; var p=10*mult()*(R.superT>0?2:1)*(1+FD.v.bow); R.bonus+=p; energy=Math.min(100,energy+1); sVinyl(); burst(vn.x,vn.y,"#ffd36b","+"+p); }
+        else { TL.c++; var p=10*mult()*(R.superT>0?2:1)*(1+FD.v.bow); R.bonus+=p; energy=Math.min(100,energy+(QST.stage?0:1)); sVinyl();   /* item 359 (13 Dec 2026, proposed as 353): after the stage a vinyl scores but no longer refills energy, so strong runs end */ burst(vn.x,vn.y,"#ffd36b","+"+p); }
       } }
     if(energy<=0){ energy=0; gameOver(); } }
   // ----- drawing -----
@@ -1361,7 +1361,7 @@
   var AD=1, ADKEY="ss-adapt";
   function adRuns(){ var o={}; try{ o=JSON.parse(localStorage.getItem(ADKEY)||"{}")||{}; }catch(e){} return o; }
   function adCalc(){ var r=(adRuns()[game]||[]).slice(-5); if(r.length<2){ AD=0.8; return; }   // the first two runs on a device cost less: nobody should be out after twenty seconds
-    var d=r.map(function(x){ return x.d; }).sort(function(a,b){ return a-b; }), med=d[Math.floor(d.length/2)];
+    var d=r.map(function(x){ return x.d; }).sort(function(a,b){ return a-b; }), med=d[Math.floor((d.length-1)/2)];   /* item 360 (13 Dec 2026, proposed as 354): with two runs the shorter counts, so one long run does not jump AD from 0.8 to 1.25 */
     AD=med<25?0.6:med<45?0.75:med<75?0.9:med<150?1:med<240?1.12:1.25; }
   function adSave(){ var o=adRuns(), a=o[game]||[]; a.push({d:Math.round(TL.pt||0),c:TL.c,m:TL.m,h:TL.h}); o[game]=a.slice(-10); try{ localStorage.setItem(ADKEY,JSON.stringify(o)); }catch(e){} }
   function tlStart(){ TL={g:game,t0:performance.now(),pt:0,c:0,m:0,h:0,sup:0,bs:0,inp:{}}; adCalc(); SK.beat=false; SK.tgb=false; skStart(); emit("start",{run:SK.n}); }
@@ -1468,7 +1468,7 @@
           if(lvl<2&&caught>=LV[lvl].goal) nextLevel(); }
         else { TL.h++; enLost(); streak=0; energy-=18*AD; if(!calm) shake=0.25; flash=0.2; sBad(); burst(it.x,by-6,"#ff3b3b","NOISE"); enBuzz(28); }
         continue; }
-      if(it.y>GH+24){ items.splice(i,1); if(good){ TL.m++; enLost(); streak=0; energy-=(lvl===0||(lvl===2&&EN.g>0)?6:8)*AD; sMiss(); } } }
+      if(it.y>GH+24){ items.splice(i,1); if(good){ TL.m++; enLost(); streak=0; energy-=(lvl===1?8:6)*AD; sMiss();   /* item 361 (13 Dec 2026, proposed as 355): a missed record costs 6 on the Mainstage too; The Studio stays at 8 */ } } }
     if(energy<=0&&!enEncore()){ energy=0; gameOver(); }
     enTick(dt); }
   function render(t,dt){ view(); var sx=0, sy=0; if(shake>0){ sx=(Math.random()-0.5)*6; sy=(Math.random()-0.5)*6; c.translate(sx,sy); }
