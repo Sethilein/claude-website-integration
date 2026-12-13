@@ -192,6 +192,9 @@ button{-webkit-tap-highlight-color:transparent}
 .scn.pend{animation:pend .5s steps(2,start) infinite;border-color:#fff}
 @keyframes pend{50%{background:rgba(244,241,243,.18)}}
 .acts{display:flex;gap:4px;flex:0 0 auto}
+#dVR.novr{opacity:.55}
+@media (max-width:1300px){#dVR.novr{display:none!important}}
+#dVR{min-width:44px!important;padding-left:4px!important;padding-right:4px!important}
 .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:64px;height:58px;padding:6px 8px;border:1px solid var(--line);background:var(--glass);border-radius:var(--r);cursor:pointer;letter-spacing:.06em;font-size:10.5px;white-space:nowrap}
 .act:hover{border-color:var(--pink-hot)}
 .act[aria-pressed="true"]{border-color:var(--pink);background:rgba(228,0,124,.32)}
@@ -2469,7 +2472,7 @@ var TX={tAudioOff:"The system paused the sound. Tap once or press a key.",tAudio
   ssAudT:"Audio source",ssNoMidi:"NO MIDI",ssGovT:"Load governor: grains · render scale",ssSet:"SET",ssSetT:"Set time since the start",
   tFreeHold:"Strobe FREE: hold 1 s (only when the audience has been warned)",tFreeBlk:"Strobe FREE locked: the house limit is on",houseL:"House",houseV:["OFF","100","80","60"],
   houseT:"House limit: ceiling for the master at this venue, locks strobe FREE. Hold 1 s to change.",tHouseHold:"House limit: hold 1 s to change",tHouseOn:"House limit {p} %: master capped, strobe FREE locked",tHouseOff:"House limit off",dimCap:"House limit {p} %",
-  vr:"VR",vrT:"VR headset (Meta Quest): stand inside the show",tVrOn:"VR is running · continue in the headset",tVrOff:"VR ended",vrFail:"VR could not start",vrFrame:"VR does not work inside this frame: open the page directly in the Quest browser",vrHelp:["VR · right trigger: next scene · left trigger: previous scene","right grip: Nebel cloud · left grip: DMT · Y: deeper · X: auto","stick forward/back: fly in · stick sideways: turn","A: dome / screen · B: pause · press left stick: vibration · press right stick: this help"],neb:"NEBEL",tNebOn:"Nebel · particle cloud",tNebOff:"Nebel off",tChlOn:"Chladni figure over the Nebel",tChlOff:"Chladni figure off",dmt:"DMT",live:"LIVE CAM",beam:"PROJECTOR",more:"MORE",pro:"PRO",share:"SHARE",fs:"FULL",aPlay:"Play (Space)",aPause:"Pause (Space)",aStop:"Stop, back to the start",
+  vr:"VR",vrT:"VR headset (Meta Quest): stand inside the show",tVrOn:"VR is running · continue in the headset",tVrOff:"VR ended",vrFail:"VR could not start",vrFrame:"VR does not work inside this frame: open the page directly in the Quest browser",vrNo:"VR needs a VR headset: open this page in the Meta Quest browser and tap VR there",vrHelp:["VR · right trigger: next scene · left trigger: previous scene","right grip: Nebel cloud · left grip: DMT · Y: deeper · X: auto","stick forward/back: fly in · stick sideways: turn","A: dome / screen · B: pause · press left stick: vibration · press right stick: this help"],neb:"NEBEL",tNebOn:"Nebel · particle cloud",tNebOff:"Nebel off",tChlOn:"Chladni figure over the Nebel",tChlOff:"Chladni figure off",dmt:"DMT",live:"LIVE CAM",beam:"PROJECTOR",more:"MORE",pro:"PRO",share:"SHARE",fs:"FULL",aPlay:"Play (Space)",aPause:"Pause (Space)",aStop:"Stop, back to the start",
   actT:{dNeb:"Nebel: particle cloud with a pink core (⇧N)",dDmt:"DMT Realm (D) · ⇧D one stage deeper",dLive:"Live cam: front · rear · off (W)",dBeam:"Projector window (P) · ⇧P only the visuals",dShare:"Share a link to this track",dFs:"Full screen (F)",dMore:"Picture, tools, full screen, keys",dProT:"Pro desk (J)"},
   deeper:"DEEPER",colour:"COLOUR",fig:"FIGURE",camera:"CAMERA",lib:"LIBRARY",out:"REMOVE PICTURE",add:"+ MEDIA",hud:"HUD",full:"FULL SCREEN",keys:"KEYS",next:"NEXT PIC",title:"TITLE",mBad:"This browser cannot play “%n”, it stays off",mSkip:"%n files are not pictures or videos",mNoSave:"Not stored for good: this browser's storage is full",mDelQ:"SURE?",mBadT:"CAN'T PLAY",mNow:"SHOWING",
   mix:"Pictures",nrg:"Energy",trails:"Trails",sym:"Mirror",zoom:"Zoom",rgb:"RGB split",glow:"Glow",grain:"Grain",speed:"Speed",contrast:"Contrast",dim:"Master",bass:"Bass",mid:"Mids",high:"Highs",kickS:"Kick",lvm:"Live cam",lcFront:"Live cam front",lcRear:"Live cam rear",lcLocal:" · your picture stays on this device, nothing is uploaded",lcW:" · W switches",lcOff:"Live cam off · camera closed",
@@ -3623,15 +3626,16 @@ function vrSync(){ var b=$("dVR"); if(b) b.setAttribute("aria-pressed",String(!!
 function vrEnd(){ vrx.s=null; vrx.ref=null; vrx.redir=false; vrx.q.length=0; vrSync(); try{ resize(); }catch(e){} if(!rafOn){ rafOn=true; requestAnimationFrame(rafLoop); } toast(TX.tVrOff); }
 function vrFail(e,s){ try{ console.warn("[show] VR: "+(e&&(e.name+": "+e.message)||e)); }catch(_){} if(s) try{ s.end(); }catch(_){}
   var framed=false; try{ framed=window.self!==window.top; }catch(_){ framed=true; } toast(framed&&(!e||e.name==="SecurityError"||e.name==="NotAllowedError")?TX.vrFrame:TX.vrFail+(e&&e.name?" ("+e.name+")":""),true,6000); }
-function vrEnter(){ if(vrx.s){ try{ vrx.s.end(); }catch(e){} return; } if(!navigator.xr||!gl){ vrFail(null); return; }
+function vrEnter(){ if(vrx.s){ try{ vrx.s.end(); }catch(e){} return; } if(!vrx.ok||!navigator.xr||!gl){ var fr=false; try{ fr=window.self!==window.top; }catch(_){ fr=true; } toast(fr&&navigator.xr?TX.vrFrame:TX.vrNo,true,7000); return; }
   if(mode==="none") try{ startBaked(); }catch(e){}
   var ses=null; navigator.xr.requestSession("immersive-vr").then(function(s){ ses=s; return (gl.makeXRCompatible?gl.makeXRCompatible():Promise.resolve()).then(function(){
       s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{antialias:false,alpha:false,depth:false,stencil:false})}); return s.requestReferenceSpace("local"); }); })
     .then(function(ref){ vrx.s=ses; vrx.ref=ref; vrx.dz=0; vrx.yaw=0; vrx.pb={}; vrx.snap={}; vrx.t0=0; vrx.fr=0; vrx.hint=performance.now()/1000+12; ses.addEventListener("end",vrEnd); resize(); vrSync(); toast(TX.tVrOn); ses.requestAnimationFrame(vrFrame); })
     .catch(function(e){ vrFail(e,ses); }); }
-function vrInit(){ var ac=$("dActs"); if(!ac||$("dVR")) return; var b=E("button","act",svg("vr")+"<span>"+TX.vr+"</span>"); b.type="button"; b.id="dVR"; b.title=TX.vrT; b.style.display="none"; b.setAttribute("aria-pressed","false");
+function vrInit(){ var ac=$("dActs"); if(!ac||$("dVR")) return; var b=E("button","act novr",svg("vr")+"<span>"+TX.vr+"</span>"); b.type="button"; b.id="dVR"; b.title=TX.vrT; b.setAttribute("aria-pressed","false");
   ac.insertBefore(b,$("dMore")||null); b.addEventListener("click",vrEnter);
-  function chk(){ if(!navigator.xr||!navigator.xr.isSessionSupported) return; navigator.xr.isSessionSupported("immersive-vr").then(function(ok){ vrx.ok=!!ok; b.style.display=ok?"":"none"; }).catch(function(){ vrx.ok=false; b.style.display="none"; }); }
+  try{ var g2=$("more")&&$("more").querySelector(".grid2"); if(g2){ var b2=E("button","btn2","<span>"+TX.vr+"</span>"); b2.type="button"; b2.id="dVR2"; b2.title=TX.vrT; g2.appendChild(b2); b2.addEventListener("click",function(){ $("more").hidden=true; vrEnter(); }); } }catch(e){}
+  function chk(){ if(!navigator.xr||!navigator.xr.isSessionSupported) return; navigator.xr.isSessionSupported("immersive-vr").then(function(ok){ vrx.ok=!!ok; b.classList.toggle("novr",!ok); }).catch(function(){ vrx.ok=false; b.classList.add("novr"); }); }
   chk(); try{ if(navigator.xr) navigator.xr.addEventListener("devicechange",chk); }catch(e){} }
 try{ vrInit(); }catch(e){ fErr("vr",e); }
 (function(){ var ol=$("trl"), hi=hashIdx(); TRACKS.forEach(function(tr,i){ var li=document.createElement("li"), b=document.createElement("button"), b1=document.createElement("b"), s1=document.createElement("span"); b.type="button"; if(i===hi) b.className="on";
