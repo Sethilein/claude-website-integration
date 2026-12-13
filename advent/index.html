@@ -261,7 +261,9 @@ html.bowon,html.bowon *{cursor:none !important}
     if (!d.pics || (d.href && !d.pics.some(function(p){ return p[0] === d.href; }))) {   /* door 8: a gift and the page link */
       var acts = el("div","acts"), a = el("a","btn pk", d.act);
       a.href = d.href; if (d.dl) a.setAttribute("download", "");
-      acts.appendChild(a); card.appendChild(acts);
+      acts.appendChild(a);
+      var pk0 = card.querySelector(".pics");   /* rule 11 Dec: the play button sits above the lock screens, on the first phone screen (doors 8-11) */
+      if (pk0 && !d.top) card.insertBefore(acts, pk0); else card.appendChild(acts);
     }
     if (d.track) {
       var tk = el("div","trk"); tk.appendChild(el("div","lab", d.track.name));
