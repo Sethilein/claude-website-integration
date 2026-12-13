@@ -2315,10 +2315,60 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     <div class="eyebrow">Publications and press</div>
     <h2>On the record.</h2>
     <p class="sub">His published research is laboratory work on brain tumour cells. It is not about music. The press pieces are about a doctor who also plays.</p>
+<!-- pub363:start --><style id="pub363-css">
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved. Item 363: publications and press as a list to filter (from the clone test, item 67). */
+#dRecord .f363{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+#dRecord .f363[hidden]{display:none}
+#dRecord .row[hidden],#dRecord .rows[hidden],#dRecord .rec-h[hidden]{display:none}
+#dRecord .f363 button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,color .2s,background-color .2s}
+#dRecord .f363 button i{font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:0;opacity:.7}
+#dRecord .f363 button:hover{color:var(--fg);border-color:var(--accent)}
+#dRecord .f363 button[aria-pressed="true"]{color:var(--fg);border-color:var(--accent);background:color-mix(in srgb,var(--hot,#DFC166) 22%,transparent)}
+#dRecord .f363 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#dRecord .row.f363-in{animation:f363 .35s ease both}
+@keyframes f363{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#dRecord .row.f363-in{animation:none}#dRecord .f363 button{transition:none}}
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
+<div class="f363" role="group" aria-label="Filter publications and press" hidden></div>
+<script id="pub363-js">
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved.
+   Item 363 (13 Dec 2026, Martin: "Ja" to taking the filterable list of the clone test onto the real page): above
+   "Publications and press" on the day side, one button per kind of entry (All, Paper, Thesis, Feature, Print, each with its
+   count). A tap shows only that kind; a heading whose entries are all hidden goes with them. The kind of each entry is its
+   data-k, written into the page, so the filter works in every language. Without scripts the list stays as it is. ES5. */
+(function go(){
+  if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",go); return; }   /* the entries stand below this script */
+  var sec=document.getElementById("dRecord"), box=sec&&sec.querySelector(".f363"); if(!box) return;
+  var rows=sec.querySelectorAll(".row[data-k]"), ORDER=["Paper","Thesis","Feature","Print"], N={}, k, cur="All";
+  if(rows.length<3) return;
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for(k=0;k<rows.length;k++) N[rows[k].getAttribute("data-k")]=(N[rows[k].getAttribute("data-k")]||0)+1;
+  function btn(key,n){ var b=document.createElement("button"), c=document.createElement("i");
+    b.type="button"; b.setAttribute("data-f",key); b.setAttribute("aria-pressed",String(key===cur));
+    b.appendChild(document.createTextNode(key)); c.setAttribute("translate","no"); c.textContent=String(n); b.appendChild(c); box.appendChild(b); }
+  btn("All",rows.length);
+  for(k=0;k<ORDER.length;k++) if(N[ORDER[k]]) btn(ORDER[k],N[ORDER[k]]);
+  if(box.children.length<3) return;   /* one kind only: nothing to filter */
+  function apply(){ var j, r, show, grp, hs, any;
+    for(j=0;j<rows.length;j++){ r=rows[j]; show=cur==="All"||r.getAttribute("data-k")===cur;
+      if(show&&r.hidden&&!calm){ r.classList.remove("f363-in"); void r.offsetWidth; r.classList.add("f363-in"); }
+      r.hidden=!show; }
+    /* a heading ("Research", "Press") goes when none of its entries is shown */
+    grp=sec.querySelectorAll(".rows"); for(j=0;j<grp.length;j++){ any=grp[j].querySelector(".row[data-k]:not([hidden])"); hs=grp[j].previousElementSibling;
+      grp[j].hidden=!any; if(hs&&hs.className==="rec-h") hs.hidden=!any; }
+    for(j=0;j<box.children.length;j++) box.children[j].setAttribute("aria-pressed",String(box.children[j].getAttribute("data-f")===cur)); }
+  box.addEventListener("click",function(e){ var t=e.target; while(t&&t!==box&&!t.getAttribute("data-f")) t=t.parentNode; if(!t||t===box) return;
+    cur=t.getAttribute("data-f"); apply(); });
+  box.hidden=false;
+})();
+
+/* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
+<!-- pub363:end -->
     <div class="rec-h">Research</div>
-    <div class="rows"><div class="row"><span class="yr">2022</span><p class="main"><b>Doctoral thesis, Martin Luther University Halle-Wittenberg</b><span>Molecular and radiobiological studies on betulinic acid and betulin in human glioblastoma cell lines, under normal and low oxygen. Written in German.</span><a class="lk" href="https://doi.org/10.25673/89923" target="_blank" rel="noopener">University repository ↗</a></p><span class="tagx">Thesis</span></div><div class="row"><span class="yr">2014</span><p class="main"><b>International Journal of Molecular Sciences</b><span>Bache M, Bernhardt S, Passin S, Wichmann H, Hein A, <i>Zschornak M</i>, et al. Betulinic acid derivatives NVX-207 and B10 for treatment of glioblastoma: an in vitro study of cytotoxicity and radiosensitization. 15(11):19777–90.</span><a class="lk" href="https://doi.org/10.3390/ijms151119777" target="_blank" rel="noopener">Read the paper ↗</a></p><span class="tagx">Paper</span></div><div class="row"><span class="yr">2011</span><p class="main"><b>Radiation Oncology</b><span>Bache M, <i>Zschornak MP</i>, Passin S, et al. Increased betulinic acid induced cytotoxicity and radiosensitivity in glioma cells under hypoxic conditions. 6:111.</span><a class="lk" href="https://doi.org/10.1186/1748-717X-6-111" target="_blank" rel="noopener">Read the paper ↗</a></p><span class="tagx">Paper</span></div></div>
+    <div class="rows"><div class="row" data-k="Thesis"><span class="yr">2022</span><p class="main"><b>Doctoral thesis, Martin Luther University Halle-Wittenberg</b><span>Molecular and radiobiological studies on betulinic acid and betulin in human glioblastoma cell lines, under normal and low oxygen. Written in German.</span><a class="lk" href="https://doi.org/10.25673/89923" target="_blank" rel="noopener">University repository ↗</a></p><span class="tagx">Thesis</span></div><div class="row" data-k="Paper"><span class="yr">2014</span><p class="main"><b>International Journal of Molecular Sciences</b><span>Bache M, Bernhardt S, Passin S, Wichmann H, Hein A, <i>Zschornak M</i>, et al. Betulinic acid derivatives NVX-207 and B10 for treatment of glioblastoma: an in vitro study of cytotoxicity and radiosensitization. 15(11):19777–90.</span><a class="lk" href="https://doi.org/10.3390/ijms151119777" target="_blank" rel="noopener">Read the paper ↗</a></p><span class="tagx">Paper</span></div><div class="row" data-k="Paper"><span class="yr">2011</span><p class="main"><b>Radiation Oncology</b><span>Bache M, <i>Zschornak MP</i>, Passin S, et al. Increased betulinic acid induced cytotoxicity and radiosensitivity in glioma cells under hypoxic conditions. 6:111.</span><a class="lk" href="https://doi.org/10.1186/1748-717X-6-111" target="_blank" rel="noopener">Read the paper ↗</a></p><span class="tagx">Paper</span></div></div>
     <div class="rec-h">Press</div>
-    <div class="rows"><div class="row"><span class="yr">30 Sep 2016</span><p class="main"><b>Universitätsmedizin Halle, blog</b><span><i lang="de">“Der Elektro-Geiger im Arztkittel”</i>: the electric violinist in a doctor’s coat.</span><a class="lk" href="https://blog.medizin.uni-halle.de/2016/09/der-elektro-geiger-im-arztkittel/" target="_blank" rel="noopener">Read the article ↗</a></p><span class="tagx">Feature</span></div><div class="row"><span class="yr">3 Sep 2016</span><p class="main"><b>Mitteldeutsche Zeitung</b><span>On the invitation to Burning Man 2016, the doctoral thesis and music at the clinic. By Iris Stein.</span></p><span class="tagx">Print</span></div><div class="row"><span class="yr">31 Mar 2016</span><p class="main"><b>BILD München</b><span><i lang="de">“Tagsüber Arzt, nachts ein Star an den Turntables”</i>: a doctor by day, a star at the turntables by night.</span></p><span class="tagx">Print</span></div></div>
+    <div class="rows"><div class="row" data-k="Feature"><span class="yr">30 Sep 2016</span><p class="main"><b>Universitätsmedizin Halle, blog</b><span><i lang="de">“Der Elektro-Geiger im Arztkittel”</i>: the electric violinist in a doctor’s coat.</span><a class="lk" href="https://blog.medizin.uni-halle.de/2016/09/der-elektro-geiger-im-arztkittel/" target="_blank" rel="noopener">Read the article ↗</a></p><span class="tagx">Feature</span></div><div class="row" data-k="Print"><span class="yr">3 Sep 2016</span><p class="main"><b>Mitteldeutsche Zeitung</b><span>On the invitation to Burning Man 2016, the doctoral thesis and music at the clinic. By Iris Stein.</span></p><span class="tagx">Print</span></div><div class="row" data-k="Print"><span class="yr">31 Mar 2016</span><p class="main"><b>BILD München</b><span><i lang="de">“Tagsüber Arzt, nachts ein Star an den Turntables”</i>: a doctor by day, a star at the turntables by night.</span></p><span class="tagx">Print</span></div></div>
   </section>
 
   <!-- w165:d:start -->
@@ -5812,56 +5862,159 @@ window.SSJuice = (function () {
 <!-- toggle208:end -->
 <!-- bar209:start -->
 <style id="bar209-css">
-#bar209{position:fixed;left:0;right:0;bottom:0;z-index:66;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 10px env(safe-area-inset-bottom,0px) 12px;background:rgba(10,9,24,.95);border-top:1px solid var(--hot,#E4007C);color:#fff;font-family:var(--mono);transform:translateY(110%);transition:transform .35s ease;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#bar209.in{transform:none}#bar209[hidden]{display:none}
-#bar209 .b209-pr{position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--hot,#E4007C)}
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved.
+   Item 209 (30 Nov 2026): the radio bar. Item 362 (13 Dec 2026, from the clone test, item 67): the bar becomes the player of the
+   clone: the real waveform of each excerpt to tap or drag, the time at both ends, back and next, the list of all eight, and the
+   phone's lock screen. Colours stay with the brand book: night pink #E4007C, day gold #DFC166. */
+#bar209{position:fixed;left:0;right:0;bottom:0;z-index:66;color:#fff;font-family:var(--mono);background:rgba(10,9,24,.95);border-top:1px solid var(--hot,#DFC166);padding:0 0 env(safe-area-inset-bottom,0px);transform:translateY(110%);transition:transform .35s ease;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);--b2:var(--hot,#DFC166)}
+:root[data-side="night"] #bar209{--b2:var(--n-accent,#E4007C);border-top-color:var(--n-accent,#E4007C)}
+#bar209.in{transform:none}#bar209.b209-open{z-index:72}#bar209[hidden],#bar209 [hidden]{display:none}
+#bar209 .b209-row{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 6px 0 10px}
 #bar209 button{flex:0 0 auto;display:grid;place-items:center;min-width:44px;min-height:44px;border:0;background:none;color:#fff;cursor:pointer;font:inherit;padding:0}
-#bar209 .b209-p span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--hot,#E4007C);color:#0A0918;font-size:13px}
-:root[data-side="night"] #bar209{border-top-color:var(--n-accent,#E4007C)}:root[data-side="night"] #bar209 .b209-p span,:root[data-side="night"] #bar209 .b209-pr{background:var(--n-accent,#E4007C);color:#fff}:root[data-side="night"] #bar209 .b209-k{color:var(--n-accent,#E4007C)}
-#bar209 .b209-m{flex:1;min-width:0;line-height:1.25}
-#bar209 .b209-k{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--hot,#E4007C)}
+#bar209 .b209-p span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--b2);color:#0A0918;font-size:13px}
+:root[data-side="night"] #bar209 .b209-p span{color:#fff}
+#bar209 button.b209-m{flex:0 1 250px;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:left;line-height:1.25;padding:4px 6px;border-radius:6px}
+#bar209 button.b209-m:hover{background:rgba(255,255,255,.06)}
+#bar209 button.b209-m>span{min-width:0;max-width:100%}
+#bar209 .b209-k{display:flex;white-space:nowrap;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--b2)}
+#bar209 .b209-k>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#bar209 .b209-k i{flex:0 0 auto;font-style:normal;opacity:.75;margin-left:6px;letter-spacing:.06em}
 #bar209 .b209-t{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar209 .b209-s{display:block;font-size:10px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bar209 .b209-n,#bar209 .b209-x{font-size:15px;opacity:.8}
+#bar209 .b209-sk{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:11px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8);-webkit-user-select:none;user-select:none}
+#bar209 .b209-a,#bar209 .b209-z{flex:0 0 auto;min-width:34px}
+#bar209 .b209-z{text-align:right}
+#bar209 .b209-w{position:relative;flex:1;min-width:60px;height:40px;cursor:pointer;touch-action:none;border-radius:4px}
+#bar209 .b209-w canvas{display:block;width:100%;height:100%}
+#bar209 .b209-w:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#bar209 .b209-b,#bar209 .b209-n,#bar209 .b209-x{font-size:15px;opacity:.85}
+#bar209 button:hover{opacity:1}
 #bar209 button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-html.b209-on #led164,html.b209-on .bk-float,html.b209-on .snd-note,html.b209-on .swhint{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-html.b209-on .mp{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-@media (max-width:600px){html.b209-on #led164{bottom:calc(118px + env(safe-area-inset-bottom,0px))}
-  #bar209 .b209-k{font-size:12px;letter-spacing:.08em}#bar209 .b209-t{font-size:13px}#bar209 .b209-s{font-size:12px}#bar209{min-height:56px}
-  html.b209-on #led164{bottom:calc(122px + env(safe-area-inset-bottom,0px))}html.b209-on .bk-float,html.b209-on .snd-note,html.b209-on .swhint{bottom:calc(70px + env(safe-area-inset-bottom,0px))}html.b209-on .mp{bottom:calc(68px + env(safe-area-inset-bottom,0px))}}
+#bar209 .b209-l{position:absolute;left:8px;bottom:calc(100% + 8px);width:min(420px,calc(100vw - 16px));max-height:min(62vh,520px);overflow:auto;margin:0;padding:6px;background:#0d0c16;border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#bar209 .b209-lh{margin:6px 8px 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#bar209 .b209-l ol{list-style:none;margin:0;padding:0}
+#bar209 .b209-l li button{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;justify-items:stretch;column-gap:12px;width:100%;min-height:52px;padding:6px 8px;border-radius:8px;text-align:left}
+#bar209 .b209-l li button:hover,#bar209 .b209-l li button:focus-visible{background:rgba(255,255,255,.08);outline:none}
+#bar209 .b209-l img,#bar209 .b209-l .b209-ph{width:40px;height:40px;object-fit:cover;border-radius:3px;background:rgba(255,255,255,.08)}
+#bar209 .b209-l li button>span{min-width:0;overflow:hidden}
+#bar209 .b209-l b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar209 .b209-l small{display:block;font-size:10.5px;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar209 .b209-l .b209-eq{color:var(--b2);font-size:12px;visibility:hidden}
+#bar209 .b209-l li button[aria-current="true"] b{color:var(--b2)}
+#bar209 .b209-l li button[aria-current="true"] .b209-eq{visibility:visible}
+/* other things that sit low on the screen make room for the bar's own height (set by the script as --b209-h) */
+html.b209-on #led164,html.b209-on .bk-float,html.b209-on .snd-note,html.b209-on .swhint{bottom:calc(var(--b209-h,56px) + 10px)}
+html.b209-on .mp{bottom:calc(var(--b209-h,56px) + 8px)}
+@media (max-width:700px){
+  #bar209 .b209-row{flex-wrap:wrap;gap:0 6px;padding:0 4px 0 8px}
+  #bar209 .b209-sk{order:-1;flex:1 0 100%;height:34px;padding:0 4px}
+  #bar209 .b209-w{height:28px}
+  #bar209 button.b209-m{flex:1 1 0}
+  #bar209 .b209-k{font-size:11px;letter-spacing:.08em}#bar209 .b209-t{font-size:13px}#bar209 .b209-s{font-size:11.5px}
+  #bar209 .b209-l{left:6px;width:calc(100vw - 12px)}
+  html.b209-on #led164{bottom:calc(var(--b209-h,90px) + 66px)}}
+@media (max-width:380px){#bar209 .b209-b{display:none}}
 @media (prefers-reduced-motion:reduce){#bar209{transition:none}}
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
-<div id="bar209" hidden><i class="b209-pr" aria-hidden="true"></i><button type="button" class="b209-p" aria-pressed="false" aria-label="Play the radio"><span aria-hidden="true">&#9654;</span></button><div class="b209-m"><span class="b209-k">Seth Schwarz radio</span><span class="b209-t" translate="no"></span><span class="b209-s" translate="no"></span></div><button type="button" class="b209-n" aria-label="Next track"><span aria-hidden="true">&#9197;</span></button><button type="button" class="b209-x" aria-label="Close the player"><span aria-hidden="true">&#215;</span></button></div>
+<div id="bar209" hidden role="region" aria-label="Seth Schwarz radio"><div class="b209-row"><button type="button" class="b209-p" aria-pressed="false" aria-label="Play the radio"><span aria-hidden="true">&#9654;</span></button><button type="button" class="b209-m" aria-haspopup="true" aria-expanded="false" aria-label="Choose a track"><span class="b209-k"><span>Seth Schwarz radio</span><i translate="no"></i></span><span class="b209-t" translate="no"></span><span class="b209-s" translate="no"></span></button><div class="b209-sk"><span class="b209-a" translate="no">0:00</span><div class="b209-w" role="slider" tabindex="0" aria-label="Position in the track" aria-valuemin="0" aria-valuemax="28" aria-valuenow="0"><canvas aria-hidden="true"></canvas></div><span class="b209-z" translate="no">0:28</span></div><button type="button" class="b209-b" aria-label="Previous track"><span aria-hidden="true">&#9198;</span></button><button type="button" class="b209-n" aria-label="Next track"><span aria-hidden="true">&#9197;</span></button><button type="button" class="b209-x" aria-label="Close the player"><span aria-hidden="true">&#215;</span></button></div><div class="b209-l" hidden><p class="b209-lh">Eight excerpts, 28 seconds each</p><ol></ol></div></div>
 <script>
-/* Item 209 (30 Nov 2026): the radio bar. Source: source/bar209/ · written into the page by source/bar209/apply209.py */
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved.
+   Item 209 (30 Nov 2026): the radio bar, eight excerpts one after the other. Item 362 (13 Dec 2026, Martin: "Ja" to taking the
+   player of the clone test onto the real page): the bar keeps playing while the page scrolls and now also shows the real
+   waveform of the excerpt (measured from the files, 96 bars each), lets a tap or a drag jump inside it, goes back and next,
+   opens the list of all eight (cover, title, artists) from its title, and puts the track on the phone's lock screen
+   (Media Session). Everything item 209 did stays: it shows after the first screen, keeps out of the way of the games unless it
+   plays, rests when another sound of the page starts (ss:audio) and stays closed for the visit once closed. ES5, nothing loaded
+   from elsewhere. */
 (function(){ var bar=document.getElementById("bar209"); if(!bar) return;
   var L=[]; try{ L=JSON.parse(document.getElementById("radioData").textContent).st||[]; }catch(e){} if(!L.length){ bar.parentNode.removeChild(bar); return; }
-  var au=new Audio(), i=0, on=false, seen=false, vis=false, closed=false, tick=0, hideT=0, root=document.documentElement;
-  au.preload="none";
+  var PK={"elysium":"4fkuivvkwjuukvpsxftlosdzpvzkzvjrhrshrkquisppsdrknrernsyprpkrhrqisnpslsjpqdpmsqnurtufrriqglgac652","bartender":"58lewmvzjwituluduomtesfrsesgupjtespnthtjqtftesqhtdtmmugufstftmvqltjrppsgthssftesrjueunmtgobhb551","flybar":"4bfuizkxulvfwortfvguslvdunouhwjurluhvoptjuisrkudtmpuguetskueuksyeuhsqrwdtlpteuitrhueuktvcmbga851","nothinghappens":"1dokzgwweu9utfvlxvhshtpgxjvyntdsolu7rmjsbvolubrnlrcwquymunqrishpscsfrthvisucrhtvowltsfshqk7f5931","unreve":"4bmnzrwxqwruvovrsvpusrunuqrvnursuourpumtsquouspumssotmuspuottotmtsotnstptqstntnrtotpttotmlicc852","createuniverse":"4dfsrvznvmtujvoxwpypwvntivwsztyzuylvrjqntvpvnrrlrjqqjujtrnsmsrnqfrqpsmrqntksqquouruumrnqpilfd852","leapoffaith":"4clnzlxvswovupwiusqulvorwmvrruktnsuktouvoupuununuunwrtvksntrntkrtmslrqkulsumsjutmwqvwrwqsnggb952","whoweare":"5bkttzpvsqvrtuqvksqqvpusntsurtuotsqskrqrsmtrrulskormwtstmrlrtpurqvmsmrsouqqqkrpvwnrnqqntjlidc752"};   /* loudness of each excerpt in 96 steps, 0-z, measured from audio/*.mp3 with ffmpeg */
+  var au=new Audio(), pend=-1, i=0, on=false, seen=false, vis=false, closed=false, tick=0, hideT=0, raf=0, drag=false, root=document.documentElement;
+  au.preload="none"; try{ au.setAttribute("playsinline",""); }catch(e){}
   try{ closed=sessionStorage.getItem("ss-bar209")==="x"; }catch(e){}
-  var pb=bar.querySelector(".b209-p"), ti=bar.querySelector(".b209-t"), su=bar.querySelector(".b209-s"), pr=bar.querySelector(".b209-pr");
-  function set(k){ i=(k+L.length)%L.length; var d=L[i]; ti.textContent=d.t; su.textContent=[d.a,d.lb,d.y].filter(Boolean).join(" · "); au.src=d.f; pr.style.width="0"; }
-  function ui(){ pb.setAttribute("aria-pressed",String(on)); pb.setAttribute("aria-label",on?"Pause the radio":"Play the radio"); pb.firstChild.innerHTML=on?"&#10074;&#10074;":"&#9654;"; }
-  function play(){ on=true; ui(); try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"bar209"})); }catch(e){} var p=au.play(); if(p&&p.catch) p.catch(function(){ on=false; ui(); ask(); }); }
-  function pause(){ au.pause(); on=false; ui(); ask(); }
-  // the bar makes room: over a game on the page it stays away unless it is playing (the buttons of the games sit low on a phone)
+  function q(s){ return bar.querySelector(s); }
+  var pb=q(".b209-p"), mb=q(".b209-m"), no=q(".b209-k i"), ti=q(".b209-t"), su=q(".b209-s"), wv=q(".b209-w"), cv=q(".b209-w canvas"), ta=q(".b209-a"), tz=q(".b209-z"), lb=q(".b209-l"), ol=q(".b209-l ol");
+  function cover(k){ var r=document.querySelector('.ry li.rp[data-k="'+k+'"] img.cv'); return r?r.getAttribute("src"):""; }
+  function mm(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60); }
+  function dur(){ return (au.duration&&isFinite(au.duration))?au.duration:28; }
+  /* --- the waveform: real loudness, the part already heard in the bar's colour --- */
+  function col(){ var c=""; try{ c=getComputedStyle(bar).getPropertyValue("--b2"); }catch(e){} c=String(c||"").replace(/\s/g,""); return /^#|^rgb/.test(c)?c:"#E4007C"; }
+  function draw(){ var w=wv.clientWidth, h=wv.clientHeight, d=Math.min(2,window.devicePixelRatio||1), p=L[i]&&PK[L[i].k]||"", n=p.length||64, x, j, v, bw, f, c=cv.getContext&&cv.getContext("2d");
+    if(!c||!w||!h) return;
+    if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); }
+    c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h);
+    f=Math.min(1,(au.currentTime||0)/dur()); bw=w/n; var hot=col();
+    for(j=0;j<n;j++){ v=p?parseInt(p.charAt(j),36)/35:0.4; v=0.12+0.88*v; x=j*bw;
+      c.fillStyle=(j+0.5)/n<=f?hot:"rgba(255,255,255,.32)";
+      c.fillRect(x+bw*0.18,(h-v*h)/2,Math.max(1,bw*0.64),v*h); }
+    c.fillStyle="#fff"; c.fillRect(Math.min(w-2,f*w),0,2,h);
+    ta.textContent=mm(au.currentTime); tz.textContent=mm(dur());
+    wv.setAttribute("aria-valuenow",String(Math.round(au.currentTime||0))); wv.setAttribute("aria-valuemax",String(Math.round(dur())));
+    wv.setAttribute("aria-valuetext",mm(au.currentTime)+" / "+mm(dur())); }
+  function loop(){ cancelAnimationFrame(raf); if(!vis) return; draw(); if(on&&!au.paused) raf=requestAnimationFrame(loop); }
+  /* --- the list of all eight --- */
+  function list(){ var f=document.createDocumentFragment(); L.forEach(function(d,k){ var li=document.createElement("li"), b=document.createElement("button"), c=cover(d.k), im, t, s, e;
+      b.type="button"; b.setAttribute("translate","no"); b.setAttribute("data-i",String(k));
+      if(c){ im=document.createElement("img"); im.src=c; im.alt=""; im.width=40; im.height=40; im.loading="lazy"; im.decoding="async"; } else { im=document.createElement("span"); im.className="b209-ph"; }
+      t=document.createElement("span"); s=document.createElement("b"); s.textContent=d.t; t.appendChild(s); s=document.createElement("small"); s.textContent=[d.a,d.lb,d.y].filter(Boolean).join(" · "); t.appendChild(s);
+      e=document.createElement("span"); e.className="b209-eq"; e.setAttribute("aria-hidden","true"); e.innerHTML="&#9654;";
+      b.appendChild(im); b.appendChild(t); b.appendChild(e); li.appendChild(b); f.appendChild(li); });
+    ol.appendChild(f); }
+  function mark(){ var b=ol.querySelectorAll("button"), k; for(k=0;k<b.length;k++) b[k].setAttribute("aria-current",String(+b[k].getAttribute("data-i")===i)); }
+  function openL(v){ if(v&&!ol.firstChild) list(); lb.hidden=!v; bar.classList.toggle("b209-open",!!v); mb.setAttribute("aria-expanded",String(!!v)); if(v){ mark(); var c=ol.querySelector('[aria-current="true"]')||ol.querySelector("button"); if(c) try{ c.focus(); }catch(e){} } measure(); }
+  /* --- playing --- */
+  function meta(){ var d=L[i], c; if(!("mediaSession" in navigator)||!window.MediaMetadata) return;
+    c=cover(d.k); try{ navigator.mediaSession.metadata=new MediaMetadata({title:d.t,artist:d.a,album:[d.lb,d.y].filter(Boolean).join(" · "),artwork:c?[{src:new URL(c,location.href).href,type:"image/webp"}]:[]}); }catch(e){} }
+  function set(k){ i=(k+L.length)%L.length; pend=-1; var d=L[i]; ti.textContent=d.t; su.textContent=[d.a,d.lb,d.y].filter(Boolean).join(" · "); no.textContent=(i+1)+" / "+L.length; au.src=d.f; mark(); draw(); }
+  function ui(){ pb.setAttribute("aria-pressed",String(on)); pb.setAttribute("aria-label",on?"Pause the radio":"Play the radio"); pb.firstChild.innerHTML=on?"&#10074;&#10074;":"&#9654;";
+    try{ if("mediaSession" in navigator) navigator.mediaSession.playbackState=on?"playing":"paused"; }catch(e){} }
+  function play(){ on=true; ui(); meta(); try{ document.dispatchEvent(new CustomEvent("ss:audio",{detail:"bar209"})); }catch(e){} var p=au.play(); if(p&&p.catch) p.catch(function(){ on=false; ui(); ask(); }); loop(); }
+  function pause(){ au.pause(); on=false; ui(); ask(); draw(); }
+  function go(k){ set(k); if(on) play(); }
+  function seekTo(f){ var t=Math.max(0,Math.min(0.999,f))*dur(); if(au.readyState<1){ pend=t; au.preload="metadata"; try{ au.load(); }catch(e){} draw(); return; } try{ au.currentTime=t; }catch(e){} draw(); }   /* before the file is known, the jump waits for it */
+  /* --- the bar makes room: over a game on the page it stays away unless it is playing (the buttons of the games sit low on a phone) --- */
   function games(){ var ids=["nArcade","nElves","nCanon"], vh=window.innerHeight, k, e, r;
     for(k=0;k<ids.length;k++){ e=document.getElementById(ids[k]); if(!e) continue; r=e.getBoundingClientRect(); if(r.height&&Math.min(r.bottom,vh)-Math.max(r.top,0)>vh*0.35) return true; } return false; }
-  function show(){ if(vis) return; vis=true; clearTimeout(hideT); bar.hidden=false; window.requestAnimationFrame(function(){ if(vis){ bar.classList.add("in"); root.classList.add("b209-on"); } }); }
-  function hide(){ if(!vis) return; vis=false; bar.classList.remove("in"); root.classList.remove("b209-on"); hideT=setTimeout(function(){ if(!vis) bar.hidden=true; },400); }
+  function measure(){ if(vis) root.style.setProperty("--b209-h",(bar.querySelector(".b209-row").offsetHeight+1)+"px"); }
+  function show(){ if(vis) return; vis=true; clearTimeout(hideT); bar.hidden=false; window.requestAnimationFrame(function(){ if(vis){ bar.classList.add("in"); root.classList.add("b209-on"); measure(); draw(); loop(); } }); }
+  function hide(){ if(!vis) return; vis=false; openL(false); bar.classList.remove("in"); root.classList.remove("b209-on"); hideT=setTimeout(function(){ if(!vis) bar.hidden=true; },400); }
   function sync(){ tick=0; if(closed){ hide(); return; } if(!seen&&(window.pageYOffset||root.scrollTop||0)>window.innerHeight*0.6) seen=true; if(seen&&(on||!games())) show(); else hide(); }
   function ask(){ if(!tick) tick=window.requestAnimationFrame(sync); }
   pb.addEventListener("click",function(){ if(on) pause(); else play(); });
-  bar.querySelector(".b209-n").addEventListener("click",function(){ set(i+1); if(on) play(); });
-  bar.querySelector(".b209-x").addEventListener("click",function(){ closed=true; try{ sessionStorage.setItem("ss-bar209","x"); }catch(e){} pause(); });
+  q(".b209-n").addEventListener("click",function(){ go(i+1); });
+  q(".b209-b").addEventListener("click",function(){ if((au.currentTime||0)>3){ seekTo(0); return; } go(i-1); });   /* like any player: back to the start first, then the track before */
+  q(".b209-x").addEventListener("click",function(){ closed=true; try{ sessionStorage.setItem("ss-bar209","x"); }catch(e){} pause(); });
+  mb.addEventListener("click",function(e){ e.stopPropagation(); openL(lb.hidden); });
+  ol.addEventListener("click",function(e){ var t=e.target; while(t&&t!==ol&&!(t.getAttribute&&t.getAttribute("data-i"))) t=t.parentNode; if(!t||t===ol) return;
+    var k=+t.getAttribute("data-i"); openL(false); try{ mb.focus(); }catch(x){} if(k===i&&on) return; set(k); play(); });
+  document.addEventListener("click",function(e){ if(!lb.hidden&&!lb.contains(e.target)) openL(false); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!lb.hidden){ openL(false); try{ mb.focus(); }catch(x){} } });
+  /* the waveform: tap or drag to jump, arrow keys move two seconds */
+  function fx(e){ var r=wv.getBoundingClientRect(), x=(e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX); return r.width?(x-r.left)/r.width:0; }
+  wv.addEventListener("pointerdown",function(e){ drag=true; try{ wv.setPointerCapture(e.pointerId); }catch(x){} seekTo(fx(e)); e.preventDefault(); });
+  wv.addEventListener("pointermove",function(e){ if(drag) seekTo(fx(e)); });
+  wv.addEventListener("pointerup",function(){ drag=false; }); wv.addEventListener("pointercancel",function(){ drag=false; });
+  wv.addEventListener("keydown",function(e){ var t=au.currentTime||0, k=e.key;
+    if(k==="ArrowRight"||k==="ArrowUp") seekTo((t+2)/dur()); else if(k==="ArrowLeft"||k==="ArrowDown") seekTo((t-2)/dur());
+    else if(k==="Home") seekTo(0); else if(k==="End") seekTo(0.999); else return; e.preventDefault(); });
   au.addEventListener("ended",function(){ set(i+1); play(); });   // one excerpt after the other, round and round
-  au.addEventListener("timeupdate",function(){ if(au.duration) pr.style.width=(au.currentTime/au.duration*100).toFixed(1)+"%"; });
+  au.addEventListener("timeupdate",function(){ if(!raf||au.paused) draw(); });
+  au.addEventListener("loadedmetadata",function(){ if(pend>=0){ try{ au.currentTime=pend; }catch(e){} pend=-1; } draw(); });
   document.addEventListener("ss:audio",function(e){ if(e&&e.detail!=="bar209"&&on) pause(); });   // another sound of the page, or the sound switch going off
   // the three games that fill the screen bring their own sound: when one opens, the bar is quiet
   if(window.MutationObserver) ["shg","nf","phx"].forEach(function(id){ var g=document.getElementById(id); if(!g) return;
     new MutationObserver(function(){ if(!g.hidden&&on) pause(); }).observe(g,{attributes:true,attributeFilter:["hidden"]}); });
+  // the lock screen and the headphone buttons of a phone
+  try{ if("mediaSession" in navigator){ var ms=navigator.mediaSession;
+    ms.setActionHandler("play",function(){ play(); }); ms.setActionHandler("pause",function(){ pause(); });
+    ms.setActionHandler("previoustrack",function(){ go(i-1); }); ms.setActionHandler("nexttrack",function(){ go(i+1); });
+    try{ ms.setActionHandler("seekto",function(d){ if(d&&d.seekTime!=null) seekTo(d.seekTime/dur()); }); }catch(x){} } }catch(e){}
+  // day and night have their own colour: the waveform follows the side
+  if(window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(root,{attributes:true,attributeFilter:["data-side"]});
+  if(window.ResizeObserver) new ResizeObserver(function(){ measure(); draw(); }).observe(bar); else window.addEventListener("resize",function(){ measure(); draw(); });
   set(0); window.addEventListener("scroll",ask,{passive:true}); window.addEventListener("resize",ask); ask();
+  window.__ssBar209={play:function(k){ closed=false; seen=true; if(typeof k==="number") set(k); play(); ask(); }, state:function(){ return {i:i,on:on,t:au.currentTime,vis:vis}; }};   /* for tests and for other parts of the page */
 })();
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
