@@ -528,6 +528,40 @@ html.ss-hide-g8 .lg-c[data-lg="8"]{display:none}
 
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */;window.SSDR="A440 · Zschornak Entertainment · sethschwarz.com";</script>
 <!-- sound172:end -->
+<!-- land356:start -->
+<script>
+/* © 2026 Zschornak Entertainment, Martin Zschornak · All rights reserved.
+   Item 356 (Martin, 13 Dec 2026: "Bitte immer checken dass auch der Sound an der Seite direkt an ist - es wurde berichtet
+   dass beim Game Elves of Karoo zb der Sound fehlte. Oder schwer zu finden wie er angeht. Außerdem Lade-Glitch, Ruckeln,
+   wenn man dem Link folgt"). Two repairs for the whole page, ES5, nothing from another server:
+   1. Sound: every game has its own sound engine, and an iPhone keeps that kind of sound silent while its side switch
+      is on silent - only the sound pill of item 172 lifted that. Now the first touch anywhere on the page does it:
+      the page asks for "playback" (Safari 16.4 and later), and for older phones a tiny silent sound plays once inside
+      that touch, which has the same effect. Nothing can be heard from this by itself.
+   2. Landing: a link to a part of the page (#nElves, #nListen ...) lands, and then the content above it still loads
+      and pushed the part away by a few hundred pixels. For the first eight seconds, until the visitor touches or
+      scrolls, the part is held where it landed. */
+(function(){
+  var done=false;
+  function unlock(){ if(done) return; done=true;
+    try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}
+    try{ var a=document.createElement("audio"); a.setAttribute("playsinline",""); a.src="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; a.volume=0.01;
+      var p=a.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+    ["pointerdown","touchend","keydown"].forEach(function(t){ document.removeEventListener(t,unlock,true); }); }
+  ["pointerdown","touchend","keydown"].forEach(function(t){ document.addEventListener(t,unlock,true); });
+
+  var user=false, t0=0, id="", want=null;
+  ["wheel","touchstart","pointerdown","keydown"].forEach(function(t){ window.addEventListener(t,function(){ user=true; },{passive:true,capture:true}); });
+  function hold(){ if(user||Date.now()-t0>8000) return; var el=id&&document.getElementById(id);
+    if(el){ var top=el.getBoundingClientRect().top;
+      if(want===null) want=parseFloat((window.getComputedStyle?getComputedStyle(el).scrollMarginTop:"")||"0")||0;
+      if(want!==null&&Math.abs(top-want)>2) window.scrollBy(0,top-want); }
+    window.requestAnimationFrame(hold); }
+  function start(){ var h=location.hash; if(!h||h.length<2||!/^#n[A-Z]/.test(h)) return; id=h.slice(1); user=false; want=null; t0=Date.now(); if(window.requestAnimationFrame) window.requestAnimationFrame(hold); }
+  start(); window.addEventListener("hashchange",function(){ setTimeout(start,0); });
+})();
+</script>
+<!-- land356:end -->
 <!-- audio123:start --><script>
 /* Item 123 (source/polish120): every Web Audio context of the page is held while the tab is hidden and goes on
    when it comes back. Runs before every other script, so each context the page makes is known here. */
@@ -4653,7 +4687,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   <div class="phx-pad" id="phxPad" aria-hidden="true"><div class="phx-sl" id="phxS"><i></i></div><button type="button" id="phxW">Wings</button></div>
 </div>
 <div id="phxVeil" aria-hidden="true"></div>
-<script defer src="assets/phoenix.c42122eb21.js"></script>
+<script defer src="assets/phoenix.5b7a4eeee9.js"></script>
 <!-- phoenix: end -->
 <!-- sweatheart: start -->
 <style>
