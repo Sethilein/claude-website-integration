@@ -4703,6 +4703,17 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #phx .phx-pad .phx-st{width:68px;height:68px;font-size:22px;letter-spacing:0}
 /* item 352b: the steering slider */
+.phx-fin{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;background:transparent;transition:background 1.1s ease}
+.phx-fin video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1;-webkit-mask-image:radial-gradient(circle at 50% 58%,#000 0%,rgba(0,0,0,0) 0%);mask-image:radial-gradient(circle at 50% 58%,#000 0%,rgba(0,0,0,0) 0%);transition:opacity 1s ease}
+.phx-fin .gl{position:absolute;inset:-20%;opacity:0;background:radial-gradient(circle at 50% 58%,#fffdf2 0%,#FFE7A8 28%,#FFB347 55%,rgba(255,106,43,.0) 80%);transform:scale(.4);transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.phx-fin video.bg{object-fit:cover;filter:blur(26px) brightness(.7) saturate(1.3)!important;transform:scale(1.25)!important}
+.phx-fin.lit{pointer-events:auto}.phx-fin.lit .gl{opacity:1;transform:scale(1.25)}
+.phx-fin.out .gl{opacity:1!important;transform:scale(1.4);transition:opacity .8s ease}.phx-fin.out video{opacity:.0;transition:opacity .9s ease .2s}.phx-fin.out .cap,.phx-fin.out .skp,.phx-fin.out .snd{opacity:0;transition:opacity .4s}
+.phx-fin.gone{background:transparent}.phx-fin.gone{pointer-events:none}.phx-fin.gone .gl{opacity:0!important;transform:scale(1.6);transition:opacity .7s ease,transform .7s ease}.phx-fin.gone .cap,.phx-fin.gone .skp{opacity:0}
+.phx-fin .cap{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.phx-fin .snd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;padding:0 20px;border-radius:999px;border:1px solid #FFD36B;background:rgba(0,0,0,.55);color:#FFD36B;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.phx-fin .snd[hidden]{display:none}
+.phx-fin .skp{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .phx-vid{margin:12px 0 4px;position:relative}
 .phx-vid video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;object-fit:cover}
 .phx-vid button{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #FFD36B;background:rgba(0,0,0,.55);color:#FFD36B;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
@@ -4747,7 +4758,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   <div class="phx-pad" id="phxPad" aria-hidden="true"><div class="phx-sl" id="phxS"><i></i></div><button type="button" id="phxW">Wings</button></div>
 </div>
 <div id="phxVeil" aria-hidden="true"></div>
-<script defer src="assets/phoenix.3ac68d8c83.js"></script>
+<script defer src="assets/phoenix.35eb03c1e2.js"></script>
 <!-- phoenix: end -->
 <!-- sweatheart: start -->
 <style>
