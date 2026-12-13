@@ -538,7 +538,7 @@
     FD={v:{spring:0,mask:0,magnet:0,bike:0,lantern:0,bow:0},open:0,q:0,start:0,picks:0,got:[],mask:0,crates:[],rides:0,lands:0,ride:0,rcar:null,tt:0,tk:fdTask(),offer:[],ot:0};
     EK=ENC.begin("02",{crate:2,vinyl:2,offer:2}); fdCrates(0);
     if(o.u>0){ FD.q=o.u-1; FD.start=1; fdOpen(); } else fdTaskShow(FD.tk.ok,FD.tk.ok?3:5); }   // the task shows once the start finds are chosen
-  function fdCrates(z){ if(z<3){ var a=ZN[z].at*10, b=ZN[z+1].at*10; FD.crates=EK.a.crate?[a+(b-a)/3,a+(b-a)*2/3]:[a+(b-a)/2]; } else FD.crates=[R.dist+2600]; }   // trial: one crate a zone or two
+  function fdCrates(z){ if(z<3){ var a=ZN[z].at*10, b=ZN[z+1].at*10; FD.crates=EK.a.crate&&z<1?[a+(b-a)/3,a+(b-a)*2/3]:[a+(b-a)/2]; } else FD.crates=[R.dist+9000]; }   /* item 366 (13 Dec 2026): two crates only in Sunrise, the first Violin Chaser crate after 9000 px: at most 9 finds before the Violin Chaser */   // trial: one crate a zone or two
   function fdCrate(){ if(!FD.crates||!FD.crates.length||R.fly>0||R.dist<FD.crates[0]) return; FD.crates.shift(); R.vin.push({x:GW+30,y:GY-58,crate:1}); if(R.zone===3) FD.crates.push(R.dist+(EK.a.crate?9000:13000)); /* item 333 (6 Dec 2026): a crate every 20 s or so, as often as a choice in Noise Floor */ }
   function sOpen(){ var a=A(); if(!a) return; var tr=T(), t=a.currentTime; [0,2,4,7].forEach(function(n,j){ tone(note(tr,n+tr.scale.length),0.14,"triangle",0.12,t+j*0.05); }); }
   function fdOpen(){ if(FD.open){ FD.q++; return; } var c0=FDK.filter(function(k){ return FD.v[k]<2; }), i, j;
@@ -590,7 +590,7 @@
   function fdWin(){ var o=rkLd(); o.bz=3; if(o.u<2){ o.u=2; burst(GW/2,GY-150,"#7affc8","UNLOCKED · TWO FINDS AT THE START"); } rkSv(o); }
   function fdOver(){ var jb=rkLd(); if(R.dist>(jb.bd||0)){ jb.bd=Math.round(R.dist); rkSv(jb); } if(pickEl) pickEl.hidden=true; FD.open=0; FD.q=0; taskT=0; if(taskEl) taskEl.hidden=true; if(FD.rcar) FD.rcar.fol=0; ENC.end("02",TL.pt||0,R.zone); }
   function fdLog(){ return " | Knapp "+(R.nm||0)+" | Bild "+JJ.frameMs().toFixed(1)+" ms | Funde "+(FD.got.length?FD.got.join(","):"keine")+" | Kisten "+(EK.a.crate?2:1)+" pro Zone | Mitfahrten "+FD.rides+" | Aufgabe "+(FD.tk?FD.tk.k+(FD.tk.ok?" ✓":" offen"):"–")+" | Freigeschaltet "+rkLd().u+" | "+ENC.line("02"); }
-  function encGap(){ var F=ENC.flow("02"); if(F<1&&Math.random()<(1-F)*2) return 1; if(F>1&&R.gap>1&&Math.random()<(F-1)*2) return -1; /* item 331 (6 Dec 2026): also where the gap is two beats, so Deep playa and Violin Chaser feel the flow too */ return 0; }   // the flow: more room after short runs, less after long ones
+  function encGap(){ var F=ENC.flow("02"); if(F<1&&Math.random()<(1-F)*2) return 1; if(F>1&&R.gap>1&&Math.random()<(F-1)*4) return -1; /* item 365 (13 Dec 2026): twice as often, so the flow is felt */ /* item 331 (6 Dec 2026): also where the gap is two beats, so Deep playa and Violin Chaser feel the flow too */ return 0; }   // the flow: more room after short runs, less after long ones
   // runner204: end
   function startRunner(){ A(); bedStop(); curR=[pk(1),pk(0),pk(2),pk(2)]; plays++; musPre(curR); score=0; energy=100; streak=0; fx=[]; banner=JRUN++?1.3:2.6; JSC=0; JQ=0; shake=0; flash=0;
     R={y:GY,vy:0,on:1,jumps:0,held:0,dist:0,zone:0,zt:0,obs:[],vin:[],cars:[],inv:0,acc:0,beatN:0,gap:4,car:null,got:0,bonus:0,foot:0,carN:0,hit:0,superT:0,fly:0,clean:0};
@@ -615,7 +615,7 @@
       R.gap=z===0?(R.dist<3000?(Math.random()<0.5?4:3):(Math.random()<0.5?3:2)):z===1?(Math.random()<0.35?3:2):2; R.gap+=encGap(); }   // the first 300 m leave more room
     else if(Math.random()<(EK.a.vinyl?0.45:0.3)) R.vin.push({x:GW+40,y:GY-16}); }
   function updateR(dt,t){ if(FD.open) return; fdTick(dt); jjRun(dt); if(banner>0) banner-=dt; if(shake>0) shake-=dt; if(flash>0) flash-=dt; if(R.inv>0) R.inv-=dt; if(R.superT>0) R.superT-=dt; R.zt+=dt;
-    if(R.zone===3&&banner<=0&&R.fly<=0&&R.superT<=0){ R.clean+=dt; if(R.clean>=20){ R.clean=0; R.fly=14; R.superT=14; TL.sup++; sBoard(); if(!calm) shake=0.3; burst(PX,R.y-40,"#fff3b0","ICARUS MODE II"); say("Icarus mode two. You fly. Hold to rise, let go to sink. The vinyl is in the sky."); } }   // twenty seconds without a hit in Violin Chaser
+    if(R.zone===3&&banner<=0&&R.fly<=0&&R.superT<=0){ R.clean+=dt; if(R.clean>=20){ R.clean=0; R.fly=QST.stage?8:14; R.superT=R.fly; /* item 367 (13 Dec 2026): after the stage the flight lasts 8 s */ TL.sup++; sBoard(); if(!calm) shake=0.3; burst(PX,R.y-40,"#fff3b0","ICARUS MODE II"); say("Icarus mode two. You fly. Hold to rise, let go to sink. The vinyl is in the sky."); } }   // twenty seconds without a hit in Violin Chaser
     var v=rSpeed()*(banner>1.9?0.6:1), dx=v*dt, i; R.dist+=dx; R.foot+=dx; if(FD.v.bike){ FD.bk=(FD.bk||0)+dx*0.025*FD.v.bike; if(FD.bk>=1){ var bkI=Math.floor(FD.bk); FD.bk-=bkI; R.bonus+=bkI; } } score=Math.floor(R.dist/10)+R.bonus;
     if(R.zone<3&&R.dist/10>=ZN[R.zone+1].at){ if(!R.hit){ TL.sup++; R.superT=12; sBoard(); burst(PX,R.y-40,"#ffe27a","ICARUS MODE"); } R.hit=0; R.zone++; R.zt=0; banner=2.6; sLevel(R.zone); clkSet(gbpm()); bedStart();
       if(R.zone===3){ QST.active=true; QST.phase=0; QST.msg=QUEST_MSGS[0]; QST.msgTimer=4.0;
