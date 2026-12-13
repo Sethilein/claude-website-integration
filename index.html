@@ -547,8 +547,8 @@ html.ss-hide-g8 .lg-c[data-lg="8"]{display:none}
     try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}
     try{ var a=document.createElement("audio"); a.setAttribute("playsinline",""); a.src="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; a.volume=0.01;
       var p=a.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
-    ["pointerdown","touchend","keydown"].forEach(function(t){ document.removeEventListener(t,unlock,true); }); }
-  ["pointerdown","touchend","keydown"].forEach(function(t){ document.addEventListener(t,unlock,true); });
+    ["touchend","click","keydown"].forEach(function(t){ document.removeEventListener(t,unlock,true); }); }
+  ["touchend","click","keydown"].forEach(function(t){ document.addEventListener(t,unlock,true); });   /* an iPhone allows sound only when the finger lifts */
 
   var user=false, t0=0, id="", want=null;
   ["wheel","touchstart","pointerdown","keydown"].forEach(function(t){ window.addEventListener(t,function(){ user=true; },{passive:true,capture:true}); });
@@ -4687,7 +4687,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   <div class="phx-pad" id="phxPad" aria-hidden="true"><div class="phx-sl" id="phxS"><i></i></div><button type="button" id="phxW">Wings</button></div>
 </div>
 <div id="phxVeil" aria-hidden="true"></div>
-<script defer src="assets/phoenix.5b7a4eeee9.js"></script>
+<script defer src="assets/phoenix.743e8da83d.js"></script>
 <!-- phoenix: end -->
 <!-- sweatheart: start -->
 <style>
