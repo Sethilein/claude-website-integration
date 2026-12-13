@@ -4618,6 +4618,11 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.42);color:#fff;border-radius:999px;font:600 12px/1 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #phx .phx-pad .phx-st{width:68px;height:68px;font-size:22px;letter-spacing:0}
+/* item 352b: the steering slider */
+.phx-pad .phx-sl{position:relative;display:block;width:min(240px,calc(100vw - 168px));height:68px;border:1px solid rgba(255,255,255,.28);border-radius:34px;background:rgba(0,0,0,.38) linear-gradient(90deg,transparent 33px,rgba(255,211,107,.35) 33px,rgba(255,211,107,.35) calc(100% - 33px),transparent calc(100% - 33px)) center/100% 2px no-repeat;touch-action:none;cursor:pointer}
+.phx-pad .phx-sl i{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:50%;border:2px solid #FFD36B;background:rgba(255,211,107,.18);box-shadow:0 0 18px rgba(255,179,71,.3)}
+.phx-pad .phx-sl.on{border-color:#FFD36B}
+.phx-pad .phx-sl.on i{background:rgba(255,211,107,.4)}
 #phx .phx-pad #phxW{width:118px;height:118px;border-color:rgba(255,211,107,.7);color:#FFD36B;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 24px rgba(255,179,71,.18) inset}
 #phx .phx-pad button.on{background:rgba(255,211,107,.22);border-color:#FFD36B}
 #phx .phx-pad #phxW.on{background:rgba(228,0,124,.35);border-color:#E4007C;color:#fff}
@@ -4645,10 +4650,10 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   <button type="button" id="phxMute">Sound on</button>
   <button type="button" id="phxX" aria-label="Leave the game">×</button>
   <div id="phxOv"><div class="phx-card" id="phxCard"></div></div>
-  <div class="phx-pad" id="phxPad" aria-hidden="true"><div><button type="button" class="phx-st" id="phxL">&#9664;</button><button type="button" class="phx-st" id="phxR">&#9654;</button></div><button type="button" id="phxW">Wings</button></div>
+  <div class="phx-pad" id="phxPad" aria-hidden="true"><div class="phx-sl" id="phxS"><i></i></div><button type="button" id="phxW">Wings</button></div>
 </div>
 <div id="phxVeil" aria-hidden="true"></div>
-<script defer src="assets/phoenix.c7930e574b.js"></script>
+<script defer src="assets/phoenix.929fe97fc2.js"></script>
 <!-- phoenix: end -->
 <!-- sweatheart: start -->
 <style>
