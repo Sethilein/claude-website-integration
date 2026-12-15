@@ -460,20 +460,21 @@ function finale(done){ var host=document.getElementById("phx"); if(!host||finEl)
     var m="radial-gradient(circle at 50% 58%, #000 "+r+"%, rgba(0,0,0,0) "+(r+18)+"%)"; [v,vb].forEach(function(x){ x.style.webkitMaskImage=m; x.style.maskImage=m; });
     v.style.filter="blur("+(12*(1-e)).toFixed(1)+"px) brightness("+(1+1.4*(1-e)).toFixed(2)+") saturate("+(1+0.4*(1-e)).toFixed(2)+")"; v.style.transform="scale("+(1.12-0.12*e).toFixed(3)+")";
     gl.style.opacity=(1-e*0.95).toFixed(2); if(k<1) raf2=requestAnimationFrame(reveal); else { [v,vb].forEach(function(x){ x.style.webkitMaskImage="none"; x.style.maskImage="none"; }); v.style.filter="none"; gl.style.opacity="0"; } }
-  function end(){ if(finished) return; finished=true; cancelAnimationFrame(raf2); duck(false);
+  function end(){ if(finished) return; finished=true; if(f!==finEl) return;   /* audit 15 Dec: a closed finale never comes back */ cancelAnimationFrame(raf2); duck(false);
     f.className="phx-fin out"; setTimeout(done,900); setTimeout(function(){ f.className="phx-fin gone"; },1100); setTimeout(function(){ [v,vb].forEach(function(x){ try{ x.pause(); x.removeAttribute("src"); x.load(); }catch(e){} }); if(f.parentNode) f.parentNode.removeChild(f); finEl=null; },2600); }
   v.addEventListener("ended",end); v.addEventListener("error",end); f.querySelector(".skp").addEventListener("click",end);
   snd.addEventListener("click",function(){ v.muted=false; snd.hidden=true; duck(true); try{ v.play(); }catch(e){} });
   requestAnimationFrame(function(){ f.className="phx-fin lit"; });   // the sun swells into light
   // the blurred copy behind starts only once the video plays, so the two never fight over loading
   v.addEventListener("playing",function(){ if(vb.src) return; vb.src="video/mot_finale.mp4"; try{ vb.currentTime=v.currentTime; }catch(e){} var pb=vb.play(); if(pb&&pb.catch) pb.catch(function(){}); },{once:true});
-  setTimeout(function(){ if(finished) return; v.muted=muted; raf2=requestAnimationFrame(reveal); var pr=v.play();
+  setTimeout(function(){ if(finished||f!==finEl) return; v.muted=muted; raf2=requestAnimationFrame(reveal); var pr=v.play();
     var ok=function(){ if(!v.muted) duck(true); };
     if(pr&&pr.then) pr.then(ok,function(){ v.muted=true; snd.hidden=false; var p2=v.play(); if(p2&&p2.then) p2.then(ok,end); else ok(); }); else ok(); },900);
-  setTimeout(function(){ if(!finished&&!v.currentTime) end(); },9000); }
-function endCard(dawn){ if(dawn&&!endCard.fin){ endCard.fin=1; finale(function(){ endCard(true); }); return; } endCard.fin=0; var on=S.flaps?Math.round(S.onSum/S.flaps):0, h=Math.round(Math.min(S.a,TOP)/10);
-  if(S.score>best){ best=S.score; try{ localStorage.setItem("ss-phoenix-best",String(best)); }catch(e){} }
-  var nb=S.score>0&&S.score>BEST[mode]&&!/[?&]end=[12](&|$)/.test(location.search);   // a test start never counts as a best if(nb){ BEST[mode]=S.score; try{ localStorage.setItem("ss-phoenix-best-"+mode,String(S.score)); }catch(e){} }
+  setTimeout(function(){ if(!finished&&f===finEl&&!v.currentTime) end(); },9000); }
+function endCard(dawn){ if(!isOpen) return; if(dawn&&!endCard.fin){ endCard.fin=1; finale(function(){ endCard(true); }); return; } endCard.fin=0; var on=S.flaps?Math.round(S.onSum/S.flaps):0, h=Math.round(Math.min(S.a,TOP)/10);
+  if(S.score>best&&!/[?&]end=[12](&|$)/.test(location.search)){ best=S.score; try{ localStorage.setItem("ss-phoenix-best",String(best)); }catch(e){} }
+  var nb=S.score>0&&S.score>BEST[mode]&&!/[?&]end=[12](&|$)/.test(location.search);   // a test start never counts as a best
+  if(nb){ BEST[mode]=S.score; try{ localStorage.setItem("ss-phoenix-best-"+mode,String(S.score)); }catch(e){} }
   ov.className="";
   card.innerHTML=(dawn?'<p class="phx-eye">'+D().n+' · Zone 4 · Dawn</p><h2>Sunrise</h2><p class="phx-line">From the burn into the day.</p>':'<p class="phx-eye">'+esc(CFG.zones[Math.max(0,S.zone)].n)+' · '+h.toLocaleString("en-US")+' m</p><h2>The fire went out</h2><p class="phx-line">Catch a seed, and the ash rises again.</p>')+
     (nb?'<p class="phx-new">New best · '+D().n+'</p>':'')+
