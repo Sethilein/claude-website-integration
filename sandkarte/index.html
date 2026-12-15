@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-aud="../audio/">
 <head>
-<meta charset="utf-8">
 <meta name="robots" content="noindex">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sandkarte</title>
 <meta name="claude:search" content="Eine digitale Grußkarte, die mit echt wirkendem Sand bedeckt ist. Man pustet ins Mikrofon, wischt mit dem Finger, kippt oder schüttelt das Handy, bis darunter auf einer Silberplatte ein Gedicht oder ein Code erscheint. Dazu läuft leise, geheimnisvolle Musik. Manche Karten öffnen sich nur mit einem bestimmten Ton, etwa einer Stimmgabel am Handy; dann ordnet sich der Sand zur Chladni-Klangfigur. Die Sandart Glut lässt Asche als Rauch über glühender Schrift aufsteigen. Ein Editor erzeugt für jeden Empfänger einen eigenen Link, ähnlich einem Rubbellos.">
@@ -203,6 +203,7 @@ body.lk .lock{gap:7px;padding:12px 14px}
   <div class="f"><label for="oLink">Link für diese Karte</label><div class="row"><input id="oLink" readonly><button class="tb pri" id="bShare">Versenden</button><button class="tb" id="bLink">Kopieren</button></div>
    <div class="row"><button class="tb" id="bTry">Als Empfänger ansehen</button><button class="tb" id="bReset">Sand neu streuen</button></div>
    <p class="small">Der Text steckt im Link selbst. Wer den Link hat, kann die Karte öffnen.</p></div>
+  <div class="f"><span class="lg">Musik von Seth Schwarz</span><div class="seg" id="segM"><button data-m="0">Elysium</button><button data-m="1">Elves of Karoo</button><button data-m="2">Un Rêve Étrange</button><button data-m="3">Acatalepsy</button><button data-m="4">The Bar Tender</button><button data-m="5">Nur Klänge</button></div><p class="small">Die Musik liegt unter dem Sand: erst dumpf, mit jedem freien Stück klarer.</p></div>
   <div class="f"><span class="lg">Ton-Schloss</span><div class="seg" id="segF"><button data-f="0" aria-pressed="true">Aus</button><button data-f="440">A 440</button><button data-f="432">A 432</button><button data-f="256">C 256</button><button data-f="512">C 512</button><button data-f="528">528</button><button data-f="196">G-Saite</button><button data-f="293.66">D-Saite</button><button data-f="659.26">E-Saite</button></div>
    <div id="fLk" hidden class="f"><label for="iF">Frequenz in Hz</label><input id="iF" type="number" min="40" max="3000" step="0.01" inputmode="decimal">
     <label class="chk"><input type="checkbox" id="iFs">Ton auf der Karte verraten</label>
@@ -246,7 +247,7 @@ const SANDS=[
  [[74,70,70],[52,49,50],[118,112,108],[32,30,32]]];
 SANDS.push([[64,58,56],[44,40,40],[98,90,86],[26,23,23]]);
 const SPK=[[[92,84,76],[250,247,238],[184,142,104]],[[128,78,44],[252,228,190],[168,74,44]],[[16,15,17],[168,166,170],[98,112,62]]];SPK.push([[14,12,12],[150,138,132],[150,58,28]]);/* Mineralkörner: dunkel, Quarz hell, Akzent */
-const SAMPLE={t:'p',to:'Anna',tx:'Was der Wind nicht weiß,\ndas weiß der Sand:\njeder Ton, der einmal klang,\nlegt ein Muster ins Land.\n\nPuste weiter, wisch und schüttel,\nbis das Silber scheint.\nHier liegt, was ich dir sagen wollte,\nleise und ganz gemeint.',note:'',fr:'Martin',s:0};
+const SAMPLE={m:0,t:'p',to:'Anna',tx:'Was der Wind nicht weiß,\ndas weiß der Sand:\njeder Ton, der einmal klang,\nlegt ein Muster ins Land.\n\nPuste weiter, wisch und schüttel,\nbis das Silber scheint.\nHier liegt, was ich dir sagen wollte,\nleise und ganz gemeint.',note:'',fr:'Martin',s:0};
 const SAMPLE_CODE='SAND-7K4Q-2026';
 let data={...SAMPLE},editMode=true;
 
@@ -256,7 +257,7 @@ function b62enc(b){let s='';for(let i=0;i<b.length;i+=8){const ch=b.slice(i,i+8)
 function b62dec(s){const out=[];let i=0;while(i<s.length){const L=Math.min(11,s.length-i),n=LEN.indexOf(L);if(n<1)throw 0;let v=0n;for(let k=0;k<L;k++){const d=B62.indexOf(s[i+k]);if(d<0)throw 0;v=v*62n+BigInt(d)}const t=[];for(let k=0;k<n;k++){t.unshift(Number(v%256n));v/=256n}if(v>0n)throw 0;out.push(...t);i+=L}return new Uint8Array(out)}
 async function pipe(b,C){return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer())}
 async function encode(o){o={...o};if(!(o.f>0)){delete o.f;delete o.fs;delete o.fo;delete o.fh}const raw=new TextEncoder().encode(JSON.stringify(o));let z=null;try{z=await pipe(raw,CompressionStream)}catch(e){}return z&&z.length<raw.length?'k'+b62enc(z):'r'+b62enc(raw)}
-async function decode(h){const p=h[0],b=b62dec(h.slice(1));const raw=p==='k'?await pipe(b,DecompressionStream):p==='r'?b:null;if(!raw)throw 0;const o=JSON.parse(new TextDecoder().decode(raw));if(!o||typeof o!=='object')throw 0;return{t:o.t==='c'?'c':'p',to:String(o.to||'').slice(0,40),tx:String(o.tx||'').slice(0,900),note:String(o.note||'').slice(0,120),fr:String(o.fr||'').slice(0,40),s:clamp(o.s|0,0,3),f:(+o.f>=40&&+o.f<=3000)?Math.round(+o.f*100)/100:0,fs:o.fs?1:0,fo:o.fo?1:0,fh:String(o.fh||'').slice(0,120)}}
+async function decode(h){const p=h[0],b=b62dec(h.slice(1));const raw=p==='k'?await pipe(b,DecompressionStream):p==='r'?b:null;if(!raw)throw 0;const o=JSON.parse(new TextDecoder().decode(raw));if(!o||typeof o!=='object')throw 0;return{t:o.t==='c'?'c':'p',to:String(o.to||'').slice(0,40),tx:String(o.tx||'').slice(0,900),note:String(o.note||'').slice(0,120),fr:String(o.fr||'').slice(0,40),s:clamp(o.s|0,0,3),f:(+o.f>=40&&+o.f<=3000)?Math.round(+o.f*100)/100:0,fs:o.fs?1:0,fo:o.fo?1:0,fh:String(o.fh||'').slice(0,120),m:o.m==null?0:clamp(o.m|0,0,5)}}
 
 /* ---------- Rauschen ---------- */
 function hash(x,y,s=0){let n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s,1442695041))|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296}
@@ -434,7 +435,7 @@ function glint(){if(!glI)return;const lx=G.x*6+T*.45,ly=G.y*5,d=DPR,k=CS*d;cx.fi
 function draw(){cx.clearRect(0,0,cv.width,cv.height);cx.imageSmoothingEnabled=true;cx.drawImage(off,0,0,cv.width,cv.height);glint();drawP()}
 
 /* ---------- Musik: geheimnisvoll, wird heller, je mehr Silber freiliegt ---------- */
-const M={c:null,on:true};
+const M={c:null,on:true};window.SKM=M;
 function noiseBuf(c,sec){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=w*.5+l*3}return b}
 function grainBuf(c,sec){/* Sandkörner: dichte Folge winziger, verschieden lauter Klicks, dazu leises Zischen */
  const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);let e=0;for(let i=0;i<d.length;i++){if(Math.random()<.03)e=Math.max(e,Math.pow(Math.random(),3)*.8);else e*=.86;d[i]=(e*(Math.random()*2-1)+(Math.random()*2-1)*.025)*3}return b}
@@ -450,14 +451,14 @@ function audioStart(){
  const rv=c.createConvolver(),L=c.sampleRate*5,ir=c.createBuffer(2,L,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}rv.buffer=ir;
  const wet=c.createGain();wet.gain.value=.75;rv.connect(wet);wet.connect(out);M.rv=rv;
  const dl=c.createDelay(2),fb=c.createGain();dl.delayTime.value=.62;fb.gain.value=.38;dl.connect(fb);fb.connect(dl);dl.connect(rv);dl.connect(out);M.dl=dl;
- const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;lp.Q.value=2.5;M.lp=lp;const dg=c.createGain();dg.gain.value=.16;lp.connect(dg);dg.connect(out);dg.connect(rv);
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;lp.Q.value=2.5;M.lp=lp;const dg=c.createGain();dg.gain.value=.16;M.dg=dg;lp.connect(dg);dg.connect(out);dg.connect(rv);
  /* Bordun auf D: tiefer Grundton plus Obertöne, damit er auch auf Handylautsprechern trägt */
  for(const[f,t,dt,a]of[[36.71,'sine',0,.3],[73.42,'sawtooth',0,.3],[73.42,'sawtooth',8,.3],[110,'sawtooth',-5,.3],[146.83,'triangle',3,.35]]){const o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.value=f;o.detune.value=dt;g.gain.value=a;o.connect(g);g.connect(lp);o.start()}
  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.05;lg.gain.value=120;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
  const nb=noiseBuf(c,3);M.nb=nb;M.pan=!!c.createStereoPanner;
  const mk=(type,f,q,buf)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(out);s.start();g.f=b;g.s=s;return g};
  M.wind=mk('bandpass',420,.6,nb);M.rust=mk('bandpass',4200,.5,grainBuf(c,2));
- M.next=c.currentTime+1.5;M.chord=0;sched();clearInterval(M.iv);M.iv=setInterval(sched,250);
+ M.next=c.currentTime+1.5;M.chord=0;trackStart();sched();clearInterval(M.iv);M.iv=setInterval(sched,250);
  document.addEventListener('visibilitychange',audioVis);for(const e of['touchend','click','keydown'])addEventListener(e,audioWake,true);
 }
 function aSess(t){/* iOS 17+: Musik auch bei Stummschalter, beim Mikro Aufnahme erlauben */try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
@@ -488,12 +489,12 @@ function pad(ch,t,rev,at){rev=rev||0;at=at||3;const c=M.c,f=c.createBiquadFilter
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+at);g.gain.setValueAtTime(1,t+6.5);g.gain.linearRampToValueAtTime(0,t+9.5);f.connect(g);g.connect(M.rv);g.connect(M.out);
  const ns=rev>.3?ch.concat(ch[ch.length-1]+12):ch;
  ns.forEach((n,k)=>{for(const dt of[-7,7]){const o=c.createOscillator(),a=c.createGain();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=dt+rnd()*4-2;a.gain.value=(k<ch.length?1:rev*.7)*.017;o.connect(a);a.connect(f);o.start(t);o.stop(t+9.6)}})}
-function sched(){const c=M.c;if(!c||c.state!=='running'||!M.on)return;const now=c.currentTime,rev=revealed();
+function sched(){const c=M.c;if(!c||c.state!=='running'||!M.on)return;if(M.tk){trackTick();return}const now=c.currentTime,rev=revealed();
  if(M.next<now)M.next=now+.2;/* nach Pause nicht nachholen */
  if(now+.5>M.next){const ch=CHORDS[M.chord++%CHORDS.length];M.ch=ch;pad(ch,M.next,rev);if(rnd()<.45+rev*.35)voice(phrase(ch),M.next+1.5+rnd()*2.5,0,.7+rev*.5);M.next+=8}
  if(M.ch&&rnd()<.05+rev*.16){const ns=SC.concat(SC.map(n=>n+12)).filter(n=>n<89&&M.ch.some(m=>m%12===n%12));bell(ns[(rnd()*ns.length)|0],now+.05+rnd()*.2,.35+rev*.5)}
  M.lp.frequency.setTargetAtTime(380+rev*900,now,1.5)}
-function finale(){/* Auflösung nach D-Dur: Glocken, Streicher, Geige landet auf der Terz */
+function finale(){if(M.tk){trackFinale();return}/* Auflösung nach D-Dur: Glocken, Streicher, Geige landet auf der Terz */
  const c=M.c;if(!c)return;const t=c.currentTime+.1;[62,66,69,74,78,81,86].forEach((n,k)=>bell(n,t+k*.16,.9,k/4-.75));
  pad([50,57,62,66],t+.3,1,1.5);voice([[74,.55],[76,.5],[78,5.5]],t+.9,0,1.3);voice([[69,6.2]],t+.7,0,.7);voice([[50,6.5]],t+.4,0,.9);M.ch=[50,57,62,66];M.next=Math.max(M.next,t+9)}
 const revealed=()=>clamp(1-cov/cov0,0,1);
@@ -617,7 +618,7 @@ function srDone(){card.classList.add('rev');card.setAttribute('aria-label','Frei
 /* ---------- Fertig ---------- */
 function finish(instant){if(done)return;if(locked&&!editMode)return;lockOff();if(data.s===3)smokeBurst();done=true;finishing=instant?0:1.4;if(instant){h.fill(0);dirty=true}
  $('tools').hidden=true;$('bSkip').hidden=true;$('done').classList.add('on');$('bCopy').hidden=data.t!=='c';card.setAttribute('aria-label','Freigelegte Silberplatte');
- hint(data.t==='c'?'Freigelegt. Dein Code gehört dir.':'Freigelegt.');srDone();finale();try{navigator.vibrate&&navigator.vibrate([20,60,30])}catch(e){}}
+ hint((data.t==='c'?'Freigelegt. Dein Code gehört dir.':'Freigelegt.')+(M.tk?' Musik: '+M.tk.t+', '+M.tk.a+'.':''));srDone();finale();try{navigator.vibrate&&navigator.vibrate([20,60,30])}catch(e){}}
 
 /* ---------- Schleife ---------- */
 let last=performance.now(),frame=0,rustle=0,modeT=0;
@@ -659,6 +660,7 @@ const selfURL=()=>window.top===window&&/^https?:/.test(location.protocol)&&!/(^|
 const baseURL=()=>{const v=$('iBase').value.trim();return v||selfURL()||ART_URL};
 let encT=0;
 function syncEd(){$('iTo').value=data.to;$('iTx').value=data.tx;$('iFr').value=data.fr;$('iNote').value=data.note;
+ for(const b of $('segM').children)b.setAttribute('aria-pressed',String(+b.dataset.m===(data.m|0)));
  for(const b of $('segF').children)b.setAttribute('aria-pressed',String(+b.dataset.f===+(data.f||0)||(b.dataset.f==='0'&&!data.f)));$('fLk').hidden=!data.f;$('iF').value=data.f||'';$('iFs').checked=!!data.fs;$('iFo').checked=!!data.fo;$('iFh').value=data.fh||'';
  for(const b of $('segT').children)b.setAttribute('aria-pressed',String(b.dataset.t===data.t));for(const b of $('segS').children)b.setAttribute('aria-pressed',String(+b.dataset.s===data.s));
  $('fNote').hidden=data.t!=='c';$('lTx').textContent=data.t==='c'?'Code':'Gedicht';$('iTx').style.minHeight=data.t==='c'?'60px':'';}
@@ -672,6 +674,7 @@ $('segF').onclick=e=>{const b=e.target.closest('button');if(!b)return;data.f=+b.
 $('iF').addEventListener('change',()=>{const v=+$('iF').value;data.f=v>=40&&v<=3000?v:0;syncEd();edChange(true)});
 $('iFs').onchange=()=>{data.fs=$('iFs').checked?1:0;edChange(false)};$('iFo').onchange=()=>{data.fo=$('iFo').checked?1:0;edChange(false)};
 $('iFh').addEventListener('input',()=>{data.fh=$('iFh').value;edChange(false)});
+$('segM').onclick=e=>{const b=e.target.closest('button');if(!b)return;data.m=+b.dataset.m;syncEd();edChange(false);audioStart();trackSwitch()};
 $('segS').onclick=e=>{const b=e.target.closest('button');if(!b)return;data.s=+b.dataset.s;syncEd();edChange(false);dirty=true};
 $('iBase').addEventListener('input',()=>{try{localStorage.setItem('sk-base',$('iBase').value)}catch(e){}upLink()});
 $('bLink').onclick=async()=>{const v=$('oLink').value;if(!baseURL()){toast('Erst die Adresse der Karte eintragen (unten aufklappen).');$('iBase').closest('details').open=true;$('iBase').focus();return}
@@ -761,6 +764,26 @@ function gTick(now){requestAnimationFrame(gTick);const dt=Math.min(.05,(now-gLas
  if(GK.walk){if(busy)GK.walk=null;else if((GK.walk.t-=dt)<=0)walkStep()}
  else if(GK.walks<2){GK.idle=busy?0:GK.idle+dt;if(GK.idle>(GK.walks?16:7)){GK.idle=0;const l=rnd()<.5;GK.walk={x:l?-2:GW+2,y:GH*(.35+rnd()*.45),th:(l?0:Math.PI)+(rnd()-.5)*.5,side:1,t:0};if(!GK.walks++&&!editMode)hint('Psst. Jemand läuft über deinen Sand.')}}}
 requestAnimationFrame(gTick);
+
+/* ---------- Musik von Seth Schwarz: liegt unter dem Sand und wird klarer, je mehr frei liegt ---------- */
+const TRACKS=[{k:'elysium',t:'Elysium',a:'Seth Schwarz',r:64},{k:'elvesofkaroo',t:'Elves of Karoo',a:'Seth Schwarz',r:64},{k:'unreve',t:'Un Rêve Étrange (Rodriguez Jr. Remix)',a:'Hicky & Kalo, Seth Schwarz',r:71},{k:'vinyl-acatalepsy',t:'Acatalepsy',a:'mit Seth Schwarz',r:70},{k:'bartender',t:'The Bar Tender',a:'Seth Schwarz & Be Svendsen',r:67}];
+const AUD=document.documentElement.dataset.aud||'audio/';const TB={};
+const curTrack=()=>TRACKS[data.m|0]||null;
+async function trackLoad(tr){if(TB[tr.k])return TB[tr.k];const r=await fetch(AUD+tr.k+'.mp3');if(!r.ok)throw 0;const ab=await r.arrayBuffer();TB[tr.k]=await new Promise((ok,no)=>{const pr=M.c.decodeAudioData(ab,ok,no);pr&&pr.catch&&pr.catch(no)});return TB[tr.k]}
+function trackStart(){const c=M.c;if(!c||M.tf)return;const f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=320;f.Q.value=.7;g.gain.value=0;f.connect(g);g.connect(M.out);M.tf=f;M.tgn=g;trackSwitch()}
+async function trackSwitch(){const c=M.c;if(!c||!M.tf)return;const tr=curTrack(),my=(M.tsw=(M.tsw|0)+1);
+ if(M.src){const s=M.src,t=c.currentTime;try{s.g.gain.setTargetAtTime(0,t,.4);s.stop(t+2)}catch(e){}M.src=null}clearTimeout(M.tto);
+ if(!tr){M.tk=null;M.tgn.gain.setTargetAtTime(0,c.currentTime,.4);M.dg.gain.setTargetAtTime(.16,c.currentTime,1);return}
+ let b;try{b=await trackLoad(tr)}catch(e){if(my===M.tsw){M.tk=null;M.dg.gain.setTargetAtTime(.16,c.currentTime,1)}return}
+ if(my!==M.tsw)return;M.tk=tr;M.tbuf=b;M.dg.gain.setTargetAtTime(0,c.currentTime,.8);M.tgn.gain.setTargetAtTime(1,c.currentTime,.6);trackPlay(c.currentTime+.05)}
+/* nahtlos: jede Runde blendet in die nächste über */
+function trackPlay(t){const c=M.c,b=M.tbuf;if(!b||!M.tk)return;const s=c.createBufferSource(),g=c.createGain(),X=Math.min(3,b.duration/5);s.buffer=b;s.connect(g);g.connect(M.tf);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+X);g.gain.setValueAtTime(1,t+b.duration-X);g.gain.linearRampToValueAtTime(0,t+b.duration);s.start(t);s.stop(t+b.duration+.05);s.g=g;M.src=s;
+ const my=M.tsw;M.tto=setTimeout(()=>{if(my===M.tsw)trackPlay(t+b.duration-X)},Math.max(0,(t+b.duration-X-c.currentTime-1)*1000))}
+function trackTick(){const c=M.c,rev=revealed(),open=done?1:rev;M.tf.frequency.setTargetAtTime(done?16000:320*Math.pow(28,open),c.currentTime,.8)}
+function trackFinale(){const c=M.c,tr=M.tk;if(!c||!tr)return;const t=c.currentTime+.1;M.tf.frequency.setTargetAtTime(18000,t,.5);M.tgn.gain.setTargetAtTime(1.15,t,1);
+ [0,7,12,19,24].forEach((d,k)=>bell(tr.r+d,t+k*.18,.55))}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M.c&&M.tk&&M.src==null)trackPlay(M.c.currentTime+.05)});
 
 /* ---------- Ton-Schloss: nur der richtige Ton lässt den Sand zur Klangfigur werden ---------- */
 let locked=false,lkLoss=1;const LK={st:'',acc:0,t:0,mic:null,f:0,str:0,dial:0,dialT:0,osc:null,tg:null,res:0,poked:0};
