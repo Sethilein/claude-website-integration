@@ -550,15 +550,17 @@ html.ss-hide-g8 .lg-c[data-lg="8"]{display:none}
     ["touchend","click","keydown"].forEach(function(t){ document.removeEventListener(t,unlock,true); }); }
   ["touchend","click","keydown"].forEach(function(t){ document.addEventListener(t,unlock,true); });   /* an iPhone allows sound only when the finger lifts */
 
-  var user=false, t0=0, id="", want=null;
+  var user=false, t0=0, id="", want=null, at=null, run=false;
   ["wheel","touchstart","pointerdown","keydown"].forEach(function(t){ window.addEventListener(t,function(){ user=true; },{passive:true,capture:true}); });
-  function hold(){ if(user||Date.now()-t0>8000) return; var el=id&&document.getElementById(id);
+  function hold(){ if(user||Date.now()-t0>8000){ run=false; return; } run=true; var el=at||(id&&document.getElementById(id));
     if(el){ var top=el.getBoundingClientRect().top;
       if(want===null) want=parseFloat((window.getComputedStyle?getComputedStyle(el).scrollMarginTop:"")||"0")||0;
       if(want!==null&&Math.abs(top-want)>2) window.scrollBy(0,top-want); }
     window.requestAnimationFrame(hold); }
   function start(){ var h=location.hash; if(!h||h.length<2||!/^#n[A-Z]/.test(h)) return; id=h.slice(1); user=false; want=null; t0=Date.now(); if(window.requestAnimationFrame) window.requestAnimationFrame(hold); }
-  start(); window.addEventListener("hashchange",function(){ setTimeout(start,0); });
+  start(); window.addEventListener("hashchange",function(){ at=null; setTimeout(start,0); });
+  /* audit 15 Dec: a ?set= link hands its card to the holder, so the card stays in view while the page loads */
+  window.__ssLandTo=function(el){ if(!el) return; at=el; want=Math.max(90,((window.innerHeight||0)-(el.offsetHeight||0))/2); user=false; t0=Date.now(); if(!run&&window.requestAnimationFrame) window.requestAnimationFrame(hold); };
 })();
 </script>
 <!-- land356:end -->
@@ -6196,7 +6198,7 @@ html.s325-min #bar146 .s146-tr i{background:#fff}
   (function(){ var m=/[?&]set=([a-z0-9-]+)/i.exec(location.search), w, j, h; if(!m) return; w=m[1].toLowerCase().replace(/[^a-z0-9]/g,"");
     for(j=0;j<L.length;j++){ h=((L[j].b?L[j].b.textContent:"")+" "+L[j].u).toLowerCase().replace(/[^a-z0-9]/g,""); if(h.indexOf(w)>-1) break; }
     if(j>=L.length) return;
-    setTimeout(function(){ if(!L[j].a) return; try{ L[j].a.scrollIntoView({block:"center"}); L[j].a.focus({preventScroll:true}); }catch(e){} },600); })();   /* audit 15 Dec: a link shows the set; the tap on the card connects to SoundCloud (no player before a tap) */
+    setTimeout(function(){ if(!L[j].a) return; try{ L[j].a.scrollIntoView({block:"center"}); L[j].a.focus({preventScroll:true}); if(window.__ssLandTo) window.__ssLandTo(L[j].a); }catch(e){} },600); })();   /* audit 15 Dec: a link shows the set; the tap on the card connects to SoundCloud (no player before a tap) */
   /* item 318: any set of the globe plays here too (label: city and year) */
   window.__ssSets146={play:function(u,lab){ var j; if(!u||u.indexOf("https://soundcloud.com/")!==0) return false;
     for(j=0;j<L.length;j++){ if(L[j].u===u){ if(lab&&!L[j].a) L[j].lab=lab; open(j); return true; } }
