@@ -631,7 +631,8 @@ s.async=false;s.src=b.getAttribute("data-src");s.onload=ok;s.onerror=function(){
 .cv-tile img{position:relative;width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .3s}
 .cv-tile:hover img{transform:scale(1.08);filter:brightness(.55)}
 .cv-tile .cv-info{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:.6em .7em;opacity:0;transition:opacity .25s;background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,transparent 55%)}
-.cv-tile:hover .cv-info{opacity:1}
+.cv-tile:hover .cv-info,.cv-tile:focus-visible .cv-info{opacity:1}
+.cv-tile:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .cv-info b{font:500 .95rem/1.15 var(--display);color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cv-info span{font:.6rem/1.2 'IBM Plex Mono',monospace;color:rgba(255,255,255,.65);margin-top:.2em}
 /* vinyl overlay on hover */
@@ -2598,7 +2599,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 
   <section class="blk col">
     <div class="ben"><span class="n">02</span><div><h2>One act for every slot.</h2><p class="sub">Sunrise, peak time, closing, a seated concert, a private dinner. Club, festival or concert hall. Six nights that show it.</p></div></div>
-    <div class="grid2 grid3"><article class="mo"><div class="k">Amsterdam</div><h3>A delayed flight</h3><p>At Pleinvrees his flight came in late, the slots collided, and he and Acid Pauli decided to play the set together. Unplanned, back to back, never repeated.</p></article><article class="mo"><div class="k">Goch · July 2018</div><h3>The Monastery</h3><p>Straight from Boom to a sold-out monastery courtyard for The Gardens of Babylon. The crowd is jumping, and at one point he is in the middle of it with the violin.</p><a class="lk" href="https://www.facebook.com/watch/?v=1771762552903874" target="_blank" rel="noopener">Watch the live set ↗</a></article><article class="mo"><div class="k">Portugal · 2018</div><h3>Boom, eleven in the morning</h3><p>Three hours on the Alchemy Circle, from 11 am to 2 pm. He came back in 2023 for a surprise set with D-Nox at the Funky Beach.</p></article><article class="mo"><div class="k">Belgium · 26 July 2019</div><h3>Tomorrowland</h3><p>Do Not Sit On The Furniture stage, between Kora and Behrouz.</p></article><article class="mo"><div class="k">Beirut · May 2019</div><h3>Mayan Warrior at The Gärten</h3><p>Mayan Warrior and Uberhaus, with Audiofly and Mandrake, above the city.</p></article><article class="mo"><div class="k">Gstaad · 7 August 2024</div><h3>Menuhin Festival</h3><p>Berghaus Eggli, following the Vision String Quartet. The classical world&#x27;s own festival, and a DJ with a violin on the bill.</p></article></div>
+    <div class="grid2 grid3"><article class="mo"><div class="k">Amsterdam</div><h3>A delayed flight</h3><p>At Pleinvrees his flight came in late, the slots collided, and he and Acid Pauli decided to play the set together. Unplanned, back to back, never repeated.</p></article><article class="mo"><div class="k">Goch · July 2018</div><h3>The Monastery</h3><p>Straight from Boom to a sold-out monastery courtyard for The Gardens of Babylon. The crowd is jumping, and at one point he is in the middle of it with the violin.</p><a class="lk" href="https://www.facebook.com/watch/?v=1771762552903874" target="_blank" rel="noopener">Watch the live set ↗</a></article><article class="mo"><div class="k">Portugal · 2018</div><h3>Boom, eleven in the morning</h3><p>Three hours on the Alchemy Circle, from 11 am to 2 pm. He came back in 2023 for a surprise set with D-Nox at the Funky Beach.</p></article><article class="mo"><div class="k">Belgium · 26 July 2019</div><h3>Tomorrowland</h3><p>Do Not Sit On The Furniture stage, between Kora and Behrouz.</p></article><article class="mo"><div class="k">Beirut · May 2019</div><h3>Mayan Warrior at The Garten</h3><p>Mayan Warrior and Uberhaus, with Audiofly and Mandrake, above the city.</p></article><article class="mo"><div class="k">Gstaad · 7 August 2024</div><h3>Menuhin Festival</h3><p>Berghaus Eggli, following the Vision String Quartet. The classical world&#x27;s own festival, and a DJ with a violin on the bill.</p></article></div>
     <div class="eyebrow" style="margin-top:clamp(44px,6vw,72px)">What you can book</div>
     <div class="formats"><div class="fm"><span class="k">01</span><b>Seth Schwarz (live)</b><p>DJ set with live electric violin, from club nights and festival stages to art cars and sunrise sets.</p></div><div class="fm"><span class="k">02</span><b>ARTEMIDES</b><p>The duo with singer Lydgen: voice, violin and electronics. Burning Man 2023, ADE 2023.</p></div><div class="fm"><span class="k">03</span><b>The concert</b><p>Violin and electronics for seated rooms: churches, halls, classical festivals. Gstaad Menuhin Festival 2024.</p></div><div class="fm"><span class="k">04</span><b>Private evening</b><p>One set or the whole night, in three movements: arrival, late night, sunrise. Separate kit on request.</p></div><div class="fm"><span class="k">05</span><b>Talk and set</b><p>Panels and keynotes on music and technology, with a closing set. Music Frontiers 2025, Singularity Summit South Africa 2026.</p></div></div>
     <div class="eyebrow" style="margin-top:clamp(44px,6vw,72px)">Selected festivals</div>
@@ -2665,12 +2666,12 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
         <label>Date<input type="date" id="rqDate" required></label>
         <label>Back-up date<input type="date" id="rqAlt"></label>
         <label>City and venue<input type="text" id="rqPlace" placeholder="e.g. Lisbon, LX Factory" autocomplete="off"></label>
-        <label>Event type<select id="rqType"><option value="Festival">Festival</option><option value="Club night">Club night</option><option value="Private event">Private event</option><option value="Brand or corporate">Brand or corporate</option><option value="Talk or keynote">Talk or keynote</option><option value="Other">Other</option></select></label>
-        <label>Set<select id="rqSet"><option value="DJ set with live violin">DJ set with live violin</option><option value="ARTEMIDES with Lydgen (voice and violin)">ARTEMIDES with Lydgen (voice and violin)</option><option value="Concert or ambient set">Concert or ambient set</option><option value="Talk plus set">Talk plus set</option></select></label>
+        <label>Event type<select id="rqType"><option value="Festival">Festival</option><option value="Club night">Club night</option><option value="Private event">Private event</option><option value="Brand or corporate">Brand or corporate</option><option value="Other">Other</option></select></label>
+        <label>Set<select id="rqSet"><option value="DJ set with live violin">DJ set with live violin</option><option value="ARTEMIDES with Lydgen (voice and violin)">ARTEMIDES with Lydgen (voice and violin)</option><option value="Concert or ambient set">Concert or ambient set</option></select></label>
         <label>Set length<select id="rqLen"><option value="2 hours">2 hours</option><option value="1 hour">1 hour</option><option value="3 hours or more">3 hours or more</option><option value="Sunrise or sunset slot">Sunrise or sunset slot</option><option value="To discuss">To discuss</option></select></label>
         <label>Audience size<input type="text" id="rqSize" placeholder="e.g. 800" inputmode="numeric"></label>
         <label>Budget<input type="text" id="rqBudget" placeholder="Your budget, or 'to discuss'"></label>
-        <label class="wide">About the event<textarea id="rqBrief" placeholder="The crowd, the vibe, the line-up, the slot, travel"></textarea></label>
+        <label class="wide">About the event<textarea id="rqBrief" maxlength="1500" placeholder="The crowd, the vibe, the line-up, the slot, travel"></textarea></label>
         <label>Your name<input type="text" id="rqName" autocomplete="name"></label>
         <label>Your email<input type="email" id="rqMail" autocomplete="email" required></label>
         <label>Phone (optional)<input type="tel" id="rqTel" autocomplete="tel"></label>
@@ -2681,7 +2682,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
         <a class="sec" id="rqOcal" href="#" target="_blank" rel="noopener">Outlook invite</a>
         <button type="button" class="sec" id="rqCopy">Copy text</button>
       </div>
-      <p class="rqnote" id="rqNote"><b>We reply within 48 hours.</b> Everything goes to hello@schwarzbooking.com. The calendar buttons open an all-day invite in your own calendar with the agency as guest. Press send there, and the date lands in their calendar as a hold request.</p>
+      <p class="rqnote" id="rqNote" aria-live="polite"><b>We reply within 48 hours.</b> Everything goes to hello@schwarzbooking.com. The calendar buttons open an all-day invite in your own calendar with the agency as guest. Press send there, and the date lands in their calendar as a hold request.</p>
     </div>
     <!-- ihk:start -->
     <div class="ihk"><picture><source srcset="img/ihk-15-jahre.webp" type="image/webp"><img src="img/ihk-15-jahre.png" width="72" height="61" loading="lazy" decoding="async" alt="Anniversary emblem with the IHK logo: 15 years of successful business, IHK Halle-Dessau, 2026"></picture><p><span class="lab">Recognition</span><b>Zschornak Entertainment</b>, Martin Zschornak's company: 15 years of successful business. Anniversary emblem of the IHK Halle-Dessau, 2026.</p></div>
@@ -3256,24 +3257,37 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     spA.target='_blank';spA.rel='noopener';spA.textContent='Spotify ↗';mLinks.appendChild(spA);
     if(src){mImg.src=src;mImg.alt='Cover of '+t;mImg.style.display='block';mPh.style.display='none';}
     else{mImg.style.display='none';mPh.style.display='flex';mPh.textContent=t;}
+    last=document.activeElement;
     modal.classList.add('open');
     document.body.style.overflow='hidden';
+    document.getElementById('cvMClose').focus();
   }
-  function close(){modal.classList.remove('open');document.body.style.overflow='';}
+  var last=null;
+  function close(){if(!modal.classList.contains('open'))return;modal.classList.remove('open');document.body.style.overflow='';if(last&&last.focus)last.focus();last=null;}
+  modal.addEventListener('keydown',function(e){ // keep Tab inside the open cover
+    if(e.key!=='Tab'||!modal.classList.contains('open'))return;
+    var f=modal.querySelectorAll('a[href],button'); if(!f.length)return;
+    var a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+  });
 
   document.getElementById('cvMClose').addEventListener('click',close);
   modal.addEventListener('click',function(e){if(e.target===modal)close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 
   document.querySelectorAll('.cv-tile').forEach(function(t){
+    t.setAttribute('role','button'); t.tabIndex=0; t.setAttribute('aria-haspopup','dialog');
+    if(!t.hasAttribute('aria-label')) t.setAttribute('aria-label',(t.dataset.title||'Release')+(t.dataset.sub?', '+t.dataset.sub:''));
     t.addEventListener('click',function(){open(t);});
+    t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(t);}});
   });
 
   // filter buttons
   document.querySelectorAll('.cv-filter button').forEach(function(btn){
     btn.addEventListener('click',function(){
-      document.querySelectorAll('.cv-filter button').forEach(function(b){b.classList.remove('on');});
-      btn.classList.add('on');
+      document.querySelectorAll('.cv-filter button').forEach(function(b){b.classList.remove('on');b.setAttribute('aria-pressed','false');});
+      btn.classList.add('on'); btn.setAttribute('aria-pressed','true');
       var era=btn.dataset.era;
       document.querySelectorAll('.cv-tile').forEach(function(tile){
         tile.style.display=(era==='all'||tile.dataset.era===era)?'':'none';
@@ -3849,7 +3863,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
       <div class="bio">
         <p>Seth Schwarz plays the violin into the heart of electronic music. Classically trained from the age of seven, he played for years in the symphony orchestra in Hoyerswerda, where he was born, and learned to improvise in a jazz band. A night on the dance floor at Fusion Festival in 2009 changed his direction; the following summer he was on its stage.</p>
         <p>He is a DJ first, and a violinist on top. Behind the decks he builds deep, melodic sets of ambient electronica, organic and melodic house and techno; over them he plays, loops and layers his electric violin through effects in real time, so every set is shaped by the room and the moment. His violin today is an NS Design CR-5.</p>
-        <p>It started in May 2012 with his debut vinyl, the <i>Magnolia EP</i>. Presenting it live at Charles Bronson in Halle, he found the record thin on its own, so he ran his first electric violin, bought in Nicaragua during a hospital internship, through effect pedals and played over it. Since then he has written more than 150 productions, collaborated with Einmusik, Be Svendsen, Mollono.Bass, Monolink, Monkey Safari and YokoO, remixed Ben Böhmer, and been remixed by Rodriguez Jr., Gabriel Ananda and Wankelmut. In 2024 he founded his own label, NASAJA.</p>
+        <p>It started in May 2012 with his debut vinyl, the <i>Magnolia EP</i>. Presenting it live at Charles Bronson in Halle, he found the record thin on its own, so for the first time he ran an electric violin through effect pedals and played over it. Since then he has written more than 150 productions, collaborated with Einmusik, Be Svendsen, Mollono.Bass, Monolink, Monkey Safari and YokoO, remixed Ben Böhmer, and been remixed by Rodriguez Jr., Gabriel Ananda and Wankelmut. In 2024 he founded his own label, NASAJA.</p>
         <p>Away from the stage he is a radiation oncologist with a doctorate on glioblastoma brain tumours. He teaches medical students at the university clinic in Halle, still brings his violin to patients, and is founder and CCO of WeR1, a music platform built to pay artists more fairly.</p>
       </div>
       <aside>
@@ -6182,7 +6196,7 @@ html.s325-min #bar146 .s146-tr i{background:#fff}
   (function(){ var m=/[?&]set=([a-z0-9-]+)/i.exec(location.search), w, j, h; if(!m) return; w=m[1].toLowerCase().replace(/[^a-z0-9]/g,"");
     for(j=0;j<L.length;j++){ h=((L[j].b?L[j].b.textContent:"")+" "+L[j].u).toLowerCase().replace(/[^a-z0-9]/g,""); if(h.indexOf(w)>-1) break; }
     if(j>=L.length) return;
-    setTimeout(function(){ try{ L[j].a.scrollIntoView({block:"center"}); }catch(e){} open(j); },600); })();
+    setTimeout(function(){ if(!L[j].a) return; try{ L[j].a.scrollIntoView({block:"center"}); L[j].a.focus({preventScroll:true}); }catch(e){} },600); })();   /* audit 15 Dec: a link shows the set; the tap on the card connects to SoundCloud (no player before a tap) */
   /* item 318: any set of the globe plays here too (label: city and year) */
   window.__ssSets146={play:function(u,lab){ var j; if(!u||u.indexOf("https://soundcloud.com/")!==0) return false;
     for(j=0;j<L.length;j++){ if(L[j].u===u){ if(lab&&!L[j].a) L[j].lab=lab; open(j); return true; } }
@@ -6634,7 +6648,7 @@ html[lang="ar"] :is(p,h1,h2,h3,h4,h5,li,blockquote,figcaption,dd,dt,label){unico
   function watch(){
     if(obs||!window.MutationObserver) return;
     obs=new MutationObserver(function(recs){
-      if(cur==="en") return;
+      if(cur==="en"||!EN||!packs[cur]) return;
       obs.disconnect();
       for(var i=0;i<recs.length;i++){
         var r=recs[i];
@@ -6826,8 +6840,10 @@ html.v348-on{overflow:hidden}
     try{ if(cur.k==="yt") w.postMessage('{"event":"command","func":"pauseVideo","args":""}',YT);
          else if(cur.k==="vm") w.postMessage('{"method":"pause"}',"https://player.vimeo.com"); }catch(e){} }
 
+  var sy=0;   /* audit 15 Dec: the page stays where it was when a film closes */
   function open(f,a,u){
     if(cur) clear();
+    if(ov.hidden) sy=window.pageYOffset||0;
     cur=f; err.hidden=true; errA.href=u;
     ov.className=f.tall?"tall":""; title.textContent=name(a);
     if(f.k==="own"){ el=document.createElement("video"); el.controls=true; el.autoplay=true; el.setAttribute("playsinline",""); el.preload="auto";
@@ -6850,7 +6866,8 @@ html.v348-on{overflow:hidden}
     if(ov.hidden) return;
     clear(); ov.className=""; ov.hidden=true; root.classList.remove("v348-on");
     try{ if(back&&back.focus) back.focus({preventScroll:true}); }catch(e){}
-    if(pushed){ pushed=false; if(!fromBack){ try{ history.back(); }catch(e){} } } }
+    if(pushed){ pushed=false; if(!fromBack){ try{ history.back(); }catch(e){} } }
+    var y=sy, b=back; setTimeout(function(){ if(Math.abs((window.pageYOffset||0)-y)>2) window.scrollTo(0,y); try{ if(b&&b.focus) b.focus({preventScroll:true}); }catch(e){} },80); }
 
   /* the film's own service says it may not be shown on other sites: say so, with the way to it */
   window.addEventListener("message",function(e){ var d;

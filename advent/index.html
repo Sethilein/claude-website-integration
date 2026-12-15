@@ -158,7 +158,8 @@ html.bowon,html.bowon *{cursor:none !important}
     if (m) fake = parseInt(m[1], 10);
   })();
   function now(){
-    if (fake !== null) return fake <= 0 ? Date.UTC(YEAR,10,30,12) : (fake > 31 ? Date.UTC(YEAR+1,0,1,12) : Date.UTC(YEAR,11,fake,12));
+    if (fake !== null) { var t = fake <= 0 ? Date.UTC(YEAR,10,30,12) : (fake > 31 ? Date.UTC(YEAR+1,0,1,12) : Date.UTC(YEAR,11,fake,12));
+      return /(^|\.)sethschwarz\.com$/.test(location.hostname) ? Math.min(t, Date.now()) : t; }   // audit: on the site ?day=N can only shut doors
     return Date.now();
   }
   function isOpen(n){ return now() >= opensAt(n); }

@@ -124,6 +124,7 @@ textarea:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
     <p class="meta">Lead Line opens on Fri 25 Dec, 07:00 Berlin time.</p>
     <div class="row" style="justify-content:center"><a class="btn" href="../advent/#d25">Open the calendar</a></div>
     <a class="back" href="../#nArcade">← <span>Back to the arcade</span></a>
+    <p class="foot" style="margin-top:14px"><a href="../impressum/" translate="no">Impressum</a> · <a href="../datenschutz/" translate="no">Datenschutz</a></p>
   </div>
 </section>
 
@@ -190,7 +191,8 @@ function walk(n){ var c=n.firstChild; while(c){ if(c.nodeType===3){ var t=c.node
   else if(c.nodeType===1&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE'&&c.tagName!=='TEXTAREA'){ var a=c.getAttribute('aria-label'); if(a&&MAP.hasOwnProperty(a)) c.setAttribute('aria-label',MAP[a]); walk(c); } c=c.nextSibling; } }
 if(L!=='en') walk(document.body);
 // shut before door 25 (07:00 Berlin = 06:00 UTC); ?day=N: the page as on N December (tests)
-var d=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search), now=d?Date.UTC(2026,11,+d[1],12,0):new Date().getTime();
+var d=/[?&]day=(\d{1,2})(?:&|$)/.exec(location.search), real=new Date().getTime(), now=d?Date.UTC(2026,11,+d[1],12,0):real;
+if(/(^|\.)sethschwarz\.com$/.test(location.hostname)) now=Math.min(now,real); // on the site ?day=N can only shut it
 window.__llOpen=now>=Date.UTC(2026,11,25,6,0);
 if(!window.__llOpen){ document.getElementById('lock').hidden=false; document.getElementById('lock').className+=' on'; document.getElementById('start').className=document.getElementById('start').className.replace(/\s*\bon\b/,''); }
 })();
