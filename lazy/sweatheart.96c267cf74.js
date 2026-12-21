@@ -274,7 +274,7 @@ function title(){S.mode="title";S.bank=0;S.ga=0;S.gn=0;$("shgHud").className="";
  var fine=window.matchMedia&&matchMedia("(pointer:fine)").matches;
  show('<div class="shg-kick">Another Game</div><h1>SWEAT HEARTZ*</h1><div class="shg-sub">based on a true Sweatheart story</div>'+
  '<p>At a burn in the desert you do not play under your own name. So Seth Schwarz became Sweatheart: he loves the music so much that he sweats hearts.</p>'+
- '<div class="shg-how"><div><span class="shg-dot" style="background:#E4007C"></span><span><b>PLAY</b> when a heart reaches the ring. Every note makes you sweat, and every drop becomes a heart for the crowd: one Sweat Heartz coin each. The third bar, On the beat, shows how close to the beat you play; the little arrow tells you if your last note came early \u25C2 or late \u25B8.</span></div>'+
+ '<div class="shg-how"><div><span class="shg-dot" style="background:#E4007C"></span><span><b>PLAY</b> when a heart reaches the ring. Every note makes you sweat, and every drop becomes a heart for the crowd: one Sweat Heartz coin each. The third bar, on the beat, shows how close to the beat you play; the little arrow tells you if your last note came early \u25C2 or late \u25B8.</span></div>'+
  '<div><span class="shg-dot" style="background:#6fd3ff"></span><span><b>DRINK</b> when the blue drop reaches the ring, or you overheat.</span></div>'+
  (fine?'<div><span class="shg-dot" style="background:#ffb347"></span><span>Keyboard: Space plays, D drinks, Esc closes.</span></div>':'')+'</div>'+
  (chal?'<div class="shg-chal">'+(chal.i||"A friend")+' played the whole week '+chal.b+'% on the beat ('+chal.c+' Sweat Heartz). Beat it.</div>':'')+
