@@ -1488,6 +1488,7 @@ html.ptr-live[data-side="night"] dialog{cursor:var(--cursor-night)}
 /* © Zschornak Entertainment · sethschwarz.com · SSDR-A440 */.ssdr-a440{--o:"Zschornak Entertainment · sethschwarz.com"}</style>
 <style id="type-rule">
 /* type rule (Brand Book 07, 14 Nov 2026): Cinq Noire (our own face, since 9 Dec 2026; still loaded under the old family alias "Ballet Mecanique") sets the name, big numbers and short titles,
+   On the night side and in the Schwarz Arcade the Night cut (fonts/cinq-noire-night.woff2, strokes about 10 % lighter) takes its place (22 Dec 2026).
    never running text and never below 28px; every line that reads as a sentence stays on the second level (--display).
    16 Nov 2026 (Brand Book v72): that second level is Chivo, a grotesque — not Bodoni Moda, and not Instrument Serif,
    which held the place for one afternoon and read too light beside the name. Chivo runs 300 to 900 with a true italic,
@@ -1817,6 +1818,19 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 }
 </style>
 <!-- opt202:phone:end -->
+<script>/* Cinq Noire Night (22 Dec 2026): on the night side the wordmark face swaps to the Night cut,
+   about 10 % lighter strokes, so white on black reads as fine as black on white. It loads in the background
+   and only then replaces the day cut under the same family name, so nothing flashes; canvas games follow too.
+   Back on the day side the day cut returns. */
+(function(){var r=document.documentElement,F=window.FontFace,fs=document.fonts,f=null,busy=false;
+ if(!F||!fs||!fs.add)return;
+ function sync(){var night=r.getAttribute("data-side")==="night";
+  if(night&&!f&&!busy){busy=true;var n=new F("Ballet Mecanique","url(fonts/cinq-noire-night.woff2) format('woff2')",{weight:"400 900",display:"swap",sizeAdjust:"82%"});
+   n.load().then(function(){busy=false;f=n;if(r.getAttribute("data-side")==="night")fs.add(f);else f=null;}).catch(function(){busy=false;});}
+  else if(!night&&f){try{fs.delete(f);}catch(e){}f=null;}}
+ window.__ssNightFont=function(){return {night:r.getAttribute("data-side")==="night",active:!!(f&&fs.has(f))};};
+ sync();try{new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:["data-side"]});}catch(e){}
+})();</script>
 </head>
 <body>
 
