@@ -26,9 +26,10 @@ h1{margin:6px 0 4px;font:600 clamp(30px,8.5vw,46px)/1.04 Chivo}
 .play svg{flex:none}
 .prog{height:3px;background:#222;margin:0 0 16px}
 .prog i{display:block;height:100%;width:0;background:#fff}
-.cov{position:relative;width:min(100%,62vh);margin:0 auto;aspect-ratio:1}
+.cov{position:relative;overflow:hidden;width:min(100%,62vh);margin:0 auto;aspect-ratio:1}
 .cov img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 30s linear}
 .cov.on img{transform:scale(1.06)}
+.cta{display:none;margin:0 0 16px;padding:14px 18px;border:1px solid #fff;color:#fff;text-decoration:none;font:500 13px/1.2 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;text-align:center}.cta.on{display:block}
 p.t{color:#ddd;font-size:17px;line-height:1.5;margin:18px 0 6px}
 .sig{font:400 30px/1 "Cinq Noire";margin:22px 0 0;letter-spacing:.02em}
 </style>
@@ -44,6 +45,7 @@ p.t{color:#ddd;font-size:17px;line-height:1.5;margin:18px 0 6px}
     <span id="lb">Play the first listen</span>
   </button>
   <div class="prog"><i id="pg"></i></div>
+  <a class="cta" id="cta" href="https://ig.me/m/seth_schwarz" target="_blank" rel="noopener">Tell Seth what you hear ↗</a>
   <div class="cov" id="cv"><img src="/img/covers/constant-unfolding-1080.jpg" alt="Constant Unfolding, cover artwork" width="1080" height="1080"></div>
   <p class="t">Out 8 January 2027 on Darkest Hour. Thirty seconds now, the whole track in January.</p>
   <div class="sig">SETH SCHWARZ</div>
@@ -57,6 +59,8 @@ var PLAY='<path d="M3 1.5v15l13-7.5z" fill="#fff"/>', PAUSE='<path d="M3 2h4v14H
 function ui(){ var on=!a.paused&&!a.ended; ic.innerHTML=on?PAUSE:PLAY; lb.textContent=on?'Pause':(a.currentTime>0&&!a.ended?'Keep listening':(a.ended?'Play it again':'Play the first listen')); cv.classList.toggle('on',on); }
 b.addEventListener('click',function(){ if(a.paused||a.ended){ if(a.ended) a.currentTime=0; var p=a.play(); if(p&&p.catch) p.catch(function(){}); } else a.pause(); });
 ['play','pause','ended'].forEach(function(e){a.addEventListener(e,ui)});
+a.addEventListener('ended',function(){document.getElementById('cta').classList.add('on');});
+a.addEventListener('timeupdate',function(){ if(a.currentTime>20) document.getElementById('cta').classList.add('on'); });
 a.addEventListener('timeupdate',function(){ pg.style.width=(a.duration?100*a.currentTime/a.duration:0)+'%'; });
 })();
 </script>
