@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="schwarz-sign.js"></script><!-- every export signed: by Seth Schwarz -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Golden Bloom</title>
+<link rel="icon" href="data:,">
+<script>/* inside Triangulation (iframe name triEmbed): borrow the lounge's built-in faces, nothing is fetched */
+try{if(window.name==='triEmbed'&&parent!==window){var P=parent.document;['triFonts','ssux-css'].forEach(function(id){var e=P.getElementById(id);if(e){var st=document.createElement('style');st.textContent=e.textContent;document.head.appendChild(st)}})}}catch(e){}</script>
+<style>
+/* VOICE: a quiet night garden that answers in music; warm, precise, a little magical.
+   IDEA: a sunflower head as a music box: seeds arrive on golden spirals and are planted on the beat.
+   PICTURE: the flower itself, centred and huge, over a faint Fibonacci tiling.
+   COLOUR and TYPE: Schwarz black, arcade colour code: pink = you (start button, your initials), cyan = sound, gold = reward/knowledge; the two hands are violet (left) and green (right), sunrise gold for the flower; Cinq Noire, Chivo, Plex Mono.
+   LAYOUT: slim housing bar, full-bleed stage, centred cards for start / hour / pause / results. */
+@font-face{font-family:"Cinq Noire";src:url("fonts/CinqNoire.woff2") format("woff2");size-adjust:82%;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff3fb;--mute:#9a9095;--gold:#FFD36B;--pink:#FF2A95;--mint:#00E5FF;--hl:#A98BFF;--hr:#7BE0A0;--red:#FF5A36;--line:rgba(255,255,255,.16);--wm:"Cinq Noire",Chivo,Helvetica,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Chivo,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+header{flex:none;display:flex;align-items:center;gap:12px;padding:6px max(2vw,12px);border-bottom:1px solid var(--line);background:#000}
+.brand{display:flex;align-items:baseline;gap:12px}.brand b{font:400 22px/1 var(--wm);letter-spacing:.03em}.brand small{font:500 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}.brand small+small{color:var(--gold)}
+header .sp{flex:1}
+.ib{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ib:hover{background:#1a0a14}.ib:focus-visible,.btn:focus-visible,.btn2:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ib svg{width:20px;height:20px}
+main{position:relative;flex:1}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#ov{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 52%,rgba(0,0,0,.3),rgba(0,0,0,.85) 70%)}
+#ov[hidden]{display:none}
+#ov.soft{background:radial-gradient(circle at 50% 52%,rgba(0,0,0,.15),rgba(0,0,0,.7) 75%)}
+.card{width:min(520px,100%);max-height:100%;overflow:auto;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,32px);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);overscroll-behavior:contain}
+.card[hidden]{display:none}
+h1,h2{font-family:var(--wm);font-weight:400;letter-spacing:.03em;line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(44px,10vw,64px);line-height:.9}h1 em{font-style:normal;color:var(--gold)}
+.eb{font:500 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+h2{font-size:clamp(28px,6vw,36px)}
+h3{font:600 17px/1.3 Chivo,system-ui,sans-serif;margin:8px 0 6px;color:var(--gold)}
+p{margin:0 0 12px;color:#d8cdd3}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.lane{border:1px solid var(--line);border-radius:12px;padding:10px 8px;font-size:14px;color:var(--mute)}
+.lane b{display:block;font-size:26px;line-height:1.1;margin-bottom:2px}
+.lane.l b{color:var(--hl)}.lane.r b{color:var(--hr)}
+.lane kbd{font:600 12px var(--mono);color:var(--ink);border:1px solid #4a3a44;border-bottom-width:2px;border-radius:5px;padding:0 6px}
+.fine{font:400 12px/1.6 var(--mono);color:var(--mute);margin-top:12px}
+.btn{font:600 15px var(--mono);letter-spacing:.16em;text-transform:uppercase;min-height:52px;padding:0 34px;border-radius:999px;border:0;background:var(--pink);color:#000;cursor:pointer;animation:pulse 2.4s infinite}
+.btn:hover{filter:brightness(1.08)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);animation:none;margin-top:10px}
+.btn.alt{background:transparent;border:1px solid var(--gold);color:var(--gold);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(169,139,255,.5)}70%{box-shadow:0 0 0 16px rgba(169,139,255,0)}100%{box-shadow:0 0 0 0 rgba(169,139,255,0)}}
+@media (prefers-reduced-motion:reduce){.btn{animation:none}}
+.brow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.big{font:400 clamp(48px,11vw,72px)/1 var(--wm);letter-spacing:.03em;color:var(--gold);margin:6px 0 2px}
+.nb{display:inline-block;background:var(--gold);color:#1a1000;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;border-radius:999px;font-size:13px;font-weight:600;padding:2px 10px;margin-bottom:8px}
+.lab{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center;text-align:left;margin:10px 0 4px}.lab canvas{width:130px;height:130px;border-radius:50%}.lab p{margin:0 0 6px;font-size:14px}.lab label{font-size:14px;color:var(--mute)}.lab b{color:var(--gold)}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.log{display:flex;justify-content:center;gap:4px;margin:4px 0 6px;flex-wrap:wrap}
+.log span{font:600 11px/1 var(--mono);letter-spacing:.04em;padding:6px 5px;border-radius:6px;border:1px solid var(--line);color:#5a5055;min-width:30px}
+.log span.on{color:#000;background:var(--gold);border-color:var(--gold)}.log span.sun.on{background:#ff9548;border-color:#ff9548}
+.logt{font:400 12px var(--mono);color:var(--mute);margin:0 0 4px}
+.srow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.srow div{border:1px solid var(--line);border-radius:10px;padding:6px 2px;font:400 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.srow b{display:block;font:600 17px var(--mono);letter-spacing:0;color:var(--ink)}
+.fact{border:1px solid rgba(255,211,107,.3);border-radius:14px;padding:10px 12px 4px;margin:0 0 6px;background:rgba(255,211,107,.04);text-align:left}
+.fact canvas{display:block;width:100%;max-width:440px;height:auto;aspect-ratio:600/230;margin:0 auto}
+.fact p{font-size:14px;line-height:1.5;margin:0 0 8px}
+.fact .k{font:500 10px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:4px}
+#sCad{font:400 12px/1.5 var(--mono);color:var(--mute);margin:2px 0 12px}
+#sCad b{color:var(--gold);font-weight:600}
+@media(max-width:420px){.lab{grid-template-columns:96px minmax(0,1fr);gap:12px}.lab canvas{width:96px;height:96px}.lab p{font-size:13px}#angTip{display:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 14px}.stats div{padding:6px 2px}.card{padding:18px 14px}.fact p{font-size:13px}.btn{padding:0 24px}h3{font-size:16px}}
+.hs{margin:0 0 18px;text-align:left}.hs label{font:500 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+.hs .row{display:flex;gap:8px;margin:6px 0 10px}.hs input{flex:1;font:600 22px var(--mono);letter-spacing:.4em;text-transform:uppercase;background:#000;color:var(--ink);border:1px solid var(--pink);border-radius:10px;padding:0 12px;height:48px;-webkit-user-select:text;user-select:text}
+.btn2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--mint);background:transparent;color:var(--mint);cursor:pointer}
+.hs ol{margin:0;padding:0;list-style:none;columns:2;column-gap:18px;font:400 13px/1.9 var(--mono);color:var(--mute)}.hs li{display:flex;gap:8px}.hs li b{color:var(--gold);font-weight:600;flex:1;text-align:right}.hs li.me{color:var(--ink)}.hs li span:first-child{width:2ch;color:#5a5055}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 20px}
+.stats div{border:1px solid var(--line);border-radius:10px;padding:8px 4px;font:400 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.stats b{display:block;font:600 20px var(--mono);letter-spacing:0;color:var(--ink)}
+.cp{margin:12px 0 0}.cp small{display:block;font:400 12px var(--mono);color:var(--mute);min-height:1.5em;margin-top:6px}
+.cp textarea{width:100%;margin-top:6px;font:400 13px/1.4 var(--mono);background:#000;color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:8px;resize:none;-webkit-user-select:text;user-select:text}
+.cp textarea[hidden]{display:none}
+@media(max-width:600px){.brand small:first-of-type{display:none}}@media(max-width:360px){.brand small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Seth Schwarz</b><small>Arcade Lounge</small><small>Golden Bloom</small></div>
+  <div class="sp"></div>
+  <button class="ib" id="bMute" aria-label="Sound on/off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  <button class="ib" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+</header>
+<main>
+  <canvas id="c"></canvas>
+  <div id="ov">
+    <div class="card" id="pTitle">
+      <div class="eb">Doors at 23:00 · Sunrise at 06:00</div>
+      <h1>Golden <em>Bloom</em></h1>
+      <p>A sunrise set in Fibonacci. Notes spiral in along golden spirals. Hit them as they touch the ring: each one plays on the violin and plants a seed in the sunflower. Seven hours, seven blooms. Last until 06:00 and the sun does the lighting.</p>
+      <div class="how">
+        <div class="lane l"><b>↺ Violet</b>counter-clockwise<br><kbd>F</kbd> <kbd>D</kbd> <kbd>←</kbd> or tap left</div>
+        <div class="lane r"><b>Green ↻</b>clockwise<br><kbd>J</kbd> <kbd>K</kbd> <kbd>→</kbd> or tap right</div>
+      </div>
+      <div class="log" id="tLog" aria-label="Hours reached"></div>
+      <p class="logt" id="tLogT"></p>
+      <button class="btn" id="bStart">Play the set</button>
+      <button class="btn ghost emb" id="bExit1" hidden>Back to the lounge</button>
+      <p class="fine">Phrases grow 1, 1, 2, 3, 5, 8, 13. Each hour moves the key a fifth and adds petals: 5, 8, 13, 21… From 03:00 twin seeds come in pairs: hit both sides. Best: <span id="tBest">0</span> · P pauses · M mutes</p>
+    </div>
+    <div class="card" id="pStage" hidden>
+      <div class="eb" id="sEb">00:00</div>
+      <div class="srow" id="sStats"></div>
+      <div class="fact"><canvas id="fcv" width="600" height="230"></canvas><div class="k" id="fK">Fact card</div><h3 id="fT"></h3><p id="fP"></p></div>
+      <p id="sCad"></p>
+      <div class="brow"><button class="btn" id="bNext">Next hour</button><button class="btn alt" id="bFinish" hidden>Finish set</button></div>
+    </div>
+    <div class="card" id="pPause" hidden>
+      <h2>Paused</h2>
+      <p>The flower waits for you.</p>
+      <button class="btn" id="bResume">Resume</button>
+    </div>
+    <div class="card" id="pOver" hidden>
+      <h2 id="oTitle">Your bloom</h2>
+      <div id="oNew" class="nb" hidden>New best</div>
+      <div class="big" id="oScore">0</div>
+      <p id="oLine">Best 0</p>
+      <div class="lab"><canvas id="mini" width="320" height="320"></canvas>
+        <div><p id="oAngle"></p><label for="ang">Try another angle: <b id="angV">yours</b></label><input type="range" id="ang" min="130" max="145" step="0.1" value="137.5"><p class="fine" id="angTip">Perfect hits use 137.5°, so seeds never line up. Drag to 137° or 138° and watch spokes appear.</p></div></div>
+      <div class="stats" id="oStats"></div>
+      <div class="hs" id="hsWrap"><div id="ini" hidden><label for="iniIn">Top ten. Your initials</label><div class="row"><input id="iniIn" maxlength="3" autocomplete="off" spellcheck="false" placeholder="AAA"><button class="btn2" id="bSave">Save</button></div></div><ol id="hsList"></ol></div>
+      <div class="brow"><button class="btn" id="bAgain">Play again</button><button class="btn2" id="bCopy">Copy result</button></div>
+      <button class="btn ghost emb" id="bExit2" hidden>Back to the lounge</button>
+      <div class="cp"><small id="cpMsg" aria-live="polite"></small><textarea id="cpTxt" rows="3" readonly hidden aria-label="Result line"></textarea></div>
+    </div>
+  </div>
+</main>
+<script>
+function _callSpread(a, e, l) { return a.apply(e, l); }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == t || t === ("undefined" != typeof Symbol && [][Symbol.iterator]) || t === []["@@iterator"])) return r; if (null != t) { var e, n, i, a, o = [], u = !0, f = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; u = !1; } else for (; !(u = (e = i.call(t)).done) && (o.push(e.value), o.length !== l); u = !0); } catch (r) { f = !0, n = r; } finally { try { if (!u && null != (a = t.return) && (a = a.call(t), Object(a) !== a)) return; } finally { if (f) throw n; } } return o; } }
+function _createForOfIteratorHelper(r, t) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!e) { if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) { e && (r = e); var _n3 = 0, F = function F() {}; return { s: F, n: function n() { return _n3 >= r.length ? { done: !0 } : { done: !1, value: r[_n3++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, i = !1; return { s: function s() { e = e.call(r); }, n: function n() { var r = e.next(); return a = r.done, r; }, e: function e(r) { i = !0, o = r; }, f: function f() { try { if (!a) { var r = e.return; if (null != r && (r = r.call(e), Object(r) !== r)) throw TypeError("iterator result is not an object"); } } finally { if (i) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+{
+  var resize = function resize() {
+    var r = cv.getBoundingClientRect();
+    W = Math.max(1, r.width);
+    H = Math.max(1, r.height);
+    DPR = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    U = clamp(Math.min(W, H) / 640, .55, 1.4);
+    CX = W / 2;
+    CY = H * .53;
+    R0 = Math.min(W, H) * (W < 600 ? .17 : .15);
+    RMAX = Math.hypot(W, H) * .52;
+  };
+  var sprite = function sprite(rgb) {
+    var c = document.createElement('canvas');
+    c.width = c.height = 64;
+    var g = c.getContext('2d'),
+      gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(.18, "rgba(".concat(rgb, ",1)"));
+    gr.addColorStop(.45, "rgba(".concat(rgb, ",.35)"));
+    gr.addColorStop(1, "rgba(".concat(rgb, ",0)"));
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  };
+  var initAudio = function initAudio() {
+    if (AC) {
+      AC.resume && AC.resume();
+      return true;
+    }
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {
+      AC = null;
+      return false;
+    }
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.ratio.value = 4;
+    comp.connect(AC.destination);
+    master = AC.createGain();
+    master.gain.value = muted ? 0 : .8;
+    master.connect(comp);
+    music = AC.createGain();
+    music.gain.value = .9;
+    music.connect(master);
+    FX = AC.createDelay(1);
+    FX.delayTime.value = .33;
+    var fb = AC.createGain(),
+      fl = AC.createBiquadFilter(),
+      wet = AC.createGain();
+    fb.gain.value = .34;
+    fl.type = 'lowpass';
+    fl.frequency.value = 2200;
+    wet.gain.value = .5;
+    FX.connect(fl);
+    fl.connect(fb);
+    fb.connect(FX);
+    fl.connect(wet);
+    wet.connect(master);
+    NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    var d = NB.getChannelData(0);
+    for (var _i = 0; _i < d.length; _i++) d[_i] = Math.random() * 2 - 1;
+    return true;
+  };
+  var env = function env(g, t, a, v, d) {
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  };
+  var osc = function osc(t, type, f, v, d, dest, f2) {
+    var a = arguments.length > 7 && arguments[7] !== undefined ? arguments[7] : .005;
+    var o = AC.createOscillator(),
+      g = AC.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .7);
+    env(g, t, a, v, d);
+    o.connect(g);
+    g.connect(dest || master);
+    o.start(t);
+    o.stop(t + d + .05);
+  };
+  var noise = function noise(t, v, d, type, f) {
+    var q = arguments.length > 5 && arguments[5] !== undefined ? arguments[5] : 1;
+    var dest = arguments.length > 6 ? arguments[6] : undefined;
+    var s = AC.createBufferSource(),
+      fl = AC.createBiquadFilter(),
+      g = AC.createGain();
+    s.buffer = NB;
+    fl.type = type;
+    fl.frequency.value = f;
+    fl.Q.value = q;
+    env(g, t, .002, v, d);
+    s.connect(fl);
+    fl.connect(g);
+    g.connect(dest || master);
+    s.start(t, Math.random() * .5);
+    s.stop(t + d + .05);
+  };
+  var bass = function bass(t, f, d) {
+    var o = AC.createOscillator(),
+      fl = AC.createBiquadFilter(),
+      g = AC.createGain();
+    o.type = 'sawtooth';
+    o.frequency.value = f;
+    fl.type = 'lowpass';
+    fl.frequency.setValueAtTime(700, t);
+    fl.frequency.exponentialRampToValueAtTime(160, t + d);
+    env(g, t, .01, .16, d);
+    o.connect(fl);
+    fl.connect(g);
+    g.connect(music);
+    o.start(t);
+    o.stop(t + d + .05);
+  };
+  var pad = function pad(t, fs, d) {
+    var v = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : .035;
+    var fl = AC.createBiquadFilter(),
+      g = AC.createGain();
+    fl.type = 'lowpass';
+    fl.frequency.value = 900;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + d * .3);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    fl.connect(g);
+    g.connect(music);
+    var _iterator2 = _createForOfIteratorHelper(fs),
+      _step2;
+    try {
+      for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+        var f = _step2.value;
+        for (var _i2 = 0, _arr = [-6, 6]; _i2 < _arr.length; _i2++) {
+          var dt = _arr[_i2];
+          var o = AC.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.value = f;
+          o.detune.value = dt;
+          o.connect(fl);
+          o.start(t);
+          o.stop(t + d + .05);
+        }
+      }
+    } catch (err) {
+      _iterator2.e(err);
+    } finally {
+      _iterator2.f();
+    }
+  };
+  var pluck = function pluck(f, perfect, t0) {
+    if (!AC) return;
+    var t = t0 || AC.currentTime,
+      d = .75;
+    var o = AC.createOscillator(),
+      o2 = AC.createOscillator(),
+      vib = AC.createOscillator(),
+      vg = AC.createGain(),
+      bp = AC.createBiquadFilter(),
+      lp = AC.createBiquadFilter(),
+      g = AC.createGain();
+    o.type = o2.type = 'sawtooth';
+    o.frequency.value = f;
+    o2.frequency.value = f;
+    o2.detune.value = 7;
+    vib.frequency.value = 5.6;
+    vg.gain.setValueAtTime(0, t);
+    vg.gain.linearRampToValueAtTime(f * .006, t + .25);
+    vib.connect(vg);
+    vg.connect(o.frequency);
+    vg.connect(o2.frequency);
+    bp.type = 'peaking';
+    bp.frequency.value = 2800;
+    bp.gain.value = 6;
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(perfect ? 5200 : 3600, t);
+    lp.frequency.exponentialRampToValueAtTime(1400, t + d);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(perfect ? .13 : .09, t + .035);
+    g.gain.exponentialRampToValueAtTime(.05, t + .2);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(bp);
+    o2.connect(bp);
+    bp.connect(lp);
+    lp.connect(g);
+    g.connect(master);
+    g.connect(FX);
+    for (var _i3 = 0, _arr2 = [o, o2, vib]; _i3 < _arr2.length; _i3++) {
+      var x = _arr2[_i3];
+      x.start(t);
+      x.stop(t + d + .05);
+    }
+    osc(t, 'sine', f * 2, perfect ? .035 : .02, .4);
+  };
+  /* a triad voiced between F3 and E4, with its root in the bass */
+  var triad = function triad(pc, minor) {
+    var m = 53 + (pc - 5 + 12) % 12;
+    return {
+      fs: [mf(m), mf(m + (minor ? 3 : 4)), mf(m + 7)],
+      b: mf(m - 12)
+    };
+  };
+  /* pivot cadence into the next key: old i = new iv, then new V; the next hour opens on new i */
+  var sPivot = function sPivot(nk) {
+    if (!AC) return;
+    var t = AC.currentTime + .05,
+      pc = keyPc(nk),
+      iv = triad((pc + 5) % 12, 1),
+      V = triad((pc + 7) % 12, 0);
+    pad(t, iv.fs, 1.6, .05);
+    bass(t, iv.b, 1.2);
+    pad(t + 1.05, V.fs, 2.6, .05);
+    bass(t + 1.05, V.b, 2);
+    V.fs.forEach(function (f, i) {
+      return osc(t + 1.05 + i * .12, 'triangle', f * 2, .05, .9, music);
+    });
+  };
+  /* sunrise: iv, V, then the major tonic (Picardy third) */
+  var sSunrise = function sSunrise(k) {
+    if (!AC) return;
+    var t = AC.currentTime + .05,
+      pc = keyPc(k),
+      iv = triad((pc + 5) % 12, 1),
+      V = triad((pc + 7) % 12, 0),
+      I = triad(pc, 0);
+    pad(t, iv.fs, 1.5, .05);
+    bass(t, iv.b, 1.2);
+    pad(t + 1, V.fs, 1.5, .05);
+    bass(t + 1, V.b, 1.2);
+    pad(t + 2, I.fs.concat([I.fs[0] * 2]), 5, .06);
+    bass(t + 2, I.b, 4);
+    I.fs.concat([I.fs[0] * 2, I.fs[1] * 2]).forEach(function (f, i) {
+      return pluck(f * 2, 1, t + 2 + i * .14);
+    });
+  };
+  var setMute = function setMute(m) {
+    muted = m;
+    store.set('gb_mute', m ? '1' : '0');
+    if (master) master.gain.setTargetAtTime(m ? 0 : .8, AC.currentTime, .02);
+    $('#wave').style.display = m ? 'none' : '';
+  };
+  var now = function now() {
+    return AC ? AC.currentTime - lat : performance.now() / 1000;
+  };
+  var renderLog = function renderLog() {
+    var r = +store.get(LOGK) || 0,
+      s = +store.get(SUNK) || 0;
+    var el = $('#tLog');
+    el.innerHTML = '';
+    for (var _i5 = 0; _i5 <= MAIN; _i5++) {
+      var sp = document.createElement('span');
+      sp.textContent = hh(_i5).slice(0, 2);
+      if (_i5 <= r) sp.className = 'on';
+      if (_i5 === MAIN) sp.classList.add('sun');
+      el.append(sp);
+    }
+    $('#tLogT').textContent = r ? "Furthest: ".concat(hh(Math.min(r, 23))).concat(r >= MAIN ? ' · sunrises: ' + s : '') : 'Hours reached appear here.';
+  };
+  var newGame = function newGame() {
+    G = {
+      level: 0,
+      genT: 0,
+      ni: 0,
+      bar: 0,
+      notes: [],
+      beats: [],
+      levels: [],
+      nb: 0,
+      seeds: [],
+      score: 0,
+      shown: 0,
+      combo: 0,
+      maxC: 0,
+      sap: 1,
+      per: 0,
+      good: 0,
+      miss: 0,
+      divSum: 0,
+      cal: 0,
+      calHist: [],
+      lit: new Array(12).fill(0),
+      mile: null,
+      fx: [],
+      judge: null,
+      flash: [0, 0],
+      pulse: 0,
+      shake: 0,
+      petals: 5,
+      petalGrow: 1,
+      banner: null,
+      dead: 0,
+      st: {
+        per: 0,
+        good: 0,
+        miss: 0
+      },
+      sunrise: 0,
+      lowSaid: 0,
+      gm: 0,
+      id: Math.random()
+    };
+    lat = (AC.outputLatency || 0) + (AC.baseLatency || 0);
+    G.genT = AC.currentTime + .35;
+    genLevel();
+  };
+  var approach = function approach(k) {
+    return clamp(2.5 - .16 * (k - 1), 1.35, 2.5);
+  };
+  var genLevel = function genLevel() {
+    var k = ++G.level,
+      bpm = Math.min(172, 90 + 8 * (k - 1)),
+      e = 60 / bpm / 2,
+      t = G.genT;
+    var pos = 8;
+    var last = [-9, -9];
+    var _iterator3 = _createForOfIteratorHelper(FIB.slice(0, k === 1 ? 6 : 7)),
+      _step3;
+    try {
+      for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+        var n = _step3.value;
+        for (var _i7 = 0; _i7 < n; _i7++) {
+          var lane = FW[G.ni],
+            _b = FW[(G.ni * 2 + 5) % FW.length];
+          var twin = k >= 5 && n >= 2 && _i7 === n - 1;
+          if (twin) pos += 1; /* a breath before the double stop */
+          var f = FM[G.ni % 60],
+            fi = (DEG[f % 5] + k - 1) % 12,
+            semi = 7 * fi % 12,
+            freq = 261.63 * Math.pow(2, semi / 12) * (f >= 5 ? 2 : 1),
+            nt = t + pos * e;
+          var note = {
+            t: nt,
+            lane: lane,
+            idx: G.ni,
+            app: approach(k),
+            st: 0,
+            fi: fi,
+            freq: freq,
+            ang: fifthAng(fi) + (lane ? .1 : -.1)
+          };
+          G.notes.push(note);
+          last[lane] = nt;
+          /* from 03:00: a phrase ends on a double stop, the same note plus a fifth above, one on each side */
+          if (twin && nt - last[1 - lane] >= .25) {
+            var f2 = (fi + 1) % 12,
+              tw = {
+                t: nt,
+                lane: 1 - lane,
+                idx: G.ni,
+                app: note.app,
+                st: 0,
+                fi: f2,
+                freq: freq * Math.pow(2, 7 / 12),
+                ang: fifthAng(f2) + (lane ? -.1 : .1),
+                pair: note
+              };
+            note.pair = tw;
+            G.notes.push(tw);
+            last[1 - lane] = nt;
+          }
+          G.ni++;
+          pos += k === 1 ? 2 : k < 4 ? _b ? 1 : 2 : _b ? .5 : 1;
+        }
+        pos += k === 1 ? 2 : 3;
+      }
+    } catch (err) {
+      _iterator3.e(err);
+    } finally {
+      _iterator3.f();
+    }
+    var bars = Math.ceil(pos / 8);
+    for (var _i6 = 0; _i6 < bars * 4; _i6++) G.beats.push({
+      t: t + _i6 * 2 * e,
+      i: _i6,
+      bar: G.bar + (_i6 >> 2),
+      k: k,
+      e: e,
+      first: _i6 === 0
+    });
+    G.bar += bars;
+    G.genT = t + bars * 8 * e;
+    G.levels.push({
+      k: k,
+      t: t,
+      end: G.genT,
+      bpm: bpm,
+      petals: FIB[Math.min(k + 3, FIB.length - 1)],
+      shown: 0,
+      done: 0,
+      key: keyName(k)
+    });
+  };
+  var scheduler = function scheduler() {
+    if (mode !== 'play' || !AC) return;
+    var ahead = AC.currentTime + .16;
+    var _loop = function _loop() {
+      var b = G.beats[G.nb++],
+        t = b.t,
+        q = b.i % 4,
+        ch = CHORDS[b.bar % 4];
+      if (t < AC.currentTime - .05) return 1; // continue
+      kick(t, q === 0 ? .5 : .3);
+      if (b.k >= 2 && (q === 1 || q === 3)) clap(t);
+      hat(t + b.e, .05);
+      if (b.k >= 3) hat(t + b.e * .5, .025), hat(t + b.e * 1.5, .025);
+      var T = Math.pow(2, tr(b.k) / 12);
+      if (q === 0) {
+        bass(t, ch.r * T, b.e * 3.4);
+        pad(t, ch.p.map(function (x) {
+          return x * T;
+        }), b.e * 8);
+      }
+      if (q === 2) bass(t, ch.r * T * (b.k >= 2 ? 1.5 : 1), b.e * 1.6);
+      /* from 01:00: an arpeggio climbs the bar's chord in eighths, an octave above the pad */
+      if (b.k >= 3) {
+        var tones = [ch.p[0], ch.p[1], ch.p[2], ch.p[0] * 2];
+        var pat = [0, 1, 2, 3, 2, 1, 2, 1];
+        for (var j = 0; j < 2; j++) {
+          var f = tones[pat[(q * 2 + j) % 8]] * T * 2;
+          osc(t + j * b.e, 'triangle', f, j ? .022 : .03, b.e * 1.6, FX);
+          osc(t + j * b.e, 'sine', f, j ? .018 : .024, b.e * 1.2, music);
+        }
+      }
+      if (b.first && b.k > 1) sLevel(t);
+    };
+    while (G.nb < G.beats.length && G.beats[G.nb].t < ahead) {
+      if (_loop()) continue;
+    }
+  };
+  var mult = function mult(c) {
+    var m = 1;
+    for (var _i8 = 0, _arr3 = [3, 5, 8, 13, 21, 34, 55]; _i8 < _arr3.length; _i8++) {
+      var f = _arr3[_i8];
+      if (c >= f) m++;
+    }
+    return m;
+  };
+  var ringPos = function ringPos(a) {
+    return [CX + Math.cos(a) * R0, CY + Math.sin(a) * R0];
+  };
+  var press = function press(lane) {
+    if (mode !== 'play') return;
+    G.flash[lane] = 1;
+    var t = now();
+    var bn = null,
+      bd = 1;
+    var _iterator4 = _createForOfIteratorHelper(G.notes),
+      _step4;
+    try {
+      for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+        var n = _step4.value;
+        if (n.st || n.lane !== lane) continue;
+        if (n.t - t > .2) break;
+        var d = Math.abs(n.t + G.cal - t);
+        if (d < bd) {
+          bd = d;
+          bn = n;
+        }
+      }
+    } catch (err) {
+      _iterator4.e(err);
+    } finally {
+      _iterator4.f();
+    }
+    if (!bn || bd > .13) {
+      sGhost(lane);
+      return;
+    }
+    var perfect = bd <= .055;
+    bn.st = perfect ? 1 : 2;
+    G.combo++;
+    G.maxC = Math.max(G.maxC, G.combo);
+    var m = mult(G.combo);
+    G.score += (perfect ? 300 : 120) * m;
+    perfect ? (G.per++, G.st.per++) : (G.good++, G.st.good++);
+    G.sap = Math.min(1, G.sap + (perfect ? .045 : .02));
+    var fq = bn.freq;
+    pluck(fq, perfect);
+    G.lit[bn.fi] = 1;
+    if (G.combo >= 21) osc(AC.currentTime, 'sine', fq * 1.5, .06, .5);
+    var _ringPos = ringPos(bn.ang),
+      _ringPos2 = _slicedToArray(_ringPos, 2),
+      x = _ringPos2[0],
+      y = _ringPos2[1];
+    var err = t - bn.t - G.cal;
+    G.cal = clamp(G.cal + .08 * (t - bn.t - G.cal), -.06, .06);
+    G.calHist.push(G.cal);
+    if (G.calHist.length > 400) G.calHist.shift();
+    var div = perfect ? GA : GA + err / .02 * Math.PI / 180,
+      prev = G.seeds.length ? G.seeds[G.seeds.length - 1].a : 0;
+    G.seeds.push({
+      q: perfect ? 1 : 0,
+      born: t,
+      fx: x,
+      fy: y,
+      a: prev + div,
+      d: div
+    });
+    G.divSum += div;
+    if (G.combo >= 5 && FIB.includes(G.combo)) {
+      var _i9 = FIB.lastIndexOf(G.combo);
+      G.mile = {
+        txt: "Fibonacci combo ".concat(G.combo),
+        t: performance.now() / 1000
+      };
+      osc(AC.currentTime + .08, 'sine', PENTA[G.combo % 5] * 4, .05, .5);
+      mothSay("Combo ".concat(G.combo, ". ").concat(G.combo, " \xF7 ").concat(FIB[_i9 - 1], " = ").concat((G.combo / FIB[_i9 - 1]).toFixed(G.combo >= 34 ? 4 : 3), ". \u03C6 = 1.6180."), 1);
+    }
+    var room = G.fx.length < 240;
+    if (room) for (var _i0 = 0; _i0 < (perfect ? 14 : 8); _i0++) {
+      var _a = rnd(0, TAU),
+        s = rnd(60, 260) * U;
+      G.fx.push({
+        x: x,
+        y: y,
+        vx: Math.cos(_a) * s,
+        vy: Math.sin(_a) * s,
+        l: rnd(.35, .7),
+        m: .7,
+        c: lane,
+        s: rnd(.25, .55)
+      });
+    }
+    if (room && perfect) for (var _i1 = 0; _i1 < 7; _i1++) G.fx.push({
+      pollen: 1,
+      x: x + rnd(-8, 8) * U,
+      y: y + rnd(-8, 8) * U,
+      vx: rnd(-30, 30) * U,
+      vy: rnd(-70, -25) * U,
+      l: rnd(1, 1.8),
+      m: 1.8,
+      c: 3,
+      s: rnd(1.2, 2.4),
+      ph: rnd(0, TAU)
+    });
+    G.fx.push({
+      ring: 1,
+      x: x,
+      y: y,
+      l: .35,
+      m: .35,
+      c: lane
+    });
+    G.judge = {
+      txt: perfect ? 'Perfect' : bn.t + G.cal > t ? 'Early' : 'Late',
+      c: perfect ? '#fff6d8' : COL[lane],
+      t: performance.now() / 1000,
+      m: m
+    };
+    M.glow = Math.min(1, M.glow + (perfect ? .35 : .15));
+    if (!perfect && Math.random() < .45) {
+      var ms = Math.round(Math.abs(t - bn.t - G.cal) * 1000);
+      mothSay(bn.t + G.cal > t ? "Early by ".concat(ms, " ms. Light covers about ").concat((ms * 300).toLocaleString('en'), " km in that time.") : "Late by ".concat(ms, " ms. Sound covers ").concat((ms * .343).toFixed(1), " m in that time."));
+    }
+  };
+  var missNote = function missNote(n) {
+    n.st = 3;
+    G.miss++;
+    G.st.miss++;
+    G.combo = 0;
+    G.sap -= .11 + .01 * Math.min(G.level, 6);
+    G.shake = RM ? 0 : 7 * U;
+    sMiss();
+    G.judge = {
+      txt: 'Miss',
+      c: '#8a7f86',
+      t: performance.now() / 1000,
+      m: 1
+    };
+    M.vx += rnd(-1, 1) * 260 * U;
+    M.vy -= rnd(60, 200) * U;
+    M.glow *= .4;
+    if (G.sap < .3 && !G.lowSaid) {
+      G.lowSaid = 1;
+      mothSay('Sap low. Perfect hits refill it fastest.', 1);
+    } else if (Math.random() < .3) mothSay(['Missed. The spiral bends; it does not break.', 'A seed short. The head will fill the gap.', 'Missed. The petals noticed.'][Math.floor(Math.random() * 3)]);
+    if (G.sap <= 0 && !G.dead) {
+      G.sap = 0;
+      gameOver(false);
+    }
+  };
+  var curLevel = function curLevel() {
+    return G ? G.levels[G.levels.length - 1] : null;
+  };
+  var update = function update(dt) {
+    var t = now();
+    if (mode === 'play') {
+      var _iterator5 = _createForOfIteratorHelper(G.notes),
+        _step5;
+      try {
+        for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+          var n = _step5.value;
+          if (n.t - t > .2) break;
+          if (!n.st && t > n.t + G.cal + .13) missNote(n);
+          if (mode !== 'play') break;
+        }
+      } catch (err) {
+        _iterator5.e(err);
+      } finally {
+        _iterator5.f();
+      }
+      var L = curLevel();
+      if (mode === 'play' && L && !L.done && t >= L.end - .05) {
+        L.done = 1;
+        stageEnd(L);
+      }
+    }
+    if (G.notes.length > 400) G.notes = G.notes.filter(function (n) {
+      return n.t > t - 1;
+    });
+    var _iterator6 = _createForOfIteratorHelper(G.levels),
+      _step6;
+    try {
+      for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+        var _L = _step6.value;
+        if (!_L.shown && t >= _L.t) {
+          _L.shown = 1;
+          G.banner = {
+            k: _L.k,
+            p: _L.petals,
+            bpm: _L.bpm,
+            key: _L.key,
+            t: performance.now() / 1000
+          };
+          if (_L.petals !== G.petals) {
+            G.petals = _L.petals;
+            G.petalGrow = 0;
+          }
+          mothSay(INTRO(_L.k), 1);
+        }
+      }
+    } catch (err) {
+      _iterator6.e(err);
+    } finally {
+      _iterator6.f();
+    }
+    G.petalGrow = Math.min(1, G.petalGrow + dt * 1.2);
+    for (var _i10 = Math.max(0, G.nb - 6); _i10 < G.beats.length; _i10++) {
+      var _b2 = G.beats[_i10];
+      if (_b2.t > t) break;
+      if (t - _b2.t < .03) G.pulse = _b2.i % 4 === 0 ? 1 : .6;
+    }
+    G.pulse *= Math.exp(-dt * 7);
+    G.shake *= Math.exp(-dt * 12);
+    G.flash[0] *= Math.exp(-dt * 9);
+    for (var _i11 = 0; _i11 < 12; _i11++) G.lit[_i11] *= Math.exp(-dt * 4);
+    G.flash[1] *= Math.exp(-dt * 9);
+    G.shown += (G.score - G.shown) * Math.min(1, dt * 10);
+    var _iterator7 = _createForOfIteratorHelper(G.fx),
+      _step7;
+    try {
+      for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+        var p = _step7.value;
+        p.l -= dt;
+        if (p.pollen) {
+          p.ph += dt * 3;
+          p.x += (p.vx + Math.sin(p.ph) * 18 * U) * dt;
+          p.y += p.vy * dt;
+          p.vx *= .98;
+          p.vy *= .985;
+        } else if (!p.ring) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= .93;
+          p.vy *= .93;
+        }
+      }
+    } catch (err) {
+      _iterator7.e(err);
+    } finally {
+      _iterator7.f();
+    }
+    G.fx = G.fx.filter(function (p) {
+      return p.l > 0;
+    });
+  };
+  /* ---------- hours, cards ---------- */
+  var stageEnd = function stageEnd(L) {
+    var s = G.st,
+      tot = s.per + s.good + s.miss,
+      acc = (s.per + s.good * .5) / Math.max(1, tot),
+      bonus = Math.round(acc * 1000) * L.k;
+    G.score += bonus;
+    G.sap = Math.min(1, G.sap + .25);
+    if (L.k > (+store.get(LOGK) || 0)) store.set(LOGK, L.k);
+    var sun = L.k === MAIN && !G.sunrise;
+    if (sun) {
+      G.sunrise = 1;
+      store.set(SUNK, (+store.get(SUNK) || 0) + 1);
+      sSunrise(L.k);
+      mothSay('06:00. The sun does the lighting now.', 1);
+    } else {
+      sPivot(L.k + 1);
+      mothSay("".concat(hh(L.k), ". ").concat(Math.round(acc * 100), "% this hour."), 1);
+    }
+    mode = 'card';
+    var id = G.id;
+    setTimeout(function () {
+      if (!G || G.id !== id || mode !== 'card') return;
+      var f = FACTS[factFor(L.k)];
+      $('#sEb').textContent = sun ? '06:00 · Sunrise · set complete' : "".concat(hh(L.k), " \xB7 Bloom ").concat(L.k, " complete");
+      $('#sStats').innerHTML = [['Perfect', s.per], ['Good', s.good], ['Missed', s.miss], ['Bonus', '+' + bonus.toLocaleString('en')]].map(function (_ref) {
+        var _ref2 = _slicedToArray(_ref, 2),
+          a = _ref2[0],
+          b = _ref2[1];
+        return "<div><b>".concat(b, "</b>").concat(a, "</div>");
+      }).join('');
+      $('#fK').textContent = sun ? 'Sunrise card' : "Fact card ".concat(L.k);
+      $('#fT').textContent = f.t;
+      $('#fP').textContent = f.p(L.k);
+      drawFact(factFor(L.k), L.k);
+      var nk = L.k + 1,
+        np = FIB[Math.min(nk + 3, FIB.length - 1)];
+      $('#sCad').innerHTML = sun ? "Score so far <b>".concat(G.score.toLocaleString('en'), "</b>. Encore keeps going round the circle of fifths: <b>").concat(keyName(nk), "</b> next, ").concat(Math.min(172, 90 + 8 * nk - 8), " BPM.") : "Cadence: <b>".concat(KIV[kIdx(nk)], "m</b> (iv) \u2192 <b>").concat(KV[kIdx(nk)], "</b> (V) \u2192 <b>").concat(KEYS[kIdx(nk)], "m</b> (i). Next: ").concat(hh(L.k), " \xB7 ").concat(keyName(nk), " \xB7 ").concat(Math.min(172, 90 + 8 * nk - 8), " BPM \xB7 ").concat(np, " petals").concat(nk === 5 ? ' · twin seeds' : '', ".");
+      $('#bNext').textContent = sun ? 'Encore' : 'Next hour';
+      $('#bFinish').hidden = L.k < MAIN;
+      cardAt = performance.now();
+      $('#ov').classList.add('soft');
+      show('pStage');
+    }, sun ? 2600 : 1300);
+  };
+  var nextStage = function nextStage() {
+    if (mode !== 'card' || performance.now() - cardAt < 350) return;
+    initAudio();
+    G.st = {
+      per: 0,
+      good: 0,
+      miss: 0
+    };
+    G.lowSaid = 0;
+    G.genT = AC.currentTime + .3;
+    genLevel();
+    mode = 'play';
+    $('#ov').classList.remove('soft');
+    show(null);
+  };
+  var finishSet = function finishSet() {
+    if (mode !== 'card' || performance.now() - cardAt < 350) return;
+    $('#ov').classList.remove('soft');
+    gameOver(true);
+  };
+  var gameOver = function gameOver(win) {
+    if (G.dead) return;
+    G.dead = 1;
+    G.endClock = clock();
+    var gid = G.id;
+    mode = 'over';
+    if (!win) sOver();
+    var isNew = G.score > best;
+    if (isNew) {
+      best = G.score;
+      store.set('gb_best', best);
+    }
+    setTimeout(function () {
+      if (!G || G.id !== gid || mode !== 'over') return;
+      var reached = G.levels.filter(function (l) {
+        return l.done;
+      }).length;
+      $('#oTitle').textContent = win || G.sunrise ? 'Sunrise' : G.level >= 4 ? 'A golden bloom' : G.level >= 2 ? 'Your bloom' : 'A first sprout';
+      $('#oScore').textContent = G.score.toLocaleString('en');
+      $('#oNew').hidden = !isNew;
+      $('#oLine').textContent = "Best ".concat(best.toLocaleString('en'), " \xB7 ").concat(reached, " ").concat(reached === 1 ? 'hour' : 'hours', " \xB7 ").concat(G.petals, " petals \xB7 out at ").concat(G.endClock);
+      var avg = G.seeds.length ? G.divSum / G.seeds.length * 180 / Math.PI : 137.508;
+      G.avg = avg;
+      $('#oAngle').textContent = G.seeds.length ? "Your ".concat(G.seeds.length, " seeds averaged ").concat(avg.toFixed(2), "\xB0 (nature: 137.51\xB0). ").concat(Math.abs(avg - 137.508) < .3 ? 'Sunflower grade.' : 'Each early or late hit bent the spiral.', " Gradient descent learned your timing offset: ").concat(G.cal >= 0 ? '+' : '').concat(Math.round(G.cal * 1000), " ms.") : 'No seeds yet. Hit the seeds as they touch the ring.';
+      $('#ang').value = 137.5;
+      $('#angV').textContent = 'yours';
+      drawMini(null);
+      $('#oStats').innerHTML = [['Seeds', G.seeds.length], ['Perfect', G.per], ['Good', G.good], ['Missed', G.miss], ['Top combo', G.maxC], ['Accuracy', Math.round(100 * (G.per + G.good * .5) / Math.max(1, G.per + G.good + G.miss)) + '%']].map(function (_ref3) {
+        var _ref4 = _slicedToArray(_ref3, 2),
+          a = _ref4[0],
+          b = _ref4[1];
+        return "<div><b>".concat(b, "</b>").concat(a, "</div>");
+      }).join('');
+      $('#tBest').textContent = best.toLocaleString('en');
+      $('#cpMsg').textContent = '';
+      $('#cpTxt').hidden = true;
+      meIdx = -1;
+      pending = G.score > 0 && (HS.length < 10 || G.score > HS[HS.length - 1].s) ? G.score : 0;
+      $('#ini').hidden = !pending;
+      $('#iniIn').value = store.get('gb_ini') || '';
+      renderHS();
+      renderLog();
+      if (EMBED) parent.postMessage({
+        type: 'bloom:end',
+        score: G.score,
+        seeds: G.seeds.length,
+        avgAngle: +avg.toFixed(3),
+        offsetMs: Math.round(G.cal * 1000)
+      }, '*');
+      show('pOver');
+      if (pending) setTimeout(function () {
+        return $('#iniIn').focus();
+      }, 60);
+    }, win ? 300 : 900);
+  };
+  var resultLine = function resultLine() {
+    var s = G.seeds.length,
+      avg = G.avg || 137.508;
+    return "Golden Bloom. Doors at 23:00, ".concat(G.sunrise ? 'still there at sunrise' : 'out at ' + G.endClock, ". ").concat(G.score.toLocaleString('en'), " points, ").concat(s, " seeds at ").concat(avg.toFixed(2), "\xB0. ").concat(LINK);
+  };
+  var drawMini = function drawMini(deg) {
+    var m = $('#mini'),
+      g = m.getContext('2d'),
+      c = 160;
+    g.clearRect(0, 0, 320, 320);
+    g.fillStyle = '#140d06';
+    g.beginPath();
+    g.arc(c, c, 150, 0, TAU);
+    g.fill();
+    var seeds = deg === null ? G && G.seeds.length ? G.seeds : demoSeeds : null,
+      n = seeds ? seeds.length : 233,
+      N = Math.max(n, 34),
+      k = 140 / Math.sqrt(N + .5);
+    for (var _i12 = 0; _i12 < n; _i12++) {
+      var _a2 = seeds ? seeds[_i12].a : _i12 * deg * Math.PI / 180,
+        r = k * Math.sqrt(_i12 + .5);
+      g.fillStyle = seeds && !seeds[_i12].q ? '#c9963a' : '#FFD36B';
+      g.beginPath();
+      g.arc(c + Math.cos(_a2) * r, c + Math.sin(_a2) * r, k * .42, 0, TAU);
+      g.fill();
+    }
+  };
+  /* fact card illustrations */
+  var fhead = function fhead(g, x, y, R, deg, n, lab) {
+    g.fillStyle = '#140d06';
+    g.beginPath();
+    g.arc(x, y, R + 4, 0, TAU);
+    g.fill();
+    var k = R / Math.sqrt(n + .5),
+      a0 = deg * Math.PI / 180;
+    g.fillStyle = '#FFD36B';
+    for (var _i13 = 0; _i13 < n; _i13++) {
+      var r = k * Math.sqrt(_i13 + .5),
+        _a3 = _i13 * a0;
+      g.beginPath();
+      g.arc(x + Math.cos(_a3) * r, y + Math.sin(_a3) * r, k * .4, 0, TAU);
+      g.fill();
+    }
+    if (lab) {
+      g.font = "600 17px ".concat(MONO);
+      g.textAlign = 'center';
+      g.fillStyle = lab[1] || '#fff3fb';
+      g.fillText(lab[0], x, y + R + 26);
+    }
+  };
+  var fcircle = function fcircle(g, k, all) {
+    var x = 300,
+      y = 114,
+      R = 80;
+    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(255,255,255,.14)';
+    g.beginPath();
+    g.arc(x, y, R, 0, TAU);
+    g.stroke();
+    var upto = all ? 12 : Math.min(12, k + 2);
+    g.strokeStyle = '#FFD36B';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + (upto - 1) * TAU / 12 + (all ? TAU / 12 : 0));
+    g.stroke();
+    for (var _i14 = 0; _i14 < 12; _i14++) {
+      var _a4 = -Math.PI / 2 + _i14 * TAU / 12,
+        on = _i14 < upto,
+        cur = !all && _i14 === k + 1;
+      g.fillStyle = cur ? '#A98BFF' : on ? '#FFD36B' : 'rgba(255,243,251,.35)';
+      g.beginPath();
+      g.arc(x + Math.cos(_a4) * R, y + Math.sin(_a4) * R, cur ? 7 : 5, 0, TAU);
+      g.fill();
+      g.font = "".concat(on ? 600 : 400, " 19px ").concat(MONO);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(KEYS[_i14] + 'm', x + Math.cos(_a4) * (R + 34), y + Math.sin(_a4) * (R + 22));
+    }
+    g.textBaseline = 'alphabetic';
+  };
+  var drawFact = function drawFact(id, k) {
+    var c = $('#fcv'),
+      g = c.getContext('2d');
+    g.clearRect(0, 0, 600, 230);
+    g.textBaseline = 'alphabetic';
+    var T = function T(s, x, y, sz, col) {
+      var al = arguments.length > 5 && arguments[5] !== undefined ? arguments[5] : 'center';
+      var w = arguments.length > 6 && arguments[6] !== undefined ? arguments[6] : 600;
+      var fam = arguments.length > 7 && arguments[7] !== undefined ? arguments[7] : MONO;
+      g.font = "".concat(w, " ").concat(sz, "px ").concat(fam);
+      g.textAlign = al;
+      g.fillStyle = col;
+      g.fillText(s, x, y);
+    };
+    if (id === 'angles') {
+      fhead(g, 105, 98, 78, 90, 150, ['90°', '#A98BFF']);
+      fhead(g, 300, 98, 78, 137.50776, 150, ['137.508°', '#FFD36B']);
+      fhead(g, 495, 98, 78, 144, 150, ['144°', '#7BE0A0']);
+    } else if (id === 'irr') {
+      fhead(g, 105, 98, 78, 137, 260, ['137.0°', '#A98BFF']);
+      fhead(g, 300, 98, 78, 137.50776, 260, ['137.508°', '#FFD36B']);
+      fhead(g, 495, 98, 78, 138, 260, ['138.0°', '#7BE0A0']);
+    } else if (id === 'ratios') {
+      var x0 = 60,
+        x1 = 570,
+        y = function y(v) {
+          return 200 - (v - 1) * 170;
+        };
+      g.strokeStyle = 'rgba(255,255,255,.15)';
+      g.lineWidth = 1;
+      for (var _i15 = 0, _arr4 = [1, 1.5, 2]; _i15 < _arr4.length; _i15++) {
+        var v = _arr4[_i15];
+        g.beginPath();
+        g.moveTo(x0, y(v));
+        g.lineTo(x1, y(v));
+        g.stroke();
+        T(v.toFixed(1), x0 - 10, y(v) + 5, 13, '#9a9095', 'right', 400);
+      }
+      g.strokeStyle = '#FFD36B';
+      g.setLineDash([6, 5]);
+      g.beginPath();
+      g.moveTo(x0, y(PHI));
+      g.lineTo(x1, y(PHI));
+      g.stroke();
+      g.setLineDash([]);
+      T('φ', x1 + 14, y(PHI) + 6, 18, '#FFD36B', 'center', 600);
+      var pts = [];
+      for (var _i16 = 1; _i16 <= 10; _i16++) pts.push([x0 + (_i16 - 1) * (x1 - x0 - 20) / 9, y(FIB[_i16 + 1] / FIB[_i16]), FIB[_i16 + 1] + '/' + FIB[_i16]]);
+      g.strokeStyle = '#A98BFF';
+      g.lineWidth = 2;
+      g.beginPath();
+      pts.forEach(function (p, i) {
+        return i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]);
+      });
+      g.stroke();
+      pts.forEach(function (p, i) {
+        g.fillStyle = i === 1 ? '#7BE0A0' : '#fff3fb';
+        g.beginPath();
+        g.arc(p[0], p[1], 5, 0, TAU);
+        g.fill();
+        T(p[2], p[0], i % 2 ? p[1] + 24 : p[1] - 12, 13, i === 1 ? '#7BE0A0' : '#d8cdd3', 'center', 400);
+      });
+    } else if (id === 'fifths' || id === 'closed') fcircle(g, kIdx(k), id === 'closed');else if (id === 'violin') {
+      var S = [['E5', '659.26 Hz'], ['A4', '440.00 Hz'], ['D4', '293.66 Hz'], ['G3', '196.00 Hz']];
+      S.forEach(function (s, i) {
+        var y = 40 + i * 48;
+        g.strokeStyle = i === 1 ? '#FFD36B' : '#d8cdd3';
+        g.lineWidth = 1.5 + i * 1.1;
+        g.beginPath();
+        g.moveTo(140, y);
+        g.lineTo(470, y);
+        g.stroke();
+        T(s[0], 70, y + 6, 20, i === 1 ? '#FFD36B' : '#fff3fb', 'center', 600);
+        T(s[1], 530, y + 6, 17, '#9a9095', 'center', 400);
+      });
+      for (var _i17 = 0; _i17 < 3; _i17++) {
+        var _y = 40 + _i17 * 48;
+        g.strokeStyle = '#A98BFF';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(112, _y + 4);
+        g.quadraticCurveTo(100, _y + 24, 112, _y + 44);
+        g.stroke();
+      }
+      T('each ≈ ×3/2 · equal-tempered Hz', 304, 224, 14, '#A98BFF', 'center', 600);
+    } else if (id === 'para') {
+      var x = 150,
+        _y2 = 115,
+        R = 105,
+        n = 500,
+        kk = R / Math.sqrt(n + .5),
+        P = [];
+      for (var _i18 = 0; _i18 < n; _i18++) {
+        var r = kk * Math.sqrt(_i18 + .5),
+          _a5 = _i18 * GA;
+        P.push([x + Math.cos(_a5) * r, _y2 + Math.sin(_a5) * r]);
+      }
+      g.fillStyle = '#140d06';
+      g.beginPath();
+      g.arc(x, _y2, R + 4, 0, TAU);
+      g.fill();
+      g.lineWidth = 1.4;
+      for (var _i19 = 0, _arr5 = [[34, 'rgba(169,139,255,.9)'], [55, 'rgba(123,224,160,.85)']]; _i19 < _arr5.length; _i19++) {
+        var _arr5$_i = _slicedToArray(_arr5[_i19], 2),
+          d = _arr5$_i[0],
+          col = _arr5$_i[1];
+        g.strokeStyle = col;
+        g.beginPath();
+        for (var _i20 = 180; _i20 + d < n; _i20++) {
+          g.moveTo(P[_i20][0], P[_i20][1]);
+          g.lineTo(P[_i20 + d][0], P[_i20 + d][1]);
+        }
+        g.stroke();
+      }
+      g.fillStyle = '#FFD36B';
+      for (var _i21 = 0, _P = P; _i21 < _P.length; _i21++) {
+        var p = _P[_i21];
+        g.beginPath();
+        g.arc(p[0], p[1], kk * .3, 0, TAU);
+        g.fill();
+      }
+      T('34', 380, 98, 56, '#A98BFF', 'center', 400, WM);
+      T('55', 500, 98, 56, '#7BE0A0', 'center', 400, WM);
+      T('spirals', 440, 138, 20, '#9a9095', 'center', 400);
+      T('55 ÷ 34 = 1.618', 440, 188, 21, '#FFD36B', 'center', 600);
+    } else if (id === 'picardy') {
+      var B = [['G♯m', 'iv', 'minor'], ['A♯', 'V', 'major'], ['D♯', 'I', 'major']];
+      B.forEach(function (b, i) {
+        var x = 105 + i * 195;
+        g.strokeStyle = i === 2 ? '#FFD36B' : 'rgba(255,255,255,.3)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.roundRect ? g.roundRect(x - 75, 30, 150, 125, 14) : g.rect(x - 75, 30, 150, 125);
+        g.stroke();
+        T(b[0], x, 98, 36, i === 2 ? '#FFD36B' : '#fff3fb', 'center', 600, CHIVO);
+        T(b[1] + ' · ' + b[2], x, 140, 17, '#9a9095', 'center', 400);
+        if (i < 2) T('→', x + 97, 104, 24, '#A98BFF', 'center', 600);
+      });
+      g.fillStyle = 'rgba(255,211,107,.5)';
+      g.beginPath();
+      g.arc(300, 240, 38, Math.PI, TAU);
+      g.fill();
+      T('expected D♯ minor · heard D♯ major', 300, 188, 18, '#d8cdd3', 'center', 400);
+    } else if (id === 'comma') {
+      var _x = 300,
+        _y3 = 122,
+        _R = 82;
+      g.strokeStyle = 'rgba(255,255,255,.15)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(_x, _y3, _R, 0, TAU);
+      g.stroke();
+      /* each pure fifth (701.955 cents) lands a little past its equal-tempered spot; plotted on the pitch circle, 1200 cents = one turn */
+      for (var _i22 = 0; _i22 <= 12; _i22++) {
+        var _c = _i22 * 701.955 % 1200,
+          _a6 = -Math.PI / 2 + _c / 1200 * TAU,
+          _r = _R - 6 - _i22 * 4.5,
+          end = _i22 === 12 || _i22 === 0;
+        g.strokeStyle = end ? '#FFD36B' : 'rgba(169,139,255,.8)';
+        g.lineWidth = end ? 3 : 2;
+        g.beginPath();
+        g.moveTo(_x + Math.cos(_a6) * (end ? 0 : _r - 8), _y3 + Math.sin(_a6) * (end ? 0 : _r - 8));
+        g.lineTo(_x + Math.cos(_a6) * (_R + 8), _y3 + Math.sin(_a6) * (_R + 8));
+        g.stroke();
+      }
+      var a0 = -Math.PI / 2,
+        a1 = a0 + 23.46 / 1200 * TAU;
+      g.strokeStyle = '#FFD36B';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(_x, _y3, _R + 14, a0, a1);
+      g.stroke();
+      T('start', _x - 12, _y3 - _R - 18, 16, '#FFD36B', 'right', 400);
+      T('+23.46 cents', _x + 30, _y3 - _R - 14, 18, '#FFD36B', 'left', 600);
+      T('12 pure fifths on one octave circle', _x, 226, 16, '#9a9095', 'center', 400);
+    } else if (id === 'pisano') {
+      var _x2 = 300,
+        _y4 = 114,
+        _R2 = 98;
+      for (var _i23 = 0; _i23 < 60; _i23++) {
+        var _a7 = -Math.PI / 2 + _i23 * TAU / 60,
+          _d = FM[_i23];
+        T(String(_d), _x2 + Math.cos(_a7) * _R2, _y4 + Math.sin(_a7) * _R2 + 5, 14, _d === 0 ? '#FFD36B' : _i23 % 2 ? '#A98BFF' : '#7BE0A0', 'center', _d === 0 ? 600 : 400);
+      }
+      T('60', _x2, _y4 + 12, 40, '#fff3fb', 'center', 400, WM);
+    } else if (id === 'word') {
+      var _n = 34,
+        s = 15;
+      for (var _i24 = 0; _i24 < _n; _i24++) {
+        var _x3 = 300 - _n * s / 2 + _i24 * s + 1,
+          _v = FW[_i24];
+        g.fillStyle = _v ? '#7BE0A0' : '#A98BFF';
+        g.fillRect(_x3, 70, s - 3, _v ? 40 : 70);
+        T(String(_v), _x3 + (s - 3) / 2, 174, 13, '#9a9095', 'center', 400);
+      }
+      T('first 34: 21 zeros, 13 ones · 21 ÷ 13 = 1.615', 300, 214, 18, '#FFD36B', 'center', 600);
+      T('0 = violet side · 1 = green side', 300, 44, 18, '#d8cdd3', 'center', 400);
+    } else if (id === 'descent') {
+      var h = G.calHist,
+        _x4 = 50,
+        _x5 = 570,
+        _y5 = function _y5(v) {
+          return 115 - v / .06 * 85;
+        };
+      g.strokeStyle = 'rgba(255,255,255,.18)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(_x4, _y5(0));
+      g.lineTo(_x5, _y5(0));
+      g.stroke();
+      T('0 ms', _x4 - 6, _y5(0) + 4, 12, '#9a9095', 'right', 400);
+      T('+60', _x4 - 6, _y5(.06) + 10, 12, '#9a9095', 'right', 400);
+      T('−60', _x4 - 6, _y5(-.06), 12, '#9a9095', 'right', 400);
+      if (h.length > 1) {
+        g.strokeStyle = '#FFD36B';
+        g.lineWidth = 2;
+        g.beginPath();
+        h.forEach(function (v, i) {
+          var px = _x4 + i * (_x5 - _x4) / (h.length - 1);
+          i ? g.lineTo(px, _y5(v)) : g.moveTo(px, _y5(v));
+        });
+        g.stroke();
+      }
+      T('your offset estimate, hit by hit', 300, 222, 18, '#d8cdd3', 'center', 400);
+    }
+  };
+  var renderHS = function renderHS() {
+    var ol = $('#hsList');
+    ol.innerHTML = '';
+    HS.forEach(function (r, i) {
+      var li = document.createElement('li');
+      if (i === meIdx) li.className = 'me';
+      var a = document.createElement('span'),
+        n = document.createElement('span'),
+        b = document.createElement('b');
+      a.textContent = i + 1;
+      n.textContent = r.n;
+      b.textContent = r.s.toLocaleString('en');
+      li.append(a, n, b);
+      ol.append(li);
+    });
+  };
+  var saveIni = function saveIni() {
+    if (!pending) return;
+    var n = ($('#iniIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '') + '---').slice(0, 3);
+    HS.push({
+      n: n,
+      s: pending,
+      me: 1
+    });
+    HS.sort(function (a, b) {
+      return b.s - a.s;
+    });
+    HS.length = Math.min(HS.length, 10);
+    meIdx = HS.findIndex(function (x) {
+      return x.me;
+    });
+    HS.forEach(function (x) {
+      return delete x.me;
+    });
+    store.set(HSK, JSON.stringify(HS));
+    store.set('gb_ini', n);
+    pending = 0;
+    $('#ini').hidden = true;
+    renderHS();
+    $('#bAgain').focus();
+  };
+  /* ---------- ui ---------- */
+  var show = function show(id) {
+    $('#ov').hidden = !id;
+    for (var _i25 = 0, _arr6 = ['pTitle', 'pStage', 'pPause', 'pOver']; _i25 < _arr6.length; _i25++) {
+      var p = _arr6[_i25];
+      $('#' + p).hidden = p !== id;
+    }
+    if (id) {
+      $('#' + id).scrollTop = 0;
+      setTimeout(function () {
+        var b = $('#' + id + ' .btn');
+        b && b.focus({
+          preventScroll: true
+        });
+      }, 30);
+    }
+  };
+  var start = function start() {
+    if (!initAudio()) {
+      return;
+    }
+    AC.resume && AC.resume();
+    M.say = '';
+    newGame();
+    mode = 'play';
+    $('#ov').classList.remove('soft');
+    show(null);
+  };
+  var pause = function pause() {
+    if (mode !== 'play') return;
+    mode = 'pause';
+    AC && AC.suspend && AC.suspend();
+    show('pPause');
+  };
+  var resume = function resume() {
+    if (mode !== 'pause') return;
+    mode = 'play';
+    AC && AC.resume && AC.resume();
+    show(null);
+  };
+  var mothSay = function mothSay(s, force) {
+    var t = performance.now() / 1000;
+    if (!force && t - M.last < 5) return;
+    if (!force && t - M.sayT < 2.6) return;
+    M.say = s;
+    M.sayT = t;
+    M.last = t;
+  };
+  var mothTarget = function mothTarget(t) {
+    var live = G && mode !== 'title',
+      close = live ? clamp(G.combo / 34, 0, 1) : 0,
+      r = R0 * (2.45 - .35 * close),
+      a = -2.3 + .3 * Math.sin(t * .37) + .1 * Math.sin(t * 1.3);
+    return [CX + Math.cos(a) * r * (W < H ? .95 : 1.15), CY + Math.sin(a) * r * (W < H ? .9 : 1)];
+  };
+  var mothUpdate = function mothUpdate(dt, t) {
+    var _mothTarget = mothTarget(t),
+      _mothTarget2 = _slicedToArray(_mothTarget, 2),
+      tx = _mothTarget2[0],
+      ty = _mothTarget2[1];
+    if (!M.init) {
+      M.x = tx;
+      M.y = ty;
+      M.init = 1;
+    }
+    M.vx += ((tx - M.x) * 5 - M.vx * 3) * dt;
+    M.vy += ((ty - M.y) * 5 - M.vy * 3) * dt;
+    M.x += M.vx * dt;
+    M.y += M.vy * dt;
+    M.ph += dt * (RM ? 6 : 14 + M.glow * 8);
+    M.glow *= Math.exp(-dt * 1.2);
+  };
+  var mothDraw = function mothDraw(t) {
+    var s = clamp(12 * U, 8, 15),
+      glow = G && mode !== 'title' ? M.glow + .12 * Math.min(1, G.combo / 13) : .2;
+    cx.save();
+    cx.translate(M.x, M.y + Math.sin(t * 3.1) * 2);
+    cx.rotate(clamp(M.vx / 400, -.5, .5));
+    cx.globalCompositeOperation = 'lighter';
+    cx.globalAlpha = clamp(.15 + .6 * glow, 0, .8);
+    var gs = s * (5 + 3 * glow);
+    cx.drawImage(SPR[3], -gs / 2, -gs / 2, gs, gs);
+    cx.globalAlpha = 1;
+    cx.globalCompositeOperation = 'source-over';
+    var span = .4 + .6 * Math.abs(Math.sin(M.ph));
+    for (var _i26 = 0, _arr7 = [-1, 1]; _i26 < _arr7.length; _i26++) {
+      var sd = _arr7[_i26];
+      cx.save();
+      cx.scale(sd * span, 1);
+      cx.fillStyle = '#d9c49c';
+      cx.beginPath();
+      cx.ellipse(s * .65, s * .5, s * .62, s * .42, .5, 0, TAU);
+      cx.fill();
+      cx.fillStyle = '#efe3c8';
+      cx.beginPath();
+      cx.ellipse(s * .85, -s * .2, s * .95, s * .52, -.45, 0, TAU);
+      cx.fill();
+      cx.fillStyle = '#FFD36B';
+      cx.beginPath();
+      cx.arc(s * 1.0, -s * .25, s * .17, 0, TAU);
+      cx.fill();
+      cx.fillStyle = '#3a2a1a';
+      cx.beginPath();
+      cx.arc(s * 1.0, -s * .25, s * .07, 0, TAU);
+      cx.fill();
+      cx.restore();
+    }
+    cx.fillStyle = '#5a4632';
+    cx.beginPath();
+    cx.ellipse(0, s * .1, s * .2, s * .72, 0, 0, TAU);
+    cx.fill();
+    cx.strokeStyle = '#d9c49c';
+    cx.lineWidth = 1.2;
+    cx.beginPath();
+    cx.moveTo(-s * .06, -s * .55);
+    cx.quadraticCurveTo(-s * .2, -s * 1.1, -s * .5, -s * 1.3);
+    cx.moveTo(s * .06, -s * .55);
+    cx.quadraticCurveTo(s * .2, -s * 1.1, s * .5, -s * 1.3);
+    cx.stroke();
+    cx.restore();
+    var age = performance.now() / 1000 - M.sayT;
+    if (M.say && age < 3.4 && mode !== 'title') {
+      var _a8 = clamp(Math.min(age * 5, (3.4 - age) * 2.5), 0, 1),
+        fs = clamp(13 * U, 12, 15),
+        maxW = Math.min(270, W * .62);
+      cx.font = "400 ".concat(fs, "px ").concat(CHIVO);
+      var words = M.say.split(' '),
+        lines = [];
+      var l = '';
+      var _iterator8 = _createForOfIteratorHelper(words),
+        _step8;
+      try {
+        for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+          var w = _step8.value;
+          var tt = l ? l + ' ' + w : w;
+          if (cx.measureText(tt).width > maxW && l) {
+            lines.push(l);
+            l = w;
+          } else l = tt;
+        }
+      } catch (err) {
+        _iterator8.e(err);
+      } finally {
+        _iterator8.f();
+      }
+      lines.push(l);
+      var bw = _callSpread(Math.max, Math, _toConsumableArray(lines.map(function (x) {
+          return cx.measureText(x).width;
+        }))) + 20,
+        bh = lines.length * fs * 1.35 + 12;
+      var pd = Math.max(14, W * .025),
+        bx = pd,
+        by = pd + clamp(30 * U, 22, 40) * 2.45;
+      cx.globalAlpha = _a8 * .6;
+      cx.strokeStyle = 'rgba(255,211,107,.5)';
+      cx.lineWidth = 1;
+      cx.setLineDash([3, 4]);
+      cx.beginPath();
+      cx.moveTo(clamp(M.x, bx + 12, bx + bw - 12), by + bh);
+      cx.lineTo(M.x, M.y - s * .8);
+      cx.stroke();
+      cx.setLineDash([]);
+      cx.globalAlpha = _a8;
+      cx.fillStyle = 'rgba(0,0,0,.8)';
+      cx.strokeStyle = 'rgba(255,211,107,.4)';
+      cx.lineWidth = 1;
+      cx.beginPath();
+      cx.roundRect ? cx.roundRect(bx, by, bw, bh, 9) : cx.rect(bx, by, bw, bh);
+      cx.fill();
+      cx.stroke();
+      cx.fillStyle = '#fff3fb';
+      cx.textAlign = 'left';
+      cx.textBaseline = 'top';
+      lines.forEach(function (ln, i) {
+        return cx.fillText(ln, bx + 10, by + 7 + i * fs * 1.35);
+      });
+      cx.textBaseline = 'alphabetic';
+      cx.globalAlpha = 1;
+    }
+  };
+  /* ---------- drawing ---------- */
+  var tiling = function tiling(t) {
+    var u = Math.max(W, H) / 40;
+    cx.save();
+    cx.translate(CX, CY);
+    cx.rotate(t * .02);
+    cx.translate(-u * 1.1, -u * .6);
+    cx.strokeStyle = 'rgba(255,210,140,.055)';
+    cx.lineWidth = 1;
+    var x = 0,
+      y = 0,
+      w = 1,
+      h = 1;
+    var sq = [[0, 0, 1, 0]];
+    for (var _i27 = 1; _i27 < 10; _i27++) {
+      var s = FIB[_i27],
+        _d2 = _i27 % 4;
+      var sx = void 0,
+        sy = void 0;
+      if (_d2 === 1) {
+        sx = x + w;
+        sy = y;
+      } else if (_d2 === 2) {
+        sx = x;
+        sy = y - s;
+      } else if (_d2 === 3) {
+        sx = x - s;
+        sy = y;
+      } else {
+        sx = x;
+        sy = y + h;
+      }
+      sq.push([sx, sy, s, _d2]);
+      var nx = Math.min(x, sx),
+        ny = Math.min(y, sy);
+      w = Math.max(x + w, sx + s) - nx;
+      h = Math.max(y + h, sy + s) - ny;
+      x = nx;
+      y = ny;
+    }
+    for (var _i28 = 0, _sq = sq; _i28 < _sq.length; _i28++) {
+      var _sq$_i = _slicedToArray(_sq[_i28], 4),
+        _sx = _sq$_i[0],
+        _sy = _sq$_i[1],
+        _s = _sq$_i[2],
+        _d3 = _sq$_i[3];
+      cx.strokeRect(_sx * u, _sy * u, _s * u, _s * u);
+    }
+    cx.strokeStyle = 'rgba(255,194,61,.12)';
+    cx.lineWidth = 1.5;
+    cx.beginPath();
+    var _iterator9 = _createForOfIteratorHelper(sq.slice(1)),
+      _step9;
+    try {
+      for (_iterator9.s(); !(_step9 = _iterator9.n()).done;) {
+        var _step9$value = _slicedToArray(_step9.value, 4),
+          _sx2 = _step9$value[0],
+          _sy2 = _step9$value[1],
+          _s2 = _step9$value[2],
+          _d4 = _step9$value[3];
+        var _c2 = _d4 === 1 ? [_sx2, _sy2, 0] : _d4 === 2 ? [_sx2, _sy2 + _s2, -.5] : _d4 === 3 ? [_sx2 + _s2, _sy2 + _s2, 1] : [_sx2 + _s2, _sy2, .5];
+        cx.moveTo((_c2[0] + _s2 * Math.cos(_c2[2] * Math.PI)) * u, (_c2[1] + _s2 * Math.sin(_c2[2] * Math.PI)) * u);
+        cx.arc(_c2[0] * u, _c2[1] * u, _s2 * u, _c2[2] * Math.PI, (_c2[2] + .5) * Math.PI);
+      }
+    } catch (err) {
+      _iterator9.e(err);
+    } finally {
+      _iterator9.f();
+    }
+    cx.stroke();
+    cx.restore();
+  };
+  var vogel = function vogel(i, n, a) {
+    var c = R0 * .9 / Math.sqrt(Math.max(n, 55) + .5),
+      r = c * Math.sqrt(i + .5);
+    return [CX + Math.cos(a) * r, CY + Math.sin(a) * r, c];
+  };
+  var flower = function flower(t, seeds, petals, grow, sap, pulse) {
+    var sc = 1 + pulse * (RM ? .008 : .025),
+      wilt = 1 - sap;
+    cx.save();
+    cx.translate(CX, CY);
+    cx.scale(sc, sc);
+    cx.translate(-CX, -CY);
+    var pr = R0 * (1.65 + .08 * Math.sin(t * 1.3));
+    for (var ring = 0; ring < 2; ring++) {
+      var _n2 = petals,
+        off = ring ? Math.PI / _n2 : 0,
+        len = (pr - R0) * (ring ? .85 : 1) * (.35 + .65 * grow) + R0 * .25;
+      cx.fillStyle = ring ? "hsl(".concat(36 - wilt * 16, ",").concat(88 - wilt * 55, "%,").concat(50 - wilt * 18, "%)") : "hsl(".concat(43 - wilt * 18, ",").concat(100 - wilt * 60, "%,").concat(66 - wilt * 26, "%)");
+      for (var _i29 = 0; _i29 < _n2; _i29++) {
+        var _a9 = off + _i29 * TAU / _n2 + t * .03 + Math.sin(t * .9 + _i29) * .02;
+        cx.save();
+        cx.translate(CX + Math.cos(_a9) * R0 * .86, CY + Math.sin(_a9) * R0 * .86);
+        cx.rotate(_a9 + wilt * .35);
+        var wd = Math.min(R0 * .42, TAU * R0 / _n2 * .75);
+        cx.beginPath();
+        cx.moveTo(0, 0);
+        cx.bezierCurveTo(len * .35, -wd, len * .85, -wd * .6, len, 0);
+        cx.bezierCurveTo(len * .85, wd * .6, len * .35, wd, 0, 0);
+        cx.fill();
+        cx.restore();
+      }
+    }
+    var gr = cx.createRadialGradient(CX, CY, 0, CX, CY, R0 * 1.02);
+    gr.addColorStop(0, '#3b2a12');
+    gr.addColorStop(.75, '#21160a');
+    gr.addColorStop(1, '#140d06');
+    cx.fillStyle = gr;
+    cx.beginPath();
+    cx.arc(CX, CY, R0 * 1.02, 0, TAU);
+    cx.fill();
+    var n = seeds.length,
+      tn = now();
+    for (var _i30 = 0; _i30 < n; _i30++) {
+      var s = seeds[_i30];
+      var _vogel = vogel(_i30, n, s.a),
+        _vogel2 = _slicedToArray(_vogel, 3),
+        x = _vogel2[0],
+        y = _vogel2[1],
+        _c3 = _vogel2[2];
+      var age = tn - s.born;
+      var k = 1;
+      if (age < .4) {
+        var e = clamp(age / .4, 0, 1),
+          q = 1 - Math.pow(1 - e, 3);
+        x = s.fx + (x - s.fx) * q;
+        y = s.fy + (y - s.fy) * q;
+        k = 1 + .8 * (1 - e);
+      }
+      cx.fillStyle = s.q ? '#FFD36B' : '#c9963a';
+      cx.beginPath();
+      cx.arc(x, y, _c3 * .42 * k, 0, TAU);
+      cx.fill();
+    }
+    cx.restore();
+  };
+  var render = function render() {
+    var t = performance.now() / 1000;
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var live = G && mode !== 'title';
+    if (G) {
+      G.gm += ((live && G.combo >= 21 ? 1 : 0) - G.gm) * .05;
+    }
+    var gm = G ? G.gm : 0;
+    var gr = cx.createRadialGradient(CX, CY, R0, CX, CY, RMAX);
+    gr.addColorStop(0, "rgb(".concat(28 + 40 * gm, ",").concat(21 + 28 * gm, ",", 11, ")"));
+    gr.addColorStop(1, '#000');
+    cx.fillStyle = gr;
+    cx.fillRect(0, 0, W, H);
+    if (G && G.shake > .3) cx.translate(rnd(-1, 1) * G.shake, rnd(-1, 1) * G.shake);
+    sky(t);
+    tiling(t);
+    waves(t);
+    if (live) for (var l = 0; l < 2; l++) if (G.flash[l] > .02) {
+      gr = cx.createLinearGradient(l ? W : 0, 0, l ? W * .6 : W * .4, 0);
+      gr.addColorStop(0, "rgba(".concat(COLR[l], ",").concat(.16 * G.flash[l], ")"));
+      gr.addColorStop(1, "rgba(".concat(COLR[l], ",0)"));
+      cx.fillStyle = gr;
+      cx.fillRect(0, 0, W, H);
+    }
+    if (live) flower(t, G.seeds, G.petals, G.petalGrow, G.sap, G.pulse);else flower(t, demoSeeds, 13, 1, 1, RM ? 0 : .5 + .5 * Math.sin(t * 2.2));
+    var pulse = live ? G.pulse : 0;
+    cx.lineWidth = 2.5 * U;
+    cx.strokeStyle = "rgba(255,240,210,".concat(.3 + .4 * pulse, ")");
+    cx.beginPath();
+    cx.arc(CX, CY, R0 * (1 + pulse * .03), 0, TAU);
+    cx.stroke();
+    /* combo streak light: one orbiting arc per multiplier step, gold */
+    if (live && G.combo >= 3) {
+      var m = mult(G.combo) - 1,
+        col = '255,211,107';
+      cx.save();
+      cx.globalCompositeOperation = 'lighter';
+      cx.lineCap = 'round';
+      cx.lineWidth = (2 + m * .5) * U;
+      cx.strokeStyle = "rgba(".concat(col, ",").concat(.25 + .06 * m, ")");
+      for (var _i31 = 0; _i31 < m; _i31++) {
+        var _a0 = t * (RM ? .3 : 1.1) + _i31 * TAU / m;
+        cx.beginPath();
+        cx.arc(CX, CY, R0 * 1.12, _a0, _a0 + .35 + .05 * m);
+        cx.stroke();
+      }
+      cx.restore();
+    }
+    {
+      var L = live ? G.levels.filter(function (l) {
+          return l.shown;
+        }).pop() : null,
+        k = L ? L.k : 1,
+        lr = R0 * 1.9,
+        fsz = clamp(13 * U, 11, 16);
+      cx.textAlign = 'center';
+      cx.textBaseline = 'middle';
+      for (var _i32 = 0; _i32 < 12; _i32++) {
+        var _a1 = fifthAng(_i32),
+          inK = ((_i32 - (k - 1)) % 12 + 12) % 12 < 5,
+          lit = live ? G.lit[_i32] : 0;
+        cx.strokeStyle = inK ? "rgba(255,211,107,".concat(.55 + .45 * lit, ")") : 'rgba(255,243,251,.12)';
+        cx.lineWidth = (inK ? 4 : 2) * U;
+        cx.beginPath();
+        cx.arc(CX, CY, R0 * 1.06, _a1 - .22, _a1 + .22);
+        cx.stroke();
+        cx.font = "".concat(inK ? 600 : 400, " ").concat(fsz * (1 + .35 * lit), "px ").concat(MONO);
+        cx.fillStyle = lit > .05 ? "rgba(255,255,255,".concat(.6 + .4 * lit, ")") : inK ? '#FFD36B' : 'rgba(255,243,251,.28)';
+        cx.fillText(FIFTHS[_i32], CX + Math.cos(_a1) * lr, CY + Math.sin(_a1) * lr);
+      }
+      cx.textBaseline = 'alphabetic';
+    }
+    if (live) {
+      var tn = now(),
+        qt = Math.log(RMAX / R0) / Math.log(PHI) * Math.PI / 2;
+      cx.globalCompositeOperation = 'lighter';
+      var heads = new Map();
+      var _iterator0 = _createForOfIteratorHelper(G.notes),
+        _step0;
+      try {
+        var _loop2 = function _loop2() {
+            var n = _step0.value;
+            var dtn = n.t - tn;
+            if (dtn > n.app) return 0; // break
+            if (n.st === 1 || n.st === 2) return 1; // continue
+            if (dtn < -.4) return 1; // continue
+            var u = dtn / n.app,
+              dir = n.lane ? -1 : 1;
+            var pos = function pos(th) {
+              var r = R0 * Math.pow(PHI, th / (Math.PI / 2));
+              var a = n.ang + dir * th;
+              return [CX + Math.cos(a) * r, CY + Math.sin(a) * r];
+            };
+            var th = u * qt;
+            if (n.st !== 3) {
+              cx.strokeStyle = "rgba(".concat(COLR[n.lane], ",").concat(.18 * (1 - u * .6), ")");
+              cx.lineWidth = 1.5 * U;
+              cx.beginPath();
+              for (var _i33 = 0; _i33 <= 24; _i33++) {
+                var p = pos(th * (1 - _i33 / 24));
+                _i33 ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]);
+              }
+              cx.stroke();
+              var _pos = pos(0),
+                _pos2 = _slicedToArray(_pos, 2),
+                hx = _pos2[0],
+                hy = _pos2[1];
+              cx.fillStyle = "rgba(".concat(COLR[n.lane], ",").concat(.25 + .5 * (1 - clamp(u, 0, 1)), ")");
+              cx.beginPath();
+              cx.arc(hx, hy, 4 * U, 0, TAU);
+              cx.fill();
+            }
+            var fade = n.st === 3 ? clamp(1 + dtn / .4, 0, 1) * .5 : clamp((1 - u) * 4, 0, 1);
+            var sz = (26 + 10 * (1 - clamp(u, 0, 1))) * U;
+            for (var _k = 4; _k >= 0; _k--) {
+              var _pos3 = pos(Math.max(th, -qt * .2) + _k * .06),
+                _pos4 = _slicedToArray(_pos3, 2),
+                px = _pos4[0],
+                py = _pos4[1];
+              cx.globalAlpha = fade * (_k ? .22 * (1 - _k / 5) : 1);
+              var s = sz * (_k ? 1 - _k * .12 : 1);
+              cx.drawImage(SPR[n.st === 3 ? 2 : n.lane], px - s / 2, py - s / 2, s, s);
+            }
+            cx.globalAlpha = 1;
+            if (n.pair && !n.st) heads.set(n, [pos(Math.max(th, -qt * .2)), fade]);
+          },
+          _ret;
+        for (_iterator0.s(); !(_step0 = _iterator0.n()).done;) {
+          _ret = _loop2();
+          if (_ret === 0) break;
+          if (_ret === 1) continue;
+        }
+        /* twin seeds: a gold thread joins the two halves of a double stop */
+      } catch (err) {
+        _iterator0.e(err);
+      } finally {
+        _iterator0.f();
+      }
+      var _iterator1 = _createForOfIteratorHelper(heads),
+        _step1;
+      try {
+        for (_iterator1.s(); !(_step1 = _iterator1.n()).done;) {
+          var _step1$value = _slicedToArray(_step1.value, 2),
+            n = _step1$value[0],
+            _step1$value$ = _slicedToArray(_step1$value[1], 2),
+            p = _step1$value$[0],
+            f = _step1$value$[1];
+          var q = heads.get(n.pair);
+          if (!q || n.lane) continue;
+          cx.strokeStyle = "rgba(255,211,107,".concat(.5 * Math.min(f, q[1]), ")");
+          cx.lineWidth = 2 * U;
+          cx.setLineDash([4 * U, 5 * U]);
+          cx.beginPath();
+          cx.moveTo(p[0], p[1]);
+          cx.lineTo(q[0][0], q[0][1]);
+          cx.stroke();
+          cx.setLineDash([]);
+        }
+      } catch (err) {
+        _iterator1.e(err);
+      } finally {
+        _iterator1.f();
+      }
+      var _iterator10 = _createForOfIteratorHelper(G.fx),
+        _step10;
+      try {
+        for (_iterator10.s(); !(_step10 = _iterator10.n()).done;) {
+          var _p = _step10.value;
+          var _a10 = clamp(_p.l / _p.m, 0, 1);
+          if (_p.ring) {
+            cx.strokeStyle = "rgba(".concat(COLR[_p.c], ",").concat(_a10, ")");
+            cx.lineWidth = 3 * U * _a10;
+            cx.beginPath();
+            cx.arc(_p.x, _p.y, (1 - _a10) * 48 * U + 6, 0, TAU);
+            cx.stroke();
+          } else if (_p.pollen) {
+            cx.globalAlpha = _a10;
+            var s = _p.s * U * 4;
+            cx.drawImage(SPR[3], _p.x - s, _p.y - s, s * 2, s * 2);
+            cx.globalAlpha = 1;
+          } else {
+            var _s3 = 34 * U * _p.s;
+            cx.globalAlpha = _a10;
+            cx.drawImage(SPR[_p.c], _p.x - _s3 / 2, _p.y - _s3 / 2, _s3, _s3);
+            cx.globalAlpha = 1;
+          }
+        }
+      } catch (err) {
+        _iterator10.e(err);
+      } finally {
+        _iterator10.f();
+      }
+      cx.globalCompositeOperation = 'source-over';
+    }
+    mothDraw(t);
+    if (live && mode !== 'over') hud(t);
+  };
+  var txt = function txt(s, x, y, size, col) {
+    var align = arguments.length > 5 && arguments[5] !== undefined ? arguments[5] : 'left';
+    var font = arguments.length > 6 && arguments[6] !== undefined ? arguments[6] : '600';
+    var fam = arguments.length > 7 && arguments[7] !== undefined ? arguments[7] : MONO;
+    cx.font = "".concat(font, " ").concat(size, "px ").concat(fam);
+    cx.textAlign = align;
+    cx.fillStyle = col;
+    cx.fillText(s, x, y);
+  };
+  var hud = function hud(t) {
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx.textBaseline = 'top';
+    var pad = Math.max(14, W * .025),
+      fs = clamp(30 * U, 22, 40);
+    txt(Math.round(G.shown).toLocaleString('en'), pad, pad, fs * 1.15, '#fff3fb', 'left', '400', WM);
+    var m = mult(G.combo);
+    txt(G.combo > 1 ? "".concat(G.combo, " COMBO \xD7").concat(m) : "\xD7".concat(m), pad, pad + fs * 1.25, clamp(13 * U, 12, 16), m > 1 ? '#FFD36B' : '#9a9095', 'left', '600');
+    var L = G.levels.filter(function (l) {
+      return l.shown;
+    }).pop();
+    if (L) {
+      txt(clock(), W - pad, pad, clamp(26 * U, 18, 32), '#fff3fb', 'right', '400', WM);
+      txt("".concat(L.k > MAIN ? 'ENCORE' : 'BLOOM', " ").concat(L.k, " \xB7 ").concat(L.key.toUpperCase(), " \xB7 ").concat(L.bpm, " BPM"), W - pad, pad + clamp(26 * U, 18, 32) * 1.15, clamp(12 * U, 11, 14), '#9a9095', 'right', '400');
+    }
+    var narrow = W < 560,
+      jy = Math.max(CY - R0 * 2.3 - 8, (narrow ? pad : pad + 30) + clamp(30 * U, 22, 36) + 12),
+      bw = narrow ? Math.min(110, W * .28) : Math.min(240, W * .34),
+      bx = W / 2 - bw / 2,
+      by = narrow ? H - pad - 14 : pad + 6;
+    cx.fillStyle = 'rgba(255,255,255,.08)';
+    rr(bx, by, bw, 8, 4);
+    var low = G.sap < .3;
+    cx.fillStyle = low ? "rgba(255,90,54,".concat(.7 + .3 * Math.sin(t * 10), ")") : '#FFD36B';
+    rr(bx, by, bw * clamp(G.sap, 0, 1), 8, 4);
+    if (narrow) {
+      cx.textBaseline = 'bottom';
+      txt('SAP', W / 2, by - 3, 11, '#9a9095', 'center', '400');
+      cx.textBaseline = 'top';
+    } else txt('SAP', W / 2, by + 13, 11, '#9a9095', 'center', '400');
+    if (G.judge) {
+      var _a11 = performance.now() / 1000 - G.judge.t;
+      if (_a11 < .7) {
+        cx.globalAlpha = 1 - _a11 / .7;
+        cx.textBaseline = 'middle';
+        var s = clamp(26 * U, 18, 32) * (1 + .25 * Math.max(0, 1 - _a11 * 6));
+        cx.lineWidth = 5;
+        cx.strokeStyle = 'rgba(0,0,0,.85)';
+        cx.font = "400 ".concat(s, "px ").concat(WM);
+        cx.textAlign = 'center';
+        cx.strokeText(G.judge.txt, CX, jy);
+        txt(G.judge.txt, CX, jy, s, G.judge.c, 'center', '400', WM);
+        cx.globalAlpha = 1;
+      }
+    }
+    if (G.banner) {
+      var _a12 = performance.now() / 1000 - G.banner.t;
+      if (_a12 < 2.8) {
+        cx.globalAlpha = clamp(Math.min(_a12 * 3, (2.8 - _a12) * 2), 0, 1);
+        cx.textBaseline = 'middle';
+        var by2 = CY + R0 * 2.25 + 10,
+          _s4 = clamp(30 * U, 22, 38);
+        cx.font = "400 ".concat(_s4, "px ").concat(WM);
+        cx.textAlign = 'center';
+        cx.fillStyle = '#FFD36B';
+        var k = G.banner.k;
+        cx.fillText(k === 1 ? 'Doors open' : k > MAIN ? "Encore ".concat(k - MAIN) : "".concat(hh(k - 1), " \xB7 Bloom ").concat(k), CX, by2);
+        txt(k === 1 ? 'PHRASES OF 1, 1, 2, 3, 5, 8' : "".concat(G.banner.key.toUpperCase(), " \xB7 ").concat(G.banner.p, " PETALS \xB7 ").concat(G.banner.bpm, " BPM"), CX, by2 + _s4 * .95, clamp(12 * U, 11, 14), '#d8cdd3', 'center', '400');
+        if (k === 5) txt('NEW: TWIN SEEDS · HIT BOTH SIDES', CX, by2 + _s4 * .95 + clamp(12 * U, 11, 14) * 1.7, clamp(12 * U, 11, 14), '#FFD36B', 'center', '600');
+        cx.globalAlpha = 1;
+      }
+    }
+    if (G.mile) {
+      var _a13 = performance.now() / 1000 - G.mile.t;
+      if (_a13 < 1.2) {
+        cx.globalAlpha = 1 - _a13 / 1.2;
+        cx.textBaseline = 'middle';
+        txt(G.mile.txt, CX, jy - clamp(30 * U, 22, 36), clamp(13 * U, 12, 16), '#FFD36B', 'center');
+        cx.globalAlpha = 1;
+      }
+    }
+    if (G.seeds.length) {
+      var _d5 = G.seeds[G.seeds.length - 1].d * 180 / Math.PI,
+        ok = Math.abs(_d5 - 137.508) < .05;
+      txt("SEED ANGLE ".concat(_d5.toFixed(1), "\xB0"), W - pad, pad + clamp(26 * U, 18, 32) * 1.15 + clamp(12 * U, 11, 14) * 1.7, clamp(12 * U, 11, 14), ok ? '#FFD36B' : '#9a9095', 'right', '400');
+    }
+    cx.textBaseline = 'bottom';
+    var hs = clamp(15 * U, 13, 18),
+      coarse = matchMedia('(pointer:coarse)').matches;
+    txt(coarse ? '↺ TAP LEFT' : '↺ F', pad, H - pad, hs, "rgba(169,139,255,".concat(.55 + .45 * G.flash[0], ")"), 'left');
+    txt(coarse ? 'TAP RIGHT ↻' : 'J ↻', W - pad, H - pad, hs, "rgba(123,224,160,".concat(.55 + .45 * G.flash[1], ")"), 'right');
+    cx.textBaseline = 'alphabetic';
+  };
+  var hours = function hours() {
+    if (!G) return 0;
+    var t = now();
+    var h = 0;
+    var _iterator11 = _createForOfIteratorHelper(G.levels),
+      _step11;
+    try {
+      for (_iterator11.s(); !(_step11 = _iterator11.n()).done;) {
+        var L = _step11.value;
+        if (t < L.t) break;
+        h = L.k - 1 + clamp((t - L.t) / (L.end - L.t), 0, 1);
+      }
+    } catch (err) {
+      _iterator11.e(err);
+    } finally {
+      _iterator11.f();
+    }
+    return h;
+  };
+  var clock = function clock() {
+    var h = hours(),
+      tot = 23 * 60 + Math.floor(h * 60),
+      hr = Math.floor(tot / 60) % 24,
+      mm = tot % 60;
+    return String(hr).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  };
+  var waves = function waves(t) {
+    var p = G && mode !== 'title' ? G.pulse : .3;
+    cx.lineWidth = 1;
+    for (var j = 0; j < 16; j++) {
+      cx.strokeStyle = "rgba(255,211,107,".concat(.05 + .04 * (j % 3 === 0) + .05 * p, ")");
+      cx.beginPath();
+      for (var x = 0; x <= W; x += 8) {
+        var u = x / W,
+          _env = Math.abs(Math.sin(u * Math.PI * 2.5 + t * .15)) * .8 + .2,
+          y = CY + _env * H * .11 * (1 + .3 * p) * Math.sin(u * TAU * (1.2 + j * .07) + t * (.4 + j * .03) + j * 1.7);
+        x ? cx.lineTo(x, y) : cx.moveTo(x, y);
+      }
+      cx.stroke();
+    }
+  };
+  /* the night grades from indigo at 23:00 through plum to amber at 06:00 */
+  var skyCol = function skyCol() {
+    var d = G && mode !== 'title' ? clamp(hours() / MAIN, 0, 1) : 0,
+      f = d * (SKY.length - 1),
+      i = Math.min(SKY.length - 2, Math.floor(f)),
+      u = f - i;
+    return SKY[i].map(function (v, j) {
+      return Math.round(v + (SKY[i + 1][j] - v) * u);
+    });
+  };
+  var sky = function sky(t) {
+    var d = G && mode !== 'title' ? clamp(hours() / MAIN, 0, 1) : 0;
+    for (var _i35 = 0, _STARS = STARS; _i35 < _STARS.length; _i35++) {
+      var _STARS$_i = _slicedToArray(_STARS[_i35], 4),
+        x = _STARS$_i[0],
+        y = _STARS$_i[1],
+        sz = _STARS$_i[2],
+        p = _STARS$_i[3];
+      cx.globalAlpha = (1 - d * .9) * (.35 + .35 * Math.sin(t * 1.5 + p));
+      cx.fillStyle = '#fff3fb';
+      cx.fillRect(x * W, y * H, sz, sz);
+    }
+    cx.globalAlpha = 1;
+    if (d > 0) {
+      cx.strokeStyle = "rgba(255,211,107,".concat(.35 * d, ")");
+      cx.lineWidth = 2 * U;
+      cx.beginPath();
+      for (var _i36 = 0; _i36 < 34; _i36++) {
+        var _a14 = _i36 * TAU / 34 + t * .02,
+          r1 = R0 * 2.15,
+          r2 = R0 * (2.4 + (_i36 % 2 ? .25 : .6) * d);
+        cx.moveTo(CX + Math.cos(_a14) * r1, CY + Math.sin(_a14) * r1);
+        cx.lineTo(CX + Math.cos(_a14) * r2, CY + Math.sin(_a14) * r2);
+      }
+      cx.stroke();
+      /* sunrise glow rising from below; the night colour (indigo, plum, amber) washes the top */
+      var e = .75 * d;
+      var g = cx.createLinearGradient(0, H, 0, H * (1 - e));
+      g.addColorStop(0, "rgba(255,211,107,".concat(.38 * d, ")"));
+      g.addColorStop(.35, "rgba(255,149,72,".concat(.26 * d, ")"));
+      g.addColorStop(1, 'rgba(255,149,72,0)');
+      cx.fillStyle = g;
+      cx.fillRect(0, H * (1 - e), W, H * e + 1);
+      var sk = skyCol();
+      g = cx.createLinearGradient(0, 0, 0, H * .4);
+      g.addColorStop(0, "rgba(".concat(sk, ",.6)"));
+      g.addColorStop(1, "rgba(".concat(sk, ",0)"));
+      cx.fillStyle = g;
+      cx.fillRect(0, 0, W, H * .4);
+      var sy = H + R0 * 1.2 - d * R0 * 1.6;
+      var sg = cx.createRadialGradient(W / 2, sy, 0, W / 2, sy, R0 * 2.2);
+      sg.addColorStop(0, "rgba(255,226,150,".concat(.55 * d, ")"));
+      sg.addColorStop(1, 'rgba(255,211,107,0)');
+      cx.fillStyle = sg;
+      cx.fillRect(0, 0, W, H);
+    }
+  };
+  var rr = function rr(x, y, w, h, r) {
+    if (w <= 0) return;
+    cx.beginPath();
+    cx.roundRect ? cx.roundRect(x, y, w, h, Math.min(r, w / 2)) : cx.rect(x, y, w, h);
+    cx.fill();
+  };
+  var _frame = function frame(ts) {
+    var dt = Math.min(.05, (ts - last) / 1000);
+    last = ts;
+    if ((mode === 'play' || mode === 'card') && G) update(dt);else if (mode === 'over' && G) update(dt * .5);
+    mothUpdate(dt, ts / 1000);
+    render();
+    requestAnimationFrame(_frame);
+  };
+  var $ = function $(s) {
+    return document.querySelector(s);
+  };
+  var cv = $('#c'),
+    cx = cv.getContext('2d');
+  var TAU = Math.PI * 2,
+    PHI = (1 + Math.sqrt(5)) / 2,
+    GA = Math.PI * (3 - Math.sqrt(5));
+  var clamp = function clamp(v, a, b) {
+      return v < a ? a : v > b ? b : v;
+    },
+    rnd = function rnd(a, b) {
+      return a + Math.random() * (b - a);
+    };
+  var store = {
+    get: function get(k) {
+      try {
+        return localStorage.getItem(k);
+      } catch (e) {
+        return null;
+      }
+    },
+    set: function set(k, v) {
+      try {
+        localStorage.setItem(k, v);
+      } catch (e) {}
+    }
+  };
+  var LINK = 'https://claude.ai/artifact/QKuuB4oh82oGcDqJ5svhec';
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FIB = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
+  var FW = [];
+  {
+    var a = '0',
+      b = '01';
+    while (b.length < 5000) {
+      var c = b + a;
+      a = b;
+      b = c;
+    }
+    var _iterator = _createForOfIteratorHelper(b),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var ch = _step.value;
+        FW.push(+ch);
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+  }
+  var FM = [0, 1];
+  for (var i = 2; i < 60; i++) FM.push((FM[i - 1] + FM[i - 2]) % 10);
+  var PENTA = [440, 523.25, 587.33, 659.25, 783.99];
+  var FIFTHS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'C♯', 'G♯', 'D♯', 'A♯', 'F'],
+    DEG = [3, 0, 2, 4, 1];
+  /* minor keys round the circle from A minor, spelled the usual way (sharps up to D♯ minor, then flats) */
+  var KEYS = ['A', 'E', 'B', 'F♯', 'C♯', 'G♯', 'D♯', 'B♭', 'F', 'C', 'G', 'D'];
+  var KV = ['E', 'B', 'F♯', 'C♯', 'G♯', 'D♯', 'A♯', 'F', 'C', 'G', 'D', 'A']; /* V (major, raised leading tone) of each key */
+  var KIV = ['D', 'A', 'E', 'B', 'F♯', 'C♯', 'G♯', 'E♭', 'B♭', 'F', 'C', 'G']; /* iv (minor) of each key */
+  var KSIG = ['no sharps or flats', 'one sharp', 'two sharps', 'three sharps', 'four sharps', 'five sharps', 'six sharps', 'five flats', 'four flats', 'three flats', 'two flats', 'one flat'];
+  var MAIN = 7; /* 23:00 to 06:00 */
+  var kIdx = function kIdx(k) {
+    return (k - 1) % 12;
+  };
+  var keyPc = function keyPc(k) {
+    return (9 + 7 * (k - 1)) % 12;
+  };
+  var tr = function tr(k) {
+    var x = 7 * (k - 1) % 12;
+    if (x > 6) x -= 12;
+    return x;
+  };
+  var fifthAng = function fifthAng(fi) {
+    return -Math.PI / 2 + fi * TAU / 12;
+  };
+  var keyName = function keyName(k) {
+    return KEYS[kIdx(k)] + ' minor';
+  };
+  var mf = function mf(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  };
+  var CHORDS = [{
+    r: 110,
+    p: [220, 261.63, 329.63]
+  }, {
+    r: 87.31,
+    p: [174.61, 220, 261.63]
+  }, {
+    r: 130.81,
+    p: [261.63, 329.63, 392]
+  }, {
+    r: 98,
+    p: [196, 246.94, 293.66]
+  }];
+  var COL = ['#A98BFF', '#7BE0A0'],
+    COLR = ['169,139,255', '123,224,160'];
+  var WM = '"Cinq Noire",Chivo,sans-serif',
+    MONO = '"IBM Plex Mono",ui-monospace,monospace',
+    CHIVO = 'Chivo,system-ui,sans-serif';
+  var LANE_KEYS = [['f', 'd', 's', 'a', 'arrowleft'], ['j', 'k', 'l', ';', 'arrowright']];
+  var hh = function hh(k) {
+    return String((23 + k) % 24).padStart(2, '0') + ':00';
+  };
+  var W = 1,
+    H = 1,
+    DPR = 1,
+    U = 1,
+    CX = 0,
+    CY = 0,
+    R0 = 80,
+    RMAX = 400;
+  addEventListener('resize', resize);
+  resize();
+  var SPR = [sprite(COLR[0]), sprite(COLR[1]), sprite('255,90,70'), sprite('255,211,107')];
+
+  /* ---------- audio ---------- */
+  var AC = null,
+    master = null,
+    music = null,
+    NB = null,
+    FX = null,
+    muted = store.get('gb_mute') === '1';
+  var kick = function kick(t, v) {
+    return osc(t, 'sine', 160, v, .28, music, 42, .002);
+  };
+  var hat = function hat(t, v) {
+    return noise(t, v, .045, 'highpass', 7500, 1, music);
+  };
+  var clap = function clap(t) {
+    noise(t, .13, .14, 'bandpass', 1600, 1.2, music);
+    noise(t + .012, .08, .1, 'bandpass', 1200, 1, music);
+  };
+  var sMiss = function sMiss() {
+    if (!AC) return;
+    var t = AC.currentTime;
+    osc(t, 'sine', 95, .2, .22, master, 60);
+    noise(t, .1, .15, 'lowpass', 400);
+  };
+  var sGhost = function sGhost(l) {
+    if (!AC) return;
+    osc(AC.currentTime, 'sine', l ? 330 : 262, .03, .12);
+  };
+  var sLevel = function sLevel(t) {
+    return [0, 2, 3, 4].forEach(function (i, k) {
+      return osc(t + k * .09, 'triangle', PENTA[i] * 2, .08, .6);
+    });
+  };
+  var sOver = function sOver() {
+    if (!AC) return;
+    var t = AC.currentTime;
+    [783.99, 659.25, 523.25, 440, 329.63].forEach(function (f, i) {
+      return osc(t + i * .16, 'triangle', f, .12, .8);
+    });
+  };
+  setMute(muted);
+
+  /* ---------- game state ---------- */
+  var G = null,
+    mode = 'title',
+    best = +store.get('gb_best') || 0,
+    lat = 0,
+    cardAt = 0;
+  $('#tBest').textContent = best.toLocaleString('en');
+  var demoSeeds = [];
+  for (var _i4 = 0; _i4 < 144; _i4++) demoSeeds.push({
+    q: _i4 % 5 ? 1 : 0,
+    born: -9,
+    fx: 0,
+    fy: 0,
+    a: _i4 * GA
+  });
+  var LOGK = 'sethArcade.bloom.hour',
+    SUNK = 'sethArcade.bloom.sunrises';
+  renderLog();
+  setInterval(scheduler, 25);
+  var INTRO = function INTRO(k) {
+    return k === 1 ? 'Doors at 23:00. I go where the light is.' : k === 5 ? '03:00. Violin time. Twin seeds: hit both sides at once.' : k === MAIN + 1 ? 'Encore. B♭ minor, five flats. Same keys as A♯ minor.' : k === 13 ? 'A minor again. Twelve fifths closed the circle.' : k > 13 ? 'Still here. So is the light.' : "".concat(hh(k - 1), ". ").concat(keyName(k), ", ").concat(KSIG[kIdx(k)], ".");
+  };
+  var FACTS = {
+    angles: {
+      t: 'Why 137.5°',
+      p: function p() {
+        return 'A quarter turn (90°) stacks seeds in 4 spokes; 2/5 of a turn (144°) gives 5. The golden angle, 360° ÷ φ² = 137.508°, is no simple fraction of a turn, so every new seed lands in a gap.';
+      }
+    },
+    ratios: {
+      t: 'Ratios that home in on φ',
+      p: function p() {
+        return 'Divide each Fibonacci number by the one before: 2, 1.5, 1.667, 1.6, 1.625, 1.615, 1.619… They close in on φ = 1.618034. The first ones are intervals: 3:2 a perfect fifth, 5:3 a major sixth, 8:5 a minor sixth.';
+      }
+    },
+    fifths: {
+      t: 'Up a fifth every hour',
+      p: function p(k) {
+        return "A perfect fifth is 3:2: a pure fifth above A4 (440 Hz) is 660 Hz. ".concat(keyName(k), " is i in this hour and iv in ").concat(keyName(k + 1), ", so iv, V, i walks into the new key and ").concat(kIdx(k) < 6 ? 'adds a sharp' : kIdx(k) === 6 ? 'trades six sharps for five flats' : 'drops a flat', ".");
+      }
+    },
+    violin: {
+      t: 'Violin at 03:00',
+      p: function p() {
+        return 'The four strings, G3, D4, A4 and E5, are tuned a perfect fifth apart, with A4 at 440 Hz. Bow two strings at once and you play a double stop. From 03:00 twin seeds arrive together: hit both sides, hear a fifth.';
+      }
+    },
+    para: {
+      t: 'Count the spirals',
+      p: function p() {
+        return 'In this 500-seed head the seeds line up in 34 spirals one way (violet) and 55 the other (green): neighbouring Fibonacci numbers. Real sunflower heads often show 34 and 55; large ones 55 and 89.';
+      }
+    },
+    irr: {
+      t: 'The most irrational number',
+      p: function p() {
+        return 'φ = 1 + 1/(1 + 1/(1 + …)): its continued fraction is all 1s, so fractions approximate it as badly as any number can be approximated. Angles close to a fraction of a turn line seeds up; half a degree off already shows it.';
+      }
+    },
+    picardy: {
+      t: 'The Picardy third',
+      p: function p() {
+        return 'At 06:00 the set ended G♯ minor (iv), A♯ major (V), then D♯ major instead of D♯ minor: the minor third F♯ rose a semitone. Ending a minor-key piece on the major tonic is the Picardy third, common in Baroque music.';
+      }
+    },
+    comma: {
+      t: 'Twelve fifths, not quite seven octaves',
+      p: function p() {
+        return '(3/2)¹² ÷ 2⁷ = 1.0136: twelve pure fifths overshoot seven octaves by the Pythagorean comma, about 23.5 cents. Equal temperament narrows each fifth to 700 cents (pure: 701.96), so the circle closes.';
+      }
+    },
+    pisano: {
+      t: '60 notes, then it repeats',
+      p: function p() {
+        return 'The melody is F(n) mod 10, the last digit of each Fibonacci number. Those digits repeat every 60 terms: the Pisano period for 10. Look for the zeros at 0, 15, 30 and 45.';
+      }
+    },
+    word: {
+      t: 'A rhythm that never repeats',
+      p: function p() {
+        return 'Start with 0 and keep replacing 0 → 01 and 1 → 0: 0100101001001… This Fibonacci word decides which side each note comes from. It never repeats, and the zeros outnumber the ones by φ to 1.';
+      }
+    },
+    descent: {
+      t: 'The ring learned you',
+      p: function p() {
+        return "Each hit moves the game's estimate of your delay 8% of the way to your error: gradient descent on a squared error. Your estimate now: ".concat(G.cal >= 0 ? '+' : '').concat(Math.round(G.cal * 1000), " ms.");
+      }
+    },
+    closed: {
+      t: 'Twelve fifths later',
+      p: function p() {
+        return 'A, E, B, F♯, C♯, G♯, D♯ = E♭, B♭, F, C, G, D, and back to A. On a piano twelve fifths land exactly seven octaves up, so the next hour is A minor again.';
+      }
+    }
+  };
+  var ORDER = ['angles', 'ratios', 'fifths', 'violin', 'para', 'irr', 'picardy', 'comma', 'pisano', 'word', 'descent', 'closed'],
+    CYCLE = ['angles', 'ratios', 'fifths', 'para', 'irr', 'violin', 'comma', 'pisano', 'word', 'descent'];
+  var factFor = function factFor(k) {
+    return k <= 12 ? ORDER[k - 1] : CYCLE[(k - 13) % CYCLE.length];
+  };
+  $('#bCopy').addEventListener('click', function () {
+    if (!G) return;
+    var s = resultLine() + '\n— by Seth Schwarz · Schwarz Arcade · sethschwarz.com',
+      ta = $('#cpTxt'),
+      msg = $('#cpMsg');
+    var fall = function fall() {
+      msg.textContent = 'Copy blocked here. Select the line below.';
+      ta.value = s;
+      ta.hidden = false;
+      try {
+        ta.focus();
+        ta.select();
+      } catch (e) {}
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(s).then(function () {
+          msg.textContent = 'Copied. Paste it anywhere.';
+          ta.value = s;
+          ta.hidden = false;
+        }, fall);
+      } else fall();
+    } catch (e) {
+      fall();
+    }
+  });
+  $('#ang').addEventListener('input', function (e) {
+    var v = +e.target.value;
+    $('#angV').textContent = v.toFixed(1) + '°';
+    drawMini(v);
+  });
+  var HSK = 'sethArcade.bloom.v1';
+  var HS = [];
+  try {
+    var d = JSON.parse(store.get(HSK));
+    if (Array.isArray(d)) HS = d.filter(function (x) {
+      return x && typeof x.n === 'string' && typeof x.s === 'number';
+    }).slice(0, 10);
+  } catch (e) {}
+  var pending = 0,
+    meIdx = -1;
+  $('#bSave').onclick = saveIni;
+  $('#bStart').onclick = start;
+  $('#bAgain').onclick = start;
+  $('#bResume').onclick = resume;
+  $('#bNext').onclick = nextStage;
+  $('#bFinish').onclick = finishSet;
+  $('#bPause').onclick = function () {
+    return mode === 'play' ? pause() : resume();
+  };
+  $('#bMute').onclick = function () {
+    return setMute(!muted);
+  };
+  addEventListener('keydown', function (e) {
+    var _document$activeEleme;
+    var k = e.key.toLowerCase();
+    if (e.target.tagName === 'INPUT') {
+      if (k === 'enter' && e.target.id === 'iniIn') saveIni();
+      return;
+    }
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (mode === 'play' && ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
+    if (e.repeat) return;
+    if (k === 'm') {
+      setMute(!muted);
+      return;
+    }
+    if (k === 'p' || k === 'escape') {
+      mode === 'play' ? pause() : resume();
+      return;
+    }
+    if (mode === 'play') {
+      for (var l = 0; l < 2; l++) if (LANE_KEYS[l].includes(k)) press(l);
+      return;
+    }
+    if ((k === ' ' || k === 'enter') && !['BUTTON', 'INPUT'].includes((_document$activeEleme = document.activeElement) === null || _document$activeEleme === void 0 ? void 0 : _document$activeEleme.tagName)) {
+      e.preventDefault();
+      mode === 'pause' ? resume() : mode === 'card' ? nextStage() : (mode === 'title' || mode === 'over') && !$('#ov').hidden && start();
+    }
+  });
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (mode === 'play') press(e.clientX - cv.getBoundingClientRect().left < W / 2 ? 0 : 1);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pause();
+  });
+
+  /* ---------- the moth ---------- */
+  var M = {
+    x: -50,
+    y: -50,
+    vx: 0,
+    vy: 0,
+    ph: 0,
+    glow: 0,
+    say: '',
+    sayT: -99,
+    last: -99,
+    init: 0
+  };
+  var STARS = [];
+  {
+    var q = 11;
+    var r = function r() {
+      return (q = q * 16807 % 2147483647) / 2147483647;
+    };
+    for (var _i34 = 0; _i34 < 160; _i34++) STARS.push([r(), r() * .8, r() * 1.3 + .3, r() * TAU]);
+  }
+  var SKY = [[10, 6, 34], [26, 6, 40], [44, 8, 36], [70, 24, 20], [90, 52, 14]];
+  var last = performance.now();
+  requestAnimationFrame(_frame);
+  window.__gb = {
+    press: press,
+    get G() {
+      return G;
+    },
+    start: start,
+    now: now,
+    get mode() {
+      return mode;
+    },
+    get moth() {
+      return M.say;
+    }
+  };
+  var EMBED = (location.hash === '#embed' || window.name === 'triEmbed') && window.parent !== window;
+  if (EMBED) {
+    document.querySelectorAll('.emb').forEach(function (b) {
+      b.hidden = false;
+      b.onclick = function () {
+        return parent.postMessage({
+          type: 'bloom:exit'
+        }, '*');
+      };
+    });
+  }
+}
+</script>
+</body>
+</html>
