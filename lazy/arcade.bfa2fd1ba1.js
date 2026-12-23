@@ -1378,7 +1378,7 @@
     SK.days=g.days||1; SK.doneToday=!!g.done; SK.goal=20+(today%3)*10; SK.t=0; SK.ps=0; SK.fresh=0;
     var th=SKTH[(SK.n-1)%SKTH.length]; SK.th=th; SK.thC=th[1];
     SK.tw=null; SK.mul=1; SK.dmg=1;
-    if(SK.n>=2&&!(game===1&&enDue())){ var tw=SKTW[(SK.n+today)%SKTW.length]; SK.tw=tw; SK.mul=tw[1]; SK.dmg=game===2?1:tw[2]; AD=Math.max(0.5,Math.min(1.8,AD*SK.dmg)); /* item 330 (6 Dec 2026): in Game 02 a twist changes scene and score, not the damage; the Encore engine sets the pressure */ }
+    if(SK.n>=2&&!(game===1&&enDue())){ var tw=SKTW[(SK.n+today)%SKTW.length]; SK.tw=tw; SK.mul=tw[1]; SK.dmg=game===3?tw[2]:1; /* item 369 (20 Dec 2026): in Game 01 too a twist changes scene and score, not the damage */ AD=Math.max(0.5,Math.min(1.8,AD*SK.dmg)); /* item 330 (6 Dec 2026): in Game 02 a twist changes scene and score, not the damage; the Encore engine sets the pressure */ }
     var ms=({3:"Third visit: the scene shifts.",5:"Five runs: Regulars get new colors.",10:"Ten runs: you are part of the scene.",25:"25 runs: you know every beat.",50:"50 runs: resident."})[SK.n];
     SK.msg=ms||(SK.days>1?("Day "+SK.days+" in a row."):"");
     SK.tag=(th[0]!=="Original"?th[0]:"")+(SK.tw?(th[0]!=="Original"?" · ":"")+SK.tw[0]+(SK.mul!==1?" ×"+SK.mul:""):"");
