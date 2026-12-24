@@ -155,7 +155,7 @@ function score(a,dest,t0){
   var m=t;for(var j=0;j<MEL.length;j++){var d=MEL[j][1]*bt;violin(a,m,F[MEL[j][0]],d+.03,dry,nb,d>=1.4?1.15:1);m+=d}
   return m-t0+2.5}
 // Seth's own recording; the browser violin above is only the fallback
-var REC=new Audio('/audio/seth-silent-night.mp3');REC.preload='auto';REC.setAttribute('playsinline','');
+var REC=new Audio('/audio/seth-silent-night.mp3?v=3');REC.preload='auto';REC.setAttribute('playsinline','');
 function synth(onEnd){var a=ac();if(!a){playing=false;onEnd&&onEnd();return}
  var total=score(a,a.destination,a.currentTime+.15)*1000;setTimeout(function(){playing=false;onEnd&&onEnd()},total)}
 function play(onEnd){if(playing)return;playing=true;burst=2.5;
