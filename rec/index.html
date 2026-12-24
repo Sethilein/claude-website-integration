@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Recorder · Seth Schwarz</title>
+<meta name="theme-color" content="#000000">
+<style>
+@font-face{font-family:"Chivo";font-weight:100 900;font-display:swap;src:url("/fonts/chivo-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Plex";font-weight:500;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;color:#fff;font-family:Chivo,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+.lab{font:500 11px/1.5 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;color:#a8a8a8}
+h1{font:600 32px/1.05 Chivo;margin:6px 0 14px}
+#rec{width:100%;border:0;background:#E4007C;color:#fff;font:500 15px/1 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;padding:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px}
+#rec i{width:14px;height:14px;border-radius:50%;background:#fff;display:inline-block}
+#rec.on i{border-radius:2px}
+#rec.on{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{background:#a8005b}}
+@media (prefers-reduced-motion:reduce){#rec.on{animation:none}}
+.meter{height:10px;background:#1c1c1c;margin:12px 0 6px;position:relative;overflow:hidden}
+.meter b{position:absolute;inset:0 auto 0 0;width:0;background:#fff;transition:width .05s}
+.meter b.hot{background:#E4007C}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+#t{font:600 40px/1 Chivo;font-variant-numeric:tabular-nums}
+#hint{color:#bbb;font-size:15px;line-height:1.5;margin:10px 0}
+audio{width:100%;margin:14px 0 6px}
+.btn{display:block;width:100%;text-align:center;border:1px solid #fff;background:transparent;color:#fff;font:500 13px/1 Plex,monospace;letter-spacing:.18em;text-transform:uppercase;padding:16px;margin-top:8px;cursor:pointer;text-decoration:none}
+.hide{display:none!important}
+ul{color:#bbb;font-size:14px;line-height:1.6;padding-left:18px;margin:18px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="lab">Seth Schwarz · recorder</div>
+  <h1>Record the violin</h1>
+  <button id="rec" type="button"><i></i><span id="rl">Record</span></button>
+  <div class="meter"><b id="lv"></b></div>
+  <div class="row"><span class="lab" id="st">Ready</span><span id="t">0:00</span></div>
+  <p id="hint">The level should touch the right side only on your loudest notes. If it turns pink, step back from the phone.</p>
+  <section id="done" class="hide">
+    <audio id="pl" controls playsinline></audio>
+    <button class="btn" id="share" type="button">Send the recording</button>
+    <a class="btn" id="dl" href="#" download="seth-silent-night">Save the file</a>
+    <button class="btn" id="again" type="button">Record again</button>
+  </section>
+  <ul>
+    <li>Phone 1 to 2 metres from the violin, microphone towards you.</li>
+    <li>Two seconds of quiet before the first note, three after the last.</li>
+    <li>“Send the recording” opens the share sheet: send it to yourself, or save it to Files and drop it into the Claude chat.</li>
+  </ul>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+let stream=null,rec=null,chunks=[],ac=null,an=null,raf=0,t0=0,blob=null,url=null,type='';
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function pick(){const c=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'];for(const x of c){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(x))return x}catch(e){}}return ''}
+async function start(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},sampleRate:{ideal:48000}}});
+  }catch(e){$('st').textContent='No microphone access';$('hint').textContent='Allow the microphone for sethschwarz.com in your browser settings, then try again.';return}
+  ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=2048;src.connect(an);
+  type=pick();try{rec=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:256000}):new MediaRecorder(stream)}catch(e){rec=new MediaRecorder(stream)}
+  type=rec.mimeType||type||'audio/mp4';chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.onstop=finish;rec.start(500);
+  t0=performance.now();$('rec').classList.add('on');$('rl').textContent='Stop';$('st').textContent='Recording';$('done').classList.add('hide');meter();
+}
+function meter(){const d=new Float32Array(an.fftSize);const lv=$('lv');(function f(){an.getFloatTimeDomainData(d);let p=0;for(const v of d)p=Math.max(p,Math.abs(v));lv.style.width=Math.min(100,p*100)+'%';lv.classList.toggle('hot',p>.95);$('t').textContent=fmt((performance.now()-t0)/1000);raf=requestAnimationFrame(f)})()}
+function stop(){if(rec&&rec.state!=='inactive')rec.stop();cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());try{ac&&ac.close()}catch(e){}$('rec').classList.remove('on');$('rl').textContent='Record';$('lv').style.width='0'}
+function finish(){
+  blob=new Blob(chunks,{type});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+  const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';const name='seth-silent-night-'+new Date().toTimeString().slice(0,5).replace(':','')+'.'+ext;
+  $('pl').src=url;$('dl').href=url;$('dl').download=name;$('dl').dataset.name=name;$('done').classList.remove('hide');$('st').textContent='Done · '+(blob.size/1048576).toFixed(1)+' MB';
+}
+$('rec').addEventListener('click',()=>{if(rec&&rec.state==='recording')stop();else start()});
+$('again').addEventListener('click',()=>{$('done').classList.add('hide');start()});
+$('share').addEventListener('click',async()=>{if(!blob)return;const f=new File([blob],$('dl').dataset.name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Silent Night recording'})}catch(e){}}else{$('dl').click()}});
+}
+</script>
+</body>
+</html>
