@@ -34,12 +34,22 @@ h1{overflow-wrap:anywhere;margin:4px 0 10px;font:600 clamp(26px,7.4vw,40px)/1.06
 input{flex:1;min-width:0;background:#0d0d0d;border:1px solid #444;color:#fff;font:500 17px/1 Chivo;padding:13px 12px;border-radius:0;outline:none}
 input:focus{border-color:#fff}
 input::placeholder{color:#777}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:0;padding:15px 16px;font:500 13px/1 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:0;padding:15px 16px;font:500 13px/1.25 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;text-align:center}
 .pk{background:var(--pk);color:#fff}
 .ol{background:transparent;color:#fff;border:1px solid #fff;margin-top:8px}
 .two{display:flex;gap:8px}.two .btn{margin-top:8px}
 .card{margin:12px auto 0;width:min(100%,46vh);aspect-ratio:4/5;position:relative}
 .card canvas{width:100%;height:100%;display:block;border:1px solid #2a2a2a}
+.ov{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.3);border:0;padding:0;color:#fff;cursor:pointer;font:500 13px/1 Plex,monospace;letter-spacing:.2em;text-transform:uppercase}
+.ov i{width:104px;height:104px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 30px rgba(0,0,0,.55)}
+.ov i::before{content:"";border-left:34px solid #000;border-top:21px solid transparent;border-bottom:21px solid transparent;margin-left:9px}
+.ov span{text-shadow:0 2px 10px #000}
+.ov.pulse i{animation:pp 1.8s ease-in-out infinite}
+@keyframes pp{50%{transform:scale(1.09)}}
+@media (prefers-reduced-motion:reduce){.ov.pulse i{animation:none}}
+.ov.playing{background:transparent;justify-content:flex-start;align-items:flex-start;padding:12px 0 0 12px}
+.ov.playing i{display:none}
+.ov.playing span{background:rgba(0,0,0,.62);padding:8px 10px;font-size:11px;text-shadow:none}
 p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
 .hide{display:none!important}
 .sig{font:400 26px/1 "Cinq Noire";margin:20px 0 0}
@@ -65,9 +75,9 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
   <section id="recv" class="hide">
     <div class="lab" id="rLab">Someone sent you a card</div>
     <h1 id="rH">A card for you</h1>
-    <button class="btn pk" id="open" type="button">▶ Open it, sound on</button>
+    <button class="btn pk" id="open" type="button">▶ Play · sound on</button>
   </section>
-  <div class="card"><canvas id="cv" width="1080" height="1350" aria-label="The Christmas card"></canvas></div>
+  <div class="card"><canvas id="cv" width="1080" height="1350" aria-label="The Christmas card"></canvas><button class="ov hide" id="ov" type="button" aria-label="Play Silent Night"><i></i><span id="ovl">Tap to play · sound on</span></button></div>
   <section id="after" class="hide">
     <a class="btn pk" href="/xmas/" id="mk" style="margin-top:14px">Send one back</a>
   </section>
@@ -174,7 +184,7 @@ function play(onEnd){if(playing)return;playing=true;burst=2.5;
  REC.onended=fin;REC.currentTime=0;
  var p=REC.play();if(p&&p.catch)p.catch(function(){done=true;synth(onEnd)})}
 function unlock(){var a=ac();if(!a)return;var b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}
-['touchend','click'].forEach(function(e){document.addEventListener(e,unlock,{once:true,passive:true})});
+if(!receiving)['touchend','click'].forEach(function(e){document.addEventListener(e,unlock,{once:true,passive:true})});
 
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(function(){el.classList.remove('on')},2200)}
 
@@ -183,10 +193,33 @@ if(receiving){
   $('maker').classList.add('hide');$('recv').classList.remove('hide');
   $('rH').textContent='A card for '+TO;
   $('rLab').textContent=FROM?('From '+FROM):'Someone sent you a card';
-  $('note').textContent='Sound on: Seth plays Silent Night on the violin.';
+  $('note').textContent='No sound? Turn the volume up, and end any call or recording on this phone.';
   document.title='A Christmas card for '+TO+' · Seth Schwarz';
-  $('open').addEventListener('click',function(){var b=this;b.textContent='♪ Seth plays Silent Night';b.disabled=true;play(function(){b.disabled=false;b.textContent='▶ Play it again'});$('after').classList.remove('hide');
-    if(FROM){$('mk').href='/xmas/?to='+encodeURIComponent(FROM)+'&from='+encodeURIComponent(TO);$('mk').textContent='Send one back to '+FROM}});
+  var ob=$('open'),ov=$('ov'),ovl=$('ovl'),started=false,lastStart=0,useSynth=false;
+  function ui(st){
+    ob.textContent=st==='playing'?'❚❚ Pause · Silent Night':st==='paused'?'▶ Continue':st==='ended'?'▶ Play it again':'▶ Play · sound on';
+    ov.className='ov '+(st==='playing'?'playing':'pulse');
+    ovl.textContent=st==='playing'?'♪ Playing · tap to pause':st==='paused'?'Tap to continue':st==='ended'?'Play it again':'Tap to play · sound on';
+    ov.setAttribute('aria-label',st==='playing'?'Pause':'Play Silent Night')}
+  function reveal(){$('after').classList.remove('hide');
+    if(FROM){$('mk').href='/xmas/?to='+encodeURIComponent(FROM)+'&from='+encodeURIComponent(TO);$('mk').textContent='Send one back to '+FROM}}
+  function begin(){started=true;lastStart=Date.now();reveal();burst=2.5;
+    if(useSynth){if(playing)return;playing=true;ui('playing');synth(function(){ui('ended')});return}
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    REC.muted=false;REC.volume=1;if(REC.ended)REC.currentTime=0;
+    var p=REC.play();if(p&&p.catch)p.catch(function(err){started=false;if(!err||err.name!=='NotAllowedError')useSynth=true;ui('idle')})}
+  function toggle(){if(Date.now()-lastStart<600)return;if(useSynth){begin();return}if(!REC.paused&&!REC.ended)REC.pause();else begin()}
+  REC.addEventListener('playing',function(){ui('playing')});
+  REC.addEventListener('pause',function(){if(!REC.ended)ui('paused')});
+  REC.addEventListener('ended',function(){ui('ended')});
+  REC.addEventListener('error',function(){useSynth=true});
+  ob.addEventListener('click',toggle);ov.addEventListener('click',toggle);
+  // play directly: at once where the browser allows it, otherwise on the first tap anywhere on the page
+  function first(e){if(started)return;var t=e.target;if(t&&t.closest&&t.closest('a[href],#open,#ov'))return;begin()}
+  document.addEventListener('touchend',first,{passive:true});document.addEventListener('click',first);
+  document.documentElement.style.cursor='pointer';
+  ui('idle');
+  try{var p0=REC.play();if(p0&&p0.then)p0.then(function(){started=true;lastStart=Date.now();reveal()}).catch(function(){})}catch(e){}
 }else{
   ['to','from'].forEach(function(id){$(id).addEventListener('input',redraw)});
   $('ph').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){own=im;redraw();$('phl').firstChild.textContent='✓ Your photo is on the card ';toast('Your photo travels with the image you send')};im.src=u});
@@ -204,7 +237,7 @@ if(receiving){
   $('save').addEventListener('click',function(){var v=cur();blob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='christmas-card-'+(v[0]||'night-side').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.jpg';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)})});
   $('hear').addEventListener('click',function(){var b=this;b.textContent='♪ Playing';play(function(){b.textContent='▶ Hear it'})});
 }
-window.__xmas={draw:draw,play:play,score:score,state:function(){return {receiving:receiving,to:TO,from:FROM,playing:playing}}};
+window.__xmas={draw:draw,play:play,score:score,rec:REC,state:function(){return {receiving:receiving,to:TO,from:FROM,playing:playing||(!REC.paused&&!REC.ended)}}};
 })();
 </script>
 </body>
