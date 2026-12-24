@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Merry Christmas from the night side · Seth Schwarz</title>
-<meta name="description" content="Send someone a Christmas card from the night side, with snow and Silent Night on the violin. Advent door 24 by Seth Schwarz.">
+<meta name="description" content="Send someone a Christmas card from the night side, with snow and Seth playing Silent Night on the violin. Advent door 24 by Seth Schwarz.">
 <meta name="theme-color" content="#000000">
 <meta property="og:title" content="Merry Christmas from the night side">
 <meta property="og:description" content="Someone sent you a Christmas card. Open it, sound on.">
@@ -67,7 +67,7 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
     <a class="btn pk" href="/xmas/" id="mk" style="margin-top:14px">Send one back</a>
     <a class="btn ol" href="/#sweatheart-level3">Play the Christmas level</a>
   </section>
-  <p class="t" id="note">Your card comes with snow and Silent Night on a violin that lives in the browser. Whoever opens your link hears it. Your own photo goes out with the image you send; the link itself shows Seth.</p>
+  <p class="t" id="note">Your card comes with snow and Seth playing Silent Night on the violin. Whoever opens your link hears it. Your own photo goes out with the image you send; the link itself shows Seth.</p>
   <div class="sig">SETH SCHWARZ</div>
 </main>
 <div id="toast"></div>
@@ -98,46 +98,71 @@ function photo(){var im=own||(phReady?PH:null);if(!im)return;var W=1080,H=930,r=
   c.save();c.beginPath();c.rect(0,0,W,H);c.clip();c.drawImage(im,ox,oy,w,h);c.restore();if(own)gray(0,0,W,H);var g=c.createLinearGradient(0,560,0,930);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');c.fillStyle=g;c.fillRect(0,0,W,H)}
 function draw(to,from){
   c.fillStyle='#000';c.fillRect(0,0,1080,1350);photo();
-  for(var i=0;i<seedFlakes.length;i++){var f=seedFlakes[i];var a=.22+.6*(f[1]/910);if(Math.hypot(f[0]-900,f[1]-170)<110)continue;if(f[3]&&f[1]<700)continue;if(f[1]>870&&f[0]>640)continue;
+  for(var i=0;i<seedFlakes.length;i++){var f=seedFlakes[i];var a=.22+.6*(f[1]/910);if(Math.hypot(f[0]-900,f[1]-170)<110)continue;if(f[3]&&f[1]<700)continue;if(f[1]>870&&f[0]>600)continue;
     if(f[3])heart(f[0],f[1],f[2],'rgba(255,255,255,'+a+')');else{c.fillStyle='rgba(255,255,255,'+a+')';c.beginPath();c.arc(f[0],f[1],f[2]*.32,0,6.283);c.fill()}}
-  heart(900,170,52,'#E4007C');if(!own&&phReady){c.fillStyle='rgba(255,255,255,.6)';c.font='500 18px Plex, monospace';c.textAlign='right';c.fillText('PHOTO: GABRIELA SLEGROVA SOLMS',1050,905);c.textAlign='left'}
+  heart(900,170,52,'#E4007C');if(!own&&phReady){c.fillStyle='rgba(255,255,255,.6)';c.font='500 18px Plex, monospace';c.textAlign='right';c.fillText('PHOTO: GABRIELA SLEGROVA SOLMS',1010,905);c.textAlign='left'}
   c.fillStyle='#bdbdbd';c.font='500 30px Plex, monospace';c.textBaseline='alphabetic';
   spaced('MERRY CHRISTMAS',96,1005,7);
   var name=(to||'you')+'.';c.fillStyle='#fff';var s=fit(name,890,112,'600');c.font='600 '+s+'px Chivo';c.fillText(name,96,1005+s*1.02);
   c.fillStyle='#bdbdbd';c.font='500 30px Plex, monospace';
   var fl='FROM THE NIGHT SIDE'+(from?' · '+from.toUpperCase():''),fs=30,sp7=7;function wid(){c.font='500 '+fs+'px Plex, monospace';var w=0;for(var i=0;i<fl.length;i++)w+=c.measureText(fl[i]).width+sp7;return w}while(wid()>888&&fs>16){fs-=1;sp7=Math.max(2,sp7-.3)}c.font='500 '+fs+'px Plex, monospace';spaced(fl,96,1185,sp7);
   c.fillStyle='#fff';c.font='400 50px "Cinq Noire"';c.fillText('SETH SCHWARZ',96,1272);
-  c.fillStyle='#8a8a8a';c.font='500 22px Plex, monospace';c.textAlign='right';c.fillText('SETHSCHWARZ.COM/D24',984,1272);c.textAlign='left';
+  c.fillStyle='#8a8a8a';c.font='500 22px Plex, monospace';c.textAlign='right';c.fillText('SETHSCHWARZ.COM/XMAS',984,1272);c.textAlign='left';
 }
 function cur(){return receiving?[TO,FROM]:[clean($('to').value),clean($('from').value)]}
 function redraw(){var v=cur();draw(v[0],v[1])}
 var fontsReady=Promise.all(['600 40px Chivo','500 20px Plex','40px "Cinq Noire"'].map(function(f){return document.fonts&&document.fonts.load?document.fonts.load(f).catch(function(){}):0}));
 fontsReady.then(redraw);redraw();
 
-// ---------- Silent Night on a browser violin (melody, public domain) ----------
+// ---------- Silent Night (melody public domain): violin, strings, bass and bells, rendered in the browser ----------
 var AC=null,playing=false;
-var N={G4:392,A4:440,F4:349.23,E4:329.63,D4:293.66,C4:261.63,D5:587.33,C5:523.25,B4:493.88,Bb4:466.16,F5:698.46,E5:659.25};
-// Stille Nacht, the whole verse: [note, beats] in 6/8 at a slow lilt
+var F={C3:130.81,G2:98,F2:87.31,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G3:196,B3:246.94,A3:220};
 var MEL=[['G4',1.5],['A4',.5],['G4',1],['E4',3],['G4',1.5],['A4',.5],['G4',1],['E4',3],['D5',2],['D5',1],['B4',3],['C5',2],['C5',1],['G4',3],
  ['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],
- ['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],['C5',3],['E5',3],['C5',1.5],['G4',.5],['E4',1],['G4',1.5],['F4',.5],['D4',1],['C4',4.5]];
+ ['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],['C5',3],['E5',3],['C5',1.5],['G4',.5],['E4',1],['G4',1.5],['F4',.5],['D4',1],['C4',6]];
+// one chord per bar of three beats (the last chord holds two bars)
+var CH=['C','C','C','C','G','G','C','C','F','F','C','C','F','F','C','C','G','G7','C','C','C','G7','C','C'];
+var CHN={C:['C4','E4','G4'],G:['B3','D4','G4'],G7:['B3','F4','G4'],F:['A3','C4','F4']},BASS={C:'C3',G:'G2',G7:'G2',F:'F2'};
 function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(AC.state!=='running')AC.resume();return AC}
-function violin(t,f,d,out){var a=AC,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter(),vib=a.createOscillator(),vg=a.createGain();
- o.type='sawtooth';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f;o2.detune.value=7;
- vib.frequency.value=5.4;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.006,t+.35);vib.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
- lp.type='lowpass';lp.frequency.setValueAtTime(1400,t);lp.frequency.linearRampToValueAtTime(2600,t+.25);lp.Q.value=1.2;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.12);g.gain.setValueAtTime(.16,t+Math.max(.15,d-.18));g.gain.linearRampToValueAtTime(0,t+d+.05);
- o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(out);[o,o2,vib].forEach(function(x){x.start(t);x.stop(t+d+.1)})}
-function play(onEnd){var a=ac();if(!a){onEnd&&onEnd();return}
- if(playing)return;playing=true;burst=2.5;
- var out=a.createGain();out.gain.value=.9;
- var dl=a.createDelay();dl.delayTime.value=.33;var fb=a.createGain();fb.gain.value=.28;var wet=a.createGain();wet.gain.value=.25;
- out.connect(a.destination);out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(a.destination);
- var bt=.42,t=a.currentTime+.15;
- for(var i=0;i<MEL.length;i++){var d=MEL[i][1]*bt;violin(t,N[MEL[i][0]],d*.98,out);t+=d}
- var total=(t-a.currentTime)*1000;
- setTimeout(function(){playing=false;onEnd&&onEnd()},total+400);
- return total}
+function noiseBuf(a,sec){var n=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function hall(a){var sec=3.2,n=Math.floor(a.sampleRate*sec),b=a.createBuffer(2,n,a.sampleRate);for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<n;i++){var t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<a.sampleRate*.012?i/(a.sampleRate*.012):1)}}var cv=a.createConvolver();cv.buffer=b;return cv}
+function violin(a,t,f,d,out,nb,acc){
+  var g=a.createGain(),body=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;
+  var oscs=[-6,0,5].map(function(dt){var o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;o.connect(body);return o});
+  // violin body resonances
+  var last=body;[[290,4,6],[470,3,4],[1100,2.5,3],[2600,2,4]].forEach(function(r){var pk=a.createBiquadFilter();pk.type='peaking';pk.frequency.value=r[0];pk.Q.value=r[1];pk.gain.value=r[2];last.connect(pk);last=pk});
+  var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;last.connect(hp);hp.connect(lp);lp.connect(g);
+  // delayed vibrato
+  var vib=a.createOscillator(),vg=a.createGain();vib.frequency.value=5.3;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(0,t+.18);vg.gain.linearRampToValueAtTime(f*.0055,t+.55);vib.connect(vg);oscs.forEach(function(o){vg.connect(o.frequency)});
+  // bow: a soft swell, a little stronger on the long notes
+  var pk2=.11*(acc||1),end=t+d;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk2*.8,t+.09);g.gain.linearRampToValueAtTime(pk2,t+Math.min(.6,d*.5));g.gain.setValueAtTime(pk2,Math.max(t+.1,end-.12));g.gain.linearRampToValueAtTime(0,end+.08);
+  // bow hair noise
+  var ns=a.createBufferSource();ns.buffer=nb;var bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.8;var ng=a.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.012*(acc||1),t+.06);ng.gain.linearRampToValueAtTime(.004,t+.3);ng.gain.linearRampToValueAtTime(0,end+.05);ns.connect(bp);bp.connect(ng);ng.connect(out);
+  g.connect(out);oscs.concat([vib]).forEach(function(o){o.start(t);o.stop(end+.15)});ns.start(t,Math.random()*1.5);ns.stop(end+.1)}
+function pad(a,t,d,notes,out){notes.forEach(function(n,i){var o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type='sawtooth';o2.type='sawtooth';o.frequency.value=F[n];o2.frequency.value=F[n];o2.detune.value=9;lp.type='lowpass';lp.frequency.value=900;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.9);g.gain.setValueAtTime(.022,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d+.6);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(out);[o,o2].forEach(function(x){x.start(t);x.stop(t+d+.7)})})}
+function bass(a,t,f,out){var o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(g);g.connect(out);o.start(t);o.stop(t+1.7)}
+function bell(a,t,f,out){[1,2.76,5.4].forEach(function(m,i){var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035/(i+1),t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+2.2/(i+1));o.connect(g);g.connect(out);o.start(t);o.stop(t+2.4)})}
+function score(a,dest,t0){
+  var bt=.5,dry=a.createGain(),rv=hall(a),wet=a.createGain(),comp=a.createDynamicsCompressor();dry.gain.value=.85;wet.gain.value=.38;
+  comp.threshold.value=-14;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.25;
+  dry.connect(comp);dry.connect(rv);rv.connect(wet);wet.connect(comp);comp.connect(dest);
+  var nb=noiseBuf(a,2),t=t0,bar=3*bt;
+  // two bars of strings and bells before the violin comes in
+  var intro=2*bar;pad(a,t,intro,CHN.C,dry);bell(a,t,F.G4*2,dry);bell(a,t+bar,F.E4*2,dry);bass(a,t,F.C3,dry);bass(a,t+bar,F.C3,dry);t+=intro;
+  for(var i=0;i<CH.length;i++){var c=CH[i],bt0=t+i*bar,len=(i===CH.length-1)?bar*1.5:bar;pad(a,bt0,len,CHN[c],dry);bass(a,bt0,F[BASS[c]],dry);if(i%2===0)bell(a,bt0,F[CHN[c][2]]*2,dry)}
+  var m=t;for(var j=0;j<MEL.length;j++){var d=MEL[j][1]*bt;violin(a,m,F[MEL[j][0]],d+.03,dry,nb,d>=1.4?1.15:1);m+=d}
+  return m-t0+2.5}
+// Seth's own recording; the browser violin above is only the fallback
+var REC=new Audio('/audio/seth-silent-night.mp3');REC.preload='auto';REC.setAttribute('playsinline','');
+function synth(onEnd){var a=ac();if(!a){playing=false;onEnd&&onEnd();return}
+ var total=score(a,a.destination,a.currentTime+.15)*1000;setTimeout(function(){playing=false;onEnd&&onEnd()},total)}
+function play(onEnd){if(playing)return;playing=true;burst=2.5;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ var done=false,fin=function(){if(done)return;done=true;playing=false;onEnd&&onEnd()};
+ REC.onended=fin;REC.currentTime=0;
+ var p=REC.play();if(p&&p.catch)p.catch(function(){done=true;synth(onEnd)})}
 function unlock(){var a=ac();if(!a)return;var b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}
 ['touchend','click'].forEach(function(e){document.addEventListener(e,unlock,{once:true,passive:true})});
 
@@ -148,9 +173,9 @@ if(receiving){
   $('maker').classList.add('hide');$('recv').classList.remove('hide');
   $('rH').textContent='A card for '+TO;
   $('rLab').textContent=FROM?('From '+FROM):'Someone sent you a card';
-  $('note').textContent='Sound on: Silent Night, played on a violin that lives in your browser.';
+  $('note').textContent='Sound on: Seth plays Silent Night on the violin.';
   document.title='A Christmas card for '+TO+' · Seth Schwarz';
-  $('open').addEventListener('click',function(){var b=this;b.textContent='Merry Christmas';b.disabled=true;play(function(){b.disabled=false;b.textContent='▶ Play it again'});$('after').classList.remove('hide');
+  $('open').addEventListener('click',function(){var b=this;b.textContent='♪ Seth plays Silent Night';b.disabled=true;play(function(){b.disabled=false;b.textContent='▶ Play it again'});$('after').classList.remove('hide');
     if(FROM){$('mk').href='/xmas/?to='+encodeURIComponent(FROM)+'&from='+encodeURIComponent(TO);$('mk').textContent='Send one back to '+FROM}});
 }else{
   ['to','from'].forEach(function(id){$(id).addEventListener('input',redraw)});
@@ -169,7 +194,7 @@ if(receiving){
   $('save').addEventListener('click',function(){var v=cur();blob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='christmas-card-'+(v[0]||'night-side').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.jpg';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)})});
   $('hear').addEventListener('click',function(){var b=this;b.textContent='♪ Playing';play(function(){b.textContent='▶ Hear it'})});
 }
-window.__xmas={draw:draw,play:play,state:function(){return {receiving:receiving,to:TO,from:FROM,playing:playing}}};
+window.__xmas={draw:draw,play:play,score:score,state:function(){return {receiving:receiving,to:TO,from:FROM,playing:playing}}};
 })();
 </script>
 </body>
