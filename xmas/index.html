@@ -21,6 +21,12 @@ body{min-height:100dvh;overflow-x:hidden}
 header,main{position:relative;z-index:1}
 header{padding:max(12px,env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lab{font:500 11px/1.5 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+a.playpill{color:#000;background:#fff;text-decoration:none;font:500 11px/1 Plex,monospace;letter-spacing:.16em;text-transform:uppercase;border-radius:20px;padding:9px 13px;white-space:nowrap}
+.game{display:block;background:#fff;color:#000;text-decoration:none;padding:16px;margin:14px 0 0}
+.game .lab{color:#444}
+.game b{display:block;font:600 26px/1.1 Chivo;margin:4px 0 6px}
+.game .gd{display:block;font-size:15px;line-height:1.45;color:#222}
+.game .gb{display:block;background:#000;color:#fff;text-align:center;font:500 13px/1 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;padding:15px;margin-top:12px}
 a.back{color:#fff;text-decoration:none;font:500 11px/1 Plex,monospace;letter-spacing:.16em;text-transform:uppercase;border:1px solid #444;border-radius:20px;padding:8px 12px;white-space:nowrap}
 main{max-width:560px;margin:0 auto;padding:8px 16px 40px}
 h1{overflow-wrap:anywhere;margin:4px 0 10px;font:600 clamp(26px,7.4vw,40px)/1.06 Chivo}
@@ -43,7 +49,7 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
-<header><span class="lab">Advent · Door 24</span><a class="back" href="/advent/#d24">← Door 24</a></header>
+<header><a class="lab" href="/advent/#d24" style="text-decoration:none">← Advent · Door 24</a><a class="playpill" href="/#sweatheart-level3">▶ Play the game</a></header>
 <main>
   <!-- maker -->
   <section id="maker">
@@ -54,7 +60,6 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
     <button class="btn pk" id="send" type="button">Send the card</button>
     <label class="btn ol" id="phl" style="margin-top:8px">＋ Use your own photo<input id="ph" type="file" accept="image/*" style="display:none"></label>
     <div class="two"><button class="btn ol" id="save" type="button">Save image</button><button class="btn ol" id="hear" type="button">▶ Hear it</button></div>
-    <a class="lab" href="/#sweatheart-level3" style="display:block;margin-top:12px;color:#fff;text-decoration:none">Then play the Christmas level ↗</a>
   </section>
   <!-- receiver -->
   <section id="recv" class="hide">
@@ -65,8 +70,13 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
   <div class="card"><canvas id="cv" width="1080" height="1350" aria-label="The Christmas card"></canvas></div>
   <section id="after" class="hide">
     <a class="btn pk" href="/xmas/" id="mk" style="margin-top:14px">Send one back</a>
-    <a class="btn ol" href="/#sweatheart-level3">Play the Christmas level</a>
   </section>
+  <a class="game" id="game" href="/#sweatheart-level3">
+    <span class="lab">There is a game in this card</span>
+    <b>Sweat Heartz · Christmas level</b>
+    <span class="gd">Catch the hearts on the beat. Every heart you hit puts an elf hat on someone in the crowd, and the crowd starts to sing.</span>
+    <span class="gb">▶ Play the game</span>
+  </a>
   <p class="t" id="note">Your card comes with snow and Seth playing Silent Night on the violin. Whoever opens your link hears it. Your own photo goes out with the image you send; the link itself shows Seth.</p>
   <div class="sig">SETH SCHWARZ</div>
 </main>
@@ -107,7 +117,7 @@ function draw(to,from){
   c.fillStyle='#bdbdbd';c.font='500 30px Plex, monospace';
   var fl='FROM THE NIGHT SIDE'+(from?' · '+from.toUpperCase():''),fs=30,sp7=7;function wid(){c.font='500 '+fs+'px Plex, monospace';var w=0;for(var i=0;i<fl.length;i++)w+=c.measureText(fl[i]).width+sp7;return w}while(wid()>888&&fs>16){fs-=1;sp7=Math.max(2,sp7-.3)}c.font='500 '+fs+'px Plex, monospace';spaced(fl,96,1185,sp7);
   c.fillStyle='#fff';c.font='400 50px "Cinq Noire"';c.fillText('SETH SCHWARZ',96,1272);
-  c.fillStyle='#8a8a8a';c.font='500 22px Plex, monospace';c.textAlign='right';c.fillText('SETHSCHWARZ.COM/XMAS',984,1272);c.textAlign='left';
+  c.fillStyle='#8a8a8a';c.font='500 22px Plex, monospace';c.textAlign='right';c.fillText('SETHSCHWARZ.COM/XMAS',984,1272);c.fillStyle='#bdbdbd';c.fillText('A CARD AND A GAME INSIDE',984,1238);c.textAlign='left';
 }
 function cur(){return receiving?[TO,FROM]:[clean($('to').value),clean($('from').value)]}
 function redraw(){var v=cur();draw(v[0],v[1])}
