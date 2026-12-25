@@ -67,8 +67,8 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
     <h1>Who gets your card?</h1>
     <div class="row"><input id="to" maxlength="22" autocomplete="off" placeholder="Their name" aria-label="Their name"></div>
     <div class="row"><input id="from" maxlength="22" autocomplete="off" placeholder="Your name (optional)" aria-label="Your name"></div>
+    <label class="btn ol" id="phl" style="margin:0 0 8px">＋ Add your own photo<input id="ph" type="file" accept="image/*" style="display:none"></label>
     <button class="btn pk" id="send" type="button">Send the card</button>
-    <label class="btn ol" id="phl" style="margin-top:8px">＋ Use your own photo<input id="ph" type="file" accept="image/*" style="display:none"></label>
     <div class="two"><button class="btn ol" id="save" type="button">Save image</button><button class="btn ol" id="hear" type="button">▶ Hear it</button></div>
   </section>
   <!-- receiver -->
@@ -80,6 +80,7 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
   <div class="card"><canvas id="cv" width="1080" height="1350" aria-label="The Christmas card"></canvas><button class="ov hide" id="ov" type="button" aria-label="Play Silent Night"><i></i><span id="ovl">Tap to play · sound on</span></button></div>
   <section id="after" class="hide">
     <a class="btn pk" href="/xmas/" id="mk" style="margin-top:14px">Send one back</a>
+    <a class="btn ol" href="/xmas/?make=1" id="po">Pass it on with your photo</a>
   </section>
   <a class="game" id="game" href="/#sweatheart-level3">
     <span class="lab">There is a game in this card</span>
@@ -96,7 +97,7 @@ p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
 var $=function(i){return document.getElementById(i)};
 function clean(s){return Array.from(String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim()).slice(0,22).join('')}
 var qs=new URLSearchParams(location.search), TO=clean(qs.get('to')), FROM=clean(qs.get('from'));
-var receiving=!!TO;
+var receiving=!!TO&&!qs.has('make'); // ?make=1: write a card, names filled in; ?to= alone: a received card
 
 // ---------- snow ----------
 var sc=$('snow'),sx=sc.getContext('2d'),fl=[],RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -202,7 +203,8 @@ if(receiving){
     ovl.textContent=st==='playing'?'♪ Playing · tap to pause':st==='paused'?'Tap to continue':st==='ended'?'Play it again':'Tap to play · sound on';
     ov.setAttribute('aria-label',st==='playing'?'Pause':'Play Silent Night')}
   function reveal(){$('after').classList.remove('hide');
-    if(FROM){$('mk').href='/xmas/?to='+encodeURIComponent(FROM)+'&from='+encodeURIComponent(TO);$('mk').textContent='Send one back to '+FROM}}
+    var me='&from='+encodeURIComponent(TO);$('po').href='/xmas/?make=1'+me;$('mk').href='/xmas/?make=1'+(FROM?'&to='+encodeURIComponent(FROM):'')+me;
+    if(FROM)$('mk').textContent='Send one back to '+FROM}
   function begin(){started=true;lastStart=Date.now();reveal();burst=2.5;
     if(useSynth){if(playing)return;playing=true;ui('playing');synth(function(){ui('ended')});return}
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -221,8 +223,9 @@ if(receiving){
   ui('idle');
   try{var p0=REC.play();if(p0&&p0.then)p0.then(function(){started=true;lastStart=Date.now();reveal()}).catch(function(){})}catch(e){}
 }else{
+  $('to').value=TO;$('from').value=FROM;if(TO)$('maker').querySelector('h1').textContent='Your card for '+TO;redraw();
   ['to','from'].forEach(function(id){$(id).addEventListener('input',redraw)});
-  $('ph').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){own=im;redraw();$('phl').firstChild.textContent='✓ Your photo is on the card ';toast('Your photo travels with the image you send')};im.src=u});
+  $('ph').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){own=im;redraw();$('phl').firstChild.textContent='✓ Your photo is on the card ';toast('Your photo travels with the image you send')};im.onerror=function(){toast('This photo cannot be opened. Try another one')};im.src=u});
   function link(){var v=cur();return location.origin+'/xmas/?to='+encodeURIComponent(v[0])+(v[1]?'&from='+encodeURIComponent(v[1]):'')}
   function blob(cb){cv.toBlob(function(b){cb(b)},'image/jpeg',.93)}
   $('send').addEventListener('click',function(){var v=cur();if(!v[0]){$('to').focus();toast('Type their name first');return}
