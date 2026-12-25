@@ -467,7 +467,7 @@ var SKY = {
  sunrise:{g:["#05061a","#7a2f5e","#FFD36B"], ground:["#7a3644","#1c0a17"], sil:"#0e040c", mt:"#461a40", sun:"#FFF1C9", stars:0}
 };
 // rules (tuned with the bots, see sims.js)
-var PERF = .06, GOOD = .12;       // timing windows (s)
+var PERF = .065, GOOD = .16;       // timing windows (s)
 var Z2 = 40, Z3 = 70, MELT = 100; // heat zones: x1 below 40, x2 to 70, x3 Sweatheart zone to 100, meltdown at 100
 var PHRASE_HEAT = 22;             // heat a fully played phrase adds (times the set's f)
 var DRINK = 20, START_HEAT = 20;  // one drink cools by 20
@@ -586,21 +586,28 @@ function startSet(i, sim) {
 }
 function mult() { return zoneOf(S.heat); }
 
-function press(kind, tt) {
+// Every tap counts (25 Dec 2026): judged when the finger touched the glass; LAG learns how late the sound reaches this player.
+var LAG = 0;
+function age(ev) { var a = ev && ev.timeStamp > 0 ? (performance.now() - ev.timeStamp) / 1000 : 0; return a > 0 && a < .3 ? a : 0; }
+function learn(off, k) { if (!S.sim) LAG = Math.max(-.06, Math.min(.25, LAG + off * k)); }
+function late() { return S.sim ? GOOD : GOOD + Math.max(0, LAG) + .05; }
+function near(kind, t, win) { var b = null, bd = win, i, e, d; for (i = 0; i < S.ev.length; i++) { e = S.ev[i]; if (e.j === 1 || kind && e.k !== kind) continue; d = Math.abs(e.t - t); if (d < bd) { bd = d; b = e; } if (e.t - t > win) break; } return b; }
+function press(kind, tt, ev) {
  if (S.mode !== "play") return;
  if (!S.sim && (clk.paused || S.resumeAt)) return;
- var t = tt == null ? songT() : tt;
+ var t = tt == null ? songT() - age(ev) - LAG : tt;
  if (!S.sim) { flashBtn(kind); if (tt == null) S.presses[kind]++; }
  if (t < -.3) return;                                  // count-in
  if (t < S.stunUntil) { say("dizzy…", "#FF3B3B"); return; }
  var bestE = null, bd = GOOD, i, e, d;
  for (i = 0; i < S.ev.length; i++) { e = S.ev[i]; if (e.t - t > GOOD) break; if (e.j || e.k !== kind) continue; d = Math.abs(e.t - t); if (d < bd) { bd = d; bestE = e; } }
  if (!bestE) {
+  if (tt == null) { e = near(kind, t, .34); if (e) learn(t - e.t, .3); }
   if (kind === "w") { say("no drop here", "#6FD0FF"); return; }
   S.combo = 0; S.st.sq++; S.love -= LOVE_SQUEAK; say("squeak", "#FF3B3B"); ringFlash("#FF3B3B"); squeak(); if (!S.sim) UX.haptic("miss");
   if (S.love <= 0) { S.love = 0; fail("love"); }
   return; }
- bestE.j = 1;
+ bestE.j = 1; if (tt == null) learn(t - bestE.t, .1);
  if (kind === "w") { S.heat = Math.max(0, S.heat - DRINK); S.st.w++; glug(); say("aaah · −20°", "#00E5FF"); ringFlash("#00E5FF"); splash(); if (!S.sim) UX.haptic("tap"); return; }
  var perfect = bd < PERF, z = zoneOf(S.heat), n = (perfect ? 2 : 1) * z;
  S.combo++; if (S.combo > S.st.streak) S.st.streak = S.combo;
@@ -626,7 +633,7 @@ function update(t, dt) {
  if (dt > .25) dt = .25; if (dt < 0) dt = 0;
  if (t > 0 && t < S.tEnd) { S.heat = Math.max(0, S.heat - LV[S.li].cool * dt); S.st.play += dt; if (S.heat >= Z3) S.st.zone += dt; }
  var i, e;
- for (i = 0; i < S.ev.length; i++) { e = S.ev[i]; if (e.t > t - GOOD) break; if (e.j) continue;
+ for (i = 0; i < S.ev.length; i++) { e = S.ev[i]; if (e.t > t - late()) break; if (e.j) continue;
   if (e.t >= S.stunFrom - .01 && e.t < S.stunUntil) { e.j = 3; continue; }
   e.j = 2;
   if (e.k === "n") { S.combo = 0; S.st.m++; S.love -= LOVE_MISS; say("missed", "#FF3B3B"); ringFlash("#FF3B3B"); if (!S.sim) UX.haptic("miss");
@@ -914,9 +921,10 @@ function frame() {
 
 // ---------- input ----------
 function focusGame() { try { cv.focus({preventScroll:true}); } catch (e) { try { cv.focus(); } catch (e2) {} } }
-function bindPress(el, kind) { el.addEventListener("pointerdown", function (ev) { ev.preventDefault(); ensureAudio(); press(kind); }); }
+function bindPress(el, kind) { el.addEventListener("pointerdown", function (ev) { ev.preventDefault(); ev.stopPropagation(); ensureAudio(); press(kind, null, ev); }); }
 bindPress($("bPlay"), "n"); bindPress($("bDrink"), "w");
-cv.addEventListener("pointerdown", function (ev) { if (S.mode === "play") { ev.preventDefault(); ensureAudio(); press("n"); } });
+cv.addEventListener("pointerdown", function (ev) { if (S.mode === "play") { ev.preventDefault(); ensureAudio(); var e = near("", songT() - age(ev) - LAG, GOOD); press(e ? e.k : "n", null, ev); } });
+$("ctrl").addEventListener("pointerdown", function (ev) { if (ev.target !== this || S.mode !== "play") return; ev.preventDefault(); ensureAudio(); var e = near("", songT() - age(ev) - LAG, GOOD); press(e ? e.k : "n", null, ev); });
 function click(id, fn) { $(id).addEventListener("click", function (ev) { ensureAudio(); fn(ev); }); }
 click("tGo", function () { if (loadSave()) continueWeek(); else startWeek(); focusGame(); });
 click("tOver", function () { startWeek(); focusGame(); });
