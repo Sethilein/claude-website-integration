@@ -293,7 +293,7 @@ body:not(.edit) .card{width:min(100%,max(230px,calc((100dvh - 268px - env(safe-a
  </div>
 </div>
 <div class="intro" id="upl" hidden>
- <div class="env"><h1 id="upT"></h1><div id="upB"><i></i></div><p id="upP" role="status"></p><button class="open" id="upX" type="button">Cancel</button></div>
+ <div class="env"><h1 id="upT"></h1><div id="upB"><i></i></div><p id="upP" role="status"></p><button class="open" id="upX" type="button">Cancel</button><button class="skip" id="upO" type="button" hidden>Skip this, upload the original</button></div>
 </div>
 <input type="file" id="gfP" accept="image/*" multiple hidden>
 <input type="file" id="gfV" accept="video/*" hidden>
@@ -4829,7 +4829,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         pick(k);
       };
       box.appendChild(b);
-      box.appendChild(elem('p', 'small', k === 'p' ? 'Up to 4 pictures. Anyone who has the card link can open them.' : 'Up to ' + MAXMB + ' MB, enough for one to two minutes from a phone. Anyone who has the card link can open it.'));
+      box.appendChild(elem('p', 'small', k === 'p' ? 'Up to 4 pictures. Anyone who has the card link can open them.' : 'Up to ' + MAXMB + ' MB. Your phone makes longer videos smaller by itself. Anyone who has the card link can open it.'));
     }
     if (k === 's' || k === 'x') {
       var sg = elem('div', 'seg');
@@ -5015,8 +5015,134 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       throw e;
     });
   }
+  /* the phone makes the video smaller before it goes up: at most 1280 px, 30 pictures a second, H.264, which plays everywhere */
+  function lib() {
+    return window.Mediabunny ? Promise.resolve(window.Mediabunny) : new Promise(function (ok, no) {
+      var e = document.createElement('script');
+      e.src = '/lib/mediabunny.js';
+      e.onload = function () {
+        window.Mediabunny ? ok(window.Mediabunny) : no(new Error('lib'));
+      };
+      e.onerror = function () {
+        no(new Error('lib'));
+      };
+      document.head.appendChild(e);
+    });
+  }
+  function squeeze(f) {
+    if (f.size < 12 * 1048576 || typeof VideoEncoder === 'undefined') return Promise.resolve(f);
+    var big = f.size > MAXMB * 1048576,
+      conv = null,
+      over = false,
+      seen = Date.now(),
+      iv = 0,
+      lock = null;
+    $('upT').textContent = 'Making your video smaller';
+    $('upB').firstChild.style.width = '0';
+    $('upP').textContent = 'Getting ready…';
+    $('upX').textContent = 'Cancel';
+    $('upO').hidden = big;
+    $('upl').hidden = false;
+    try {
+      navigator.wakeLock && navigator.wakeLock.request('screen').then(function (l) {
+        over ? l.release() : lock = l;
+      }, function () {});
+    } catch (e) {}
+    return new Promise(function (ok, no) {
+      function end(fn, x) {
+        if (over) return;
+        over = true;
+        clearInterval(iv);
+        $('upO').hidden = true;
+        try {
+          lock && lock.release();
+        } catch (e) {}
+        fn(x);
+      }
+      function orig() {
+        end(ok, f);
+        try {
+          conv && conv.cancel().catch(function () {});
+        } catch (e) {}
+      }
+      $('upO').onclick = orig;
+      $('upX').onclick = function () {
+        $('upl').hidden = true;
+        end(no, new Error('Upload cancelled.'));
+        try {
+          conv && conv.cancel().catch(function () {});
+        } catch (e) {}
+      };
+      /* no progress for 30 seconds: take the original instead of leaving anyone stuck */
+      iv = setInterval(function () {
+        if (Date.now() - seen > 30000) orig();
+      }, 1000);
+      lib().then(function (B) {
+        var input = new B.Input({
+            source: new B.BlobSource(f),
+            formats: B.ALL_FORMATS
+          }),
+          out = new B.Output({
+            format: new B.Mp4OutputFormat({
+              fastStart: 'in-memory'
+            }),
+            target: new B.BufferTarget()
+          });
+        return input.getPrimaryVideoTrack().then(function (t) {
+          if (!t) throw new Error('no picture');
+          var w = t.displayWidth,
+            h1 = t.displayHeight,
+            q = Math.min(1, 1280 / Math.max(w, h1)),
+            even = function even(x) {
+              return Math.max(2, Math.round(x * q / 2) * 2);
+            };
+          return B.Conversion.init({
+            input: input,
+            output: out,
+            video: {
+              width: even(w),
+              height: even(h1),
+              fit: 'fill',
+              frameRate: 30,
+              codec: 'avc',
+              bitrate: 2600000,
+              keyFrameInterval: 2,
+              forceTranscode: true
+            },
+            audio: function (t, n) {
+              /* the sound is copied as it is; extra tracks such as spatial sound are left out */
+              return n > 1 ? {
+                discard: true
+              } : {};
+            }
+          });
+        }).then(function (c) {
+          if (over) return;
+          var lost = (c.discardedTracks || []).some(function (d) {
+            return d.track && /^(video|audio)$/.test(d.track.type) && d.reason !== 'discarded_by_user';
+          });
+          if (!c.isValid || lost) throw new Error('not possible here');
+          conv = c;
+          c.onProgress = function (p) {
+            seen = Date.now();
+            if (over) return;
+            var z = Math.round(p * 100);
+            $('upB').firstChild.style.width = z + '%';
+            $('upP').textContent = z + '%. Please keep this page open and the screen on.';
+          };
+          return c.execute().then(function () {
+            var b = new Blob([out.target.buffer], {
+              type: 'video/mp4'
+            });
+            end(ok, b.size > 1000 && b.size < f.size * .95 ? b : f);
+          });
+        });
+      }).catch(orig);
+    });
+  }
   function fail(m) {
     $('upl').hidden = false;
+    $('upO').hidden = true;
     $('upT').textContent = 'That did not work';
     $('upB').firstChild.style.width = '0';
     $('upP').textContent = m;
@@ -5030,7 +5156,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       ids = [],
       i = 0;
     if (!fs.length) return;
-    if (k !== 'p' && fs[0].size > MAXMB * 1024 * 1024) {
+    if (k !== 'p' && fs[0].size > (SRV && k === 'v' && typeof VideoEncoder !== 'undefined' ? 2000 : MAXMB) * 1048576) {
       (SRV ? fail : busy)('This file has ' + Math.round(fs[0].size / 1048576) + ' MB. The limit is ' + MAXMB + ' MB, so please trim it.');
       return;
     }
@@ -5045,7 +5171,15 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       }
       busy(k === 'p' ? 'Uploading picture ' + (i + 1) + ' of ' + fs.length + '…' : k === 's' ? 'Uploading the song…' : 'Uploading the video…');
       (k === 'p' && fs[i].type !== 'image/gif' ? shrink(fs[i]) : Promise.resolve(fs[i])).then(function (b) {
-        return SRV && k !== 'p' ? sendBig(b, k) : FILES.upload(b);
+        if (!SRV || k === 'p') return FILES.upload(b);
+        return (k === 'v' ? squeeze(b) : Promise.resolve(b)).then(function (z) {
+          if (z.size > MAXMB * 1048576) {
+            var m = 'This file has ' + Math.round(z.size / 1048576) + ' MB and could not be made smaller here. The limit is ' + MAXMB + ' MB, so please trim it.';
+            fail(m);
+            throw new Error(m);
+          }
+          return sendBig(z, k);
+        });
       }).then(function (r) {
         ids.push(r.id);
         i++;
