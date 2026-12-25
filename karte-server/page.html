@@ -217,6 +217,8 @@ body:not(.edit) #bSend2{display:none}
 #sing img,#sing video{display:block;max-width:100%;max-height:54vh;width:auto;height:auto;margin:auto;border-radius:14px;border:3px solid #f3cf7a}
 #sing audio{width:100%}#sing a.lnk{min-height:54px;display:inline-grid;place-items:center;padding:0 24px;border-radius:27px;background:#f0c667;color:#2a1a08;font-weight:700;font-size:18px;text-decoration:none}
 #gmC{width:100%;height:min(46vh,340px);display:block;border-radius:14px;background:#0c1730;touch-action:none}
+#upl{z-index:13}#upB{width:100%;height:26px;border-radius:13px;background:#0d1a2c;border:2px solid #f0c667;overflow:hidden}#upB i{display:block;height:100%;width:0;background:#f0c667;transition:width .25s}
+#upP{font-size:18px;color:#fff}
 /* First question: the recipient */
 #who{align-items:start;padding-top:max(16vh,env(safe-area-inset-top))}
 #who input{width:100%;min-height:58px;padding:10px 18px;border-radius:29px;border:2px solid #f0c667;background:#0d1a2c;font-size:22px;text-align:center}
@@ -261,7 +263,7 @@ body:not(.edit) .card{width:min(100%,max(230px,calc((100dvh - 268px - env(safe-a
 </form>
 
 <div class="intro" id="lost" hidden>
- <div class="env"><h1 id="loT">One moment…</h1><p id="loP"></p><button class="skip" id="loB" type="button" hidden>I want to write a card</button></div>
+ <div class="env"><h1 id="loT">One moment…</h1><p id="loP"></p><a class="skip" id="loB" href="https://card.sethschwarz.workers.dev/" target="_blank" rel="noopener" hidden>I am Martin, open the card workshop</a></div>
 </div>
 <div class="intro q" id="what" hidden>
  <div class="env">
@@ -289,6 +291,9 @@ body:not(.edit) .card{width:min(100%,max(230px,calc((100dvh - 268px - env(safe-a
   <p id="gfS" role="status"></p>
   <button class="skip" id="gkNo" type="button" style="font-size:16px">No gift, just the card</button>
  </div>
+</div>
+<div class="intro" id="upl" hidden>
+ <div class="env"><h1 id="upT"></h1><div id="upB"><i></i></div><p id="upP" role="status"></p><button class="open" id="upX" type="button">Cancel</button></div>
 </div>
 <input type="file" id="gfP" accept="image/*" multiple hidden>
 <input type="file" id="gfV" accept="video/*" hidden>
@@ -2991,6 +2996,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   }
   function edChange(resand) {
     paint();
+    if (editMode && !done) stepsUI(1);
     $('sample').hidden = !isSample(data.tx);
     clearTimeout(encT);
     encT = setTimeout(upLink, 200);
@@ -3163,6 +3169,10 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     }
   }
   $('bEd').onclick = function () {
+    if (window.CARD) {
+      location.href = '/';
+      return;
+    }
     location.hash = '';
   };
   /* Versenden: ein Menü für jeden Weg, die Karte zu verschicken */
@@ -4707,7 +4717,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
   /* own server: every card gets its own address, nothing hangs on the part behind # */
   var SRV = !!window.SRV,
     FBASE = SRV ? '/f/' : '/_blob/',
-    MAXMB = SRV ? 24 : 32,
+    MAXMB = SRV ? 200 : 32,
     FILES = null,
     GTR = ['Elysium', 'Elves of Karoo', 'Un Rêve Étrange', 'Acatalepsy', 'The Bar Tender'],
     GMS = {
@@ -4819,7 +4829,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
         pick(k);
       };
       box.appendChild(b);
-      box.appendChild(elem('p', 'small', k === 'p' ? 'Up to 4 pictures. Anyone who has the card link can open them.' : 'Up to ' + MAXMB + ' MB, about 15 to 30 seconds from a phone. Anyone who has the card link can open it.'));
+      box.appendChild(elem('p', 'small', k === 'p' ? 'Up to 4 pictures. Anyone who has the card link can open them.' : 'Up to ' + MAXMB + ' MB, enough for one to two minutes from a phone. Anyone who has the card link can open it.'));
     }
     if (k === 's' || k === 'x') {
       var sg = elem('div', 'seg');
@@ -4870,6 +4880,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       toast('Uploading works only for you as the owner, signed in to Claude. Try again in a moment, or use Link.');
       return;
     }
+    if (k === 'v') busy('Your phone may need a moment to prepare the video.');
     $(k === 'p' ? 'gfP' : 'gfV').click();
   }
   function ready() {
@@ -4903,13 +4914,124 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     $('gfS').textContent = t;
     if (t && $('gifts').hidden) toast(t);
   }
+  /* large files go up in pieces of 8 MB, so a weak connection only repeats one piece */
+  function sendBig(f, k) {
+    var C = 8 * 1048576,
+      n = Math.ceil(f.size / C),
+      ext = (/\.([a-z0-9]+)$/i.exec(f.name || '') || [])[1],
+      type = f.type || {
+        mov: 'video/quicktime',
+        mp4: 'video/mp4',
+        m4v: 'video/x-m4v',
+        mp3: 'audio/mpeg',
+        m4a: 'audio/mp4',
+        wav: 'audio/wav'
+      }[(ext || '').toLowerCase()] || '',
+      xhr = null,
+      stop = false,
+      mb = function mb(x) {
+        return (x / 1048576).toFixed(x < 1e7 ? 1 : 0);
+      };
+    $('upT').textContent = k === 's' ? 'Uploading your song' : 'Uploading your video';
+    $('upX').textContent = 'Cancel';
+    $('upl').hidden = false;
+    function show(x) {
+      var p = Math.min(100, Math.round(100 * x / f.size));
+      $('upB').firstChild.style.width = p + '%';
+      $('upP').textContent = p + '%, ' + mb(Math.min(x, f.size)) + ' of ' + mb(f.size) + ' MB. Please keep this page open.';
+    }
+    show(0);
+    return new Promise(function (ok, no) {
+      $('upX').onclick = function () {
+        stop = true;
+        if (xhr) xhr.abort();
+        no(new Error('Upload cancelled.'));
+      };
+      fetch('/api/start', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          type: type,
+          size: f.size
+        })
+      }).then(srvJson).then(function (j) {
+        var i = 0,
+          bad = 0;
+        (function part() {
+          if (stop) return;
+          if (i >= n) {
+            $('upP').textContent = 'Almost done…';
+            fetch('/api/done/' + j.id, {
+              method: 'POST',
+              headers: {
+                'content-type': 'application/json'
+              },
+              body: JSON.stringify({
+                type: type,
+                size: f.size
+              })
+            }).then(srvJson).then(ok, no);
+            return;
+          }
+          var again = function again(m) {
+            if (stop) return;
+            if (++bad > 4) return no(new Error(m || 'The connection broke off. Please try again on Wi-Fi.'));
+            $('upP').textContent = 'Connection is weak, trying again…';
+            setTimeout(part, 1200 * bad);
+          };
+          xhr = new XMLHttpRequest();
+          xhr.open('POST', '/api/part/' + j.id + '/' + i);
+          xhr.timeout = 180000;
+          xhr.upload.onprogress = function (e) {
+            show(i * C + e.loaded);
+          };
+          xhr.onload = function () {
+            if (xhr.status === 200) {
+              i++;
+              bad = 0;
+              show(i * C);
+              part();
+            } else {
+              var m = '';
+              try {
+                m = JSON.parse(xhr.responseText).error;
+              } catch (e) {}
+              if (xhr.status >= 400 && xhr.status < 500 && xhr.status !== 429) no(new Error(m || 'The server refused this file.'));else again(m);
+            }
+          };
+          xhr.onerror = xhr.ontimeout = function () {
+            again();
+          };
+          xhr.send(f.slice(i * C, (i + 1) * C));
+        })();
+      }).catch(no);
+    }).then(function (r) {
+      $('upl').hidden = true;
+      return r;
+    }, function (e) {
+      if (stop) $('upl').hidden = true;else fail(e.message);
+      throw e;
+    });
+  }
+  function fail(m) {
+    $('upl').hidden = false;
+    $('upT').textContent = 'That did not work';
+    $('upB').firstChild.style.width = '0';
+    $('upP').textContent = m;
+    $('upX').textContent = 'OK';
+    $('upX').onclick = function () {
+      $('upl').hidden = true;
+    };
+  }
   function upload(k, list) {
     var fs = [].slice.call(list, 0, k === 'p' ? 4 : 1),
       ids = [],
       i = 0;
     if (!fs.length) return;
     if (k !== 'p' && fs[0].size > MAXMB * 1024 * 1024) {
-      busy('This file has ' + Math.round(fs[0].size / 1048576) + ' MB. The limit is ' + MAXMB + ' MB, so please trim it.');
+      (SRV ? fail : busy)('This file has ' + Math.round(fs[0].size / 1048576) + ' MB. The limit is ' + MAXMB + ' MB, so please trim it.');
       return;
     }
     (function next() {
@@ -4923,7 +5045,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
       }
       busy(k === 'p' ? 'Uploading picture ' + (i + 1) + ' of ' + fs.length + '…' : k === 's' ? 'Uploading the song…' : 'Uploading the video…');
       (k === 'p' && fs[i].type !== 'image/gif' ? shrink(fs[i]) : Promise.resolve(fs[i])).then(function (b) {
-        return FILES.upload(b);
+        return SRV && k !== 'p' ? sendBig(b, k) : FILES.upload(b);
       }).then(function (r) {
         ids.push(r.id);
         i++;
@@ -4937,7 +5059,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     upload('p', this.files);
     this.value = '';
   };
+  $('gfV').addEventListener('cancel', function () {
+    busy('');
+  });
   $('gfV').onchange = function () {
+    busy('');
     upload('v', this.files);
     this.value = '';
   };
@@ -4968,30 +5094,12 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
     if (k === 't') $('iGi').focus();
     if (k === 'l') $('gLn').focus();
   };
+  /* the card page moved to its own server; this old page only says so */
   function guard() {
-    var end = false;
+    $('loT').textContent = 'This card has moved';
+    $('loP').textContent = 'This old link no longer works. Please ask the person who sent it for a new one.';
+    $('loB').hidden = false;
     $('lost').hidden = false;
-    function owner() {
-      if (end) return;
-      end = true;
-      $('lost').hidden = true;
-      if (editMode && !asked) askWho();
-    }
-    var n = 0,
-      iv = setInterval(function () {
-        if (FILES) {
-          clearInterval(iv);
-          owner();
-        } else if (++n === 24) {
-          $('loT').textContent = 'The card is missing from this link';
-          $('loP').textContent = 'Please open it again: press and hold the link in your message, then choose Open in Safari or Open in browser.';
-          $('loB').hidden = false;
-        }
-      }, 250);
-    $('loB').onclick = function () {
-      clearInterval(iv);
-      owner();
-    };
   }
   /* step 2: poem or riddle, step 3: the task */
   function press1(id, key, v) {
@@ -5488,7 +5596,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) && "function" != typeof
               hint('This is your card. Try it out.');
               syncEd();
               if (!asked) {
-                if (SRV || !window.claude || FILES) askWho();else guard();
+                if (SRV || !window.claude) askWho();else guard();
               }
               $('sample').hidden = !isSample(data.tx);
               upLink();
