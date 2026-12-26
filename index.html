@@ -3020,7 +3020,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     <li class="lg-c" data-lg="2"><i class="lg-n">SA-002</i><b class="lg-t">The Playa Runner</b><span class="lg-l">Run the playa.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="2">Play now</button></li>
     <li class="lg-c" data-lg="3"><i class="lg-n">SA-003</i><b class="lg-t">The Quest for the Golden Violin</b><span class="lg-l">Fly the violin.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="3">Play now</button></li>
     <li class="lg-c" data-lg="4"><i class="lg-n">SA-004</i><b class="lg-t">Elves of Karoo</b><span class="lg-l">Sing back to the animals.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="4">Play now</button></li>
-    <li class="lg-c" data-lg="5"><i class="lg-n">SA-005</i><b class="lg-t">Phoenix Rising</b><span class="lg-l">Fly the blue phoenix.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="5">Play now</button></li>
+    <li class="lg-c" data-lg="5"><i class="lg-n">SA-005</i><b class="lg-t">Phoenix Rising</b><span class="lg-l">Fly the phoenix.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="5">Play now</button></li>
     <li class="lg-c" data-lg="6"><i class="lg-n">SA-006</i><b class="lg-t">Canon in Gold</b><span class="lg-l">Play a canon in three voices.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="6">Play now</button></li>
     <li class="lg-c" data-lg="7"><i class="lg-n">SA-007</i><b class="lg-t">Lead Line</b><span class="lg-l">Ride the violin through the chords.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="leadline/" data-lg-go="7">Play now</a></li>
     <li class="lg-c" data-lg="8"><i class="lg-n">SA-008</i><b class="lg-t">Critical Line</b><span class="lg-l">Catch the zeros. Hear the primes.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="critical/" data-lg-go="8">Play now</a></li>
@@ -4749,8 +4749,9 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 .phx-fin video.bg{object-fit:cover;filter:blur(26px) brightness(.7) saturate(1.3)!important;transform:scale(1.25)!important}
 .phx-fin.lit{pointer-events:auto}.phx-fin.lit .gl{opacity:1;transform:scale(1.25)}
 .phx-fin.out .gl{opacity:1!important;transform:scale(1.4);transition:opacity .8s ease}.phx-fin.out video{opacity:.0;transition:opacity .9s ease .2s}.phx-fin.out .cap,.phx-fin.out .skp,.phx-fin.out .snd{opacity:0;transition:opacity .4s}
-.phx-fin.gone{background:transparent}.phx-fin.gone{pointer-events:none}.phx-fin.gone .gl{opacity:0!important;transform:scale(1.6);transition:opacity .7s ease,transform .7s ease}.phx-fin.gone .cap,.phx-fin.gone .skp{opacity:0}
+.phx-fin.gone{background:transparent}.phx-fin.gone video{opacity:0}.phx-fin.gone{pointer-events:none}.phx-fin.gone .gl{opacity:0!important;transform:scale(1.6);transition:opacity .7s ease,transform .7s ease}.phx-fin.gone .cap,.phx-fin.gone .skp{opacity:0}
 .phx-fin .cap{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+@media (max-width:600px){.phx-fin .cap{padding:0 92px 0 14px}}   /* 26 Dec 2026: the caption ran under the Skip button */
 .phx-fin .snd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;padding:0 20px;border-radius:999px;border:1px solid #FFD36B;background:rgba(0,0,0,.55);color:#FFD36B;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .phx-fin .snd[hidden]{display:none}
 .phx-fin .skp{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
@@ -4774,6 +4775,9 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 .phx-card{pointer-events:auto;max-width:380px;width:100%;text-align:center;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:26px 22px 20px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .phx-eye{font:500 10.5px/1.4 var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0 0 8px}
 .phx-card h1,.phx-card h2{font-family:var(--wordmark,"Ballet Mecanique",sans-serif);font-weight:600;font-size:40px;line-height:1.05;margin:0 0 12px;color:#fff;letter-spacing:0}
+#phx .phx-card h2{max-width:none}   /* 26 Dec 2026: the site-wide h2 width pushed the title to the left */
+/* 26 Dec 2026: on the phone (Safari and the Instagram browser with their bars) the sound button and the x covered the altitude; in flight they sit under the display */
+@media (max-width:600px) and (max-aspect-ratio:1/1){#phx:has(#phxOv.phx-off) #phxX,#phx:has(#phxOv.phx-off) #phxMute{top:calc(max(0px,(100vh - 177.7vw)/2) + 37px);top:calc(max(0px,(100dvh - 177.7vw)/2) + 37px)}}
 .phx-card p{font-size:14px;line-height:1.55;margin:0 0 12px;color:rgba(255,255,255,.86)}
 .phx-card p.phx-line{font-family:var(--display,Chivo,sans-serif);font-style:italic;font-weight:500;font-size:19px;letter-spacing:-.01em;color:#fff}
 .phx-keys{font:500 10.5px/1.6 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:6px 0 14px}
@@ -4848,7 +4852,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 .shg-card{max-width:460px;width:100%}
 .shg-kick{font:500 11px/1.3 var(--mono,monospace);letter-spacing:.28em;text-transform:uppercase;color:#ffb347}
 #shg h1{font-family:var(--wordmark,var(--display,sans-serif));font-weight:400;font-size:clamp(38px,10vw,64px);letter-spacing:.03em;line-height:1;margin:10px 0 8px;color:#fff3e2}
-#shg h2{font-family:var(--display,sans-serif);font-weight:700;font-size:clamp(24px,6.5vw,36px);letter-spacing:.02em;line-height:1.1;margin:8px 0;color:#fff3e2}
+#shg h2{font-family:var(--display,sans-serif);font-weight:700;font-size:clamp(24px,6.5vw,36px);letter-spacing:.02em;line-height:1.1;margin:8px 0;color:#fff3e2;max-width:none}
 .shg-sub{font-size:15px;letter-spacing:.06em;color:#ffcf9a}
 #shg p{font-size:15px;line-height:1.5;margin:12px 0;color:#f6e3d0;max-width:none}
 #shg p.shg-foot{font-size:12.5px;opacity:.85;font-style:italic}
