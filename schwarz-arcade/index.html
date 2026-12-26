@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preload" as="image" href="img/stage.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://sethschwarz.com/schwarz-arcade/#studio","name":"Schwarz Arcade","url":"https://sethschwarz.com/schwarz-arcade/","image":"https://sethschwarz.com/schwarz-arcade/img/og.jpg","description":"Schwarz Arcade macht aus Musik-Releases kleine Browser-Spiele, die im Takt laufen, und baut Websites für Artists, Labels und Festivals. Festpreis ab 3.500 €.","email":"info@sethschwarz.com","parentOrganization":{"@type":"Organization","name":"Zschornak Entertainment","url":"https://sethschwarz.com/"},"address":{"@type":"PostalAddress","addressLocality":"Halle (Saale)","addressCountry":"DE"},"knowsLanguage":["de","en"],"makesOffer":[{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":3500},"itemOffered":{"@type":"Service","name":"Playable Single","description":"Ein Track wird zum Browser-Spiel, mit eigenem Artwork und 12 Monaten Hosting."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":5500},"itemOffered":{"@type":"Service","name":"Artist-Website","description":"Website für Artists mit Musik, Terminen, Pressekit und Booking-Anfrage, auf Deutsch und Englisch."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":15000},"itemOffered":{"@type":"Service","name":"Eigene Welt","description":"Mehrseitige Website mit zwei eigenen Spielen zur Musik."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":900,"description":"600 € zusammen mit einem Spiel"},"itemOffered":{"@type":"Service","name":"Eigener Schriftzug oder Logo","description":"Gezeichneter Künstlername für Spiel, Cover, Plakat und Profilbild."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://sethschwarz.com/schwarz-arcade/#studio","name":"Schwarz Arcade","url":"https://sethschwarz.com/schwarz-arcade/","image":"https://sethschwarz.com/schwarz-arcade/img/og.jpg","description":"Schwarz Arcade macht aus Musik-Releases kleine Browser-Spiele, die im Takt laufen, und baut Websites für Artists, Labels und Festivals. Festpreis ab 3.500 €.","email":"info@sethschwarz.com","parentOrganization":{"@type":"Organization","name":"Zschornak Entertainment","url":"https://sethschwarz.com/"},"address":{"@type":"PostalAddress","addressLocality":"Halle (Saale)","addressCountry":"DE"},"knowsLanguage":["de","en"],"makesOffer":[{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":3500},"itemOffered":{"@type":"Service","name":"Playable Single","description":"Ein Track wird zum Browser-Spiel, mit eigenem Artwork und 12 Monaten Hosting."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":5500},"itemOffered":{"@type":"Service","name":"Artist-Website","description":"Website für Artists mit Musik, Terminen, Pressekit und Booking-Anfrage, auf Deutsch und Englisch."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":15000},"itemOffered":{"@type":"Service","name":"Eigene Welt","description":"Mehrseitige Website mit zwei eigenen Spielen zur Musik."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":900,"description":"600 € zusammen mit einem Spiel"},"itemOffered":{"@type":"Service","name":"Eigener Schriftzug oder Logo","description":"Gezeichneter Künstlername für Spiel, Cover, Plakat und Profilbild."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":4100},"itemOffered":{"@type":"Service","name":"Release-Paket","description":"Ein Spiel und eigener Schriftzug."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":9900},"itemOffered":{"@type":"Service","name":"Album-Paket","description":"Drei Spiele zu drei Tracks und eigener Schriftzug."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":8900},"itemOffered":{"@type":"Service","name":"Artist-Paket","description":"Website, ein Spiel und eigener Schriftzug."}}]}</script>
 <style>
 @font-face{font-family:"Chivo";font-weight:100 900;font-display:swap;src:url("../fonts/chivo-latin-wght-normal.woff2") format("woff2")}
 @font-face{font-family:"Chivo";font-weight:100 900;font-display:swap;src:url("../fonts/chivo-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
@@ -88,6 +88,31 @@ canvas{display:block;width:100%;aspect-ratio:4/5;touch-action:pan-y;cursor:point
 .extra h3+p{margin-top:6px;color:var(--soft)}
 .sum{align-self:start}
 .sum b{display:block;font-size:32px;font-weight:900;line-height:1.1;color:var(--gold)}
+.deal{background:var(--gold);color:#1a0d05}
+.deals{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px}
+.deals>div{border-top:3px solid #1a0d05;padding-top:16px;display:flex;flex-direction:column;align-items:flex-start}
+.deals .price{margin:10px 0 2px}
+.deals p+p{margin-top:8px}
+.deals button{margin-top:auto;background:#1a0d05}
+.deals .save{font-weight:700;margin:8px 0 18px}
+.calc{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(24px,4vw,56px);background:#1a0d05;color:#fff;border-radius:8px;padding:clamp(20px,3vw,36px);margin-top:44px;scroll-margin-top:16px}
+.calc h3{grid-column:1/-1;font-size:27px}
+.row{margin-bottom:22px}
+.row label{display:flex;justify-content:space-between;gap:12px;font-size:17px;color:#fff}
+.row output{font-weight:900;color:var(--gold)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--hot) var(--p,0%),#5a4433 var(--p,0%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--hot) var(--p,0%),#5a4433 var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:7px solid var(--hot)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:7px solid var(--hot)}
+input[type=range]:disabled{opacity:.4;cursor:default}
+.tick label{display:flex;justify-content:flex-start;align-items:center;gap:14px;min-height:44px;margin:0;font-size:17px;color:#fff;cursor:pointer}
+.tick input{width:26px;height:26px;accent-color:var(--hot);margin:0;flex:none}
+.sumup .price{font-size:clamp(38px,4.6vw,58px);color:var(--gold);margin:0 0 6px}
+.sumup p{margin-bottom:8px}
+.sumup button{margin-top:12px}
+button:disabled{opacity:.45;cursor:default}
+.deal .note{color:#1a0d05}
 .note{margin-top:22px;font-size:15px}
 .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px}
 details{border-top:1px solid var(--line);padding:4px 0}
@@ -102,12 +127,12 @@ details p{padding:0 0 18px;color:var(--soft)}
 footer{padding:22px max(5vw,18px);color:var(--soft);font-size:15px}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 24px}
 footer span{margin-right:auto}
-@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr)}.cab{max-width:480px;width:100%;margin:auto}.how ol{grid-template-columns:1fr 1fr}.packs,.faq{grid-template-columns:minmax(0,1fr)}.works{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-18px;padding-inline:18px;scroll-padding:18px}.works a{flex:0 0 74%;max-width:320px;scroll-snap-align:start}}
+@media(max-width:900px){.deals,.calc{grid-template-columns:minmax(0,1fr)}.deals button{margin-top:4px}.hero .in{grid-template-columns:minmax(0,1fr)}.cab{max-width:480px;width:100%;margin:auto}.how ol{grid-template-columns:1fr 1fr}.packs,.faq{grid-template-columns:minmax(0,1fr)}.works{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-18px;padding-inline:18px;scroll-padding:18px}.works a{flex:0 0 74%;max-width:320px;scroll-snap-align:start}}
 @media(max-width:560px){.extra{grid-template-columns:1.6fr 1fr}.extra>div{grid-column:1/-1}nav a{display:none}.hero{padding-top:88px}.hero p{font-size:17px;margin:14px 0 20px}.how ol{grid-template-columns:1fr}.pic{height:270px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic img{transition:none}}
 </style></head><body>
 <header><div class="in"><a class="logo" href="#top">Schwarz Arcade</a>
-<nav><a href="#spiele" data-en="Games">Spiele</a><a href="#preise" data-en="Prices">Preise</a><a href="#kontakt" data-en="Contact">Kontakt</a></nav>
+<nav><a href="#spiele" data-en="Games">Spiele</a><a href="#preise" data-en="Prices">Preise</a><a href="#pakete" data-en="Bundles">Pakete</a><a href="#kontakt" data-en="Contact">Kontakt</a></nav>
 <button id="lang" lang="en" aria-label="Switch to English">English</button></div></header>
 <main id="top">
 <section class="band hero"><div class="in">
@@ -147,6 +172,19 @@ footer span{margin-right:auto}
 <div class="extra"><div><h3 data-en="Your own wordmark or logo">Eigener Schriftzug oder Logo</h3><p data-en="Your name, drawn for you. For the game, cover, poster and profile picture.">Dein Name, für dich gezeichnet. Für Spiel, Cover, Plakat und Profilbild.</p></div>
 <p class="sum"><b>600 €</b><span data-en="together with a game">zusammen mit einem Spiel</span></p><p class="sum"><b>900 €</b><span data-en="on its own">einzeln</span></p></div>
 <p class="note" data-en="Prices are net, plus VAT where applicable. Half on order, half at launch. Website care is optional, from 150 € a month.">Preise netto, gegebenenfalls zzgl. Umsatzsteuer. Die Hälfte bei Auftrag, die Hälfte zum Start. Website-Pflege auf Wunsch ab 150 € im Monat.</p></div></section>
+
+<section class="band deal" id="pakete"><div class="in"><h2 data-en="Bundle and pay less">Im Paket zahlst du weniger</h2>
+<div class="deals">
+<div><h3 data-en="Release bundle">Release-Paket</h3><p class="price eur" data-n="4100"></p><p data-en="One game and your own wordmark.">Ein Spiel und dein eigener Schriftzug.</p><p class="save" data-en="Bought separately 4,400 €, you save 300 €">Einzeln 4.400 €, du sparst 300 €</p><button data-set="1,1,0" data-en="Use in calculator">In den Rechner</button></div>
+<div><h3 data-en="Album bundle">Album-Paket</h3><p class="price eur" data-n="9900"></p><p data-en="Three games for three tracks and your own wordmark.">Drei Spiele zu drei Tracks und dein eigener Schriftzug.</p><p class="save" data-en="Bought separately 11,400 €, you save 1,500 €">Einzeln 11.400 €, du sparst 1.500 €</p><button data-set="3,1,0" data-en="Use in calculator">In den Rechner</button></div>
+<div><h3 data-en="Artist bundle">Artist-Paket</h3><p class="price eur" data-n="8900" data-from="1"></p><p data-en="Website, one game and your own wordmark in one style.">Website, ein Spiel und dein eigener Schriftzug in einem Stil.</p><p class="save" data-en="Bought separately from 9,900 €, you save 1,000 €">Einzeln ab 9.900 €, du sparst 1.000 €</p><button data-set="1,1,1" data-en="Use in calculator">In den Rechner</button></div>
+</div>
+<div class="calc" id="calc"><h3 data-en="Build your own bundle">Stell dein Paket selbst zusammen</h3>
+<div><div class="row"><label for="c-games"><span data-en="Games">Spiele</span><output id="o-games" for="c-games"></output></label><input type="range" id="c-games" min="0" max="6" step="1" value="1"></div>
+<div class="tick"><label for="c-word"><input type="checkbox" id="c-word" checked><span data-en="Own wordmark or logo">Eigener Schriftzug oder Logo</span></label><label for="c-web"><input type="checkbox" id="c-web"><span data-en="Artist website">Artist-Website</span></label></div>
+<div class="row" style="margin:18px 0 0"><label for="c-care"><span data-en="Website care">Website-Pflege</span><output id="o-care" for="c-care"></output></label><input type="range" id="c-care" min="0" max="12" step="1" value="0"></div></div>
+<div class="sumup"><div aria-live="polite"><p class="price" id="c-sum"></p><p id="c-save"></p><p id="c-care-sum"></p></div><button id="c-copy" data-en="Copy this bundle">Paket kopieren</button></div></div>
+<p class="note" data-en="From three games on, each game costs 3,100 € instead of 3,500 €, because the groundwork is only done once. A website together with a game costs 700 € less. The pilot price applies to a single game and does not combine with bundles.">Ab drei Spielen kostet jedes 3.100 € statt 3.500 €, weil die Vorarbeit nur einmal anfällt. Eine Website zusammen mit einem Spiel kostet 700 € weniger. Der Pilotpreis gilt für ein einzelnes Spiel und nicht zusammen mit Paketen.</p></div></section>
 
 <section class="band"><div class="in faq"><h2 data-en="Good to know">Gut zu wissen</h2><div>
 <details open><summary data-en="Who owns the music rights?">Wer hat die Rechte an der Musik?</summary><p data-en="You do, or your label does. Before we start, you confirm in writing that the track and artwork may be used in the game.">Du oder dein Label. Vor dem Start bestätigst du schriftlich, dass Track und Artwork im Spiel genutzt werden dürfen.</p></details>
@@ -228,15 +266,33 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
 $('go').onclick=()=>mode==='play'?end('idle'):start();
 $('ride').onchange=e=>{ride=e.target.value;save()};
 for(const i of ['artist','track'])$(i).oninput=save;
-function save(){try{localStorage.setItem('sa-make',JSON.stringify([$('artist').value,$('track').value,ride,L]))}catch(e){}}
+function save(){try{localStorage.setItem('sa-make',JSON.stringify([$('artist').value,$('track').value,ride,L,pick()]))}catch(e){}}
 $('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText('info@sethschwarz.com')}catch(e){ok=false}$('copy').textContent=ok?T[L].copied:T[L].fail;setTimeout(()=>lang(L),1800)};
 const tr=[...document.querySelectorAll('[data-en]')];tr.forEach(e=>e.de=e.innerHTML);
 function lang(l){L=l;document.documentElement.lang=l;tr.forEach(e=>{const h=l==='en'?e.dataset.en:e.de;if(e.innerHTML!==h)e.innerHTML=h});
  document.querySelector('.first .price').textContent=l==='en'?'3,500 €':'3.500 €';
  const b=$('lang');b.textContent=l==='en'?'Deutsch':'English';b.lang=l==='en'?'de':'en';b.setAttribute('aria-label',l==='en'?'Auf Deutsch umschalten':'Switch to English');
- $('artist').placeholder=T[l].a;$('track').placeholder=T[l].t;rides.forEach((r,i)=>$('r-'+r).setAttribute('aria-label',names[l][i]));ui()}
+ $('artist').placeholder=T[l].a;$('track').placeholder=T[l].t;rides.forEach((r,i)=>$('r-'+r).setAttribute('aria-label',names[l][i]));ui();calc()}
+const eur=n=>n.toLocaleString(L==='de'?'de-DE':'en-GB',{useGrouping:'always'})+' €',from=w=>w?(L==='de'?'ab ':'from '):'';
+const C=['c-games','c-word','c-web','c-care'];
+function price(n,word,web){return{sum:n*(n>2?3100:3500)+(word?(n?600:900):0)+(web?(n?4800:5500):0),single:n*3500+(word?900:0)+(web?5500:0)}}
+function pick(){return{n:+$('c-games').value,word:$('c-word').checked,web:$('c-web').checked,m:$('c-web').checked?+$('c-care').value:0}}
+function calc(){const {n,word,web,m}=pick(),p=price(n,word,web),de=L==='de';$('c-care').disabled=!web;
+ for(const i of['c-games','c-care'])$(i).style.setProperty('--p',$(i).value/$(i).max*100+'%');
+ const mo=de?(m===1?' Monat':' Monate'):(m===1?' month':' months');
+ $('o-games').textContent=n;$('o-care').textContent=web?m+mo:(de?'nur mit Website':'with a website only');
+ $('c-care').setAttribute('aria-valuetext',m+mo);
+ $('c-sum').textContent=p.sum?from(web)+eur(p.sum):(de?'Wähl etwas aus':'Pick something');
+ $('c-save').textContent=p.single>p.sum?(de?`Einzeln ${from(web)}${eur(p.single)}, du sparst ${eur(p.single-p.sum)}`:`Bought separately ${from(web)}${eur(p.single)}, you save ${eur(p.single-p.sum)}`):(p.sum?(de?'Einmalig, netto':'One-off, net'):'');
+ $('c-care-sum').textContent=m?(de?`Dazu Pflege: ${m}${mo}, ${from(1)}${eur(m*150)}`:`Plus care: ${m}${mo}, ${from(1)}${eur(m*150)}`):'';$('c-copy').disabled=!p.sum;
+ document.querySelectorAll('.eur').forEach(e=>e.textContent=from(e.dataset.from)+eur(+e.dataset.n))}
+for(const i of C)$(i).oninput=()=>{calc();save()};
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const[n,w,b2]=b.dataset.set.split(',').map(Number);$('c-games').value=n;$('c-word').checked=!!w;$('c-web').checked=!!b2;$('c-care').value=0;calc();save();$('calc').scrollIntoView({block:'nearest'})});
+$('c-copy').onclick=async()=>{const {n,word,web,m}=pick(),de=L==='de',l=[];if(n)l.push(n+(de?(n>1?' Spiele':' Spiel'):(n>1?' games':' game')));if(word)l.push(de?'Schriftzug oder Logo':'Wordmark or logo');if(web)l.push(de?'Artist-Website':'Artist website');
+ const txt=`Schwarz Arcade: ${l.join(', ')}\n${$('c-sum').textContent} ${de?'netto':'net'}${m?'\n'+$('c-care-sum').textContent:''}`;let ok=true;try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}
+ $('c-copy').textContent=ok?T[L].copied:(de?'Kopieren nicht möglich':'Could not copy');setTimeout(()=>lang(L),1800)};
 $('lang').onclick=()=>{lang(L==='de'?'en':'de');save()};
-try{best=+localStorage.getItem('sa-best')||0;const s=JSON.parse(localStorage.getItem('sa-make'));if(s){$('artist').value=s[0];$('track').value=s[1];if(rides.includes(s[2])){ride=s[2];$('r-'+ride).checked=true}if(s[3]==='en')L='en'}}catch(e){}
+try{best=+localStorage.getItem('sa-best')||0;const s=JSON.parse(localStorage.getItem('sa-make'));if(s){$('artist').value=s[0];$('track').value=s[1];if(rides.includes(s[2])){ride=s[2];$('r-'+ride).checked=true}if(s[3]==='en')L='en';const k=s[4];if(k){$('c-games').value=k.n;$('c-word').checked=k.word;$('c-web').checked=k.web;$('c-care').value=k.m}}}catch(e){}
 if(/[?&]en\b/.test(location.search))L='en'; /* /schwarz-arcade/?en opens in English */
 lang(L);requestAnimationFrame(frame);
 }</script></body></html>
