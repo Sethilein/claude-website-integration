@@ -1818,6 +1818,14 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
 }
 </style>
 <!-- opt202:phone:end -->
+<!-- fix1226:phone:start -->
+<style id="fix1226-phone">
+/* 26 Dec 2026: labels and buttons added after item 202 follow its rule too: on a phone nothing you read or tap is under 12 px. */
+@media (max-width:600px){
+  .tk .tk-book,.t210-cta .btn,.f363 button,.f363 button i,.p211-c b,ol>li>button>span.v,#s318>summary span{font-size:12px!important}
+}
+</style>
+<!-- fix1226:phone:end -->
 <script>/* Cinq Noire Night (22 Dec 2026): on the night side the wordmark face swaps to the Night cut,
    about 10 % lighter strokes, so white on black reads as fine as black on white. It loads in the background
    and only then replaces the day cut under the same family name, so nothing flashes; canvas games follow too.
