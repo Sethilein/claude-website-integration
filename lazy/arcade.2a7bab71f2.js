@@ -1455,7 +1455,7 @@
   function adRuns(){ var o={}; try{ o=JSON.parse(localStorage.getItem(ADKEY)||"{}")||{}; }catch(e){} return o; }
   function adCalc(){ var r=(adRuns()[game]||[]).slice(-5); if(r.length<2){ AD=0.8; return; }   // the first two runs on a device cost less: nobody should be out after twenty seconds
     var d=r.map(function(x){ return x.d; }).sort(function(a,b){ return a-b; }), med=d[Math.floor((d.length-1)/2)];   /* item 360 (13 Dec 2026, proposed as 354): with two runs the shorter counts, so one long run does not jump AD from 0.8 to 1.25 */
-    AD=med<25?0.6:med<45?0.75:med<75?0.9:med<150?1:med<240?1.12:1.25; }
+    AD=med<25?0.6:med<45?0.75:med<75?0.8:med<150?1:med<240?1.12:1.25; }   /* item 370 (27 Dec 2026): short runs (45-75 s) keep AD at 0.8, never stricter than the first two runs */
   function adSave(){ var o=adRuns(), a=o[game]||[]; a.push({d:Math.round(TL.pt||0),c:TL.c,m:TL.m,h:TL.h}); o[game]=a.slice(-10); try{ localStorage.setItem(ADKEY,JSON.stringify(o)); }catch(e){} }
   function tlStart(){ TL={g:game,t0:performance.now(),pt:0,c:0,m:0,h:0,sup:0,bs:0,inp:{}}; adCalc(); SK.beat=false; SK.tgb=false; skStart(); emit("start",{run:SK.n}); }
   // ---------- stickiness: the scene changes with every return ----------
