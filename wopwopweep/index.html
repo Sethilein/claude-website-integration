@@ -764,7 +764,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     var m = S.synth || 0, al = alpha === undefined ? 1 : alpha, im = IMG[name];
     if (m < 0.02 || !im || w < 4) { spr(name, x, y, w, flip, alpha); return; }
     var P = ptsOf(name); if (!P || !P.length) { spr(name, x, y, w, flip, alpha); return; }
-    var h = w * im.height / im.width, lim = Math.floor(P.length * (Q > 1 ? 1 : (Q > 0 ? 0.55 : 0.3))), sz = Math.max(1.5, w / 64),
+    var h = w * im.height / im.width, lim = Math.floor(Math.min(P.length * (Q > 1 ? 1 : (Q > 0 ? 0.55 : 0.3)), 12 + w * w / 40)), sz = Math.max(1.5, w / 64),
         ox = x, oy = y - h * 0.5, R = Math.min(w, h) * 0.46 * (1 + hiLevel * 0.6), t = S.synthT || 0, i, last = '';
     spr(name, x, y, w, flip, al * (1 - sstep(0.04, 0.4, m)));
     cx.globalAlpha = al * Math.min(1, m * 4);
@@ -1099,7 +1099,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var lk = S.st && (S.phase === 'play' || S.phase === 'paused' || S.phase === 'card') ? (S.st.look || '') : '', syn = 0;
     S.mono = lerp(S.mono || 0, lk === 'mono' ? 1 : 0, 1 - Math.exp(-dt / (lk === 'mono' ? 1.6 : 2.8)));
-    if (lk === 'synth' && !reduce && S.phase === 'play') syn = 0.1 + 0.9 * Math.pow(Math.sin(Math.PI * (((g % 4) + 4) % 4) / 4), 2);
+    if (lk === 'synth' && !reduce && S.phase === 'play') syn = Math.pow(Math.sin(Math.PI * (((g % 4) + 4) % 4) / 4), 2);
     S.synth = lerp(S.synth || 0, syn, 1 - Math.exp(-dt / 0.12)); if (S.phase === 'play') S.synthT = (S.synthT || 0) + dt;
     cx.fillStyle = skyNow(); cx.fillRect(0, 0, W, L.horizon + 1);
     if (S.flash > 0 && !reduce) { cx.fillStyle = 'rgba(255,255,255,' + (S.flash * 0.45) + ')'; cx.fillRect(0, 0, W, L.horizon); }
