@@ -169,8 +169,8 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     // the journey: five stages, each faster, denser and with something new (Martin, 6 Dec, 01:04)
     STAGES: [
       { name: 'FIRST STEPS', rate: 1.0,   pool: 'AABCDE',     loops: 2, x: 0,    mir: 0,    storm: 0,   perfect: 0.070, good: 0.140, cloudAt: 8, golds: 1, need: 0.45 },
-      { name: 'DUST DEVILS', rate: 1.016, pool: 'AFGBHCD',    loops: 2, x: 0.45, mir: 0,    storm: 0,   perfect: 0.068, good: 0.135, cloudAt: 8, golds: 1, need: 0.55 },
-      { name: 'MIRAGE',      rate: 1.032, pool: 'FGHIKJAD',   loops: 2, x: 0.35, mir: 0.35, storm: 0,   perfect: 0.065, good: 0.130, cloudAt: 7, golds: 1, need: 0.62 },
+      { name: 'DUST DEVILS', look: 'mono', rate: 1.016, pool: 'AFGBHCD',    loops: 2, x: 0.45, mir: 0,    storm: 0,   perfect: 0.068, good: 0.135, cloudAt: 8, golds: 1, need: 0.55 },
+      { name: 'MIRAGE',      look: 'synth', rate: 1.032, pool: 'FGHIKJAD',   loops: 2, x: 0.35, mir: 0.35, storm: 0,   perfect: 0.065, good: 0.130, cloudAt: 7, golds: 1, need: 0.62 },
       { name: 'SANDSTORM',   rate: 1.048, pool: 'FGHIKJLMA',  loops: 2, x: 0.35, mir: 0.25, storm: 1,   perfect: 0.058, good: 0.118, cloudAt: 6, golds: 1, need: 0.68 },
       { name: 'GRAND WEEP',  rate: 1.064, pool: 'FGHIKJLMAH', loops: 3, x: 0.4,  mir: 0.3,  storm: 0.6, perfect: 0.055, good: 0.112, cloudAt: 6, golds: 2, need: 0,    finale: true }
     ],
@@ -740,6 +740,44 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     cx.drawImage(c, x - w / 2, y - h, w, h);
     if (alpha !== undefined) cx.globalAlpha = 1;
   }
+  /* ---------- stage looks (Martin, 28 Dec 2026): in stage 2 the world turns black and white, only the strings keep
+     their colour; in stage 3 everything dissolves into particles and morphs back, in concord with the bar (whole on the
+     one, furthest apart on beat 3), and the colour comes back with it ---------- */
+  var PTS = {};
+  function ptsOf(name) {
+    if (PTS[name]) return PTS[name];
+    var im = IMG[name]; if (!im) return null;
+    var w = 96, h = Math.max(8, Math.round(w * im.height / im.width)), c = document.createElement('canvas'), q, d, i, x, y, out = [], keep = [];
+    c.width = w; c.height = h; q = c.getContext('2d'); q.drawImage(im, 0, 0, w, h);
+    try { d = q.getImageData(0, 0, w, h).data; } catch (e) { PTS[name] = []; return PTS[name]; }
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      i = (y * w + x) * 4;
+      if (d[i + 3] > 140) out.push({ u: (x + 0.5) / w, v: (y + 0.5) / h, c: 'rgb(' + (d[i] & 0xF0) + ',' + (d[i + 1] & 0xF0) + ',' + (d[i + 2] & 0xF0) + ')' });
+    }
+    var step = Math.max(1, out.length / 320);
+    for (i = 0; i < out.length; i += step) { var o = out[Math.floor(i)]; o.a = Math.random() * Math.PI * 2; o.r = 0.7 + Math.random() * 0.6; o.j = Math.random(); keep.push(o); }
+    keep.sort(function (a, b) { return a.c < b.c ? -1 : (a.c > b.c ? 1 : 0); });
+    PTS[name] = keep; return keep;
+  }
+  // a sprite that can come apart: its pixels become particles that circle like a sound wave and fall back into place
+  function sprS(name, x, y, w, flip, alpha) {
+    var m = S.synth || 0, al = alpha === undefined ? 1 : alpha, im = IMG[name];
+    if (m < 0.02 || !im || w < 4) { spr(name, x, y, w, flip, alpha); return; }
+    var P = ptsOf(name); if (!P || !P.length) { spr(name, x, y, w, flip, alpha); return; }
+    var h = w * im.height / im.width, lim = Math.floor(P.length * (Q > 1 ? 1 : (Q > 0 ? 0.55 : 0.3))), sz = Math.max(1.5, w / 64),
+        ox = x, oy = y - h * 0.5, R = Math.min(w, h) * 0.46 * (1 + hiLevel * 0.6), t = S.synthT || 0, i, last = '';
+    spr(name, x, y, w, flip, al * (1 - sstep(0.04, 0.4, m)));
+    cx.globalAlpha = al * Math.min(1, m * 4);
+    for (i = 0; i < lim; i++) {
+      var o = P[i], u = flip ? 1 - o.u : o.u, px = x - w / 2 + u * w, py = y - h + o.v * h,
+          e = clamp(m * 1.35 - o.j * 0.35, 0, 1), a = o.a + t * (0.5 + o.j), rr = R * o.r * (1 + 0.12 * Math.sin(t * 5 + o.a * 3));
+      e = e * e * (3 - 2 * e);
+      px += (ox + Math.cos(a) * rr - px) * e; py += (oy + Math.sin(a) * rr * 0.55 - py) * e;
+      if (o.c !== last) { cx.fillStyle = o.c; last = o.c; }
+      cx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+    }
+    cx.globalAlpha = 1;
+  }
   /* ---------- the gait: two-part legs, steps on the beat, stride from the speed ---------- */
   function rotY(vx, vy, a) { return vx * Math.sin(a) + vy * Math.cos(a); }
   function footYOf(leg, r, k) {
@@ -1059,18 +1097,22 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
   /* ---------- the scene ---------- */
   function draw(now, g, dt) {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var lk = S.st && (S.phase === 'play' || S.phase === 'paused' || S.phase === 'card') ? (S.st.look || '') : '', syn = 0;
+    S.mono = lerp(S.mono || 0, lk === 'mono' ? 1 : 0, 1 - Math.exp(-dt / (lk === 'mono' ? 1.6 : 2.8)));
+    if (lk === 'synth' && !reduce && S.phase === 'play') syn = 0.1 + 0.9 * Math.pow(Math.sin(Math.PI * (((g % 4) + 4) % 4) / 4), 2);
+    S.synth = lerp(S.synth || 0, syn, 1 - Math.exp(-dt / 0.12)); if (S.phase === 'play') S.synthT = (S.synthT || 0) + dt;
     cx.fillStyle = skyNow(); cx.fillRect(0, 0, W, L.horizon + 1);
     if (S.flash > 0 && !reduce) { cx.fillStyle = 'rgba(255,255,255,' + (S.flash * 0.45) + ')'; cx.fillRect(0, 0, W, L.horizon); }
     var i, k = cam.k, sc = clamp(W / 1100, 0.42, 1.15);
     // the cloud bank sits on the horizon, far away
     var bw = ART.cloudBank.w * sc * 0.9, bx = W - bw * 0.42 - ((cam.c * k * 0.04) % (W + bw * 2) + (W + bw * 2)) % (W + bw * 2) + bw;
-    if (IMG.cloudBank) { spr('cloudBank', bx, L.horizon + 2, bw, false); spr('cloudBank', bx - W * 0.9 - bw, L.horizon + 2, bw * 0.7, true); }
+    if (IMG.cloudBank) { sprS('cloudBank', bx, L.horizon + 2, bw, false); sprS('cloudBank', bx - W * 0.9 - bw, L.horizon + 2, bw * 0.7, true); }
     // the long-tailed clouds drift; the wind grows with every section
     var wind = (1 + Math.max(0, Math.floor((g - 16) / 32) + 1) * 0.7) * (S.stretch ? 1.8 : 1);
     for (i = 0; i < S.sky.length; i++) {
       var sk = S.sky[i]; if (!reduce) sk.x -= dt * 0.012 * sk.v * (S.phase === 'play' ? wind : 0.6);
       var xx = ((sk.x - cam.c * 0.0006) % 1.5 + 1.5) % 1.5 - 0.25, sy = lerp(L.hy + L.hh / 2 + 26 * sc + 30 * sk.s * sc, L.horizon - 30 * sc, sk.y);
-      spr('cloudSky', xx * W, sy + 24 * sc * sk.s, ART.cloudSky.w * sc * sk.s, sk.flip);
+      sprS('cloudSky', xx * W, sy + 24 * sc * sk.s, ART.cloudSky.w * sc * sk.s, sk.flip);
     }
     cx.fillStyle = GR.ground; cx.fillRect(0, L.horizon, W, H - L.horizon);
     S.haze = lerp(S.haze || 0, S.phase === 'play' ? Math.max(S.stretch ? 1 : 0, S.st.storm * 0.8) : 0, 1 - Math.exp(-dt / 1.2));
@@ -1081,11 +1123,12 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
     var left = cam.c - (W * 0.5) / k, right = cam.c + (W * 0.5) / k, span = 24 * 23;
     for (i = 0; i < deco.length; i++) {
       var d = deco[i], wx = d.x + Math.floor((left - 30 - d.x) / span + 1) * span, gy = L.horizon + 8 + d.y * (H - L.horizon - 12), depth = 0.35 + d.y * 0.9;
-      for (; wx < right + 40; wx += span) spr(d.m, W * 0.5 + (wx - cam.c) * k, gy, ART[d.m].w * sc * d.s * depth, d.flip);
+      for (; wx < right + 40; wx += span) sprS(d.m, W * 0.5 + (wx - cam.c) * k, gy, ART[d.m].w * sc * d.s * depth, d.flip);
     }
     cx.font = '500 10px "Plex Mono", ui-monospace, monospace'; cx.fillStyle = 'rgba(0,0,0,0.5)'; cx.textAlign = 'center';
     var mStep = k * 20 >= 56 ? 20 : (k * 50 >= 56 ? 50 : (k * 100 >= 56 ? 100 : 200)), m0 = Math.ceil(left / mStep) * mStep;   // the metre marks thin out when the field spreads
     for (i = m0; i < right; i += mStep) { var mx = W * 0.5 + (i - cam.c) * k; cx.fillRect(mx, L.horizon + 3, 1, 5); if (i >= 0) cx.fillText(i + ' m', mx, L.horizon + 17); }
+    if (S.mono > 0.01) { cx.save(); cx.globalCompositeOperation = 'saturation'; cx.globalAlpha = Math.min(1, S.mono); cx.fillStyle = '#808080'; cx.fillRect(0, 0, W, H); cx.restore(); }
     drawHighway(now, g);
     // the walkers, back lanes first; each one's light and stream behind it, its particles in front
     var lane = 0, ord = [], kick = listen(now);
@@ -1095,7 +1138,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       var o = ord[i], y = laneY(o.lane), h = L.wh * (0.8 + 0.2 * (o.lane + 1) / L.lanes), f = h / ART.HEIGHT;
       if (o.ghost) {
         var G = S.ghostPose, gx = W * 0.5 + (G.show - cam.c) * k;
-        creature(gx, y, h, '#FFFFFF', { pose: gait(G, g, G.vel || 0, f, 0, dt, now), float: 0, t: now, morph: G.morph || 0, travel: G.show }, true);
+        creature(gx, y, h, '#FFFFFF', { pose: gait(G, g, G.vel || 0, f, 0, dt, now), float: 0, t: now, morph: Math.min(1, (G.morph || 0) + (S.synth || 0) * 0.6), travel: G.show }, true);
         tag(gx, y, h, S.ghost.ini, PAPER, fmt(G.show) + ' m', null); continue;
       }
       var p = o.p, x = W * 0.5 + (p.show - cam.c) * k;
@@ -1107,7 +1150,7 @@ window.WOP_EN={"eye": "Couch game · up to five · one screen", "tag": "Five str
       p.fmS = lerp(p.fmS || 0.16, grand ? 0.62 : 0.16, 1 - Math.exp(-dt / 0.35));
       p.pose = gait(p, g, p.vel || 0, f, p.float, dt, now);
       if (!reduce && Q > 0) drawStream(p, now, dt);
-      var res = creature(x, y, h, p.col, { pose: p.pose, float: p.float, t: now, tilt: tl, puff: reduce ? 0 : p.puff, fm: p.fmS, morph: p.morph, travel: p.show }, false);
+      var res = creature(x, y, h, p.col, { pose: p.pose, float: p.float, t: now, tilt: tl, puff: reduce ? 0 : p.puff, fm: p.fmS, morph: Math.min(1, p.morph + (S.synth || 0) * 0.85), travel: p.show }, false);
       p.res = res;
       if (res && !reduce && S.phase === 'play') {
         if (p.hold) {
