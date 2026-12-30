@@ -1445,7 +1445,7 @@ if (!window.MS_SHUT) {
       } else if (A) { spin(A, dt, A.on); plat(g, A, 360, RY, RBIG, u, true); }
       if (!B) return;
       if (hit) {   // the verdict, on the very beat of the drop
-        var age = t - d.when, k = 1 + 0.22 * (1 - eOut(age / 0.28)), head = d.dq < 0 ? 'AUTO MIX' : ['OFF THE ONE', 'GOOD DROP', 'PERFECT DROP'][d.dq], col = d.dq === 2 ? PINK : (d.dq === 1 ? '#fff' : RED);
+        var age = t - d.when, k = 1 + 0.22 * (1 - eOut(age / 0.28)), head = api.dropWord(d.dq, d.tq), col = d.dq === 2 ? PINK : (d.dq === 1 ? '#fff' : RED);
         g.save(); g.translate(360 * u, 410 * u); g.scale(k, k); g.font = F('700', 70, BALLET, u); g.fillStyle = col; g.fillText(head, 0, 0); g.restore();
         if (d.tq >= 0) text(g, '·  ' + ['DRIFTING', 'CLOSE', 'LOCKED'][d.tq] + '  ·', F('600', 24, MONO, u), [RED, GOLD, MINT][d.tq], 360, 452, u, age / 0.2);
         g.font = F('italic 500', 23, CHIVO, u); text(g, fit(g, B.tr.t, 620 * u), g.font, 'rgba(255,255,255,.88)', 360, 488, u, age / 0.3);
@@ -2366,7 +2366,7 @@ if (!window.MS_SHUT) {
         if (dq < 0) { p.autos++; return; }
         if (dq === 2) p.pdrops++; if (tq === 2) p.locks++;
         var rank = dq * 3 + tq;
-        if (!p.bd || rank > p.bd.rank || (rank === p.bd.rank && d > p.bd.pts)) p.bd = { rank: rank, pts: d, label: ['OFF THE ONE', 'GOOD DROP', 'PERFECT DROP'][dq] + ' · ' + ['DRIFTING', 'CLOSE', 'LOCKED'][tq], title: dk.tr.t };
+        if (!p.bd || rank > p.bd.rank || (rank === p.bd.rank && d > p.bd.pts)) p.bd = { rank: rank, pts: d, label: api.dropWord(dq, tq) + (tq ? ' · ' + ['', 'CLOSE', 'LOCKED'][tq] : ''), title: dk.tr.t };
       },
       midnight: function () { if (RUN && RUN.b2b) split(); },
       tick: function (p) {
@@ -4981,6 +4981,7 @@ if (!window.MS_SHUT) {
     else banner(hb, hs, '#fff', 3.2);
     emit('cue', S.Bk);
   }
+  function dropWord(dq, tq) { return dq < 0 ? 'AUTO MIX' : (tq === 0 ? 'OFF TEMPO' : ['OFF THE ONE', 'GOOD DROP', 'PERFECT DROP'][dq]); }
   function drop(tHeard, auto) {
     if (S.phase !== 'play' || !S.Bk || S.dropped) return;
     var A = S.A, Bk = S.Bk, t = tHeard - S.lat, pA = beatOf(A, t), bar = pA / 4;
@@ -4988,23 +4989,28 @@ if (!window.MS_SHUT) {
     var n = Math.round(pA / 4) * 4, err = (pA - n) * A.tr.B / A.rate, tDown = timeOfBeat(A, n), when, off;
     if (tDown >= ctx.currentTime + 0.012) { when = tDown; off = Bk.tr.d0; }
     else { when = ctx.currentTime + 0.012; off = Bk.tr.d0 + (when - tDown) * Bk.rate; }
+    // what is called in tempo is in tempo: a close or a self-made mix takes over the exact tempo of the playing record, beat on beat for the whole crossfade.
+    // A record that is really off is heard drifting, but only for one bar.
+    var diff = Math.abs(bpmOf(Bk) - bpmOf(A)), a = Math.abs(err), sync = auto || diff <= CFG.CLOSE;
+    if (sync) { Bk.rate = bpmOf(A) / Bk.tr.bpm; if (when > tDown) off = Bk.tr.d0 + (when - tDown) * Bk.rate; }
     play(Bk, when, off, 0.0001);
     S.dropped = true; S.drops++;
-    var diff = Math.abs(bpmOf(Bk) - bpmOf(A)), a = Math.abs(err);
     if (auto) { S.autos++; S.lastDrop = -1; crowd(-15); banner('AUTO MIX', T('auto'), RED, 2.6); }
     else {
       var dq = a <= CFG.DROP_PERFECT ? 2 : (a <= CFG.DROP_GOOD ? 1 : 0), tq = diff <= CFG.LOCK ? 2 : (diff <= CFG.CLOSE ? 1 : 0);
       if (dq === 2) S.perDrops++; if (tq === 2) S.locks++;
-      add([0, 800, 1500][dq] * S.mult + [0, 500, 1000][tq] * S.mult); S.lastDrop = dq * 3 + tq;
+      add([0, 800, 1500][dq] * S.mult + [0, 500, 1000][tq] * S.mult); var raw = dq;
+      dq = tq === 2 ? dq : (tq === 1 ? Math.min(dq, 1) : 0); if (raw === 2 && dq < 2) S.perDrops--;   // PERFECT needs both: on the one and in tempo (Martin, 29 Dec 2026)
+      S.lastDrop = dq * 3 + tq;
       crowd([-10, 4, 9][dq] + [-8, 2, 6][tq]);
-      banner(['OFF THE ONE', 'GOOD DROP', 'PERFECT DROP'][dq], ['DRIFTING ', 'CLOSE ', 'LOCKED '][tq] + '· ' + Bk.tr.t + ' · ' + Bk.tr.a, dq === 2 ? PINK : (dq ? '#fff' : RED), 2.4);
-      REC.info = ['OFF THE ONE', 'GOOD DROP', 'PERFECT DROP'][dq] + (tq === 2 ? ' · LOCKED' : '');
+      banner(dropWord(dq, tq), (tq === 0 ? T('q1') : ['', 'CLOSE ', 'LOCKED '][tq] + '· ' + Bk.tr.t + ' · ' + Bk.tr.a), dq === 2 ? PINK : (dq ? '#fff' : RED), tq === 0 ? 3.2 : 2.4);
+      REC.info = dropWord(dq, tq) + (tq === 2 ? ' · LOCKED' : '');
       if (dq === 2) volley(when);
     }
     // crossfade over four bars, and the tempo of both decks rides to the new record's own tempo
     var dur = CFG.XF_BARS * 4 * Bk.tr.B / Bk.rate, steps = 24, k, r0 = Bk.rate, a0 = A.rate, rT = SEQ[S.idx + 1].target / Bk.tr.bpm;
     var cA = new Float32Array(32), cB = new Float32Array(32);
-    for (k = 0; k < 32; k++) { var u = k / 31; cA[k] = Math.cos(u * Math.PI / 2); cB[k] = Math.max(0.0001, Math.sin(u * Math.PI / 2)); }
+    for (k = 0; k < 32; k++) { var u = sync ? k / 31 : Math.min(1, k / 31 * CFG.XF_BARS); cA[k] = Math.cos(u * Math.PI / 2); cB[k] = Math.max(0.0001, Math.sin(u * Math.PI / 2)); }
     try { A.gain.gain.setValueCurveAtTime(cA, when, dur); Bk.gain.gain.setValueCurveAtTime(cB, when, dur); } catch (e) { A.gain.gain.linearRampToValueAtTime(0, when + dur); Bk.gain.gain.linearRampToValueAtTime(1, when + dur); }
     for (k = 1; k <= steps; k++) {
       var f = Math.pow(rT / r0, k / steps), tk = when + dur * k / steps;
@@ -5502,7 +5508,7 @@ if (!window.MS_SHUT) {
     ctx: function () { return ctx; }, master: function () { return master; }, cx: function () { return cx; }, cv: cv,
     W: function () { return W; }, H: function () { return H; }, DPR: function () { return DPR; }, lang: function () { return LANG; },
     now: now, heard: heard, T: T, $: $, clamp: clamp, eOut: eOut, LV: LV, sky: sky,
-    beatOf: beatOf, timeOfBeat: timeOfBeat, setBeat: setBeat, bpmOf: bpmOf, curB: curB, posOf: posOf,
+    dropWord: dropWord, beatOf: beatOf, timeOfBeat: timeOfBeat, setBeat: setBeat, bpmOf: bpmOf, curB: curB, posOf: posOf,
     deck: deck, play: play, setRate: setRate, stop: stop,
     add: add, crowd: crowd, banner: banner, say: say, rocket: rocket, mkRocket: mkRocket, burst: burst, crackle: crackle,
     tap: tap, drop: drop, end: end, xr: XR, step: step, audio: audio, pause: pause, resume: resume, nudge: nudge, pitchTo: pitchTo, clock: clock, linkFor: linkFor, shareText: shareText, REC: REC, store: store, save: save, show: show, emit: emit,
