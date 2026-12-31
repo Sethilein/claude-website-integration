@@ -2117,7 +2117,7 @@ if (!window.MS_SHUT) {
     /* ---------- the run that is playing ---------- */
     var RUN = null, P = null, TP = [{}, {}], acc = 0, CUR = -1, lastNope = 0, BOT = null, refund = 0;
     function mkP() { return { sc: 0, taps: 0, hits: 0, ptaps: 0, drops: 0, pdrops: 0, locks: 0, autos: 0, streak: 0, bstreak: 0, bd: null }; }
-    function flush(pl) { var d = S.score - acc; if (d && P) P[pl].sc += d; acc = S.score; }
+    function flush(pl) { if (S.net) pl = S.net.me; var d = S.score - acc; if (d && P) P[pl].sc += d; acc = S.score; }
     function split() { var d = S.score - acc, h = Math.floor(d / 2); if (P) { P[0].sc += h; P[1].sc += d - h; } acc = S.score; }
     function hit(pl, q, n) { var p = P[pl]; p.hits++; if (q === 2) p.ptaps++; p.streak++; if (p.streak > p.bstreak) p.bstreak = p.streak; if (S.M) TP[pl][S.M.id + ':' + n] = 1; }
     function own(pl, r0, f0) {   // the DJ's rockets rise in their half of the sky, in their colour (the gold of the one stays gold)
@@ -2144,7 +2144,7 @@ if (!window.MS_SHUT) {
     }
     function act(pl, what, d) {   // tempo and drop only for the DJ whose record is cued
       var o = S.phase === 'play' && S.Bk && !S.dropped ? S.Bk.side : -1;
-      if (o !== pl) { if (o >= 0 && api.now() - lastNope > 0.8) { lastNope = api.now(); api.say(label(o) + ' MIXES', PCOL[o]); } return false; }
+      if (o !== pl) { if (o >= 0 && api.now() - lastNope > 0.8) { lastNope = api.now(); api.say(S.net ? T('bl_mixes', label(o)) : label(o) + ' MIXES', PCOL[o]); } return false; }
       if (what === 'drop') api.drop(typeof d === 'number' ? d : api.heard());   // item 343: a phone sends the time of its tap
       else if (what === 'rate') setRate6(d);   // item 343: the fader of a phone, an absolute rate
       else nudge(d);
@@ -2157,6 +2157,7 @@ if (!window.MS_SHUT) {
     }
     // item 343 (the party screen, mods/11_partyscreen.js): the B2B of this module driven by phones
     api.p6 = {
+      sync: function (pl, o) { if (!P) return; flush(0); var k; for (k in o) if (P[pl].hasOwnProperty(k)) P[pl][k] = o[k]; S.score = P[0].sc + P[1].sc; acc = S.score; }, card: function () { if (!P || !RUN || !RUN.b2b) return; b2bCard(); inst('mailsub', T('p6b2bsub')); inst('mailbody', T('bl_body').replace('{a}', label(0)).replace('{sa}', P[0].sc).replace('{b}', label(1)).replace('{sb}', P[1].sc)); if (RUN.entry) { RUN.entry.s = S.score; persist(); renderBoard(lbE, bkey(RUN.mode, RUN.hour), RUN.entry, RUN.out); } },   // mods/14_b2blink: the other phone's DJ
       tap: function (pl, th) { b2bTap(pl, th); }, act: function (pl, what, d) { return act(pl, what, d); }, rate: setRate6,
       mode: function (m) { SEL.mode = m === 'b2b' || m === 'pass' ? m : 'solo'; PS.mode = SEL.mode; persist(); ui(); },
       names: function (a, b) { var k, v = [a, b]; for (k = 0; k < 2; k++) if (v[k]) { PS.names[k] = String(v[k]).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3); if (nIn[k]) nIn[k].value = PS.names[k]; } persist(); },
@@ -2402,7 +2403,7 @@ if (!window.MS_SHUT) {
         }
         if (RUN.b2b) {
           flush(S.M ? S.M.side : 0); b2bCard();
-          inst('mailsub', T('p6b2bsub')); inst('mailbody', T('p6b2bbody').replace('{a}', label(0)).replace('{sa}', P[0].sc).replace('{b}', label(1)).replace('{sb}', P[1].sc));
+          inst('mailsub', T('p6b2bsub')); inst('mailbody', T(S.net ? 'bl_body' : 'p6b2bbody').replace('{a}', label(0)).replace('{sa}', P[0].sc).replace('{b}', label(1)).replace('{sb}', P[1].sc));
         } else if (RUN.hour >= 0) { inst('mailsub', T('p6hoursub').replace('{h}', lvName(RUN.hour))); inst('mailbody', T('p6hourbody').replace('{h}', lvName(RUN.hour))); }
         if (party) {
           if (!RUN.entry) record();
@@ -2415,6 +2416,7 @@ if (!window.MS_SHUT) {
       key: function (e, phase) {
         if (phase === 'end' && RUN && RUN.mode !== 'solo' && e.keyCode === 13 && !$('msEnd').hidden) { e.preventDefault(); next(); return true; }
         if (!RUN || !RUN.b2b || phase !== 'play') return false;
+        if (S.net) return S.net.key(e);
         var c = e.keyCode;
         if (c === 32) { e.preventDefault(); if (!e.repeat) b2bTap(0, api.heard()); return true; }
         if (c === 39 || c === 37) { e.preventDefault(); if (!e.repeat) b2bTap(1, api.heard()); return true; }
@@ -2426,7 +2428,7 @@ if (!window.MS_SHUT) {
       },
       pointer: function (x, y, th) {
         if (!RUN || !RUN.b2b || S.phase !== 'play' || y >= api.L.py) return false;
-        b2bTap(x < api.W() / 2 ? 0 : 1, th); return true;
+        b2bTap(S.net ? S.net.me : (x < api.W() / 2 ? 0 : 1), th); return true;
       },
       drawPanel: function (cx) {
         if (!RUN || !RUN.b2b || S.phase === 'title') return;
@@ -2450,7 +2452,7 @@ if (!window.MS_SHUT) {
           cx.fillText(k ? sc + '  ' + label(k) : label(k) + '  ' + sc, x, y);
           if (S.phase === 'play' && S.Bk && !S.dropped && S.Bk.side === k) {
             cx.font = '600 10px "IBM Plex Mono", monospace'; cx.globalAlpha = api.reduce ? 1 : 0.55 + 0.45 * Math.abs(Math.sin(tn * 4));
-            cx.fillText('YOUR MIX', x, y + 15); cx.globalAlpha = 1;
+            cx.fillText(S.net ? (S.net.me !== k ? '' : T('bl_yours')) : 'YOUR MIX', x, y + 15); cx.globalAlpha = 1;
           }
         }
         cx.restore();
@@ -3908,6 +3910,37 @@ if (!window.MS_SHUT) {
 </script>
 <script>
 if (!window.MS_SHUT) {
+/* ---- mods/14_b2blink.js ---- */
+/* 14_b2blink · Midnight Set · B2B on two phones (30 Dec 2026, Martin: "Build it as a feature - so it's an add on")
+   Only the button and the plug: the feature itself is b2b/b2b.js, loaded at the tap (or from an invite link ?b2b=CODE).
+   Nothing is loaded and no server is asked before that; without the file the game plays as always. Strict ES5. */
+(function () {
+  'use strict';
+  (window.MS_PLUGINS = window.MS_PLUGINS || []).push(function (api) {
+    var M = null, busy = false, code = /[?&]b2b=([2-9A-HJ-NP-Z]{6})(?![A-Z0-9])/i.exec(location.search), hooks = {}, b, box = api.$('msModes');
+    api.addTexts({
+      en: { bl_btn: 'B2B on two phones', bl_sub: 'You and a friend, wherever you are', bl_load: 'The B2B could not be loaded. Check the connection and tap again.' },
+      de: { bl_btn: 'B2B mit zwei Handys', bl_sub: 'Du und ein Freund, egal wo ihr seid', bl_load: 'Das B2B konnte nicht geladen werden. Prüf die Verbindung und tipp noch einmal.' }
+    });
+    function open(c) {
+      if (M) { M.open(c); return; }
+      if (busy) return; busy = true;
+      var s = document.createElement('script'); s.src = 'b2b/b2b.js?v=7b7a05ab'; s.async = true;
+      s.onload = function () { busy = false; if (window.MS_B2B) { M = window.MS_B2B(api); if (api.S.phase === 'title') M.open(c); } };   // a set started meanwhile goes on
+      s.onerror = function () { busy = false; s.parentNode.removeChild(s); b.lastChild.textContent = api.T('bl_load'); };
+      document.head.appendChild(s);
+    }
+    b = document.createElement('button'); b.type = 'button'; b.id = 'msB2B'; b.className = 'ms-btn ghost';
+    b.setAttribute('style', 'flex-direction:column;gap:6px;padding:9px 22px 10px;max-width:100%;height:auto');
+    b.innerHTML = '<span></span><small style="font:400 12px/1.25 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.72)"></small>';
+    b.firstChild.textContent = api.T('bl_btn'); b.lastChild.textContent = api.T('bl_sub');
+    b.addEventListener('click', function () { open(null); });
+    if (box) box.insertBefore(b, box.firstChild);
+    if (code) setTimeout(function () { open(code[1].toUpperCase()); }, 0);
+    ['ready', 'start', 'cue', 'drop', 'tap', 'tick', 'end', 'endCard', 'pointer', 'drawPanel'].forEach(function (n) { hooks[n] = function (p, q, r, s) { return M && M.on[n] ? M.on[n](p, q, r, s) : undefined; }; });
+    return hooks;
+  });
+})();
 /* ---- mods/11_finale.js ---- */
 /* 11_finale · Midnight Set, door 31 (28 Dec 2026)
    1. "Last hour · 2 min" beside the start: the MIDNIGHT hour alone, with the help of the first hour, so a beginner reaches HAPPY 2027.
@@ -5008,7 +5041,7 @@ if (!window.MS_SHUT) {
     if (want * (1 + sign * off) > 1 + lv.pitch || want * (1 + sign * off) < 1 - lv.pitch) sign = -sign;
     S.Bk.rate = clamp(want * (1 + sign * off), 1 - lv.pitch, 1 + lv.pitch);
     S.Bk.rate = Math.round(S.Bk.rate * tr.bpm * 10) / 10 / tr.bpm;
-    var hb = T('cue', tr.t), hs = T('cuehint', bpmOf(S.A).toFixed(1)), w = S.words.length ? S.words[S.words.length - 1] : null, bk = S.Bk;
+    var nt = S.net ? S.net.cue(tr.t, bpmOf(S.A).toFixed(1)) : null, hb = nt ? nt[0] : T('cue', tr.t), hs = nt ? nt[1] : T('cuehint', bpmOf(S.A).toFixed(1)), w = S.words.length ? S.words[S.words.length - 1] : null, bk = S.Bk;
     var wait = w && !w.gone ? w.t + w.life - now() - 0.3 : 0;   // the hour's big word at the start stays readable; the cue line follows it
     if (wait > 0.05) setTimeout(function () { if (S.Bk === bk && !S.dropped && S.phase === 'play') banner(hb, hs, '#fff', 3.2); }, wait * 1000);
     else banner(hb, hs, '#fff', 3.2);
@@ -5073,7 +5106,7 @@ if (!window.MS_SHUT) {
     var last = S.idx === SEQ.length - 1, hold = S.endIdx >= 0 && S.idx >= S.endIdx;   // a one-hour round (mods/06_party) ends here
     if (!last) {
       if (!S.Bk && !S.xf && !hold && p >= (S.drops ? CFG.CUE_BAR : CFG.CUE_FIRST) * 4 && nextHere(p)) cue();
-      if (S.Bk && !S.dropped && p >= LV().dropTo * 4 + CFG.AUTO_LATE) drop(ctx.currentTime + S.lat + 0.01, true);
+      if (S.Bk && !S.dropped && p >= LV().dropTo * 4 + CFG.AUTO_LATE && !(S.net && S.net.hold(p))) drop(ctx.currentTime + S.lat + 0.01, true);
     } else if (!S.xf) {
       if (S.countFrom === null && p >= CFG.FIN_BEAT - CFG.COUNT - 0.5) { S.countFrom = CFG.FIN_BEAT - CFG.COUNT; banner('23:59:50', T('midnight'), GOLD, 2.2); }
       if (!S.midnight && p >= CFG.FIN_BEAT) {
