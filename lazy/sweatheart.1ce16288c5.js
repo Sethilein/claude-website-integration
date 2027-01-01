@@ -14,12 +14,12 @@ var LV=[
  {day:"Sat",slot:"4 to 6 am",name:"The Night Freight",bpm:126,ph:8,pat:"DECD",f:1,sky:"sunrise",hard:1},
  {day:"Sat",slot:"6 to 8 pm, sunset",name:"The Ember Lizard",bpm:120,ph:7,pat:"CDE",f:.95,sky:"sunset"},
  {day:"Sun",slot:"2 to 4 am",name:"The Last Morning",bpm:124,ph:8,pat:"DEDC",f:1,sky:"night",last:1},
- // the secret Christmas set: shows only from 20 to 31 December (visitor's own clock); coins count double. Invented name (rule 4).
- {day:"Xmas",slot:"20 to 31 Dec",name:"The Snow Playa",bpm:122,ph:8,pat:"DECD",f:.95,sky:"xmas",xmas:1,xlv:1},
+ // the secret Christmas set: shows only from 20 December to 6 January (visitor's own clock); coins count double. Invented name (rule 4).
+ {day:"Xmas",slot:"20 Dec to 6 Jan",name:"The Snow Playa",bpm:122,ph:8,pat:"DECD",f:.95,sky:"xmas",xmas:1,xlv:1},
  // Christmas level 2: the verse of the same song, a little faster. Invented name (rule 4).
- {day:"Xmas",slot:"20 to 31 Dec",name:"The Sleigh Lanterns",bpm:128,ph:8,pat:"DECD",f:1,sky:"xmas",xmas:1,xlv:2},
+ {day:"Xmas",slot:"20 Dec to 6 Jan",name:"The Sleigh Lanterns",bpm:128,ph:8,pat:"DECD",f:1,sky:"xmas",xmas:1,xlv:2},
  // Christmas level 3: the chorus again, super fast; the crowd sings along and gets elf hats, one per heart. Invented name (rule 4).
- {day:"Xmas",slot:"20 to 31 Dec",name:"The Elf Choir",bpm:152,ph:8,pat:"DECD",f:1.05,sky:"xmas",xmas:1,xlv:3}
+ {day:"Xmas",slot:"20 Dec to 6 Jan",name:"The Elf Choir",bpm:152,ph:8,pat:"DECD",f:1.05,sky:"xmas",xmas:1,xlv:3}
 ];
 var WEEK=8;   // the week is the first eight sets; LV[8] is the Christmas set
 var PAT={A:[0,2,4,6,8,10,12],B:[0,2,4,5,6,8,10,12],C:[0,2,3,4,6,8,10,11,12],D:[0,1,2,4,5,6,8,10,11,12],E:[0,3,4,6,8,11,12]};
@@ -42,7 +42,7 @@ function rd(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function wr(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
 var bestBeat=+rd("ss-sweatheart-beat")||0, bestXmas=+rd("ss-sweatheart-xmas")||0, myIni=(rd("ss-sweatheart-ini")||"").replace(/[^A-Z0-9]/g,"").slice(0,3);
 var forceXmas=false;
-function xmasOpen(){if(forceXmas)return true;var d=new Date();return d.getMonth()===11&&d.getDate()>=20}
+function xmasOpen(){if(forceXmas)return true;var d=new Date();return (d.getMonth()===11&&d.getDate()>=20)||(d.getMonth()===0&&d.getDate()<=6)}
 // a friend's challenge travels in the address: ?sh=<on the beat %>.<Sweat Heartz>(.<initials>)#sweatheart
 var chal=null;(function(){var m=/[?&]sh=(\d{1,3})\.(\d{1,7})(?:\.([A-Za-z0-9]{1,3}))?(?:&|$)/.exec(location.search);if(!m)return;var b=+m[1];if(!(b>0&&b<=100))return;
  chal={b:b,c:+m[2],i:(m[3]||"").toUpperCase()};try{history.replaceState(null,"",location.pathname+"#sweatheart")}catch(e){}})();

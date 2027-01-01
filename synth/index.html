@@ -277,5 +277,6 @@ buildUI(); syncUI(); buildKb(); window.addEventListener('resize',buildKb);
 window.__homeSynth={P:P,play:function(m){noteDown(m);},stop:function(m){noteUp(m,true);},state:function(){return {ctx:!!ctx,voices:Object.keys(voices).length,mono:!!monoV,arp:arp,hold:hold};},preset:function(n){ps.value=n;ps.onchange();}};
 })();
 </script>
+<p class="ss-legal" style="position:relative;margin:0;padding:16px 12px calc(14px + env(safe-area-inset-bottom));text-align:center;font:11px/1.4 system-ui,sans-serif;opacity:.6;z-index:5"><a href="/" style="color:inherit">sethschwarz.com</a> · <a href="/impressum/" style="color:inherit">Impressum</a> · <a href="/datenschutz/" style="color:inherit">Datenschutz</a></p>
 </body>
 </html>
