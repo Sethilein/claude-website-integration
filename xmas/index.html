@@ -3,245 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Merry Christmas from the night side · Seth Schwarz</title>
-<meta name="description" content="Send someone a Christmas card from the night side, with snow and Seth playing Silent Night on the violin. Advent door 24 by Seth Schwarz.">
+<title>The Christmas card is back next December · Seth Schwarz</title>
+<meta name="description" content="The Christmas card from the night side is back next December. Until then, all 29 doors of the calendar are open.">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="Merry Christmas from the night side">
-<meta property="og:description" content="Someone sent you a Christmas card. Open it, sound on.">
+<meta property="og:title" content="The Christmas card is back next December">
+<meta property="og:description" content="Until then, all 29 doors are open. Happy New Year from the night side.">
 <meta property="og:image" content="https://sethschwarz.com/xmas/og.jpg">
 <style>
 @font-face{font-family:"Chivo";font-weight:100 900;font-display:swap;src:url("/fonts/chivo-latin-wght-normal.woff2") format("woff2")}
 @font-face{font-family:"Plex";font-weight:500;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2")}
 @font-face{font-family:"Cinq Noire";font-display:swap;src:url("/fonts/cinq-noire.woff2") format("woff2")}
-:root{--pk:#E4007C;--mute:#a8a8a8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#000;color:#fff;font-family:Chivo,system-ui,sans-serif}
-body{min-height:100dvh;overflow-x:hidden}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-header,main{position:relative;z-index:1}
-header{padding:max(12px,env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lab{font:500 11px/1.5 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
-a.playpill{color:#000;background:#fff;text-decoration:none;font:500 11px/1 Plex,monospace;letter-spacing:.16em;text-transform:uppercase;border-radius:20px;padding:9px 13px;white-space:nowrap}
-.game{display:block;background:#fff;color:#000;text-decoration:none;padding:16px;margin:14px 0 0}
-.game .lab{color:#444}
-.game b{display:block;font:600 26px/1.1 Chivo;margin:4px 0 6px}
-.game .gd{display:block;font-size:15px;line-height:1.45;color:#222}
-.game .gb{display:block;background:#000;color:#fff;text-align:center;font:500 13px/1 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;padding:15px;margin-top:12px}
-a.back{color:#fff;text-decoration:none;font:500 11px/1 Plex,monospace;letter-spacing:.16em;text-transform:uppercase;border:1px solid #444;border-radius:20px;padding:8px 12px;white-space:nowrap}
-main{max-width:560px;margin:0 auto;padding:8px 16px 40px}
-h1{overflow-wrap:anywhere;margin:4px 0 10px;font:600 clamp(26px,7.4vw,40px)/1.06 Chivo}
-.row{display:flex;gap:8px;margin:0 0 8px}
-input{flex:1;min-width:0;background:#0d0d0d;border:1px solid #444;color:#fff;font:500 17px/1 Chivo;padding:13px 12px;border-radius:0;outline:none}
-input:focus{border-color:#fff}
-input::placeholder{color:#777}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:0;padding:15px 16px;font:500 13px/1.25 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;text-decoration:none;text-align:center}
-.pk{background:var(--pk);color:#fff}
-.ol{background:transparent;color:#fff;border:1px solid #fff;margin-top:8px}
-.two{display:flex;gap:8px}.two .btn{margin-top:8px}
-.card{margin:12px auto 0;width:min(100%,46vh);aspect-ratio:4/5;position:relative}
-.card canvas{width:100%;height:100%;display:block;border:1px solid #2a2a2a}
-.ov{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.3);border:0;padding:0;color:#fff;cursor:pointer;font:500 13px/1 Plex,monospace;letter-spacing:.2em;text-transform:uppercase}
-.ov i{width:104px;height:104px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 30px rgba(0,0,0,.55)}
-.ov i::before{content:"";border-left:34px solid #000;border-top:21px solid transparent;border-bottom:21px solid transparent;margin-left:9px}
-.ov span{text-shadow:0 2px 10px #000}
-.ov.pulse i{animation:pp 1.8s ease-in-out infinite}
-@keyframes pp{50%{transform:scale(1.09)}}
-@media (prefers-reduced-motion:reduce){.ov.pulse i{animation:none}}
-.ov.playing{background:transparent;justify-content:flex-start;align-items:flex-start;padding:12px 0 0 12px}
-.ov.playing i{display:none}
-.ov.playing span{background:rgba(0,0,0,.62);padding:8px 10px;font-size:11px;text-shadow:none}
-p.t{color:#ddd;font-size:16px;line-height:1.5;margin:16px 0 0}
-.hide{display:none!important}
-.sig{font:400 26px/1 "Cinq Noire";margin:20px 0 0}
-#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;font:500 12px/1 Plex,monospace;letter-spacing:.12em;padding:12px 14px;opacity:0;transition:opacity .3s;z-index:5;pointer-events:none}
-#toast.on{opacity:1}
+body{min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+.ph{position:relative;height:38vh;height:38dvh;min-height:190px;background:#000 url("/img/press/pp13.jpg") 50% 32%/cover no-repeat;filter:grayscale(1)}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0000 30%,#0000 55%,#000)}
+.cr{position:absolute;right:16px;bottom:8px;z-index:1;font:500 10px/1.3 Plex,monospace;letter-spacing:.08em;color:#c4c4c4}
+main{width:100%;max-width:560px;margin:0 auto;padding:6px 20px max(28px,env(safe-area-inset-bottom))}
+.lab{font:500 12px/1.5 Plex,monospace;letter-spacing:.2em;text-transform:uppercase;color:#b4b4b4}
+h1{margin:10px 0 12px;font:600 clamp(29px,8.2vw,42px)/1.08 Chivo;overflow-wrap:anywhere;text-wrap:balance}
+p{margin:0 0 20px;color:#ddd;font-size:17px;line-height:1.5}
+.btn{display:block;text-align:center;text-decoration:none;color:#fff;padding:17px 16px;font:500 13px/1.25 Plex,monospace;letter-spacing:.18em;text-transform:uppercase}
+.pk{background:#E4007C}.ol{border:1px solid #fff;margin-top:10px}
+@media(min-width:640px){.ph{width:560px;margin:0 auto;height:46vh;height:46dvh}}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sig{display:block;width:max-content;margin:26px 0 0;font:400 30px/1 "Cinq Noire";color:#fff;text-decoration:none}
 </style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
-<header><a class="lab" href="/advent/#d24" style="text-decoration:none">← Advent · Door 24</a><a class="playpill" href="/#sweatheart-level3">▶ Play the game</a></header>
+<div class="ph"><span class="cr">Photo: Gabriela Slegrova Solms</span></div>
 <main>
-  <!-- maker -->
-  <section id="maker">
-    <div class="lab">A Christmas card from the night side</div>
-    <h1>Who gets your card?</h1>
-    <div class="row"><input id="to" maxlength="22" autocomplete="off" placeholder="Their name" aria-label="Their name"></div>
-    <div class="row"><input id="from" maxlength="22" autocomplete="off" placeholder="Your name (optional)" aria-label="Your name"></div>
-    <label class="btn ol" id="phl" style="margin:0 0 8px">＋ Add your own photo<input id="ph" type="file" accept="image/*" style="display:none"></label>
-    <button class="btn pk" id="send" type="button">Send the card</button>
-    <div class="two"><button class="btn ol" id="save" type="button">Save image</button><button class="btn ol" id="hear" type="button">▶ Hear it</button></div>
-  </section>
-  <!-- receiver -->
-  <section id="recv" class="hide">
-    <div class="lab" id="rLab">Someone sent you a card</div>
-    <h1 id="rH">A card for you</h1>
-    <button class="btn pk" id="open" type="button">▶ Play · sound on</button>
-  </section>
-  <div class="card"><canvas id="cv" width="1080" height="1350" aria-label="The Christmas card"></canvas><button class="ov hide" id="ov" type="button" aria-label="Play Silent Night"><i></i><span id="ovl">Tap to play · sound on</span></button></div>
-  <section id="after" class="hide">
-    <a class="btn pk" href="/xmas/" id="mk" style="margin-top:14px">Send one back</a>
-    <a class="btn ol" href="/xmas/?make=1" id="po">Pass it on with your photo</a>
-  </section>
-  <a class="game" id="game" href="/#sweatheart-level3">
-    <span class="lab">There is a game in this card</span>
-    <b>Sweat Heartz · Christmas level</b>
-    <span class="gd">Catch the hearts on the beat. Every heart you hit puts an elf hat on someone in the crowd, and the crowd starts to sing.</span>
-    <span class="gb">▶ Play the game</span>
-  </a>
-  <p class="t" id="note">Your card comes with snow and Seth playing Silent Night on the violin. Whoever opens your link hears it. Your own photo goes out with the image you send; the link itself shows Seth.</p>
-  <div class="sig">SETH SCHWARZ</div>
+  <div class="lab" id="hi">Happy New Year</div>
+  <h1>The Christmas card is back next December.</h1>
+  <p>Until then, all 29 doors of the calendar are open: games, music and things to keep.</p>
+  <a class="btn pk" href="/advent/">Open the doors</a>
+  <a class="btn ol" href="/midnightset/">Play Midnight Set</a>
+  <a class="sig" href="/">SETH SCHWARZ</a>
 </main>
-<div id="toast"></div>
 <script>
-(function(){
-var $=function(i){return document.getElementById(i)};
-function clean(s){return Array.from(String(s||'').replace(/[\u0000-\u001f<>]/g,'').replace(/\s+/g,' ').trim()).slice(0,22).join('')}
-var qs=new URLSearchParams(location.search), TO=clean(qs.get('to')), FROM=clean(qs.get('from'));
-var receiving=!!TO&&!qs.has('make'); // ?make=1: write a card, names filled in; ?to= alone: a received card
-
-// ---------- snow ----------
-var sc=$('snow'),sx=sc.getContext('2d'),fl=[],RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function size(){var d=Math.min(2,devicePixelRatio||1);sc.width=innerWidth*d;sc.height=innerHeight*d;sx.setTransform(d,0,0,d,0,0)}
-size();addEventListener('resize',size);
-for(var i=0;i<(RM?0:90);i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.8+Math.random()*2.4,v:.25+Math.random()*.8,p:Math.random()*6.3});
-var burst=0;
-(function loop(){sx.clearRect(0,0,innerWidth,innerHeight);var k=1+burst;for(var j=0;j<fl.length;j++){var f=fl[j];f.p+=.01;f.y+=f.v*k;f.x+=Math.sin(f.p)*.4;if(f.y>innerHeight+6){f.y=-6;f.x=Math.random()*innerWidth}sx.globalAlpha=.75;sx.fillStyle='#fff';sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.283);sx.fill()}burst*=.985;if(!RM)requestAnimationFrame(loop)})();
-
-// ---------- the card ----------
-var cv=$('cv'),c=cv.getContext('2d');
-var seedFlakes=[];(function(){var s=24;function r(){s=(s*9301+49297)%233280;return s/233280}for(var i=0;i<70;i++)seedFlakes.push([r()*1080,r()*820+90,r()*14+5,r()<.5,r()])})();
-function heart(x,y,r,col){c.save();c.translate(x,y);c.scale(r/16,r/16);c.beginPath();c.moveTo(0,6);c.bezierCurveTo(-14,-4,-10,-16,0,-9);c.bezierCurveTo(10,-16,14,-4,0,6);c.closePath();c.fillStyle=col;c.fill();c.restore()}
-function spaced(t,x,y,sp){for(var i=0;i<t.length;i++){c.fillText(t[i],x,y);x+=c.measureText(t[i]).width+sp}}
-function fit(t,max,size,w){var s=size;do{c.font=w+' '+s+'px Chivo';s-=4}while(c.measureText(t).width>max&&s>40);return s+4}
-var PH=new Image(),phReady=false,own=null;PH.onload=function(){phReady=true;redraw()};PH.src='/img/press/pp13.jpg';
-function gray(x,y,w,h){try{var d=c.getImageData(x,y,w,h),a=d.data;for(var i=0;i<a.length;i+=4){var v=a[i]*.3+a[i+1]*.59+a[i+2]*.11;a[i]=a[i+1]=a[i+2]=v}c.putImageData(d,x,y)}catch(e){}}
-function photo(){var im=own||(phReady?PH:null);if(!im)return;var W=1080,H=930,r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r,ox=(W-w)/2,oy=own?(H-h)/2:Math.min(0,(H-h)*.25);
-  c.save();c.beginPath();c.rect(0,0,W,H);c.clip();c.drawImage(im,ox,oy,w,h);c.restore();if(own)gray(0,0,W,H);var g=c.createLinearGradient(0,560,0,930);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');c.fillStyle=g;c.fillRect(0,0,W,H)}
-function draw(to,from){
-  c.fillStyle='#000';c.fillRect(0,0,1080,1350);photo();
-  for(var i=0;i<seedFlakes.length;i++){var f=seedFlakes[i];var a=.22+.6*(f[1]/910);if(Math.hypot(f[0]-900,f[1]-170)<110)continue;if(f[3]&&f[1]<700)continue;if(f[1]>870&&f[0]>600)continue;
-    if(f[3])heart(f[0],f[1],f[2],'rgba(255,255,255,'+a+')');else{c.fillStyle='rgba(255,255,255,'+a+')';c.beginPath();c.arc(f[0],f[1],f[2]*.32,0,6.283);c.fill()}}
-  heart(900,170,52,'#E4007C');if(!own&&phReady){c.fillStyle='rgba(255,255,255,.6)';c.font='500 18px Plex, monospace';c.textAlign='right';c.fillText('PHOTO: GABRIELA SLEGROVA SOLMS',1010,905);c.textAlign='left'}
-  c.fillStyle='#bdbdbd';c.font='500 30px Plex, monospace';c.textBaseline='alphabetic';
-  spaced('MERRY CHRISTMAS',96,1005,7);
-  var name=(to||'you')+'.';c.fillStyle='#fff';var s=fit(name,890,112,'600');c.font='600 '+s+'px Chivo';c.fillText(name,96,1005+s*1.02);
-  c.fillStyle='#bdbdbd';c.font='500 30px Plex, monospace';
-  var fl='FROM THE NIGHT SIDE'+(from?' · '+from.toUpperCase():''),fs=30,sp7=7;function wid(){c.font='500 '+fs+'px Plex, monospace';var w=0;for(var i=0;i<fl.length;i++)w+=c.measureText(fl[i]).width+sp7;return w}while(wid()>888&&fs>16){fs-=1;sp7=Math.max(2,sp7-.3)}c.font='500 '+fs+'px Plex, monospace';spaced(fl,96,1185,sp7);
-  c.fillStyle='#fff';c.font='400 50px "Cinq Noire"';c.fillText('SETH SCHWARZ',96,1272);
-  c.fillStyle='#8a8a8a';c.font='500 22px Plex, monospace';c.textAlign='right';c.fillText('SETHSCHWARZ.COM/XMAS',984,1272);c.fillStyle='#bdbdbd';c.fillText('A CARD AND A GAME INSIDE',984,1238);c.textAlign='left';
-}
-function cur(){return receiving?[TO,FROM]:[clean($('to').value),clean($('from').value)]}
-function redraw(){var v=cur();draw(v[0],v[1])}
-var fontsReady=Promise.all(['600 40px Chivo','500 20px Plex','40px "Cinq Noire"'].map(function(f){return document.fonts&&document.fonts.load?document.fonts.load(f).catch(function(){}):0}));
-fontsReady.then(redraw);redraw();
-
-// ---------- Silent Night (melody public domain): violin, strings, bass and bells, rendered in the browser ----------
-var AC=null,playing=false;
-var F={C3:130.81,G2:98,F2:87.31,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G3:196,B3:246.94,A3:220};
-var MEL=[['G4',1.5],['A4',.5],['G4',1],['E4',3],['G4',1.5],['A4',.5],['G4',1],['E4',3],['D5',2],['D5',1],['B4',3],['C5',2],['C5',1],['G4',3],
- ['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],
- ['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],['C5',3],['E5',3],['C5',1.5],['G4',.5],['E4',1],['G4',1.5],['F4',.5],['D4',1],['C4',6]];
-// one chord per bar of three beats (the last chord holds two bars)
-var CH=['C','C','C','C','G','G','C','C','F','F','C','C','F','F','C','C','G','G7','C','C','C','G7','C','C'];
-var CHN={C:['C4','E4','G4'],G:['B3','D4','G4'],G7:['B3','F4','G4'],F:['A3','C4','F4']},BASS={C:'C3',G:'G2',G7:'G2',F:'F2'};
-function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(AC.state!=='running')AC.resume();return AC}
-function noiseBuf(a,sec){var n=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
-function hall(a){var sec=3.2,n=Math.floor(a.sampleRate*sec),b=a.createBuffer(2,n,a.sampleRate);for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<n;i++){var t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<a.sampleRate*.012?i/(a.sampleRate*.012):1)}}var cv=a.createConvolver();cv.buffer=b;return cv}
-function violin(a,t,f,d,out,nb,acc){
-  var g=a.createGain(),body=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;
-  var oscs=[-6,0,5].map(function(dt){var o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;o.connect(body);return o});
-  // violin body resonances
-  var last=body;[[290,4,6],[470,3,4],[1100,2.5,3],[2600,2,4]].forEach(function(r){var pk=a.createBiquadFilter();pk.type='peaking';pk.frequency.value=r[0];pk.Q.value=r[1];pk.gain.value=r[2];last.connect(pk);last=pk});
-  var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;last.connect(hp);hp.connect(lp);lp.connect(g);
-  // delayed vibrato
-  var vib=a.createOscillator(),vg=a.createGain();vib.frequency.value=5.3;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(0,t+.18);vg.gain.linearRampToValueAtTime(f*.0055,t+.55);vib.connect(vg);oscs.forEach(function(o){vg.connect(o.frequency)});
-  // bow: a soft swell, a little stronger on the long notes
-  var pk2=.11*(acc||1),end=t+d;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk2*.8,t+.09);g.gain.linearRampToValueAtTime(pk2,t+Math.min(.6,d*.5));g.gain.setValueAtTime(pk2,Math.max(t+.1,end-.12));g.gain.linearRampToValueAtTime(0,end+.08);
-  // bow hair noise
-  var ns=a.createBufferSource();ns.buffer=nb;var bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.8;var ng=a.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.012*(acc||1),t+.06);ng.gain.linearRampToValueAtTime(.004,t+.3);ng.gain.linearRampToValueAtTime(0,end+.05);ns.connect(bp);bp.connect(ng);ng.connect(out);
-  g.connect(out);oscs.concat([vib]).forEach(function(o){o.start(t);o.stop(end+.15)});ns.start(t,Math.random()*1.5);ns.stop(end+.1)}
-function pad(a,t,d,notes,out){notes.forEach(function(n,i){var o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type='sawtooth';o2.type='sawtooth';o.frequency.value=F[n];o2.frequency.value=F[n];o2.detune.value=9;lp.type='lowpass';lp.frequency.value=900;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.9);g.gain.setValueAtTime(.022,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d+.6);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(out);[o,o2].forEach(function(x){x.start(t);x.stop(t+d+.7)})})}
-function bass(a,t,f,out){var o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(g);g.connect(out);o.start(t);o.stop(t+1.7)}
-function bell(a,t,f,out){[1,2.76,5.4].forEach(function(m,i){var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035/(i+1),t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+2.2/(i+1));o.connect(g);g.connect(out);o.start(t);o.stop(t+2.4)})}
-function score(a,dest,t0){
-  var bt=.5,dry=a.createGain(),rv=hall(a),wet=a.createGain(),comp=a.createDynamicsCompressor();dry.gain.value=.85;wet.gain.value=.38;
-  comp.threshold.value=-14;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.25;
-  dry.connect(comp);dry.connect(rv);rv.connect(wet);wet.connect(comp);comp.connect(dest);
-  var nb=noiseBuf(a,2),t=t0,bar=3*bt;
-  // two bars of strings and bells before the violin comes in
-  var intro=2*bar;pad(a,t,intro,CHN.C,dry);bell(a,t,F.G4*2,dry);bell(a,t+bar,F.E4*2,dry);bass(a,t,F.C3,dry);bass(a,t+bar,F.C3,dry);t+=intro;
-  for(var i=0;i<CH.length;i++){var c=CH[i],bt0=t+i*bar,len=(i===CH.length-1)?bar*1.5:bar;pad(a,bt0,len,CHN[c],dry);bass(a,bt0,F[BASS[c]],dry);if(i%2===0)bell(a,bt0,F[CHN[c][2]]*2,dry)}
-  var m=t;for(var j=0;j<MEL.length;j++){var d=MEL[j][1]*bt;violin(a,m,F[MEL[j][0]],d+.03,dry,nb,d>=1.4?1.15:1);m+=d}
-  return m-t0+2.5}
-// Seth's own recording; the browser violin above is only the fallback
-var REC=new Audio('/audio/seth-silent-night.mp3?v=3');REC.preload='auto';REC.setAttribute('playsinline','');
-function synth(onEnd){var a=ac();if(!a){playing=false;onEnd&&onEnd();return}
- var total=score(a,a.destination,a.currentTime+.15)*1000;setTimeout(function(){playing=false;onEnd&&onEnd()},total)}
-function play(onEnd){if(playing)return;playing=true;burst=2.5;
- try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- var done=false,fin=function(){if(done)return;done=true;playing=false;onEnd&&onEnd()};
- REC.onended=fin;REC.currentTime=0;
- var p=REC.play();if(p&&p.catch)p.catch(function(){done=true;synth(onEnd)})}
-function unlock(){var a=ac();if(!a)return;var b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}
-if(!receiving)['touchend','click'].forEach(function(e){document.addEventListener(e,unlock,{once:true,passive:true})});
-
-function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(function(){el.classList.remove('on')},2200)}
-
-// ---------- receiver ----------
-if(receiving){
-  $('maker').classList.add('hide');$('recv').classList.remove('hide');
-  $('rH').textContent='A card for '+TO;
-  $('rLab').textContent=FROM?('From '+FROM):'Someone sent you a card';
-  $('note').textContent='No sound? Turn the volume up, and end any call or recording on this phone.';
-  document.title='A Christmas card for '+TO+' · Seth Schwarz';
-  var ob=$('open'),ov=$('ov'),ovl=$('ovl'),started=false,lastStart=0,useSynth=false;
-  function ui(st){
-    ob.textContent=st==='playing'?'❚❚ Pause · Silent Night':st==='paused'?'▶ Continue':st==='ended'?'▶ Play it again':'▶ Play · sound on';
-    ov.className='ov '+(st==='playing'?'playing':'pulse');
-    ovl.textContent=st==='playing'?'♪ Playing · tap to pause':st==='paused'?'Tap to continue':st==='ended'?'Play it again':'Tap to play · sound on';
-    ov.setAttribute('aria-label',st==='playing'?'Pause':'Play Silent Night')}
-  function reveal(){$('after').classList.remove('hide');
-    var me='&from='+encodeURIComponent(TO);$('po').href='/xmas/?make=1'+me;$('mk').href='/xmas/?make=1'+(FROM?'&to='+encodeURIComponent(FROM):'')+me;
-    if(FROM)$('mk').textContent='Send one back to '+FROM}
-  function begin(){started=true;lastStart=Date.now();reveal();burst=2.5;
-    if(useSynth){if(playing)return;playing=true;ui('playing');synth(function(){ui('ended')});return}
-    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-    REC.muted=false;REC.volume=1;if(REC.ended)REC.currentTime=0;
-    var p=REC.play();if(p&&p.catch)p.catch(function(err){started=false;if(!err||err.name!=='NotAllowedError')useSynth=true;ui('idle')})}
-  function toggle(){if(Date.now()-lastStart<600)return;if(useSynth){begin();return}if(!REC.paused&&!REC.ended)REC.pause();else begin()}
-  REC.addEventListener('playing',function(){ui('playing')});
-  REC.addEventListener('pause',function(){if(!REC.ended)ui('paused')});
-  REC.addEventListener('ended',function(){ui('ended')});
-  REC.addEventListener('error',function(){useSynth=true});
-  ob.addEventListener('click',toggle);ov.addEventListener('click',toggle);
-  // play directly: at once where the browser allows it, otherwise on the first tap anywhere on the page
-  function first(e){if(started)return;var t=e.target;if(t&&t.closest&&t.closest('a[href],#open,#ov'))return;begin()}
-  document.addEventListener('touchend',first,{passive:true});document.addEventListener('click',first);
-  document.documentElement.style.cursor='pointer';
-  ui('idle');
-  try{var p0=REC.play();if(p0&&p0.then)p0.then(function(){started=true;lastStart=Date.now();reveal()}).catch(function(){})}catch(e){}
-}else{
-  $('to').value=TO;$('from').value=FROM;if(TO)$('maker').querySelector('h1').textContent='Your card for '+TO;redraw();
-  ['to','from'].forEach(function(id){$(id).addEventListener('input',redraw)});
-  $('ph').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){own=im;redraw();$('phl').firstChild.textContent='✓ Your photo is on the card ';toast('Your photo travels with the image you send')};im.onerror=function(){toast('This photo cannot be opened. Try another one')};im.src=u});
-  function link(){var v=cur();return location.origin+'/xmas/?to='+encodeURIComponent(v[0])+(v[1]?'&from='+encodeURIComponent(v[1]):'')}
-  function blob(cb){cv.toBlob(function(b){cb(b)},'image/jpeg',.93)}
-  $('send').addEventListener('click',function(){var v=cur();if(!v[0]){$('to').focus();toast('Type their name first');return}
-    var url=link(),text='Merry Christmas, '+v[0]+'! Open your card, sound on:';
-    blob(function(b){var file=null;try{file=new File([b],'christmas-card.jpg',{type:'image/jpeg'})}catch(e){}
-      var data={title:'A Christmas card',text:text,url:url};
-      if(navigator.share){
-        var withFile=file&&navigator.canShare&&navigator.canShare({files:[file]})?{files:[file],text:text+' '+url}:data;
-        navigator.share(withFile).catch(function(err){if(err&&err.name!=='AbortError')copy(url,text)});
-      }else copy(url,text)})});
-  function copy(url,text){var s=text+' '+url;(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(function(){toast('Link copied: paste it anywhere')}).catch(function(){prompt('Copy your card link:',url)})}
-  $('save').addEventListener('click',function(){var v=cur();blob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='christmas-card-'+(v[0]||'night-side').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.jpg';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)})});
-  $('hear').addEventListener('click',function(){var b=this;b.textContent='♪ Playing';play(function(){b.textContent='▶ Hear it'})});
-}
-window.__xmas={draw:draw,play:play,score:score,rec:REC,state:function(){return {receiving:receiving,to:TO,from:FROM,playing:playing||(!REC.paused&&!REC.ended)}}};
-})();
+/* old personal links (?to=Anna&from=Seth) still greet the person by name */
+(function(){ var t=""; try{ t=(new URLSearchParams(location.search).get("to")||"").replace(/\s+/g," ").trim().slice(0,24); }catch(e){}
+  if(t && t.toLowerCase()!=="you") document.getElementById("hi").textContent="Happy New Year, "+t; })();
 </script>
 </body>
 </html>
