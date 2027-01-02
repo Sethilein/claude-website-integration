@@ -3023,6 +3023,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
     <li class="lg-c" data-lg="6"><i class="lg-n">SA-006</i><b class="lg-t">Canon in Gold</b><span class="lg-l">Play a canon in three voices.</span><span class="lg-s" data-lgs></span><button type="button" class="lg-b" data-lg-go="6">Play now</button></li>
     <li class="lg-c" data-lg="7"><i class="lg-n">SA-007</i><b class="lg-t">Lead Line</b><span class="lg-l">Ride the violin through the chords.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="leadline/" data-lg-go="7">Play now</a></li>
     <li class="lg-c" data-lg="8"><i class="lg-n">SA-008</i><b class="lg-t">Critical Line</b><span class="lg-l">Catch the zeros. Hear the primes.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="critical/" data-lg-go="8">Play now</a></li>
+    <li class="lg-c" data-lg="9"><i class="lg-n">SA-009</i><b class="lg-t">The Unfinished Note</b><span class="lg-l">One note got away. Bring it home.</span><span class="lg-s" data-lgs></span><a class="lg-b" href="unfinished/" data-lg-go="9">Play now</a></li>
   </ul>
   <p class="lg-f"><span class="lg-sec" data-lg-sec></span><span>Saved only in this browser. Nothing is sent.</span></p>
 </div>
@@ -3039,7 +3040,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
    Source: source/lounge160/ · written into the page by source/lounge160/apply.py */
 (function(){
   var root=document.getElementById("lg160"); if(!root) return;
-  var KEY="ss-lounge", GAMES=[1,2,3,4,5,6,7,8], each=Array.prototype.forEach;
+  var KEY="ss-lounge", GAMES=[1,2,3,4,5,6,7,8,9], each=Array.prototype.forEach;
   function T(s){ var L=window.ssLang,t=s; try{ if(L&&L.t) t=L.t(s); }catch(e){} return t||s; }
   function rd(k){ try{ var v=localStorage.getItem(k); return v===null?null:JSON.parse(v); }catch(e){ return null; } }
   function has(k){ try{ return localStorage.getItem(k)!==null; }catch(e){ return false; } }
@@ -3048,6 +3049,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
   function best(g){ var o;
     if(g<=3){ o=rd("ss-meta"); return (o&&o.best&&+o.best[g])||0; }
+    if(g===9){ o=rd("ss-ux:best:unfinishednote"); return +o||0; }   // 9: The Unfinished Note (SA-009, 1 Jan 2027), its own page unfinished/
     if(g===5){ o=rd("ss-phoenix-best"); return +o||0; }   // 5: Phoenix Rising (item 316)
     o=rd(g===4?"ss-elves":g===7?"ss176":g===8?"ss178":"ss-canon"); return (o&&+o.best)||0; }   // 8: Critical Line, its own page critical/   // 7: Lead Line, its own page (item 176)
   function ago(t){ var a=new Date(), b=new Date(t); a.setHours(0,0,0,0); b.setHours(0,0,0,0);
@@ -3087,7 +3089,7 @@ html[lang="hsb"] .kits ul.kits-en{display:none}
   each.call(root.querySelectorAll("[data-lg-go]"),function(btn){
     btn.addEventListener("click",function(){
       var g=+btn.getAttribute("data-lg-go");
-      if(g===7||g===8) return;   // Lead Line (item 176) and Critical Line (SA-008) are links to their own pages
+      if(g===7||g===8||g===9) return;   // Lead Line (item 176) and Critical Line (SA-008) are links to their own pages
       if(g===5){ if(window.__ssPhoenix) window.__ssPhoenix(); else location.hash="#phoenix"; return; }   // Phoenix Rising (item 316)
       if(g<=3){
         var api=window.__ssArcade, st=null; try{ st=api&&api.state?api.state().st:null; }catch(e){}
