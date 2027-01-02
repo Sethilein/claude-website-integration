@@ -1,0 +1,298 @@
+<!doctype html>
+<!-- © Zschornak Entertainment, Martin Zschornak · sethschwarz.com · All rights reserved · SSDR-A440 -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schwarz Arcade · Dein Track als Browser-Spiel</title>
+<meta name="description" content="Schwarz Arcade macht aus Musik-Releases kleine Browser-Spiele, die im Takt laufen, und baut Websites für Artists, Labels und Festivals. Festpreis ab 3.500 €.">
+<link rel="canonical" href="https://sethschwarz.com/schwarz-arcade/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sethschwarz.com/schwarz-arcade/">
+<meta property="og:site_name" content="Schwarz Arcade">
+<meta property="og:title" content="Schwarz Arcade · Dein Track als Browser-Spiel">
+<meta property="og:description" content="Schwarz Arcade macht aus Musik-Releases kleine Browser-Spiele, die im Takt laufen, und baut Websites für Artists, Labels und Festivals. Festpreis ab 3.500 €.">
+<meta property="og:image" content="https://sethschwarz.com/schwarz-arcade/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#09040d">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" as="image" href="img/stage.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://sethschwarz.com/schwarz-arcade/#studio","name":"Schwarz Arcade","url":"https://sethschwarz.com/schwarz-arcade/","image":"https://sethschwarz.com/schwarz-arcade/img/og.jpg","description":"Schwarz Arcade macht aus Musik-Releases kleine Browser-Spiele, die im Takt laufen, und baut Websites für Artists, Labels und Festivals. Festpreis ab 3.500 €.","email":"info@sethschwarz.com","parentOrganization":{"@type":"Organization","name":"Zschornak Entertainment","url":"https://sethschwarz.com/"},"address":{"@type":"PostalAddress","addressLocality":"Halle (Saale)","addressCountry":"DE"},"knowsLanguage":["de","en"],"makesOffer":[{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":3500},"itemOffered":{"@type":"Service","name":"Playable Single","description":"Ein Track wird zum Browser-Spiel, mit eigenem Artwork und 12 Monaten Hosting."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":5500},"itemOffered":{"@type":"Service","name":"Artist-Website","description":"Website für Artists mit Musik, Terminen, Pressekit und Booking-Anfrage, auf Deutsch und Englisch."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":15000},"itemOffered":{"@type":"Service","name":"Eigene Welt","description":"Mehrseitige Website mit zwei eigenen Spielen zur Musik."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":900,"description":"600 € zusammen mit einem Spiel"},"itemOffered":{"@type":"Service","name":"Eigener Schriftzug oder Logo","description":"Gezeichneter Künstlername für Spiel, Cover, Plakat und Profilbild."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":4100},"itemOffered":{"@type":"Service","name":"Release-Paket","description":"Ein Spiel und eigener Schriftzug."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"price":9900},"itemOffered":{"@type":"Service","name":"Album-Paket","description":"Drei Spiele zu drei Tracks und eigener Schriftzug."}},{"@type":"Offer","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"EUR","valueAddedTaxIncluded":false,"minPrice":8900},"itemOffered":{"@type":"Service","name":"Artist-Paket","description":"Website, ein Spiel und eigener Schriftzug."}}]}</script>
+<style>
+@font-face{font-family:"Chivo";font-weight:100 900;font-display:swap;src:url("../fonts/chivo-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Chivo";font-weight:100 900;font-display:swap;src:url("../fonts/chivo-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF}
+:root{color-scheme:dark;--bg:#09040d;--ink:#fff;--soft:#cdbfcb;--hot:#e4007c;--pink:#f7c6dd;--gold:#dfc166;--plum:#1f0c26;--line:#4a2b50}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Chivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.in{max-width:1180px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,5.6vw,68px);line-height:1;font-weight:900;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,48px);line-height:1.05;font-weight:900;letter-spacing:-.02em;text-wrap:balance;max-width:20ch}
+h3{font-size:23px;line-height:1.15;font-weight:700}
+p{max-width:62ch}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{position:absolute;inset:0 0 auto;z-index:2;padding:18px max(5vw,18px)}
+header .in{display:flex;align-items:center;gap:20px}
+.logo{font-weight:900;font-size:20px;text-decoration:none;margin-right:auto;white-space:nowrap}
+nav a{margin-left:20px;text-decoration:none;font-size:16px;display:inline-block;padding:10px 0}
+nav a:hover{text-decoration:underline}
+button,.btn{font:700 17px/1.2 Chivo,Arial,sans-serif;min-height:48px;padding:13px 22px;border:0;border-radius:4px;background:var(--hot);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{background:#c4006b}
+#lang{background:none;border:1px solid #8d6b8a;min-height:44px;padding:8px 14px;font-size:15px}
+.hero{background:linear-gradient(90deg,#09040dee 25%,#09040d77),linear-gradient(0deg,#09040d,transparent 35%),url(img/stage.webp) 60% 35%/cover;padding-top:104px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(28px,5vw,72px);align-items:center}
+.hero p{font-size:19px;margin:20px 0 26px;color:#f1e6ee;max-width:44ch}
+fieldset{border:0;margin:0;padding:0}
+.make{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px}
+label,legend{font-size:15px;color:var(--pink);display:block;padding:0;margin-bottom:5px}
+input[type=text]{width:100%;min-height:48px;font:500 17px Chivo,Arial,sans-serif;padding:10px 12px;background:#09040dcc;color:#fff;border:1px solid #8d6b8a;border-radius:4px}
+.wide{grid-column:1/-1}
+.ride{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ride label{margin:0;height:62px;border:1px solid #8d6b8a;border-radius:4px;background:#09040dcc;display:grid;place-items:center;cursor:pointer;position:relative;padding:6px}
+.ride input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ride img{max-width:100%;max-height:48px;display:block}
+.ride label:has(:checked){border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.ride label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:3px}
+.cab{background:linear-gradient(160deg,#5b0a3c,#24071f 45%,#12040f);padding:14px 14px 18px;border-radius:20px 20px 8px 8px;box-shadow:0 26px 60px #000b}
+.screen{position:relative;border-radius:10px;overflow:hidden;background:#000}
+canvas{display:block;width:100%;aspect-ratio:4/5;touch-action:pan-y;cursor:pointer}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+.hero .bar p{margin:0;font-size:15px;color:var(--pink);line-height:1.35}
+.bar button{flex:none}
+.how{background:var(--hot)}
+.how ol{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.how li{border-top:3px solid #fff;padding-top:14px}
+.how li p{margin-top:8px}
+.how button:hover{background:#000}
+.works{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.works a{text-decoration:none;display:block}
+.pic{height:330px;border-radius:6px;background:var(--b) 50%/cover;display:grid;place-items:center;overflow:hidden}
+.pic img{width:62%;transition:transform .3s}
+.works a:hover img{transform:translateY(-8px)}
+.works h3{margin:14px 0 4px}
+.works p,.note{color:var(--soft)}
+.offer{background:var(--plum)}
+.packs{display:grid;grid-template-columns:1.25fr 1fr 1fr;margin-top:36px;gap:18px;align-items:stretch}
+.pack{padding:26px;background:#31143b;border-radius:6px;display:flex;flex-direction:column}
+.pack.first{background:var(--gold);color:#1a0d05}
+.price{font-size:clamp(32px,3.6vw,46px);font-weight:900;line-height:1.05;margin:14px 0 4px;letter-spacing:-.02em}
+.pack ul{padding-left:19px;margin:16px 0 0}
+.pack li{margin:7px 0}
+.pilot{margin-top:auto;padding-top:20px}
+.pilot span{display:block;background:#1a0d05;color:#fff;padding:14px 16px;border-radius:4px}
+.extra{display:grid;grid-template-columns:1.9fr 1fr .6fr;gap:18px 36px;align-items:center;margin-top:18px;padding:24px 26px;border:2px solid var(--gold);border-radius:6px}
+.extra h3+p{margin-top:6px;color:var(--soft)}
+.sum{align-self:start}
+.sum b{display:block;font-size:32px;font-weight:900;line-height:1.1;color:var(--gold)}
+.deal{background:var(--gold);color:#1a0d05}
+.deals{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px}
+.deals>div{border-top:3px solid #1a0d05;padding-top:16px;display:flex;flex-direction:column;align-items:flex-start}
+.deals .price{margin:10px 0 2px}
+.deals p+p{margin-top:8px}
+.deals button{margin-top:auto;background:#1a0d05}
+.deals .save{font-weight:700;margin:8px 0 18px}
+.calc{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(24px,4vw,56px);background:#1a0d05;color:#fff;border-radius:8px;padding:clamp(20px,3vw,36px);margin-top:44px;scroll-margin-top:16px}
+.calc h3{grid-column:1/-1;font-size:27px}
+.row{margin-bottom:22px}
+.row label{display:flex;justify-content:space-between;gap:12px;font-size:17px;color:#fff}
+.row output{font-weight:900;color:var(--gold)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--hot) var(--p,0%),#5a4433 var(--p,0%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--hot) var(--p,0%),#5a4433 var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:7px solid var(--hot)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:7px solid var(--hot)}
+input[type=range]:disabled{opacity:.4;cursor:default}
+.tick label{display:flex;justify-content:flex-start;align-items:center;gap:14px;min-height:44px;margin:0;font-size:17px;color:#fff;cursor:pointer}
+.tick input{width:26px;height:26px;accent-color:var(--hot);margin:0;flex:none}
+.sumup .price{font-size:clamp(38px,4.6vw,58px);color:var(--gold);margin:0 0 6px}
+.sumup p{margin-bottom:8px}
+.sumup button{margin-top:12px}
+button:disabled{opacity:.45;cursor:default}
+.deal .note{color:#1a0d05}
+.note{margin-top:22px;font-size:15px}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px}
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 0}
+details p{padding:0 0 18px;color:var(--soft)}
+.end{background:linear-gradient(0deg,#09040d,#09040d66 60%,#09040d),url(img/horizon.webp) 50% 60%/cover;text-align:center}
+.end h2,.end p{margin-inline:auto}
+.end p{margin-top:16px}
+.mail{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:28px}
+.mail a{font-weight:700;font-size:clamp(20px,3vw,28px);overflow-wrap:anywhere}
+footer{padding:22px max(5vw,18px);color:var(--soft);font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 24px}
+footer span{margin-right:auto}
+@media(max-width:900px){.deals,.calc{grid-template-columns:minmax(0,1fr)}.deals button{margin-top:4px}.hero .in{grid-template-columns:minmax(0,1fr)}.cab{max-width:480px;width:100%;margin:auto}.how ol{grid-template-columns:1fr 1fr}.packs,.faq{grid-template-columns:minmax(0,1fr)}.works{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-18px;padding-inline:18px;scroll-padding:18px}.works a{flex:0 0 74%;max-width:320px;scroll-snap-align:start}}
+@media(max-width:560px){.extra{grid-template-columns:1.6fr 1fr}.extra>div{grid-column:1/-1}nav a{display:none}.hero{padding-top:88px}.hero p{font-size:17px;margin:14px 0 20px}.how ol{grid-template-columns:1fr}.pic{height:270px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic img{transition:none}}
+</style></head><body>
+<header><div class="in"><a class="logo" href="#top">Schwarz Arcade</a>
+<nav><a href="#spiele" data-en="Games">Spiele</a><a href="#preise" data-en="Prices">Preise</a><a href="#pakete" data-en="Bundles">Pakete</a><a href="#kontakt" data-en="Contact">Kontakt</a></nav>
+<button id="lang" lang="en" aria-label="Switch to English">English</button></div></header>
+<main id="top">
+<section class="band hero"><div class="in">
+<div><h1 data-en="Your next track is a game.">Dein nächster Track ist ein Spiel.</h1>
+<p data-en="Schwarz Arcade turns releases into small browser games that play on the beat. Fans open a link and start. No app, no login.">Schwarz Arcade macht aus Releases kleine Browser-Spiele, die im Takt laufen. Fans öffnen einen Link und spielen los. Ohne App, ohne Anmeldung.</p>
+<div class="make"><div><label for="artist" data-en="Your artist name">Dein Künstlername</label><input type="text" id="artist" maxlength="18" autocomplete="off" placeholder="Nachtfalter"></div>
+<div><label for="track" data-en="Your track">Dein Track</label><input type="text" id="track" maxlength="22" autocomplete="off" placeholder="Erste Bahn"></div>
+<fieldset class="wide"><legend data-en="Your ride">Dein Gefährt</legend><div class="ride" id="ride"></div></fieldset></div></div>
+<div class="cab"><div class="screen"><canvas id="cv" role="img" aria-label="Spiel: Goldene Platten im Takt fangen, Staubwirbeln ausweichen"></canvas></div>
+<div class="bar"><p id="hint" aria-live="polite"></p><button id="go"></button></div></div>
+</div></section>
+
+<section class="band how"><div class="in"><h2 data-en="From track to link in about six weeks">Vom Track zum Link in etwa sechs Wochen</h2>
+<ol><li><h3 data-en="You send the material">Du schickst das Material</h3><p data-en="Track, artwork and release date. We agree on one idea in a 30 minute call.">Track, Artwork und Releasedatum. In 30 Minuten am Telefon legen wir eine Idee fest.</p></li>
+<li><h3 data-en="You play a first version">Du spielst eine erste Fassung</h3><p data-en="After two weeks your track runs in the game, still with rough graphics.">Nach zwei Wochen läuft dein Track im Spiel, noch mit groben Grafiken.</p></li>
+<li><h3 data-en="We polish it twice">Wir feilen zweimal nach</h3><p data-en="Two rounds of changes are included, tested on iPhone and Android.">Zwei Korrekturrunden sind enthalten, getestet auf iPhone und Android.</p></li>
+<li><h3 data-en="It goes live with the release">Es startet mit dem Release</h3><p data-en="You get a link and a QR code for your bio, posters and tickets.">Du bekommst Link und QR-Code für Bio, Plakat und Ticket.</p></li></ol></div></section>
+
+<section class="band" id="spiele"><div class="in"><h2 data-en="Play the originals">Spiel die Originale</h2>
+<p style="margin-top:16px" data-en="These games were built for Seth Schwarz, the DJ and violinist behind the studio. They run on his own tracks.">Diese Spiele sind für Seth Schwarz entstanden, den DJ und Geiger hinter dem Studio. Sie laufen zu seinen eigenen Tracks.</p>
+<div class="works">
+<a href="/#acRunner"><div class="pic" style="--b:url(img/horizon.webp)"><img src="img/snail.webp" alt=""></div><h3>The Playa Runner</h3><p data-en="Jump across art cars in the desert and catch the golden record.">Spring in der Wüste über Art Cars und fang die goldene Platte.</p></a>
+<a href="/#acFreq"><div class="pic" style="--b:url(img/studio.webp)"><img src="img/vinyl.webp" alt="" style="width:38%"></div><h3>The Frequency Arcade</h3><p data-en="Catch frequencies. Every find adds a voice to the music.">Fang Frequenzen. Jeder Fund bringt eine Stimme in die Musik.</p></a>
+<a href="/#acQuest"><div class="pic" style="--b:url(img/stage.webp)"><img src="img/violin.webp" alt=""></div><h3>The Quest for the Golden Violin</h3><p data-en="Fly a violin through golden rings and mind the dust.">Flieg eine Geige durch goldene Ringe und pass auf den Staub auf.</p></a>
+</div></div></section>
+
+<section class="band offer" id="preise"><div class="in"><h2 data-en="Three ways in, fixed before we start">Drei Wege, der Preis steht vorher fest</h2>
+<div class="packs">
+<div class="pack first"><h3>Playable Single</h3><p class="price">3.500 €</p><p data-en="One track becomes one game.">Aus einem Track wird ein Spiel.</p>
+<ul data-en="<li>Catch, run or fly, in time with your track</li><li>Your artwork, your characters, your colours</li><li>Phone and computer, straight in the browser</li><li>Links to Spotify, Bandcamp or tickets at the end</li><li>12 months of hosting included</li>"><li>Fangen, laufen oder fliegen, im Takt deines Tracks</li><li>Dein Artwork, deine Figuren, deine Farben</li><li>Handy und Computer, direkt im Browser</li><li>Am Ende Links zu Spotify, Bandcamp oder Tickets</li><li>12 Monate Hosting inklusive</li></ul>
+<div class="pilot"><span data-en="<b>Two pilot spots at 1,900 €.</b> In return I may show the game as a reference."><b>Zwei Pilotplätze für 1.900 €.</b> Dafür darf ich das Spiel als Referenz zeigen.</span></div></div>
+<div class="pack"><h3 data-en="Artist website">Artist-Website</h3><p class="price" data-en="from 5,500 €">ab 5.500 €</p><p data-en="One page that gets you booked.">Eine Seite, über die du gebucht wirst.</p>
+<ul data-en="<li>Bio, music, videos, dates, press kit</li><li>Booking enquiry without detours</li><li>German and English</li><li>Structured so that Google, ChatGPT and Gemini can read it properly</li>"><li>Bio, Musik, Videos, Termine, Pressekit</li><li>Booking-Anfrage ohne Umwege</li><li>Deutsch und Englisch</li><li>So aufgebaut, dass Google, ChatGPT und Gemini sie sauber lesen können</li></ul></div>
+<div class="pack"><h3 data-en="Your own world">Eigene Welt</h3><p class="price" data-en="from 15,000 €">ab 15.000 €</p><p data-en="Website and games in one piece.">Website und Spiele aus einem Guss.</p>
+<ul data-en="<li>Several pages with their own look</li><li>Two games to your music</li><li>Animation and sound across the site</li><li>For labels, festivals and artists with a catalogue</li>"><li>Mehrere Seiten mit eigenem Look</li><li>Zwei Spiele zu deiner Musik</li><li>Animation und Sound auf der ganzen Seite</li><li>Für Labels, Festivals und Artists mit Katalog</li></ul></div>
+</div>
+<div class="extra"><div><h3 data-en="Your own wordmark or logo">Eigener Schriftzug oder Logo</h3><p data-en="Your name, drawn for you. For the game, cover, poster and profile picture.">Dein Name, für dich gezeichnet. Für Spiel, Cover, Plakat und Profilbild.</p></div>
+<p class="sum"><b>600 €</b><span data-en="together with a game">zusammen mit einem Spiel</span></p><p class="sum"><b>900 €</b><span data-en="on its own">einzeln</span></p></div>
+<p class="note" data-en="Prices are net, plus VAT where applicable. Half on order, half at launch. Website care is optional, from 150 € a month.">Preise netto, gegebenenfalls zzgl. Umsatzsteuer. Die Hälfte bei Auftrag, die Hälfte zum Start. Website-Pflege auf Wunsch ab 150 € im Monat.</p></div></section>
+
+<section class="band deal" id="pakete"><div class="in"><h2 data-en="Bundle and pay less">Im Paket zahlst du weniger</h2>
+<div class="deals">
+<div><h3 data-en="Release bundle">Release-Paket</h3><p class="price eur" data-n="4100"></p><p data-en="One game and your own wordmark.">Ein Spiel und dein eigener Schriftzug.</p><p class="save" data-en="Bought separately 4,400 €, you save 300 €">Einzeln 4.400 €, du sparst 300 €</p><button data-set="1,1,0" data-en="Use in calculator">In den Rechner</button></div>
+<div><h3 data-en="Album bundle">Album-Paket</h3><p class="price eur" data-n="9900"></p><p data-en="Three games for three tracks and your own wordmark.">Drei Spiele zu drei Tracks und dein eigener Schriftzug.</p><p class="save" data-en="Bought separately 11,400 €, you save 1,500 €">Einzeln 11.400 €, du sparst 1.500 €</p><button data-set="3,1,0" data-en="Use in calculator">In den Rechner</button></div>
+<div><h3 data-en="Artist bundle">Artist-Paket</h3><p class="price eur" data-n="8900" data-from="1"></p><p data-en="Website, one game and your own wordmark in one style.">Website, ein Spiel und dein eigener Schriftzug in einem Stil.</p><p class="save" data-en="Bought separately from 9,900 €, you save 1,000 €">Einzeln ab 9.900 €, du sparst 1.000 €</p><button data-set="1,1,1" data-en="Use in calculator">In den Rechner</button></div>
+</div>
+<div class="calc" id="calc"><h3 data-en="Build your own bundle">Stell dein Paket selbst zusammen</h3>
+<div><div class="row"><label for="c-games"><span data-en="Games">Spiele</span><output id="o-games" for="c-games"></output></label><input type="range" id="c-games" min="0" max="6" step="1" value="1"></div>
+<div class="tick"><label for="c-word"><input type="checkbox" id="c-word" checked><span data-en="Own wordmark or logo">Eigener Schriftzug oder Logo</span></label><label for="c-web"><input type="checkbox" id="c-web"><span data-en="Artist website">Artist-Website</span></label></div>
+<div class="row" style="margin:18px 0 0"><label for="c-care"><span data-en="Website care">Website-Pflege</span><output id="o-care" for="c-care"></output></label><input type="range" id="c-care" min="0" max="12" step="1" value="0"></div></div>
+<div class="sumup"><div aria-live="polite"><p class="price" id="c-sum"></p><p id="c-save"></p><p id="c-care-sum"></p></div><button id="c-copy" data-en="Copy this bundle">Paket kopieren</button></div></div>
+<p class="note" data-en="From three games on, each game costs 3,100 € instead of 3,500 €, because the groundwork is only done once. A website together with a game costs 700 € less. The pilot price applies to a single game and does not combine with bundles.">Ab drei Spielen kostet jedes 3.100 € statt 3.500 €, weil die Vorarbeit nur einmal anfällt. Eine Website zusammen mit einem Spiel kostet 700 € weniger. Der Pilotpreis gilt für ein einzelnes Spiel und nicht zusammen mit Paketen.</p></div></section>
+
+<section class="band"><div class="in faq"><h2 data-en="Good to know">Gut zu wissen</h2><div>
+<details open><summary data-en="Who owns the music rights?">Wer hat die Rechte an der Musik?</summary><p data-en="You do, or your label does. Before we start, you confirm in writing that the track and artwork may be used in the game.">Du oder dein Label. Vor dem Start bestätigst du schriftlich, dass Track und Artwork im Spiel genutzt werden dürfen.</p></details>
+<details><summary data-en="What do you need from me?">Was brauchst du von mir?</summary><p data-en="The track as WAV, stems if you have them, the artwork in high resolution and your release date. Eight weeks of lead time is ideal.">Den Track als WAV, Stems falls vorhanden, das Artwork in hoher Auflösung und dein Releasedatum. Acht Wochen Vorlauf sind ideal.</p></details>
+<details><summary data-en="Does the game collect data?">Sammelt das Spiel Daten?</summary><p data-en="Not by default. High scores stay on the player's device. If you want a newsletter sign-up, we plan it separately with proper consent.">Im Standard nicht. Highscores bleiben auf dem Gerät. Wenn du eine Newsletter-Anmeldung willst, planen wir sie gesondert und mit sauberer Einwilligung.</p></details>
+<details><summary data-en="How many projects run at once?">Wie viele Projekte laufen gleichzeitig?</summary><p data-en="One. That way your release date holds.">Eins. So hält dein Releasetermin.</p></details>
+</div></div></section>
+
+<section class="band end" id="kontakt"><div class="in"><h2 data-en="Which track is next?">Welcher Track kommt als Nächstes?</h2>
+<p data-en="Send a link to the track, the artwork and the release date. You will get an idea for the game and an honest yes or no.">Schick einen Link zum Track, das Artwork und das Releasedatum. Du bekommst eine Spielidee und ein ehrliches Ja oder Nein.</p>
+<div class="mail"><a href="mailto:info@sethschwarz.com?subject=Schwarz%20Arcade">info@sethschwarz.com</a><button id="copy" data-en="Copy address">Adresse kopieren</button></div></div></section>
+</main>
+<footer><div class="in"><span>Schwarz Arcade, Zschornak Entertainment</span><a href="../impressum/">Impressum</a><a href="../datenschutz/" data-en="Privacy">Datenschutz</a></div></footer>
+<script>{
+const $=i=>document.getElementById(i), rides=['snail','whale','boat','piano'], names={de:['Schnecke','Wal','Boot','Flügel'],en:['Snail','Whale','Boat','Piano']};
+const T={de:{go:'Spielen',stop:'Stopp',again:'Nochmal',idle:'Mit Ton. Ziehen oder Pfeiltasten.',play:'Fang Gold, meide den Staub.',by:'von',hit:'Platten',best:'Rekord',copied:'Kopiert',fail:'Bitte markieren',a:'Nachtfalter',t:'Erste Bahn'},
+en:{go:'Play',stop:'Stop',again:'Play again',idle:'With sound. Drag or use arrow keys.',play:'Catch gold, dodge the dust.',by:'by',hit:'records',best:'Best',copied:'Copied',fail:'Please select it',a:'Night Moth',t:'First Train'}};
+let L='de',ride='snail',mode='idle',score=0,combo=0,best=0,got=0,x=.5,tx=.5,ctx=null,out=null,t0=0,nextStep=0,sparks=[],keys={},last=0,W=0,H=0;
+const cv=$('cv'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const im={};for(const n of ['stage','vinyl','devil',...rides]){im[n]=new Image();im[n].src='img/'+n+'.webp'}
+$('ride').innerHTML=rides.map((r,i)=>`<label><input type="radio" name="ride" id="r-${r}" value="${r}" aria-label="${names.de[i]}"${i?'':' checked'}><img src="img/${r}.webp" alt=""></label>`).join('');
+const BEAT=60/122,BEATS=72,FALL=4;
+const items=[];{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;let p=.5;
+for(let b=6;b<BEATS-2;b++){if(b%8===7)continue;p=Math.min(.86,Math.max(.14,p+(rnd()-.5)*.55));items.push({b,x:p,bad:false});if(b>14&&b%4===2)items.push({b:b+.5,x:p>.5?p-.4:p+.4,bad:true})}}
+const reset=()=>items.forEach(i=>i.done=false);
+const scale=[0,3,5,7,10,12,15,17],bass=[0,0,3,-2];
+const hz=n=>220*2**(n/12);
+function tone(f,t,d,v,type){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(out);o.start(t);o.stop(t+d);return o}
+let noise;
+function hat(t,v){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7500;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(f).connect(a).connect(out);s.start(t);s.stop(t+.07)}
+function step(n,t){const b=n/4,bar=Math.floor(b/8)%4,root=bass[bar]-24;
+if(n%4===0&&b<BEATS-1){const o=tone(150,t,.28,.8,'sine');o.frequency.exponentialRampToValueAtTime(42,t+.12)}
+if(n%4===2)hat(t,.22);if(b>16&&n%2)hat(t,.07);
+if(n%4!==0&&b>4)tone(hz(root),t,.13,.16,'sawtooth');
+if(b>8&&[0,3,6,10,13].includes(n%16))tone(hz(bass[bar]+[0,7,12,3,10][n%5]),t,.3,.05,'triangle')}
+function now(){return mode==='play'?ctx.currentTime-t0:performance.now()/1000%(BEATS*BEAT)}
+let idleGen=0;
+async function start(){
+ if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ctx=new C();const c=ctx.createDynamicsCompressor();c.connect(ctx.destination);noise=ctx.createBuffer(1,ctx.sampleRate*.1,ctx.sampleRate);noise.getChannelData(0).forEach((_,i,a)=>a[i]=Math.random()*2-1);ctx.comp=c}
+ try{await ctx.resume()}catch(e){}
+ out=ctx.createGain();out.gain.value=.6;out.connect(ctx.comp);
+ reset();score=combo=got=0;t0=ctx.currentTime+.15;nextStep=0;mode='play';ui()}
+function end(m){if(out){out.gain.setTargetAtTime(0,ctx.currentTime,.05)}if(score>best){best=score;try{localStorage.setItem('sa-best',best)}catch(e){}}mode=m;reset();ui()}
+function ui(){const t=T[L];$('go').textContent=mode==='play'?t.stop:mode==='over'?t.again:t.go;$('hint').textContent=mode==='play'?t.play:t.idle}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(size).observe(cv);
+function fit(txt,y,px,w,col){let s=px;do{g.font=`${w} ${s}px Chivo,Arial,sans-serif`;s-=1}while(g.measureText(txt).width>W*.86&&s>12);g.fillStyle=col;g.fillText(txt,W/2,y)}
+function frame(ms){requestAnimationFrame(frame);if(!W||document.hidden)return;
+ const dt=Math.min(.05,(ms-last)/1000);last=ms;const t=still&&mode!=='play'?20.2*BEAT:now(),b=t/BEAT,pulse=Math.max(0,1-(b%1)*2.2),carW=W*.3,cy=H*.88;
+ if(mode==='play'){while(nextStep/4*BEAT<t+.15&&nextStep<BEATS*4){step(nextStep,Math.max(ctx.currentTime,t0+nextStep/4*BEAT));nextStep++}
+  if(keys.ArrowLeft)tx-=dt*1.5;if(keys.ArrowRight)tx+=dt*1.5;if(b>=BEATS)end('over')}
+ else{const n=items.find(i=>!i.bad&&i.b>b);if(n)tx=n.x;if(b<1)reset()}
+ tx=Math.min(.9,Math.max(.1,tx));x+=(tx-x)*Math.min(1,dt*(mode==='play'?16:7));
+ g.fillStyle='#09040d';g.fillRect(0,0,W,H);
+ const bg=im.stage;if(bg.naturalWidth){const h=W*bg.naturalHeight/bg.naturalWidth;g.globalAlpha=.62+.3*pulse;g.drawImage(bg,0,(H-h)*.45,W,h);g.globalAlpha=1}
+ g.fillStyle='rgba(9,4,13,.5)';g.fillRect(0,cy+H*.045,W,H);
+ g.fillStyle='#e4007c';g.fillRect(0,cy+H*.045,W,2+3*pulse);
+ for(const i of items){const p=1-(i.b-b)/FALL;if(p<0||p>1.12||i.done)continue;const y=-H*.05+p*(cy+H*.02),s=W*(i.bad?.15:.13),q=i.bad?im.devil:im.vinyl;
+  if(q.naturalWidth){g.save();g.translate(i.x*W,y);if(!i.bad)g.rotate(t*3);const h=s*q.naturalHeight/q.naturalWidth;g.drawImage(q,-s/2,-h/2,s,h);g.restore()}
+  if(p>.95&&p<1.08&&Math.abs(i.x-x)<(i.bad?.13:.2)){i.done=true;
+   if(mode==='play'){if(i.bad){combo=0;score=Math.max(0,score-50);tone(70,ctx.currentTime,.25,.35,'sawtooth')}else{combo++;got++;score+=10*Math.min(5,1+Math.floor(combo/6));const n=scale[(combo+Math.floor(i.x*5))%8];tone(hz(n+12),ctx.currentTime,.5,.22,'triangle');tone(hz(n+24),ctx.currentTime,.3,.08,'sine')}}
+   if(!still)for(let k=0;k<12;k++)sparks.push({x:i.x*W,y,vx:(Math.random()-.5)*260,vy:-Math.random()*240,a:1,c:i.bad?'#9adfe8':'#dfc166'})}}
+ sparks=sparks.filter(s=>(s.a-=dt*1.8)>0);for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=420*dt;g.globalAlpha=s.a;g.fillStyle=s.c;g.fillRect(s.x,s.y,4,4)}g.globalAlpha=1;
+ const c=im[ride];if(c.naturalWidth){let w=carW,h=w*c.naturalHeight/c.naturalWidth;if(h>H*.2){h=H*.2;w=h*c.naturalWidth/c.naturalHeight}g.drawImage(c,x*W-w/2,cy+H*.05-h-pulse*3,w,h)}
+ g.textAlign='center';g.textBaseline='alphabetic';g.shadowColor='#000';g.shadowBlur=12;
+ const t2=T[L],nm=($('artist').value.trim()||t2.a),tr=($('track').value.trim()||t2.t);
+ if(mode==='play'){g.textAlign='left';g.font='900 28px Chivo,Arial';g.fillStyle='#fff';g.fillText(score,16,38);g.textAlign='right';g.font='700 16px Chivo,Arial';g.fillStyle='#f7c6dd';const m=Math.min(5,1+Math.floor(combo/6));if(m>1)g.fillText('× '+m,W-16,36);g.fillStyle='#dfc166';g.fillRect(0,0,W*b/BEATS,4)}
+ else{if(mode==='over'){g.fillStyle='rgba(9,4,13,.55)';g.fillRect(0,0,W,H)}
+  fit(tr,H*.2,W*.125,900,'#fff');fit(t2.by+' '+nm,H*.27,W*.06,700,'#f7c6dd');
+  if(mode==='over'){fit(String(score),H*.48,W*.2,900,'#dfc166');fit(`${got} ${t2.hit}, ${t2.best} ${best}`,H*.56,W*.05,700,'#fff')}}
+ g.shadowBlur=0}
+function pt(e){const r=cv.getBoundingClientRect();tx=(e.clientX-r.left)/r.width}
+cv.addEventListener('pointerdown',e=>{if(mode==='play'){pt(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}}else if(e.pointerType==='mouse')start()});
+cv.addEventListener('pointermove',e=>{if(mode==='play')pt(e)});
+cv.addEventListener('touchmove',e=>{if(mode==='play')e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(mode==='play'&&e.key.startsWith('Arrow')&&e.target.tagName!=='INPUT'){keys[e.key]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.key]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')end('idle')});
+$('go').onclick=()=>mode==='play'?end('idle'):start();
+$('ride').onchange=e=>{ride=e.target.value;save()};
+for(const i of ['artist','track'])$(i).oninput=save;
+function save(){try{localStorage.setItem('sa-make',JSON.stringify([$('artist').value,$('track').value,ride,L,pick()]))}catch(e){}}
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText('info@sethschwarz.com')}catch(e){ok=false}$('copy').textContent=ok?T[L].copied:T[L].fail;setTimeout(()=>lang(L),1800)};
+const tr=[...document.querySelectorAll('[data-en]')];tr.forEach(e=>e.de=e.innerHTML);
+function lang(l){L=l;document.documentElement.lang=l;tr.forEach(e=>{const h=l==='en'?e.dataset.en:e.de;if(e.innerHTML!==h)e.innerHTML=h});
+ document.querySelector('.first .price').textContent=l==='en'?'3,500 €':'3.500 €';
+ const b=$('lang');b.textContent=l==='en'?'Deutsch':'English';b.lang=l==='en'?'de':'en';b.setAttribute('aria-label',l==='en'?'Auf Deutsch umschalten':'Switch to English');
+ $('artist').placeholder=T[l].a;$('track').placeholder=T[l].t;rides.forEach((r,i)=>$('r-'+r).setAttribute('aria-label',names[l][i]));ui();calc()}
+const eur=n=>n.toLocaleString(L==='de'?'de-DE':'en-GB',{useGrouping:'always'})+' €',from=w=>w?(L==='de'?'ab ':'from '):'';
+const C=['c-games','c-word','c-web','c-care'];
+function price(n,word,web){return{sum:n*(n>2?3100:3500)+(word?(n?600:900):0)+(web?(n?4800:5500):0),single:n*3500+(word?900:0)+(web?5500:0)}}
+function pick(){return{n:+$('c-games').value,word:$('c-word').checked,web:$('c-web').checked,m:$('c-web').checked?+$('c-care').value:0}}
+function calc(){const {n,word,web,m}=pick(),p=price(n,word,web),de=L==='de';$('c-care').disabled=!web;
+ for(const i of['c-games','c-care'])$(i).style.setProperty('--p',$(i).value/$(i).max*100+'%');
+ const mo=de?(m===1?' Monat':' Monate'):(m===1?' month':' months');
+ $('o-games').textContent=n;$('o-care').textContent=web?m+mo:(de?'nur mit Website':'with a website only');
+ $('c-care').setAttribute('aria-valuetext',m+mo);
+ $('c-sum').textContent=p.sum?from(web)+eur(p.sum):(de?'Wähl etwas aus':'Pick something');
+ $('c-save').textContent=p.single>p.sum?(de?`Einzeln ${from(web)}${eur(p.single)}, du sparst ${eur(p.single-p.sum)}`:`Bought separately ${from(web)}${eur(p.single)}, you save ${eur(p.single-p.sum)}`):(p.sum?(de?'Einmalig, netto':'One-off, net'):'');
+ $('c-care-sum').textContent=m?(de?`Dazu Pflege: ${m}${mo}, ${from(1)}${eur(m*150)}`:`Plus care: ${m}${mo}, ${from(1)}${eur(m*150)}`):'';$('c-copy').disabled=!p.sum;
+ document.querySelectorAll('.eur').forEach(e=>e.textContent=from(e.dataset.from)+eur(+e.dataset.n))}
+for(const i of C)$(i).oninput=()=>{calc();save()};
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const[n,w,b2]=b.dataset.set.split(',').map(Number);$('c-games').value=n;$('c-word').checked=!!w;$('c-web').checked=!!b2;$('c-care').value=0;calc();save();$('calc').scrollIntoView({block:'nearest'})});
+$('c-copy').onclick=async()=>{const {n,word,web,m}=pick(),de=L==='de',l=[];if(n)l.push(n+(de?(n>1?' Spiele':' Spiel'):(n>1?' games':' game')));if(word)l.push(de?'Schriftzug oder Logo':'Wordmark or logo');if(web)l.push(de?'Artist-Website':'Artist website');
+ const txt=`Schwarz Arcade: ${l.join(', ')}\n${$('c-sum').textContent} ${de?'netto':'net'}${m?'\n'+$('c-care-sum').textContent:''}`;let ok=true;try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}
+ $('c-copy').textContent=ok?T[L].copied:(de?'Kopieren nicht möglich':'Could not copy');setTimeout(()=>lang(L),1800)};
+$('lang').onclick=()=>{lang(L==='de'?'en':'de');save()};
+try{best=+localStorage.getItem('sa-best')||0;const s=JSON.parse(localStorage.getItem('sa-make'));if(s){$('artist').value=s[0];$('track').value=s[1];if(rides.includes(s[2])){ride=s[2];$('r-'+ride).checked=true}if(s[3]==='en')L='en';const k=s[4];if(k){$('c-games').value=k.n;$('c-word').checked=k.word;$('c-web').checked=k.web;$('c-care').value=k.m}}}catch(e){}
+if(/[?&]en\b/.test(location.search))L='en'; /* /schwarz-arcade/?en opens in English */
+lang(L);requestAnimationFrame(frame);
+}</script></body></html>
